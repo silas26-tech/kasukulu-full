@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Download, Smartphone, X } from "lucide-react";
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-}
+import {
+  clearSavedInstallPrompt,
+  getSavedInstallPrompt,
+  subscribeInstallPrompt,
+  wasJustInstalled,
+  type BeforeInstallPromptEvent,
+} from "../utils/installPrompt";
 
 export function PWAInstallButton() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(getSavedInstallPrompt);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -22,23 +25,12 @@ export function PWAInstallButton() {
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
     setIsIOS(isIOSDevice);
 
-    const handleBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    const sync = () => {
+      setDeferredPrompt(getSavedInstallPrompt());
+      if (wasJustInstalled()) setIsInstalled(true);
     };
-
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
-    window.addEventListener("appinstalled", handleAppInstalled);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
-      window.removeEventListener("appinstalled", handleAppInstalled);
-    };
+    sync();
+    return subscribeInstallPrompt(sync);
   }, []);
 
   if (isInstalled) return null;
@@ -50,6 +42,7 @@ export function PWAInstallButton() {
       if (outcome === "accepted") {
         setIsInstalled(true);
         setDeferredPrompt(null);
+        clearSavedInstallPrompt();
       }
     } else {
       setShowModal(true);

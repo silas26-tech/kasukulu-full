@@ -49,6 +49,7 @@ import { ProfileModal } from "./components/ProfileModal";
 import { WelcomeOnboarding } from "./components/WelcomeOnboarding";
 import { LegalModal, type LegalTab } from "./components/LegalModal";
 import { RefreshButton } from "./components/RefreshButton";
+import { PWAInstallButton } from "./components/PWAInstallButton";
 import {
   clearChallengeFromUrl,
   readChallengeFromUrl,
@@ -2004,6 +2005,7 @@ export default function App() {
 
           {/* Zone 3: Primary Actions */}
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
             <RefreshButton
               callActive={callStatus === "connected" || callStatus === "connecting"}
             />
