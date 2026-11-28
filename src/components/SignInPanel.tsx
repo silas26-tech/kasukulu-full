@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import type { ConfirmationResult } from "firebase/auth";
-import { Loader2, LogIn, Phone, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Loader2, LogIn, Phone } from "lucide-react";
 import {
-  confirmPhoneCode,
   friendlyAuthError,
+  isValidPin,
   normalizeZambianPhone,
-  sendPhoneCode,
   signInWithGoogle,
+  signInWithPhonePin,
+  signUpWithPhonePin,
 } from "../firebase";
 
 interface Props {
@@ -16,62 +16,38 @@ interface Props {
   onProblem?: (hasProblem: boolean) => void;
 }
 
-const CONTAINER_ID = "kasukulu-recaptcha";
-const RESEND_SECONDS = 60;
-
 export function SignInPanel({ onSignedIn, onProblem }: Props) {
+  const [mode, setMode] = useState<"new" | "existing">("new");
   const [phoneText, setPhoneText] = useState("");
-  const [code, setCode] = useState("");
-  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
-  const [sentTo, setSentTo] = useState("");
-  const [busy, setBusy] = useState<"" | "send" | "verify" | "google">("");
+  const [pin, setPin] = useState("");
+  const [pin2, setPin2] = useState("");
+  const [busy, setBusy] = useState<"" | "phone" | "google">("");
   const [error, setError] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0);
-  const codeRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const id = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => window.clearTimeout(id);
-  }, [cooldown]);
 
   useEffect(() => {
     onProblem?.(!!error);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
-  const send = async () => {
+  const submit = async () => {
     const phone = normalizeZambianPhone(phoneText);
     if (!phone) {
       setError("Enter a Zambian mobile number, like 0977 123 456.");
       return;
     }
-    setBusy("send");
-    setError(null);
-    try {
-      const result = await sendPhoneCode(phone, CONTAINER_ID);
-      setConfirmation(result);
-      setSentTo(phone);
-      setCode("");
-      setCooldown(RESEND_SECONDS);
-      window.setTimeout(() => codeRef.current?.focus(), 50);
-    } catch (err) {
-      setError(friendlyAuthError(err));
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const verify = async () => {
-    if (!confirmation) return;
-    if (!/^\d{6}$/.test(code.trim())) {
-      setError("Type the 6-digit code from the SMS.");
+    if (!isValidPin(pin)) {
+      setError("Your PIN must be exactly 6 digits.");
       return;
     }
-    setBusy("verify");
+    if (mode === "new" && pin !== pin2) {
+      setError("The two PINs are not the same. Type them again.");
+      return;
+    }
+    setBusy("phone");
     setError(null);
     try {
-      await confirmPhoneCode(confirmation, code);
+      if (mode === "new") await signUpWithPhonePin(phone, pin);
+      else await signInWithPhonePin(phone, pin);
       onSignedIn?.();
     } catch (err) {
       setError(friendlyAuthError(err));
@@ -93,17 +69,60 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
     }
   };
 
+  const pinInput = (value: string, set: (v: string) => void, label: string, id: string) => (
+    <div>
+      <label htmlFor={id} className="block text-xs font-medium text-slate-700 mb-1">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="password"
+        inputMode="numeric"
+        autoComplete={mode === "new" ? "new-password" : "current-password"}
+        maxLength={6}
+        value={value}
+        onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 6))}
+        placeholder="6 digits"
+        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm tracking-[0.3em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+      />
+    </div>
+  );
+
   return (
     <div className="space-y-4">
-      {!confirmation ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send();
-          }}
-          className="space-y-2"
-        >
-          <label htmlFor="kasukulu-phone" className="block text-sm font-medium text-slate-700">
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+        {(
+          [
+            ["new", "I am new"],
+            ["existing", "I already have an account"],
+          ] as const
+        ).map(([m, label]) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={mode === m}
+            onClick={() => {
+              setMode(m);
+              setError(null);
+            }}
+            className={`py-2 px-2 rounded-lg text-xs font-medium cursor-pointer ${
+              mode === m ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        className="space-y-2.5"
+      >
+        <div>
+          <label htmlFor="kasukulu-phone" className="block text-xs font-medium text-slate-700 mb-1">
             Your phone number
           </label>
           <div className="flex gap-2">
@@ -121,68 +140,23 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
               className="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
             />
           </div>
-          <button
-            type="submit"
-            disabled={busy !== ""}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
-          >
-            {busy === "send" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
-            Send me a code by SMS
-          </button>
-        </form>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void verify();
-          }}
-          className="space-y-2"
+        </div>
+        {pinInput(pin, setPin, mode === "new" ? "Choose a 6-digit PIN" : "Your 6-digit PIN", "kasukulu-pin")}
+        {mode === "new" && pinInput(pin2, setPin2, "Type the PIN again", "kasukulu-pin2")}
+        <button
+          type="submit"
+          disabled={busy !== ""}
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
         >
-          <p className="text-sm text-slate-700">
-            We sent a 6-digit code to <span className="font-semibold">{sentTo}</span>.
+          {busy === "phone" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
+          {mode === "new" ? "Create my account" : "Sign in"}
+        </button>
+        {mode === "new" && (
+          <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Remember your PIN. We do not send SMS codes, so a forgotten PIN cannot be reset by text. Write it down somewhere safe.
           </p>
-          <input
-            ref={codeRef}
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="123456"
-            aria-label="6-digit code"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-center text-xl tracking-[0.4em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-          />
-          <button
-            type="submit"
-            disabled={busy !== ""}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
-          >
-            {busy === "verify" ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-            Confirm code
-          </button>
-          <div className="flex items-center justify-between text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmation(null);
-                setError(null);
-              }}
-              className="text-slate-600 hover:text-slate-900 underline cursor-pointer"
-            >
-              Change number
-            </button>
-            <button
-              type="button"
-              disabled={cooldown > 0 || busy !== ""}
-              onClick={() => void send()}
-              className="text-emerald-800 font-semibold disabled:text-slate-400 cursor-pointer disabled:cursor-not-allowed"
-            >
-              {cooldown > 0 ? `Send a new code in ${cooldown}s` : "Send a new code"}
-            </button>
-          </div>
-        </form>
-      )}
+        )}
+      </form>
 
       <div className="flex items-center gap-3 text-[11px] text-slate-500">
         <span className="flex-1 h-px bg-slate-200" />
@@ -205,9 +179,8 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
           {error}
         </p>
       )}
-      <div id={CONTAINER_ID} />
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Your number is used only to keep your account safe and your progress saved. Standard SMS rates may apply.
+        Your number is used only as your Kasukulu login. It is not checked by SMS.
       </p>
     </div>
   );

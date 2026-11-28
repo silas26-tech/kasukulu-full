@@ -346,7 +346,7 @@ export function WelcomeOnboarding({
                 ) : (
                   <>
                     <p className="text-xs text-slate-600">
-                      Sign in with your phone number (we text you a code) or with Google. This keeps your progress safe.
+                      Use your phone number and a 6-digit PIN, or sign in with Google. This keeps your progress safe.
                     </p>
                     <SignInPanel onProblem={setSignInProblem} />
                     {accountError && !skipAccount && (

@@ -38,6 +38,7 @@ import {
   subscribeToAuth,
 } from "../firebase";
 import { requestSignIn } from "./SignInModal";
+import { accountLabel } from "../firebase";
 
 type CompetitionTab = "take" | "leaderboard" | "prizes";
 type ExamStage = "register" | "taking" | "marked";
@@ -494,7 +495,7 @@ export function CompetitionDashboard({
                 <div className="text-xs text-slate-200 truncate">
                   Signed in as{" "}
                   <strong className="text-white">
-                    {firebaseUser.displayName || firebaseUser.phoneNumber || firebaseUser.email}
+                    {firebaseUser.displayName || accountLabel(firebaseUser)}
                   </strong>
                 </div>
                 <div className="text-[11px] text-slate-300 font-mono tabular-nums">

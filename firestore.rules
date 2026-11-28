@@ -28,13 +28,16 @@ service cloud.firestore {
       // A verified Google email, or a phone number confirmed with an SMS code.
       return isSignedIn()
         && (request.auth.token.email_verified == true
-            || request.auth.token.phone_number != null);
+            || request.auth.token.phone_number != null
+            || (request.auth.token.firebase.sign_in_provider == 'password'
+                && request.auth.token.email.matches('.*@phone[.]kasukulu[.]app')));
     }
 
     // Server-enforced admin check (cannot be faked from the browser).
     // Keep this email in sync with PRIMARY_ADMIN_EMAIL in src/utils/adminAuth.ts.
     function isAdmin() {
-      return isVerifiedUser()
+      return isSignedIn()
+        && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == 'razeensilas@gmail.com';
     }
 

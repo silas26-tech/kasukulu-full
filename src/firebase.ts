@@ -3,11 +3,10 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  type ConfirmationResult,
   type User,
 } from "firebase/auth";
 import {
@@ -145,40 +144,24 @@ export function normalizeZambianPhone(input: string): string | null {
   return `+260${d}`;
 }
 
-let recaptcha: RecaptchaVerifier | null = null;
+/** Phone sign-in without SMS: the number plus a 6-digit PIN. Free, no code is sent. */
+export const PHONE_EMAIL_DOMAIN = "phone.kasukulu.app";
 
-function resetRecaptcha() {
-  try {
-    recaptcha?.clear();
-  } catch {
-    // ignore
-  }
-  recaptcha = null;
+function phoneToEmail(phone: string): string {
+  return `${phone.replace("+", "")}@${PHONE_EMAIL_DOMAIN}`;
 }
 
-/** Sends a 6-digit code by SMS. containerId is the id of an empty element on the page. */
-export async function sendPhoneCode(
-  phone: string,
-  containerId: string
-): Promise<ConfirmationResult> {
-  resetRecaptcha();
-  const el = document.getElementById(containerId);
-  if (el) el.innerHTML = "";
-  recaptcha = new RecaptchaVerifier(auth, containerId, { size: "invisible" });
-  try {
-    return await signInWithPhoneNumber(auth, phone, recaptcha);
-  } catch (err) {
-    resetRecaptcha();
-    throw err;
-  }
+export function isValidPin(pin: string): boolean {
+  return /^\d{6}$/.test(pin);
 }
 
-export async function confirmPhoneCode(
-  confirmation: ConfirmationResult,
-  code: string
-): Promise<User> {
-  const result = await confirmation.confirm(code.trim());
-  resetRecaptcha();
+export async function signUpWithPhonePin(phone: string, pin: string): Promise<User> {
+  const result = await createUserWithEmailAndPassword(auth, phoneToEmail(phone), pin);
+  return result.user;
+}
+
+export async function signInWithPhonePin(phone: string, pin: string): Promise<User> {
+  const result = await signInWithEmailAndPassword(auth, phoneToEmail(phone), pin);
   return result.user;
 }
 
@@ -190,12 +173,15 @@ export function friendlyAuthError(err: unknown): string {
       return "That phone number does not look right. Use a Zambian number like 0977 123 456.";
     case "auth/too-many-requests":
       return "Too many tries. Please wait a few minutes and try again.";
-    case "auth/invalid-verification-code":
-      return "That code is not correct. Check the SMS and try again.";
-    case "auth/code-expired":
-      return "That code has expired. Tap Send a new code.";
-    case "auth/quota-exceeded":
-      return "Codes cannot be sent right now. Please try Google sign-in or try again later.";
+    case "auth/email-already-in-use":
+      return "This number already has an account. Choose \"I already have an account\" and enter your PIN.";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+    case "auth/invalid-login-credentials":
+      return "Wrong phone number or PIN. Check them and try again.";
+    case "auth/weak-password":
+      return "Your PIN must be 6 digits.";
     case "auth/operation-not-allowed":
     case "auth/billing-not-enabled":
       return "Phone sign-in is not switched on yet. Please use Google sign-in for now.";
@@ -219,12 +205,14 @@ export function friendlyAuthError(err: unknown): string {
 /** A short label for the signed-in learner: their phone number or email. */
 export function accountLabel(user: User | null | undefined): string {
   if (!user) return "";
-  return user.phoneNumber || user.email || user.displayName || "Signed in";
+  const email = user.email ?? "";
+  if (email.endsWith(`@${PHONE_EMAIL_DOMAIN}`)) return `+${email.split("@")[0]}`;
+  return user.phoneNumber || email || user.displayName || "Signed in";
 }
 
 /** True when the learner has no email at all (phone sign-in). */
 export function isPhoneAccount(user: User | null | undefined): boolean {
-  return !!user && !!user.phoneNumber && !user.email;
+  return !!user && (!!user.phoneNumber || (user.email ?? "").endsWith(`@${PHONE_EMAIL_DOMAIN}`));
 }
 
 export async function signOutLearner(): Promise<void> {

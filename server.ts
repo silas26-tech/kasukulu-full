@@ -488,7 +488,7 @@ function toPublicName(full: string): string {
 }
 
 interface AdminHandles {
-  verifyIdToken: (token: string) => Promise<{ uid: string; email_verified?: boolean; phone_number?: string }>;
+  verifyIdToken: (token: string) => Promise<{ uid: string; email?: string; email_verified?: boolean; phone_number?: string; firebase?: { sign_in_provider?: string } }>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any;
   serverTimestamp: () => unknown;
@@ -2270,7 +2270,7 @@ async function startServer() {
         res.status(401).json({ error: "Please sign in first." });
         return;
       }
-      let decoded: { uid: string; email_verified?: boolean; phone_number?: string };
+      let decoded: { uid: string; email?: string; email_verified?: boolean; phone_number?: string; firebase?: { sign_in_provider?: string } };
       try {
         decoded = await admin.verifyIdToken(idToken);
       } catch {
@@ -2278,7 +2278,10 @@ async function startServer() {
         return;
       }
       // A confirmed phone number (SMS code) or a verified Google email both count as a real account.
-      if (!decoded.email_verified && !decoded.phone_number) {
+      const isPhonePinAccount =
+        decoded.firebase?.sign_in_provider === "password" &&
+        String(decoded.email ?? "").endsWith("@phone.kasukulu.app");
+      if (!decoded.email_verified && !decoded.phone_number && !isPhonePinAccount) {
         res.status(403).json({ error: "Please sign in with your phone number or a Google account with a verified email." });
         return;
       }
