@@ -91,6 +91,10 @@ export function WelcomeOnboarding({
   const [accountError, setAccountError] = useState(false);
 
   useEffect(() => subscribeToAuth(setUser), []);
+  useEffect(() => {
+    const first = user?.displayName?.trim().split(/\s+/)[0];
+    if (first) setName((n) => n || first);
+  }, [user]);
 
   const visibleSignupTutors =
     grade === "A-Level" ? A_LEVEL_TUTORS : ECZ_SCHOOL_TUTORS;
@@ -306,6 +310,36 @@ export function WelcomeOnboarding({
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-2xl"
           >
+            {!user && !skipAccount ? (
+              <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep("welcome")}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Back to Welcome
+                  </button>
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                    Create your account
+                  </h1>
+                  <p className="text-sm text-slate-600">
+                    It takes a few seconds. Then you pick your grade and start learning.
+                  </p>
+                </div>
+                <SignInPanel onProblem={setSignInProblem} />
+                {signInProblem && (
+                  <button
+                    type="button"
+                    onClick={() => setSkipAccount(true)}
+                    className="text-xs text-slate-600 underline cursor-pointer"
+                  >
+                    Sign-in is not working. Continue without an account for now
+                  </button>
+                )}
+              </div>
+            ) : (
             <form
               onSubmit={handleSubmit}
               className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 space-y-6"
@@ -320,7 +354,7 @@ export function WelcomeOnboarding({
                   Back to Welcome
                 </button>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-                  Create your first-time learner profile
+                  Now tell us about you
                 </h1>
                 <p className="text-sm text-slate-600">
                   Tell your tutors your grade and preferred language so every
@@ -329,48 +363,18 @@ export function WelcomeOnboarding({
                 </p>
               </div>
 
-              <section
-                aria-label="Your account"
-                className={`rounded-2xl border p-4 space-y-3 ${
-                  accountError && !user ? "border-red-300 bg-red-50/40" : "border-slate-200 bg-slate-50"
-                }`}
-              >
-                <h2 className="text-sm font-bold text-slate-900">Step 1: Your account</h2>
-                {user ? (
-                  <p className="flex items-center gap-2 text-sm text-emerald-800">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>
-                      Signed in as <span className="font-semibold">{accountLabel(user)}</span>
-                    </span>
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-xs text-slate-600">
-                      Use your phone number and a 6-digit PIN, or sign in with Google. This keeps your progress safe.
-                    </p>
-                    <SignInPanel onProblem={setSignInProblem} />
-                    {accountError && !skipAccount && (
-                      <p role="alert" className="text-xs text-red-700">
-                        Please sign in first to create your profile.
-                      </p>
-                    )}
-                    {signInProblem && !skipAccount && (
-                      <button
-                        type="button"
-                        onClick={() => setSkipAccount(true)}
-                        className="text-xs text-slate-600 underline cursor-pointer"
-                      >
-                        Sign-in is not working. Continue without an account for now
-                      </button>
-                    )}
-                    {skipAccount && (
-                      <p className="text-xs text-amber-800">
-                        Continuing without an account. You can sign in later from your profile.
-                      </p>
-                    )}
-                  </>
-                )}
-              </section>
+              <p className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-900">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>
+                  {user ? (
+                    <>
+                      Account saved. Signed in as <span className="font-semibold">{accountLabel(user)}</span>.
+                    </>
+                  ) : (
+                    "Continuing without an account. You can sign in later from your profile."
+                  )}
+                </span>
+              </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
@@ -667,6 +671,7 @@ export function WelcomeOnboarding({
                 </button>
               </div>
             </form>
+            )}
           </motion.div>
         )}
       </main>

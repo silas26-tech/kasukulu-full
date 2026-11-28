@@ -20,7 +20,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [phoneText, setPhoneText] = useState("");
   const [pin, setPin] = useState("");
-  const [pin2, setPin2] = useState("");
+  const [showPin, setShowPin] = useState(false);
   const [busy, setBusy] = useState<"" | "phone" | "google">("");
   const [error, setError] = useState<string | null>(null);
 
@@ -37,10 +37,6 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
     }
     if (!isValidPin(pin)) {
       setError("Your PIN must be exactly 6 digits.");
-      return;
-    }
-    if (mode === "new" && pin !== pin2) {
-      setError("The two PINs are not the same. Type them again.");
       return;
     }
     setBusy("phone");
@@ -76,7 +72,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
       </label>
       <input
         id={id}
-        type="password"
+        type={showPin ? "text" : "password"}
         inputMode="numeric"
         autoComplete={mode === "new" ? "new-password" : "current-password"}
         maxLength={6}
@@ -141,8 +137,11 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
             />
           </div>
         </div>
-        {pinInput(pin, setPin, mode === "new" ? "Choose a 6-digit PIN" : "Your 6-digit PIN", "kasukulu-pin")}
-        {mode === "new" && pinInput(pin2, setPin2, "Type the PIN again", "kasukulu-pin2")}
+        {pinInput(pin, setPin, mode === "new" ? "Choose a 6-digit PIN (numbers only)" : "Your 6-digit PIN", "kasukulu-pin")}
+        <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" checked={showPin} onChange={(e) => setShowPin(e.target.checked)} />
+          Show my PIN
+        </label>
         <button
           type="submit"
           disabled={busy !== ""}
