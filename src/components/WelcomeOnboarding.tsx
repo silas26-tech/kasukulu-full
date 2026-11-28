@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import type { User } from "firebase/auth";
+import { accountLabel, subscribeToAuth } from "../firebase";
+import { SignInPanel } from "./SignInPanel";
 import {
   A_LEVEL_TUTORS,
   ECZ_SCHOOL_TUTORS,
@@ -30,7 +33,6 @@ const GRADES: GradeLevel[] = [
   "Grade 10",
   "Grade 11",
   "Grade 12",
-  "A-Level",
 ];
 const LANGUAGES: LanguageAid[] = [
   "English Only",
@@ -83,6 +85,12 @@ export function WelcomeOnboarding({
   const [agreed, setAgreed] = useState(false);
   const [agreeError, setAgreeError] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [signInProblem, setSignInProblem] = useState(false);
+  const [skipAccount, setSkipAccount] = useState(false);
+  const [accountError, setAccountError] = useState(false);
+
+  useEffect(() => subscribeToAuth(setUser), []);
 
   const visibleSignupTutors =
     grade === "A-Level" ? A_LEVEL_TUTORS : ECZ_SCHOOL_TUTORS;
@@ -92,6 +100,10 @@ export function WelcomeOnboarding({
     const cleanName = name.trim();
     if (!cleanName) {
       setNameError("Please enter your first name so your tutor knows who to greet.");
+      return;
+    }
+    if (!user && !skipAccount) {
+      setAccountError(true);
       return;
     }
     if (!agreed) {
@@ -317,6 +329,49 @@ export function WelcomeOnboarding({
                 </p>
               </div>
 
+              <section
+                aria-label="Your account"
+                className={`rounded-2xl border p-4 space-y-3 ${
+                  accountError && !user ? "border-red-300 bg-red-50/40" : "border-slate-200 bg-slate-50"
+                }`}
+              >
+                <h2 className="text-sm font-bold text-slate-900">Step 1: Your account</h2>
+                {user ? (
+                  <p className="flex items-center gap-2 text-sm text-emerald-800">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      Signed in as <span className="font-semibold">{accountLabel(user)}</span>
+                    </span>
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-xs text-slate-600">
+                      Sign in with your phone number (we text you a code) or with Google. This keeps your progress safe.
+                    </p>
+                    <SignInPanel onProblem={setSignInProblem} />
+                    {accountError && !skipAccount && (
+                      <p role="alert" className="text-xs text-red-700">
+                        Please sign in first to create your profile.
+                      </p>
+                    )}
+                    {signInProblem && !skipAccount && (
+                      <button
+                        type="button"
+                        onClick={() => setSkipAccount(true)}
+                        className="text-xs text-slate-600 underline cursor-pointer"
+                      >
+                        Sign-in is not working. Continue without an account for now
+                      </button>
+                    )}
+                    {skipAccount && (
+                      <p className="text-xs text-amber-800">
+                        Continuing without an account. You can sign in later from your profile.
+                      </p>
+                    )}
+                  </>
+                )}
+              </section>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -357,6 +412,46 @@ export function WelcomeOnboarding({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
+                    Are you an A-Level learner?
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-3">
+                    {[
+                      { label: "No, Grade 7 to 12", value: false },
+                      { label: "Yes, A-Level", value: true },
+                    ].map((o) => {
+                      const active = (grade === "A-Level") === o.value;
+                      return (
+                        <button
+                          key={o.label}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            if (o.value) {
+                              setGrade("A-Level");
+                              if (!A_LEVEL_TUTORS.some((t) => t.id === tutorId)) {
+                                setTutorId(A_LEVEL_TUTORS[0].id);
+                              }
+                            } else if (grade === "A-Level") {
+                              setGrade("Grade 12");
+                              if (!ECZ_SCHOOL_TUTORS.some((t) => t.id === tutorId)) {
+                                setTutorId(ECZ_SCHOOL_TUTORS[0].id);
+                              }
+                            }
+                          }}
+                          className={`py-2 px-2 rounded-lg text-xs font-medium transition-colors ${
+                            active
+                              ? "bg-white text-slate-900 shadow-xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          {o.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {grade !== "A-Level" && (
+                    <>
+                  <span className="block text-sm font-medium text-slate-700 mb-1.5">
                     ECZ Grade Level
                   </span>
                   <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
@@ -389,6 +484,8 @@ export function WelcomeOnboarding({
                       );
                     })}
                   </div>
+                    </>
+                  )}
                 </div>
 
                 <label className="block">

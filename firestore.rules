@@ -25,7 +25,10 @@ service cloud.firestore {
     }
 
     function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      // A verified Google email, or a phone number confirmed with an SMS code.
+      return isSignedIn()
+        && (request.auth.token.email_verified == true
+            || request.auth.token.phone_number != null);
     }
 
     // Server-enforced admin check (cannot be faked from the browser).

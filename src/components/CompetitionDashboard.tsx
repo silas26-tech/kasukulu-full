@@ -37,6 +37,7 @@ import {
   signOutLearner,
   subscribeToAuth,
 } from "../firebase";
+import { requestSignIn } from "./SignInModal";
 
 type CompetitionTab = "take" | "leaderboard" | "prizes";
 type ExamStage = "register" | "taking" | "marked";
@@ -188,20 +189,10 @@ export function CompetitionDashboard({
     return () => window.clearInterval(timer);
   }, [examStage]);
 
+  // Opens the sign-in window (phone number with SMS code, or Google).
   const handleGoogleSignIn = async () => {
-    setAuthBusy(true);
     setAuthError(null);
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : "Google sign-in could not complete. Please allow popups and try again."
-      );
-    } finally {
-      setAuthBusy(false);
-    }
+    requestSignIn();
   };
 
   const handleStartTest = () => {
@@ -331,19 +322,8 @@ export function CompetitionDashboard({
   };
 
   const handleSignInAndPublish = async () => {
-    if (!markedReport) return;
-    setAuthBusy(true);
     setAuthError(null);
-    try {
-      await signInWithGoogle();
-      await publishResultToFirestore(markedReport, submittedDurationSeconds);
-    } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Sign-in was cancelled or failed."
-      );
-    } finally {
-      setAuthBusy(false);
-    }
+    requestSignIn();
   };
 
   const handleDeleteEntry = async (entryId: string) => {
@@ -514,7 +494,7 @@ export function CompetitionDashboard({
                 <div className="text-xs text-slate-200 truncate">
                   Signed in as{" "}
                   <strong className="text-white">
-                    {firebaseUser.displayName || firebaseUser.email}
+                    {firebaseUser.displayName || firebaseUser.phoneNumber || firebaseUser.email}
                   </strong>
                 </div>
                 <div className="text-[11px] text-slate-300 font-mono tabular-nums">
@@ -528,7 +508,7 @@ export function CompetitionDashboard({
                 </div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
                   You can take and mark any competition test right away. Sign in
-                  with Google to record your school on the live leaderboard.
+                  with your phone number or Google to record your school on the live leaderboard.
                 </p>
                 <button
                   type="button"
@@ -541,7 +521,7 @@ export function CompetitionDashboard({
                   ) : (
                     <LogIn className="w-3.5 h-3.5" />
                   )}
-                  <span>Sign in with Google</span>
+                  <span>Sign in</span>
                 </button>
               </>
             )}
@@ -1111,7 +1091,7 @@ export function CompetitionDashboard({
                   ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3 w-full">
                       <div className="text-xs text-slate-700">
-                        Sign in with Google to officially record{" "}
+                        Sign in to officially record{" "}
                         <strong>{learnerName}</strong> (
                         <strong>{schoolName}</strong>) on the Nationwide
                         Leaderboard and qualify for prizes.
@@ -1127,7 +1107,7 @@ export function CompetitionDashboard({
                         ) : (
                           <LogIn className="w-3.5 h-3.5" />
                         )}
-                        Sign in with Google & Record Score
+                        Sign in & Record Score
                       </button>
                     </div>
                   )}
@@ -1257,11 +1237,11 @@ export function CompetitionDashboard({
             <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center space-y-3">
               <Trophy className="w-8 h-8 text-amber-600 mx-auto" />
               <div className="text-sm font-semibold text-slate-900">
-                Sign in with Google to View & Join the Live Nationwide Board
+                Sign in to View & Join the Live Nationwide Board
               </div>
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
                 To keep competition records genuine across Zambia, live rankings
-                and official score submissions require verified Google sign-in.
+                and official score submissions require a verified sign-in (phone number or Google).
               </p>
               <button
                 type="button"
@@ -1274,7 +1254,7 @@ export function CompetitionDashboard({
                 ) : (
                   <LogIn className="w-3.5 h-3.5" />
                 )}
-                Sign in with Google
+                Sign in
               </button>
             </div>
           ) : leaderboardLoading ? (
@@ -1409,7 +1389,7 @@ export function CompetitionDashboard({
             {!firebaseUser ? (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-3">
                 <p>
-                  Sign in with Google to view live school averages recorded
+                  Sign in to view live school averages recorded
                   across Zambia.
                 </p>
                 <button
@@ -1418,7 +1398,7 @@ export function CompetitionDashboard({
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 text-white font-semibold cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  Sign in with Google
+                  Sign in
                 </button>
               </div>
             ) : topSchools.length === 0 ? (

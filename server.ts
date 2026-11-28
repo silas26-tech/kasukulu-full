@@ -488,7 +488,7 @@ function toPublicName(full: string): string {
 }
 
 interface AdminHandles {
-  verifyIdToken: (token: string) => Promise<{ uid: string; email_verified?: boolean }>;
+  verifyIdToken: (token: string) => Promise<{ uid: string; email_verified?: boolean; phone_number?: string }>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any;
   serverTimestamp: () => unknown;
@@ -2267,18 +2267,19 @@ async function startServer() {
       const header = String(req.headers.authorization ?? "");
       const idToken = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
       if (!idToken) {
-        res.status(401).json({ error: "Please sign in with Google first." });
+        res.status(401).json({ error: "Please sign in first." });
         return;
       }
-      let decoded: { uid: string; email_verified?: boolean };
+      let decoded: { uid: string; email_verified?: boolean; phone_number?: string };
       try {
         decoded = await admin.verifyIdToken(idToken);
       } catch {
         res.status(401).json({ error: "Your sign-in has expired. Please sign in again." });
         return;
       }
-      if (!decoded.email_verified) {
-        res.status(403).json({ error: "Please use a Google account with a verified email." });
+      // A confirmed phone number (SMS code) or a verified Google email both count as a real account.
+      if (!decoded.email_verified && !decoded.phone_number) {
+        res.status(403).json({ error: "Please sign in with your phone number or a Google account with a verified email." });
         return;
       }
 

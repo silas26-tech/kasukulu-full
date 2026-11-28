@@ -84,7 +84,8 @@ import {
 } from "./data/studyCalendar";
 import appLogoImg from "./assets/images/app_logo_kasukulu_1794875593858.jpg";
 import type { User } from "firebase/auth";
-import { signOutLearner, subscribeToAuth } from "./firebase";
+import { accountLabel, signOutLearner, subscribeToAuth } from "./firebase";
+import { SignInModal, requestSignIn } from "./components/SignInModal";
 import { checkAdminSession, isUserAdmin, setAdminSession } from "./utils/adminAuth";
 
 const PROFILE_STORAGE_KEY = "lubuto_learner_profile_v1";
@@ -2872,11 +2873,18 @@ export default function App() {
         onClose={() => setLegalTab(null)}
       />
 
+      <SignInModal />
       <ProfileModal
         open={profileOpen}
         profile={profile}
         isAdmin={isAdmin}
         onOpenAdmin={() => navigateAppView("admin")}
+        accountName={firebaseUser ? accountLabel(firebaseUser) : null}
+        onSignIn={() => {
+          setProfileOpen(false);
+          requestSignIn();
+        }}
+        onSignOut={() => void signOutLearner()}
         onChange={(next) => {
           const prevGrade = profile.grade;
           setProfile(next);

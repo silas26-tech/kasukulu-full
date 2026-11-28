@@ -3,8 +3,11 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
   signInWithPopup,
   signOut,
+  type ConfirmationResult,
   type User,
 } from "firebase/auth";
 import {
@@ -127,6 +130,103 @@ export async function signInWithGoogle(): Promise<User> {
   return result.user;
 }
 
+/**
+ * Turns what a learner types into an international Zambian number, or null if it cannot be one.
+ * Accepts 0977123456, 977123456, +260977123456 and 260 977 123 456.
+ */
+export function normalizeZambianPhone(input: string): string | null {
+  let d = input.replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("260")) d = d.slice(3);
+  else if (d.startsWith("0")) d = d.slice(1);
+  // Zambian mobile numbers are 9 digits after the country code and start with 7 or 9.
+  if (!/^[79]\d{8}$/.test(d)) return null;
+  return `+260${d}`;
+}
+
+let recaptcha: RecaptchaVerifier | null = null;
+
+function resetRecaptcha() {
+  try {
+    recaptcha?.clear();
+  } catch {
+    // ignore
+  }
+  recaptcha = null;
+}
+
+/** Sends a 6-digit code by SMS. containerId is the id of an empty element on the page. */
+export async function sendPhoneCode(
+  phone: string,
+  containerId: string
+): Promise<ConfirmationResult> {
+  resetRecaptcha();
+  const el = document.getElementById(containerId);
+  if (el) el.innerHTML = "";
+  recaptcha = new RecaptchaVerifier(auth, containerId, { size: "invisible" });
+  try {
+    return await signInWithPhoneNumber(auth, phone, recaptcha);
+  } catch (err) {
+    resetRecaptcha();
+    throw err;
+  }
+}
+
+export async function confirmPhoneCode(
+  confirmation: ConfirmationResult,
+  code: string
+): Promise<User> {
+  const result = await confirmation.confirm(code.trim());
+  resetRecaptcha();
+  return result.user;
+}
+
+/** Plain-language message for a Firebase sign-in error. */
+export function friendlyAuthError(err: unknown): string {
+  const code = String((err as { code?: string })?.code ?? "");
+  switch (code) {
+    case "auth/invalid-phone-number":
+      return "That phone number does not look right. Use a Zambian number like 0977 123 456.";
+    case "auth/too-many-requests":
+      return "Too many tries. Please wait a few minutes and try again.";
+    case "auth/invalid-verification-code":
+      return "That code is not correct. Check the SMS and try again.";
+    case "auth/code-expired":
+      return "That code has expired. Tap Send a new code.";
+    case "auth/quota-exceeded":
+      return "Codes cannot be sent right now. Please try Google sign-in or try again later.";
+    case "auth/operation-not-allowed":
+    case "auth/billing-not-enabled":
+      return "Phone sign-in is not switched on yet. Please use Google sign-in for now.";
+    case "auth/network-request-failed":
+      return "No internet connection. Check your data or Wi-Fi and try again.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Sign-in was cancelled.";
+    case "auth/popup-blocked":
+      return "Your browser blocked the Google window. Allow popups and try again.";
+    case "auth/captcha-check-failed":
+    case "auth/missing-client-identifier":
+      return "We could not confirm you are not a robot. Refresh the page and try again.";
+    default:
+      return err instanceof Error && err.message
+        ? "Sign-in did not work. Please try again."
+        : "Sign-in did not work. Please try again.";
+  }
+}
+
+/** A short label for the signed-in learner: their phone number or email. */
+export function accountLabel(user: User | null | undefined): string {
+  if (!user) return "";
+  return user.phoneNumber || user.email || user.displayName || "Signed in";
+}
+
+/** True when the learner has no email at all (phone sign-in). */
+export function isPhoneAccount(user: User | null | undefined): boolean {
+  return !!user && !!user.phoneNumber && !user.email;
+}
+
 export async function signOutLearner(): Promise<void> {
   await signOut(auth);
 }
@@ -156,7 +256,7 @@ export async function saveCompetitionEntry(
 ): Promise<string> {
   const currentUser = auth.currentUser;
   if (!currentUser) {
-    throw new Error("Please sign in with Google before recording your score.");
+    throw new Error("Please sign in before recording your score.");
   }
 
   const entryId = `entry-${Date.now()}-${Math.random()
@@ -239,7 +339,7 @@ export async function recordVerifiedEntry(input: {
     return {
       ok: false,
       notConfigured: false,
-      error: "Please sign in with Google before recording your score.",
+      error: "Please sign in before recording your score.",
     };
   }
   try {
