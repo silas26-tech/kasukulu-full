@@ -346,6 +346,11 @@ export default function App() {
 
   // Live Call state
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
+
+  // While a lesson is open the learner should see only the lesson (unless a live call is running).
+  const hideTutors =
+    rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting";
+
   const [callError, setCallError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
@@ -383,6 +388,8 @@ export default function App() {
 
   // Snap & Screenshot state
   const [snapModalOpen, setSnapModalOpen] = useState(false);
+  const [snapExamMode, setSnapExamMode] = useState(false);
+  const [lessonOpen, setLessonOpen] = useState(false);
   const [isSendingSnap, setIsSendingSnap] = useState(false);
 
   // Refs for Live WebSocket & Web Audio
@@ -2216,7 +2223,14 @@ export default function App() {
             isRecordingClip={isRecordingClip}
             isTranscribing={isTranscribing}
             onToggleTurnRecording={() => void toggleTurnRecording()}
-            onOpenSnapModal={() => setSnapModalOpen(true)}
+            onOpenSnapModal={() => {
+              setSnapExamMode(false);
+              setSnapModalOpen(true);
+            }}
+            onScanQuestion={() => {
+              setSnapExamMode(true);
+              setSnapModalOpen(true);
+            }}
             onSpeakText={(text, id) => void handleSpeakText(text, id)}
             speakingId={speakingId}
             rightTab={rightTab}
@@ -2414,7 +2428,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* 4 Grade 7-12 Zambian AI Tutor Personas */}
+          {/* 4 Grade 7-12 Zambian AI Tutor Personas (hidden while a lesson is open) */}
+          {!hideTutors && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {ECZ_SCHOOL_TUTORS.map((tutor) => {
               const selected = tutor.id === activeTutor.id;
@@ -2451,11 +2466,13 @@ export default function App() {
               );
             })}
           </div>
+          )}
         </section>
 
         {/* Voice Tutor Console + Full-Width Board & Work Pad Stage */}
         <div className="space-y-6">
           {/* Top Compact Acoustic Voice & Prompt Console */}
+          {!hideTutors && (
           <section
             aria-label="AI Voice Tutor Stage"
             className="flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs"
@@ -2820,6 +2837,7 @@ export default function App() {
               </button>
             </form>
           </section>
+          )}
 
           {/* Full-Width Study Workspace: Board & Work Pad Side-by-Side */}
           <div id="study-panel" ref={studyPanelRef}>
@@ -2877,7 +2895,15 @@ export default function App() {
                   `Help me prepare and test me step-by-step on ${test.title} for ${test.subject} (${test.grade}).`
                 );
               }}
-              onOpenSnapModal={() => setSnapModalOpen(true)}
+              onOpenSnapModal={() => {
+                setSnapExamMode(false);
+                setSnapModalOpen(true);
+              }}
+              onScanQuestion={() => {
+                setSnapExamMode(true);
+                setSnapModalOpen(true);
+              }}
+              onLessonActiveChange={setLessonOpen}
             />
           </div>
         </div>
@@ -2915,7 +2941,11 @@ export default function App() {
 
       <SnapModal
         open={snapModalOpen}
-        onClose={() => setSnapModalOpen(false)}
+        onClose={() => {
+          setSnapModalOpen(false);
+          setSnapExamMode(false);
+        }}
+        examMode={snapExamMode}
         tutor={activeTutor}
         liveCallActive={voiceMode === "live" && callStatus === "connected"}
         onSendSnap={handleSendSnapToTutor}

@@ -103,6 +103,10 @@ interface RightStudyPanelProps {
     grade: GradeLevel;
   }) => void;
   onOpenSnapModal?: () => void;
+  /** Opens the camera to scan an exam question (used by the Lesson tab). */
+  onScanQuestion?: () => void;
+  /** Reports whether a lesson is open. */
+  onLessonActiveChange?: (open: boolean) => void;
   onAskTutorAboutWeakness: (item: WeaknessItem) => void;
   onRemoveWeakness: (id: string) => void;
   onClearAllWeaknesses: () => void;
@@ -161,6 +165,8 @@ export function RightStudyPanel({
   liveCallActive,
   onStartMonthlyTest,
   onOpenSnapModal,
+  onScanQuestion,
+  onLessonActiveChange,
   onAskTutorAboutWeakness,
   onRemoveWeakness,
   onClearAllWeaknesses,
@@ -676,6 +682,8 @@ export function RightStudyPanel({
             onRecordQuizAnswer={onRecordQuizAnswer}
             onSpeakText={onSpeakText}
             speakingId={speakingId}
+            onScanQuestion={onScanQuestion}
+            onActiveChange={onLessonActiveChange}
           />
         )}
 

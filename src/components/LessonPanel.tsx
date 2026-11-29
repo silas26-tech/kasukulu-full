@@ -24,6 +24,7 @@ import {
   Volume2,
   WifiOff,
   XCircle,
+  Camera,
 } from "lucide-react";
 import type {
   LearnerProfile,
@@ -100,6 +101,37 @@ interface LessonPanelProps {
   onRecordQuizAnswer: (isCorrect: boolean, question?: QuizQuestion) => void;
   onSpeakText: (text: string, id: string) => void;
   speakingId: string | null;
+  /** Tells the screen whether a lesson is open, so it can hide the tutor cards. */
+  onActiveChange?: (open: boolean) => void;
+  /** Opens the camera to scan an exam question and go through it with the tutor. */
+  onScanQuestion?: () => void;
+}
+
+function ScanQuestionCard({ onScan, tutorName }: { onScan: () => void; tutorName: string }) {
+  return (
+    <section
+      aria-label="Scan an exam question"
+      className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 flex flex-wrap items-center gap-3"
+    >
+      <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0">
+        <Camera className="w-5 h-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-sm font-bold text-slate-900">Got an exam question?</h3>
+        <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+          Take a photo of it. {tutorName} reads it and goes through it with you step by step, so you try each step yourself.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onScan}
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold min-h-[44px] cursor-pointer"
+      >
+        <Camera className="w-4 h-4" />
+        Scan a question
+      </button>
+    </section>
+  );
 }
 
 // ---------- On-device storage (so lessons work offline and can be resumed) ----------
@@ -229,8 +261,17 @@ export function LessonPanel({
   onRecordQuizAnswer,
   onSpeakText,
   speakingId,
+  onActiveChange,
+  onScanQuestion,
 }: LessonPanelProps) {
   const [phase, setPhase] = useState<Phase>("idle");
+
+  // A lesson is "open" once the learner starts reading it. The screen then hides the tutor cards.
+  useEffect(() => {
+    onActiveChange?.(phase !== "idle");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  useEffect(() => () => onActiveChange?.(false), []);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   // The storage key the current lesson belongs to (so a topic switch can never save it under the wrong topic).
   const [lessonKey, setLessonKey] = useState<string | null>(null);
@@ -543,6 +584,8 @@ export function LessonPanel({
               <span>{error}</span>
             </div>
           )}
+
+          {onScanQuestion && <ScanQuestionCard onScan={onScanQuestion} tutorName={tutor.name} />}
 
           {wantsParts && partsLoading && (
             <p role="status" className="text-xs text-slate-600 flex items-center gap-2">
@@ -1427,6 +1470,8 @@ export function LessonPanel({
           );
         })}
       </section>
+
+      {onScanQuestion && <ScanQuestionCard onScan={onScanQuestion} tutorName={tutor.name} />}
 
       <div className="flex flex-wrap items-center gap-2">
         {mistakes.length > 0 && (

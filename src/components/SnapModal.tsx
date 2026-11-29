@@ -28,7 +28,12 @@ interface SnapModalProps {
   liveCallActive: boolean;
   onSendSnap: (snap: SnapData) => Promise<void> | void;
   sending?: boolean;
+  /** Scanning an exam question to work through with the tutor step by step. */
+  examMode?: boolean;
 }
+
+const EXAM_PROMPT =
+  "This is an exam question I scanned. Read the question from the photo and tell me in simple words what it is asking. Then guide me step by step: ask me to try each step first, give a small hint if I am stuck, and do not give the full answer until I have tried. Show the working the way ECZ marking expects.";
 
 type TabMode = "camera" | "screen" | "upload";
 
@@ -46,6 +51,7 @@ export function SnapModal({
   liveCallActive,
   onSendSnap,
   sending = false,
+  examMode = false,
 }: SnapModalProps) {
   const [activeTab, setActiveTab] = useState<TabMode>("camera");
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -311,8 +317,12 @@ export function SnapModal({
     const base64 =
       commaIdx >= 0 ? capturedImage.slice(commaIdx + 1) : capturedImage;
 
-    const cleanPrompt =
-      promptText.trim() || "Please inspect this snap and guide me step-by-step.";
+    const typed = promptText.trim();
+    const cleanPrompt = examMode
+      ? typed
+        ? `${EXAM_PROMPT} Extra note from me: ${typed}`
+        : EXAM_PROMPT
+      : typed || "Please inspect this snap and guide me step-by-step.";
 
     await onSendSnap({
       base64,
@@ -355,7 +365,7 @@ export function SnapModal({
                 id="snap-modal-title"
                 className="text-base font-semibold text-slate-900"
               >
-                Snap & Share with {tutor.name}
+                {examMode ? "Scan an exam question" : `Snap & Share with ${tutor.name}`}
               </h2>
               <p className="text-xs text-slate-500">
                 Take a snap of your textbook, past paper, homework, or capture your screen
@@ -653,7 +663,7 @@ export function SnapModal({
                     type="text"
                     value={promptText}
                     onChange={(e) => setPromptText(e.target.value)}
-                    placeholder="e.g. Please solve question 3 and show me the formula..."
+                    placeholder={examMode ? "Optional: tell the tutor which part you find hard" : "e.g. Please solve question 3 and show me the formula..."}
                     className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   />
                 </div>

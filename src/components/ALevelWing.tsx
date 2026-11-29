@@ -109,6 +109,7 @@ interface ALevelWingProps {
   isTranscribing: boolean;
   onToggleTurnRecording: () => void;
   onOpenSnapModal: () => void;
+  onScanQuestion?: () => void;
   onSpeakText: (text: string, id: string) => void;
   speakingId: string | null;
 
@@ -175,6 +176,7 @@ export function ALevelWing({
   isTranscribing,
   onToggleTurnRecording,
   onOpenSnapModal,
+  onScanQuestion,
   onSpeakText,
   speakingId,
   rightTab,
@@ -198,6 +200,10 @@ export function ALevelWing({
   onRemoveWeakness,
   onClearAllWeaknesses,
 }: ALevelWingProps) {
+  // While a lesson is open the learner sees only the lesson (unless a live call is running).
+  const [lessonOpen, setLessonOpen] = useState(false);
+  const hideTutors =
+    rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting";
   const [sectionTab, setSectionTab] = useState<ALevelSectionTab>("guidelines");
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string>(
     A_LEVEL_SUBJECT_GUIDELINES[0].id
@@ -367,6 +373,7 @@ export function ALevelWing({
       </section>
 
       {/* Dedicated A-Level Specialist Tutors Strip (Strictly A-Level Specialists Only) */}
+      {!hideTutors && (
       <section aria-label="A-Level Specialist Tutors" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
@@ -453,6 +460,7 @@ export function ALevelWing({
           })}
         </div>
       </section>
+      )}
 
       {/* Internal A-Level Navigation Tabs */}
       <div
@@ -828,6 +836,7 @@ export function ALevelWing({
       {sectionTab === "studio" && (
         <div className="space-y-6">
           {/* Top Compact Acoustic Voice & Prompt Console */}
+          {!hideTutors && (
           <section
             aria-label="A-Level Voice Tutor Stage"
             className="flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs"
@@ -1174,6 +1183,7 @@ export function ALevelWing({
               </button>
             </form>
           </section>
+          )}
 
           {/* Full-Width Interactive Study Workspace: Board & Work Pad Side-by-Side */}
           <div ref={studyPanelRef}>
@@ -1211,6 +1221,8 @@ export function ALevelWing({
               }
               onStartMonthlyTest={onStartMonthlyTest}
               onOpenSnapModal={onOpenSnapModal}
+              onScanQuestion={onScanQuestion}
+              onLessonActiveChange={setLessonOpen}
               onAskTutorAboutWeakness={onAskTutorAboutWeakness}
               onRemoveWeakness={onRemoveWeakness}
               onClearAllWeaknesses={onClearAllWeaknesses}
