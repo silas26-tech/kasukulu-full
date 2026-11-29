@@ -22,13 +22,24 @@ export function getDeviceId(): string {
 
 let installed = false;
 
+/** The sign-in token (if the learner is signed in), so the server can count AI use per account. */
+async function authHeader(): Promise<string | null> {
+  try {
+    const { auth } = await import("../firebase");
+    const user = auth.currentUser;
+    return user ? await user.getIdToken() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Adds the device ID header to every request this app makes to its own /api. */
 export function installDeviceIdHeader(): void {
   if (installed || typeof window === "undefined") return;
   installed = true;
   const id = getDeviceId();
   const original = window.fetch.bind(window);
-  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     try {
       const url =
         typeof input === "string"
@@ -40,6 +51,8 @@ export function installDeviceIdHeader(): void {
       if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/api/")) {
         const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
         headers.set("X-Kasukulu-Device", id);
+        const token = await authHeader();
+        if (token) headers.set("X-Kasukulu-Auth", token);
         return original(input, { ...init, headers });
       }
     } catch {

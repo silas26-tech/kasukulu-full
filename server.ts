@@ -337,6 +337,57 @@ function deviceIdFrom(req: http.IncomingMessage): string | null {
   return raw && /^[a-f0-9]{32}$/.test(raw) ? raw : null;
 }
 
+// Signed-in learners share one daily allowance across all their phones. The app sends the
+// Firebase sign-in token in X-Kasukulu-Auth. We remember which device belongs to which account,
+// so long-running live voice calls (which cannot send headers) count against the same account.
+const deviceToUid = new Map<string, string>();
+const tokenCache = new Map<string, { uid: string; exp: number }>();
+
+function rememberDevice(deviceId: string, uid: string) {
+  if (deviceToUid.size >= 100000) {
+    const oldest = deviceToUid.keys().next().value;
+    if (oldest) deviceToUid.delete(oldest);
+  }
+  deviceToUid.set(deviceId, uid);
+}
+
+function deviceOrAccountKey(req: http.IncomingMessage): string | null {
+  const deviceId = deviceIdFrom(req);
+  if (!deviceId) return null;
+  const uid = deviceToUid.get(deviceId);
+  return uid ? `u:${uid}` : deviceId;
+}
+
+async function accountKeyFor(req: http.IncomingMessage): Promise<string | null> {
+  const deviceId = deviceIdFrom(req);
+  const header = req.headers["x-kasukulu-auth"];
+  const token = String((Array.isArray(header) ? header[0] : header) ?? "");
+  if (token && token.length < 4000) {
+    let hit = tokenCache.get(token);
+    if (!hit || hit.exp < Date.now()) {
+      try {
+        const admin = await getAdmin();
+        if (admin) {
+          const decoded = await admin.verifyIdToken(token);
+          hit = { uid: decoded.uid, exp: Date.now() + 10 * 60 * 1000 };
+          if (tokenCache.size >= 2000) {
+            const oldest = tokenCache.keys().next().value;
+            if (oldest) tokenCache.delete(oldest);
+          }
+          tokenCache.set(token, hit);
+        }
+      } catch {
+        hit = undefined;
+      }
+    }
+    if (hit && hit.exp >= Date.now()) {
+      if (deviceId) rememberDevice(deviceId, hit.uid);
+      return `u:${hit.uid}`;
+    }
+  }
+  return deviceOrAccountKey(req);
+}
+
 /** Per-learner daily allowance. Days roll over at midnight Zambia time (UTC+2). */
 function checkUserAllowance(
   deviceId: string | null,
@@ -557,6 +608,24 @@ function readLessonFromDisk(key: string): Record<string, unknown> | null {
   }
 }
 
+function readJsonFromDisk(key: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(lessonDiskPath(key), "utf8"));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonToDisk(key: string, value: Record<string, unknown>): void {
+  try {
+    fs.mkdirSync(LESSON_CACHE_DIR, { recursive: true });
+    fs.writeFileSync(lessonDiskPath(key), JSON.stringify(value));
+  } catch (err) {
+    console.warn("Could not save to disk cache:", err);
+  }
+}
+
 function writeLessonToDisk(key: string, lesson: Record<string, unknown>): void {
   try {
     fs.mkdirSync(LESSON_CACHE_DIR, { recursive: true });
@@ -674,9 +743,9 @@ async function startServer() {
   // Every route that calls Gemini goes through the limiter.
   app.use(
     ["/api/tutor", "/api/competitions/mark"],
-    (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    async (req: express.Request, res: express.Response, next: express.NextFunction) => {
       const ip = clientIp(req);
-      const deviceId = deviceIdFrom(req);
+      const deviceId = await accountKeyFor(req);
       const blocked = checkAiAllowance(ip, 1, deviceId);
       if (!blocked) {
         (req as unknown as { aiCharge: unknown }).aiCharge = { ip, deviceId, cost: 1 };
@@ -1191,6 +1260,88 @@ async function startServer() {
 
   // A full reading lesson (about 10 to 15 minutes) followed by an exercise that mixes
   // multiple-choice and written questions covering everything taught.
+  // Splits a broad topic into 3 to 6 small parts, so each lesson teaches ONE idea.
+  app.post("/api/tutor/lesson-parts", async (req, res) => {
+    try {
+      const topicId = String(req.body?.topicId ?? "");
+      const topic = ECZ_TOPICS.find((t) => t.id === topicId);
+      if (!topic) {
+        refundAllowance(req);
+        res.status(400).json({ error: "Unknown topic." });
+        return;
+      }
+      const cacheKey = `parts1|${topic.id}`;
+      const cached = readJsonFromDisk(cacheKey);
+      if (cached && Array.isArray(cached.parts)) {
+        refundAllowance(req);
+        res.json(cached);
+        return;
+      }
+      const ai = getAiClient();
+      const prompt = [
+        `Split the ECZ ${topic.grade} ${topic.subject} topic "${topic.title}" into 3 to 6 small parts for a Zambian learner.`,
+        "Each part must be ONE idea or ONE sub-topic that can be learned in about 8 minutes, listed in the order they should be taught (easiest and most basic first). Together the parts must cover what the ECZ syllabus and exams ask on this topic. Do not repeat a part. If the title joins several areas (for example 'Banking, Insurance, Advertising & Warehousing'), give each area its own part, and split a big area into two parts if needed.",
+        'For each part give a "title" (at most 8 words, plain English) and a "blurb" (one short sentence saying what the learner will be able to do after it).',
+        topic.keyTerms?.length ? `Syllabus key terms: ${topic.keyTerms.join(", ")}.` : "",
+        topic.summary ? `Topic summary: ${topic.summary}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const response = await generateFast(
+        ai,
+        {
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                parts: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: { title: { type: Type.STRING }, blurb: { type: Type.STRING } },
+                    required: ["title", "blurb"],
+                  },
+                },
+              },
+              required: ["parts"],
+            },
+          },
+        },
+        900
+      );
+      const parsed = parseModelJson(response.text);
+      const seen = new Set<string>();
+      const parts = (Array.isArray(parsed?.parts) ? parsed.parts : [])
+        .map((p: Record<string, unknown>) => ({
+          title: cleanLine(p?.title, 90),
+          blurb: cleanLine(p?.blurb, 200),
+        }))
+        .filter((p: { title: string }) => {
+          if (!p.title || seen.has(p.title.toLowerCase())) return false;
+          seen.add(p.title.toLowerCase());
+          return true;
+        })
+        .slice(0, 6);
+      if (parts.length < 2) {
+        refundAllowance(req);
+        res.status(502).json({ error: "Could not split this topic into parts. Please try again." });
+        return;
+      }
+      const out = { parts };
+      writeJsonToDisk(cacheKey, out);
+      res.json(out);
+    } catch (err) {
+      refundAllowance(req);
+      const status = getHttpStatusForError(err);
+      console.warn("lesson-parts failed:", formatErrorMessage(err));
+      res.status(status === 429 || status === 503 ? status : 500).json({
+        error: "Could not split this topic into parts. Please try again.",
+      });
+    }
+  });
+
   app.post("/api/tutor/lesson", async (req, res) => {
     let heartbeat: ReturnType<typeof setInterval> | null = null;
     try {
@@ -1199,23 +1350,28 @@ async function startServer() {
         profile,
         topicId,
         customTopic,
+        part,
       }: {
         tutorId: string;
         profile: LearnerProfile;
         topicId?: string | null;
         customTopic?: string;
+        part?: string;
       } = req.body ?? {};
 
       const safeCustom = cleanLine(customTopic, 200);
+      // One small part of a topic (for example "Types of banks"). Only for ready-made topics.
+      const safePart = topicId && !safeCustom ? cleanLine(part, 120) : "";
       // The tutor is decided by the topic, so ready-made topics share one lesson per grade.
       const cacheKey = [
-        "v8",
+        "v9",
         topicId ? "" : tutorId,
         profile?.grade ?? "",
         profile?.languageAid ?? "",
         profile?.pace ?? "",
         topicId ?? "",
         safeCustom,
+        safePart,
       ].join("|");
       const cached = lessonCache.get(cacheKey) ?? readLessonFromDisk(cacheKey);
       if (cached) {
@@ -1230,6 +1386,7 @@ async function startServer() {
       const topic = ECZ_TOPICS.find((t) => t.id === topicId) ?? null;
       const baseInstruction = buildTutorSystemInstruction(tutor, profile, topic);
       const focusTitle = safeCustom || topic?.title || tutor.subjectFocus;
+      const nSections = safePart ? 3 : 5;
 
       // Writing a lesson can take a minute or more. Many hosts cut a request that
       // sends nothing for ~100 seconds, so answer right away and keep the line alive
@@ -1247,10 +1404,14 @@ async function startServer() {
 
       const lessonPayload: GenerateContentPayload = {
         contents: [
-          `Write a short, focused lesson on ONE single topic: "${focusTitle}" for a ${profile.grade} Zambian learner (${profile.pace} pace) following the ECZ syllabus. It should take a learner about 10 to 12 minutes to read and work through. Teach ONLY this one topic. Do NOT wander into other topics, other chapters or the wider syllabus. If the topic title is very broad, choose its single most important idea and teach only that. If you need an idea from another topic, mention it in one short sentence and move on.`,
+          safePart
+            ? `Write a short lesson on ONE small part of an ECZ topic. Topic: "${focusTitle}". Teach ONLY this part: "${safePart}", for a ${profile.grade} Zambian learner (${profile.pace} pace) following the ECZ syllabus. It should take a learner about 6 to 8 minutes. Do NOT teach the other parts of the topic. If you need an idea from another part, mention it in one short sentence and move on. Start with simple definitions, then show the kind of examples ECZ asks about in exams.`
+            : `Write a short, focused lesson on ONE single topic: "${focusTitle}" for a ${profile.grade} Zambian learner (${profile.pace} pace) following the ECZ syllabus. It should take a learner about 10 to 12 minutes to read and work through. Teach ONLY this one topic. Do NOT wander into other topics, other chapters or the wider syllabus. If the topic title is very broad, choose its single most important idea and teach only that. If you need an idea from another topic, mention it in one short sentence and move on.`,
           "TEACHING STYLE: very simple English that a Grade 7 learner can follow, like a patient teacher talking to one learner. Short sentences. Everyday words. Define every hard word the first time it appears. Build from what the learner already knows, then go a little deeper, one small idea at a time.",
-          "STRUCTURE: an introduction (2 to 4 short sentences saying what the topic is and why it matters in real life). Then exactly 5 sections. Each section covers one small idea of this topic only and has a heading, an explanation of 100 to 160 words (use blank lines between short paragraphs), a worked example. Put ONLY the problem in 'example' (one short line, for example 'Solve x² − 5x + 6 = 0'). Put the solution in 'exampleSteps': 3 to 7 separate short lines, ONE step per line, each showing what we do and the working (for example 'Step 1: Find two numbers that multiply to 6 and add to −5: −2 and −3', 'Step 2: Write the brackets: (x − 2)(x − 3) = 0'). The last line gives the final answer. Never put the whole solution in one sentence, one keyPoint sentence to remember, a checkQuestion (one short question that tests only this section) and a checkAnswer (the answer in one short sentence). Include the common mistakes learners make. At least half of the examples must use everyday Zambian life (kwacha, nshima, maize, minibuses, markets, football, villages and towns).",
+          ("STRUCTURE: an introduction (2 to 4 short sentences saying what the topic is and why it matters in real life). Then exactly 5 sections. Each section covers one small idea of this topic only and has a heading, an explanation of 100 to 160 words (use blank lines between short paragraphs), a worked example. Put ONLY the problem in 'example' (one short line, for example 'Solve x² − 5x + 6 = 0'). Put the solution in 'exampleSteps': 3 to 7 separate short lines, ONE step per line, each showing what we do and the working (for example 'Step 1: Find two numbers that multiply to 6 and add to −5: −2 and −3', 'Step 2: Write the brackets: (x − 2)(x − 3) = 0'). The last line gives the final answer. Never put the whole solution in one sentence, one keyPoint sentence to remember, a checkQuestion (one short question that tests only this section) and a checkAnswer (the answer in one short sentence). Include the common mistakes learners make. At least half of the examples must use everyday Zambian life (kwacha, nshima, maize, minibuses, markets, football, villages and towns).").replace("exactly 5 sections", `exactly ${nSections} sections`),
           "Finish with 4 to 5 summary points.",
+          'DEFINITIONS: give "definitions": 3 to 6 key words of this lesson. Each has a "term" and a "meaning" written as ONE short, very simple sentence that a Grade 7 learner understands. Keep the idea ECZ marking schemes expect, but in simpler words.',
+          'ECZ-STYLE EXAMPLES: give "eczExamples": 2 or 3 practice questions written the way ECZ writes exam questions on this topic (same command words such as define, state, list, explain, calculate, and the marks in brackets, for example "(2 marks)"). Each has a short model "answer" that shows exactly what earns the marks. Never say they are real past-paper questions.',
           `ECZ KEY THINGS: also give "mustKnow": 5 to 7 short items that a ${profile.grade} learner MUST know on this topic to score well in the ECZ exam (key definitions, formulas, rules, facts, and skills the ECZ syllabus and past papers ask for). Each item is one short sentence in simple English. Also give "examTip": one sentence on how ECZ usually asks about this topic and how to earn full marks (for example, show every step, include units, write the formula first).${topic?.keyTerms?.length ? ` Syllabus key terms for this topic: ${topic.keyTerms.join(", ")}.` : ""}`,
           "EXERCISE (it tests only what the lesson taught): 5 multiple-choice questions (exactly 4 plain-text options, no A-D prefixes, a 0-based correctIndex, and a short kind explanation) and 2 written questions. Written questions ask the learner to explain, work out, or apply an idea in their own words. Give each written question a maxMarks of 2, 3 or 4, a list of 2 to 4 markingPoints (the specific ideas or steps that earn marks) and a short modelAnswer.",
           WRITING_RULES,
@@ -1281,6 +1442,22 @@ async function startServer() {
                 },
               },
               summary: { type: Type.ARRAY, items: { type: Type.STRING } },
+              definitions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: { term: { type: Type.STRING }, meaning: { type: Type.STRING } },
+                  required: ["term", "meaning"],
+                },
+              },
+              eczExamples: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: { question: { type: Type.STRING }, answer: { type: Type.STRING } },
+                  required: ["question", "answer"],
+                },
+              },
               mustKnow: { type: Type.ARRAY, items: { type: Type.STRING } },
               examTip: { type: Type.STRING },
               mcq: {
@@ -1443,6 +1620,15 @@ async function startServer() {
           .filter(Boolean)
           .slice(0, 8),
         examTip: str(raw.examTip, 300),
+        definitions: (Array.isArray(raw.definitions) ? raw.definitions : [])
+          .map((d: Record<string, unknown>) => ({ term: str(d?.term, 80), meaning: str(d?.meaning, 300) }))
+          .filter((d: { term: string; meaning: string }) => d.term && d.meaning)
+          .slice(0, 8),
+        eczExamples: (Array.isArray(raw.eczExamples) ? raw.eczExamples : [])
+          .map((d: Record<string, unknown>) => ({ question: str(d?.question, 500), answer: str(d?.answer, 900) }))
+          .filter((d: { question: string; answer: string }) => d.question && d.answer)
+          .slice(0, 4),
+        part: safePart,
         mcq,
         written,
       });
@@ -2366,7 +2552,7 @@ async function startServer() {
         const blocked =
           openNow >= LIVE_MAX_PER_IP
             ? { message: "Too many live sessions open on this connection." }
-            : checkAiAllowance(ip, LIVE_START_COST, deviceIdFrom(req));
+            : checkAiAllowance(ip, LIVE_START_COST, deviceOrAccountKey(req));
         if (blocked) {
           socket.write("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
           socket.destroy();
@@ -2389,7 +2575,7 @@ async function startServer() {
 
   wss.on("connection", (clientWs: WebSocket, req: http.IncomingMessage) => {
     const liveStartedAt = Date.now();
-    const liveDeviceId = deviceIdFrom(req);
+    const liveDeviceId = deviceOrAccountKey(req);
     clientWs.on("close", () => {
       recordLiveSeconds(liveDeviceId, (Date.now() - liveStartedAt) / 1000);
     });

@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { readJsonLoose } from "../utils/readJson";
+import {
+  isPartDone,
+  loadLessonParts,
+  markPartDone,
+  readCachedParts,
+  type LessonPart,
+} from "../utils/lessonParts";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
 import { SymbolBar } from "./SymbolBar";
 import {
@@ -51,6 +58,9 @@ interface Lesson {
   summary: string[];
   mustKnow?: string[];
   examTip?: string;
+  definitions?: { term: string; meaning: string }[];
+  eczExamples?: { question: string; answer: string }[];
+  part?: string;
   mcq: QuizQuestion[];
   written: WrittenQuestion[];
 }
@@ -245,6 +255,16 @@ export function LessonPanel({
     customTopic.trim() || activeTopic?.title || tutor.subjectFocus;
   const topicKey = `${activeTopic?.id ?? ""}|${customTopic.trim()}`;
   const storageKey = `${profile.grade}|${profile.languageAid ?? ""}|${topicKey}`;
+  // One lesson per small part of a topic. The key matches what the offline downloader saves.
+  const keyFor = (partTitle: string) => (partTitle ? `${storageKey}|${partTitle}` : storageKey);
+
+  // The topic split into small parts (only for ready-made topics, not custom ones).
+  const wantsParts = !!activeTopic && !customTopic.trim();
+  const [parts, setParts] = useState<LessonPart[] | null>(null);
+  const [partsLoading, setPartsLoading] = useState(false);
+  const [partsError, setPartsError] = useState(false);
+  const [activePart, setActivePart] = useState("");
+  const [partsTick, setPartsTick] = useState(0); // refresh "done / saved" marks
 
   // A different topic means the old lesson no longer applies.
   useEffect(() => {
@@ -252,8 +272,45 @@ export function LessonPanel({
     setLesson(null);
     setError(null);
     setNotice(null);
+    setActivePart("");
     setSaved(readSaved(storageKey));
   }, [storageKey]);
+
+  // Split the topic into small parts (remembered on the phone after the first time).
+  useEffect(() => {
+    setParts(null);
+    setPartsError(false);
+    if (!wantsParts || !activeTopic) return;
+    const cached = readCachedParts(activeTopic);
+    if (cached) {
+      setParts(cached);
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setPartsError(true);
+      return;
+    }
+    const controller = new AbortController();
+    setPartsLoading(true);
+    loadLessonParts(profile, activeTopic, controller.signal)
+      .then((list) => setParts(list))
+      .catch(() => {
+        if (!controller.signal.aborted) setPartsError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPartsLoading(false);
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, wantsParts]);
+
+  // Reaching the results means this part is done.
+  useEffect(() => {
+    if (phase === "results" && lessonKey) {
+      markPartDone(lessonKey);
+      setPartsTick((n) => n + 1);
+    }
+  }, [phase, lessonKey]);
 
   // Keep the lesson and the learner's unfinished work on the device.
   useEffect(() => {
@@ -275,10 +332,11 @@ export function LessonPanel({
     setMarkError(null);
   };
 
-  const openSaved = (entry: SavedLesson, resume: boolean) => {
+  const openSaved = (entry: SavedLesson, resume: boolean, key: string = storageKey) => {
     clearAnswers();
     setLesson(entry.lesson);
-    setLessonKey(storageKey);
+    setLessonKey(key);
+    setActivePart(entry.lesson.part ?? "");
     setError(null);
     if (resume && entry.progress) {
       setMcqAnswers(entry.progress.mcqAnswers ?? {});
@@ -301,7 +359,9 @@ export function LessonPanel({
     setNotice("Lesson cancelled. You can start again when you are ready.");
   };
 
-  const startLesson = async () => {
+  const startLesson = async (partTitle = "") => {
+    const key = keyFor(partTitle);
+    setActivePart(partTitle);
     const controller = new AbortController();
     lessonAbort.current = controller;
     setPhase("loading");
@@ -310,9 +370,9 @@ export function LessonPanel({
     clearAnswers();
     // No internet: open the copy saved on this phone straight away instead of waiting for a failure.
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      const offlineNow = readSaved(storageKey);
+      const offlineNow = readSaved(key);
       if (offlineNow) {
-        openSaved(offlineNow, false);
+        openSaved(offlineNow, false, key);
         setNotice("You are offline, so this is the lesson saved on your phone.");
         return;
       }
@@ -332,6 +392,7 @@ export function LessonPanel({
           profile,
           topicId: customTopic.trim() ? null : activeTopic?.id ?? null,
           customTopic: customTopic.trim(),
+          part: partTitle,
         }),
       });
       const data = await readJsonLoose(res);
@@ -346,13 +407,13 @@ export function LessonPanel({
         mcq: (data.mcq as QuizQuestion[]).map(shuffleQuestion),
       };
       setLesson(ready);
-      setLessonKey(storageKey);
+      setLessonKey(key);
       setPhase("reading");
     } catch (err) {
       if (controller.signal.aborted) return; // the learner cancelled
-      const offlineCopy = readSaved(storageKey);
+      const offlineCopy = readSaved(key);
       if (offlineCopy) {
-        openSaved(offlineCopy, false);
+        openSaved(offlineCopy, false, key);
         setNotice(
           "You're offline or the tutor is busy, so here is the lesson you saved earlier."
         );
@@ -371,7 +432,8 @@ export function LessonPanel({
   useEffect(() => {
     if (autoStart) {
       onAutoStartHandled();
-      void startLesson();
+      // Ready-made topics are studied one small part at a time, so the learner picks a part.
+      if (!wantsParts) void startLesson();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart]);
@@ -414,6 +476,12 @@ export function LessonPanel({
     }
   };
 
+  const currentPartIndex = parts && activePart ? parts.findIndex((pt) => pt.title === activePart) : -1;
+  const nextPartTitle =
+    parts && currentPartIndex >= 0 && currentPartIndex < parts.length - 1
+      ? parts[currentPartIndex + 1].title
+      : "";
+
   const totalQuestions = lesson ? lesson.mcq.length + lesson.written.length : 0;
   const answeredCount = lesson
     ? lesson.mcq.filter((_, i) => mcqAnswers[i] !== undefined).length +
@@ -439,6 +507,11 @@ export function LessonPanel({
   // ---------- Idle / loading ----------
   if (phase === "idle" || phase === "loading") {
     const resumable = saved?.progress ?? null;
+    const partsMode = wantsParts && !!parts;
+    void partsTick;
+    const nextUp = partsMode
+      ? Math.max(0, parts!.findIndex((pt) => !isPartDone(keyFor(pt.title))))
+      : -1;
     return (
       <div className="space-y-4">
         <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50/60 p-5 space-y-3">
@@ -454,10 +527,9 @@ export function LessonPanel({
                 {topicTitle}
               </h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                First you read a full lesson with worked examples, about 15 to
-                20 minutes. Then you do an exercise with multiple-choice and
-                written questions. Your tutor marks it all and shows you how to
-                improve.
+                {wantsParts
+                  ? "This topic is split into small parts. Study one part at a time: simple definitions, worked examples and the kind of questions ECZ asks, then a short exercise that your tutor marks."
+                  : "First you read a full lesson with worked examples, about 15 to 20 minutes. Then you do an exercise with multiple-choice and written questions. Your tutor marks it all and shows you how to improve."}
               </p>
             </div>
           </div>
@@ -472,7 +544,94 @@ export function LessonPanel({
             </div>
           )}
 
-          {saved && phase === "idle" && (
+          {wantsParts && partsLoading && (
+            <p role="status" className="text-xs text-slate-600 flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Splitting this topic into small parts…
+            </p>
+          )}
+
+          {partsMode && (
+            <ol className="space-y-2" aria-label="Parts of this topic">
+              {parts!.map((pt, i) => {
+                const key = keyFor(pt.title);
+                const done = isPartDone(key);
+                const savedCopy = readSaved(key);
+                const busyHere = phase === "loading" && activePart === pt.title;
+                const isNext = i === nextUp;
+                return (
+                  <li
+                    key={pt.title}
+                    className={`rounded-xl border p-3.5 flex items-start gap-3 ${
+                      isNext ? "border-emerald-400 bg-white shadow-xs" : "border-slate-200 bg-white/70"
+                    }`}
+                  >
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        done ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {done ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="text-sm font-semibold text-slate-900 break-words">{pt.title}</div>
+                      <p className="text-xs text-slate-600 leading-relaxed">{pt.blurb}</p>
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={phase === "loading"}
+                          onClick={() => {
+                            if (savedCopy?.progress) openSaved(savedCopy, true, key);
+                            else void startLesson(pt.title);
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold min-h-[40px] cursor-pointer disabled:opacity-60 ${
+                            isNext
+                              ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+                              : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {busyHere ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              Writing the lesson…
+                            </>
+                          ) : savedCopy?.progress ? (
+                            "Continue where I stopped"
+                          ) : done ? (
+                            "Study again"
+                          ) : isNext ? (
+                            "Start this part"
+                          ) : (
+                            "Start"
+                          )}
+                        </button>
+                        {savedCopy && !savedCopy.progress && (
+                          <button
+                            type="button"
+                            disabled={phase === "loading"}
+                            onClick={() => openSaved(savedCopy, false, key)}
+                            className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[40px] cursor-pointer disabled:opacity-60"
+                          >
+                            <WifiOff className="w-3.5 h-3.5 text-emerald-700" />
+                            Open saved copy
+                          </button>
+                        )}
+                        {done && <span className="text-[11px] font-semibold text-emerald-800">Done</span>}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
+          {wantsParts && partsError && !partsMode && (
+            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              Could not split this topic into parts just now. You can still start the lesson for the whole topic below.
+            </p>
+          )}
+
+          {!partsMode && saved && phase === "idle" && (
             <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-3 space-y-2">
               <div className="flex items-start gap-2 text-xs text-slate-700">
                 <WifiOff className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
@@ -504,6 +663,7 @@ export function LessonPanel({
           )}
 
           <div className="flex flex-wrap items-center gap-2">
+            {!partsMode && !(wantsParts && partsLoading) && (
             <button
               type="button"
               onClick={() => void startLesson()}
@@ -524,6 +684,7 @@ export function LessonPanel({
                 </>
               )}
             </button>
+            )}
             <button
               type="button"
               onClick={onChooseAnotherTopic}
@@ -593,6 +754,11 @@ export function LessonPanel({
               About {lesson.estimatedMinutes} minutes to read
             </span>
           </div>
+          {lesson.part && (
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">
+              One part of {topicTitle}
+            </div>
+          )}
           <h3 className="text-lg font-bold text-slate-900 leading-snug">
             {lesson.title}
           </h3>
@@ -603,6 +769,23 @@ export function LessonPanel({
             </p>
           )}
         </div>
+
+        {!finished && sectionIndex === 0 && (lesson.definitions?.length ?? 0) > 0 && (
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5 space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-sky-950">
+              <BookOpen className="w-4 h-4 text-sky-700" />
+              Key words in simple English
+            </div>
+            <dl className="space-y-2">
+              {lesson.definitions!.map((d, i) => (
+                <div key={i} className="text-sm leading-relaxed">
+                  <dt className="inline font-semibold text-slate-900">{d.term}: </dt>
+                  <dd className="inline text-slate-800">{d.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
 
         {!finished && sectionIndex === 0 && (lesson.mustKnow?.length ?? 0) > 0 && (
           <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-5 space-y-2.5">
@@ -813,6 +996,29 @@ export function LessonPanel({
                 {lesson.examTip}
               </p>
             )}
+          </div>
+        )}
+
+        {(lesson.eczExamples?.length ?? 0) > 0 && (
+          <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-indigo-950">
+              <PenLine className="w-4 h-4 text-indigo-700" />
+              How ECZ asks this: practice examples
+            </div>
+            <p className="text-[11px] text-indigo-900">
+              These are written in the ECZ exam style to practise with. They are not copied from a real paper.
+            </p>
+            {lesson.eczExamples!.map((ex, i) => (
+              <details key={i} className="rounded-xl bg-white border border-indigo-100 px-3.5 py-3 group">
+                <summary className="text-sm font-semibold text-slate-900 cursor-pointer leading-relaxed">
+                  {i + 1}. {ex.question}
+                </summary>
+                <div className="mt-2 text-sm text-slate-800 leading-relaxed">
+                  <strong className="font-semibold text-emerald-900">Model answer: </strong>
+                  {ex.answer}
+                </div>
+              </details>
+            ))}
           </div>
         )}
 
@@ -1262,13 +1468,30 @@ export function LessonPanel({
           <RefreshCw className="w-4 h-4" />
           Try the exercise again
         </button>
+        {nextPartTitle ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+              void startLesson(nextPartTitle);
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold min-h-[44px] cursor-pointer"
+          >
+            Next part: {nextPartTitle}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onChooseAnotherTopic}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold min-h-[44px] cursor-pointer"
+          className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] cursor-pointer ${
+            nextPartTitle
+              ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              : "bg-emerald-700 hover:bg-emerald-800 text-white"
+          }`}
         >
-          Next topic
-          <ArrowRight className="w-4 h-4" />
+          {nextPartTitle ? "Choose another topic" : "Next topic"}
+          {!nextPartTitle && <ArrowRight className="w-4 h-4" />}
         </button>
       </div>
     </div>

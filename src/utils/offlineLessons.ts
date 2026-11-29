@@ -1,5 +1,6 @@
 import type { LearnerProfile, SyllabusTopic } from "../data/curriculum";
 import { readJsonLoose } from "./readJson";
+import { lessonKeyFor } from "./lessonParts";
 
 // Same storage the Lesson tab uses, so a downloaded lesson opens exactly like a saved one.
 export const STORE_PREFIX = "kasukulu_lesson_v2:";
@@ -13,9 +14,13 @@ export interface OfflineLessonItem {
   inProgress: boolean;
 }
 
-export function lessonStorageKey(profile: LearnerProfile, topic: SyllabusTopic): string {
-  // Must match LessonPanel: `${grade}|${languageAid}|${topicId}|${customTopic}`
-  return `${profile.grade}|${profile.languageAid ?? ""}|${topic.id}|`;
+export function lessonStorageKey(
+  profile: LearnerProfile,
+  topic: SyllabusTopic,
+  part = ""
+): string {
+  // Must match LessonPanel: `${grade}|${languageAid}|${topicId}|${customTopic}` plus `|${part}`
+  return lessonKeyFor(profile, topic, part);
 }
 
 function readIndex(): string[] {
@@ -105,9 +110,10 @@ function shuffleMcq(q: any): any {
 /** Downloads one topic's lesson and keeps it on this phone. Throws a friendly Error on failure. */
 export async function downloadLessonForOffline(
   profile: LearnerProfile,
-  topic: SyllabusTopic
+  topic: SyllabusTopic,
+  part = ""
 ): Promise<void> {
-  const key = lessonStorageKey(profile, topic);
+  const key = lessonStorageKey(profile, topic, part);
   const res = await fetch("/api/tutor/lesson", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -116,6 +122,7 @@ export async function downloadLessonForOffline(
       profile,
       topicId: topic.id,
       customTopic: "",
+      part,
     }),
   });
   const data = await readJsonLoose(res);

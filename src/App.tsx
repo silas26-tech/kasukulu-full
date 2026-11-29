@@ -87,6 +87,7 @@ import appLogoImg from "./assets/images/app_logo_kasukulu_1794875593858.jpg";
 import type { User } from "firebase/auth";
 import { accountLabel, signOutLearner, subscribeToAuth } from "./firebase";
 import { SignInModal, requestSignIn } from "./components/SignInModal";
+import { loadCloudAccount, saveCloudAccount } from "./utils/cloudProfile";
 import { checkAdminSession, isUserAdmin, setAdminSession } from "./utils/adminAuth";
 
 const PROFILE_STORAGE_KEY = "lubuto_learner_profile_v1";
@@ -261,6 +262,58 @@ export default function App() {
   const [selectedTutorId, setSelectedTutorId] = useState<string>(() =>
     loadProfile().grade === "A-Level" ? A_LEVEL_TUTORS[0].id : ECZ_SCHOOL_TUTORS[0].id
   );
+  // Keep the learner's profile on their account, so it returns on a new phone.
+  const cloudUidRef = useRef<string | null>(null);
+  const latestRef = useRef({ profile, tutorId: selectedTutorId, hasOnboarded });
+  latestRef.current = { profile, tutorId: selectedTutorId, hasOnboarded };
+  useEffect(() => {
+    const uid = firebaseUser?.uid ?? null;
+    if (!uid) {
+      cloudUidRef.current = null;
+      return;
+    }
+    if (cloudUidRef.current === uid) return;
+    let cancelled = false;
+    loadCloudAccount(uid)
+      .then((cloud) => {
+        if (cancelled) return;
+        cloudUidRef.current = uid;
+        if (cloud) {
+          // This account already has a profile: use it on this phone.
+          const merged: LearnerProfile = { ...DEFAULT_PROFILE, ...cloud.profile };
+          setProfile(merged);
+          try {
+            localStorage.setItem(ONBOARDED_STORAGE_KEY, "true");
+          } catch {
+            // ignore storage errors
+          }
+          const tutors = merged.grade === "A-Level" ? A_LEVEL_TUTORS : ECZ_SCHOOL_TUTORS;
+          setSelectedTutorId(tutors.find((t) => t.id === cloud.tutorId)?.id ?? tutors[0].id);
+          setIsReturningLearner(true);
+          setHasOnboarded(true);
+          setAppView(merged.grade === "A-Level" ? "alevel" : "home");
+        } else if (latestRef.current.hasOnboarded) {
+          // First sign-in for a learner who already set up on this phone: keep their profile.
+          void saveCloudAccount(uid, latestRef.current.profile, latestRef.current.tutorId).catch(() => {});
+        }
+      })
+      .catch(() => {
+        // Offline or not allowed yet: the app keeps working from this phone.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [firebaseUser?.uid]);
+
+  useEffect(() => {
+    const uid = firebaseUser?.uid;
+    if (!uid || !hasOnboarded || cloudUidRef.current !== uid) return;
+    const id = window.setTimeout(() => {
+      void saveCloudAccount(uid, profile, selectedTutorId).catch(() => {});
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [firebaseUser?.uid, hasOnboarded, profile, selectedTutorId]);
+
   const activeTutor: TutorPersona =
     appView === "alevel"
       ? A_LEVEL_TUTORS.find((t) => t.id === selectedTutorId) ?? A_LEVEL_TUTORS[0]

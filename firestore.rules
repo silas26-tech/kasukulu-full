@@ -121,6 +121,19 @@ service cloud.firestore {
         && data.submittedAt == request.time;
     }
 
+    // Each learner's own saved profile (name, grade, level). Only that learner can read or change it.
+    match /learners/{uid} {
+      allow read, delete: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
+        && incoming().profile is map
+        && incoming().profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'languageAid', 'pace'])
+        && incoming().profile.name is string && incoming().profile.name.size() <= 60
+        && incoming().profile.grade is string && incoming().profile.grade.size() <= 20
+        && incoming().tutorId is string && incoming().tutorId.size() <= 40;
+    }
+
     // Nationwide competition leaderboard entries (no PII stored; official scores are immutable)
     match /competition_entries/{entryId} {
       allow get: if isSignedIn() && (existing().status == 'official' || existing().uid == request.auth.uid);

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Download, Loader2, Trash2, WifiOff } from "lucide-react";
 import { ECZ_TOPICS } from "../data/curriculum";
+import type { SyllabusTopic } from "../data/curriculum";
+import { loadLessonParts, readCachedParts } from "../utils/lessonParts";
 import type { LearnerProfile, TutorPersona } from "../data/curriculum";
 import {
   MAX_SAVED_LESSONS,
@@ -49,31 +51,48 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
     onChanged?.();
   };
 
-  // The next topics for this tutor and grade that are not on the phone yet.
+  // Topics for this tutor and grade that are not fully on the phone yet (a topic is a set of small parts).
   const nextTopics = useMemo(
     () =>
-      ECZ_TOPICS.filter((t) => t.tutorId === tutor.id && t.grade === profile.grade).filter(
-        (t) => !isLessonSaved(lessonStorageKey(profile, t))
-      ),
+      ECZ_TOPICS.filter((t) => t.tutorId === tutor.id && t.grade === profile.grade).filter((t) => {
+        const parts = readCachedParts(t);
+        return !(parts && parts.every((p) => isLessonSaved(lessonStorageKey(profile, t, p.title))));
+      }),
     // items changes whenever a lesson is saved or removed
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tutor.id, profile, items]
   );
 
   const downloadNext = async () => {
-    const batch = nextTopics.slice(0, BATCH);
-    if (batch.length === 0 || busy) return;
+    if (busy || nextTopics.length === 0) return;
     setBusy(true);
     setMessage(null);
     let ok = 0;
     try {
-      for (let i = 0; i < batch.length; i++) {
-        setProgress({ done: i, total: batch.length, title: batch[i].title });
-        await downloadLessonForOffline(profile, batch[i]);
+      // Find the next few small lessons (parts) that are not on the phone yet.
+      const queue: { topic: SyllabusTopic; part: string }[] = [];
+      setProgress({ done: 0, total: BATCH, title: "Finding the next lessons" });
+      for (const topic of nextTopics) {
+        if (queue.length >= BATCH) break;
+        const parts = await loadLessonParts(profile, topic);
+        for (const p of parts) {
+          if (!isLessonSaved(lessonStorageKey(profile, topic, p.title))) {
+            queue.push({ topic, part: p.title });
+            if (queue.length >= BATCH) break;
+          }
+        }
+      }
+      for (let i = 0; i < queue.length; i++) {
+        setProgress({ done: i, total: queue.length, title: `${queue[i].topic.title}: ${queue[i].part}` });
+        await downloadLessonForOffline(profile, queue[i].topic, queue[i].part);
         ok += 1;
         setItems(listSavedLessons());
       }
-      setMessage(`Done. ${ok} lesson${ok === 1 ? "" : "s"} saved on this phone.`);
+      setMessage(
+        ok === 0
+          ? "Everything for this tutor is already saved."
+          : `Done. ${ok} lesson${ok === 1 ? "" : "s"} saved on this phone.`
+      );
     } catch (err) {
       setMessage(
         (ok > 0 ? `${ok} saved. ` : "") +
@@ -122,9 +141,7 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
           {nextTopics.length === 0
             ? `All ${profile.grade} ${tutor.name} lessons saved`
-            : `Download next ${Math.min(BATCH, nextTopics.length)} lesson${
-                Math.min(BATCH, nextTopics.length) === 1 ? "" : "s"
-              }`}
+            : `Download next ${BATCH} lessons`}
         </button>
         {items.length > 0 && (
           <button

@@ -1,4 +1,5 @@
 import { auth, deleteMyCompetitionEntries, signOutLearner } from "../firebase";
+import { deleteCloudAccount } from "./cloudProfile";
 
 const PREFIXES = ["kasukulu_", "lubuto_"];
 
@@ -43,6 +44,11 @@ export async function deleteMyData(): Promise<DeleteResult> {
   if (user) {
     try {
       removedEntries = await deleteMyCompetitionEntries(user.uid);
+    } catch {
+      onlineFailed = true;
+    }
+    try {
+      await deleteCloudAccount(user.uid);
     } catch {
       onlineFailed = true;
     }
