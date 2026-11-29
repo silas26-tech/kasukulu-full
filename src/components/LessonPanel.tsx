@@ -1168,7 +1168,7 @@ export function LessonPanel({
               <label htmlFor={`written-${wi}`} className="sr-only">
                 Your answer to question B{wi + 1}
               </label>
-              <SymbolBar subject={profile.grade} />
+              <SymbolBar subject={activeTopic?.subject ?? tutor.subjectFocus} />
               <textarea
                 id={`written-${wi}`}
                 data-answer-field="true"

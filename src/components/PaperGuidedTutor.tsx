@@ -287,7 +287,7 @@ function GuidedSession({
               <Lightbulb className="w-4 h-4" /> Hint
             </button>
           </div>
-          <SymbolBar subject="Mathematics" />
+          <SymbolBar subject="Mathematics" calculator={!/-p1-/.test(paperId)} />
           <form
             onSubmit={(e) => {
               e.preventDefault();
