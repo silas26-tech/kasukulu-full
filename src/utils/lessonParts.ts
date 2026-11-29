@@ -93,3 +93,8 @@ export function markPartDone(key: string): void {
     // ignore
   }
 }
+
+/** How many lesson parts the learner has finished, for keys that start with the given text (for example "Grade 12|"). */
+export function countDoneParts(prefix: string): number {
+  return readDone().filter((k) => k.startsWith(prefix) && k.includes("||")).length;
+}

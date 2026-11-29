@@ -35,6 +35,7 @@ import {
   type StudyCalendarState,
 } from "../data/studyCalendar";
 import { DailyGoalCard } from "./DailyGoalCard";
+import { DistinctionRoad } from "./DistinctionRoad";
 import { LevelAndBadgesCard } from "./LevelAndBadgesCard";
 import { TutorPortrait } from "./TutorPortrait";
 import type { StudyTab } from "./RightStudyPanel";
@@ -338,6 +339,14 @@ export function HomeHub({
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </section>
+
+      {/* The learner's road to a distinction */}
+      <DistinctionRoad
+        profile={profile}
+        progress={progress}
+        studyStreak={studyStreak}
+        onGo={onOpenDestination}
+      />
 
       {/* Daily study goal */}
       <DailyGoalCard
