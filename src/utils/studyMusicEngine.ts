@@ -9,7 +9,10 @@ export type StudyTrackId =
   | "still-water"
   | "quiet-piano"
   | "music-box"
-  | "evening-glow";
+  | "evening-glow"
+  | "soft-lullaby"
+  | "kalimba-dreams"
+  | "sunrise-keys";
 
 export type TrackMood = "encouraging" | "focus" | "calm";
 
@@ -46,24 +49,6 @@ export const STUDY_TRACKS: StudyTrackInfo[] = [
     mood: "encouraging",
   },
   {
-    id: "zambezi-lofi",
-    name: "Zambezi Lo-Fi",
-    subtitle: "Warm electric keys & soft river breeze",
-    mood: "focus",
-  },
-  {
-    id: "library-kalimba",
-    name: "Library Kalimba",
-    subtitle: "Gentle wooden plucks & deep pad",
-    mood: "calm",
-  },
-  {
-    id: "night-rain",
-    name: "Night Revision Rain",
-    subtitle: "Soft rainfall & calm harmonic swell",
-    mood: "calm",
-  },
-  {
     id: "still-water",
     name: "Still Water",
     subtitle: "Very quiet, slow soft pads. No noise, no beat",
@@ -85,6 +70,24 @@ export const STUDY_TRACKS: StudyTrackInfo[] = [
     id: "evening-glow",
     name: "Evening Glow",
     subtitle: "Warm, slow and soft. Good for long revision",
+    mood: "focus",
+  },
+  {
+    id: "soft-lullaby",
+    name: "Soft Lullaby",
+    subtitle: "A slow, gentle tune. No noise, no beat",
+    mood: "calm",
+  },
+  {
+    id: "kalimba-dreams",
+    name: "Kalimba Dreams",
+    subtitle: "Soft thumb-piano plucks. Clean and peaceful",
+    mood: "calm",
+  },
+  {
+    id: "sunrise-keys",
+    name: "Sunrise Keys",
+    subtitle: "Warm, slow keys. Bright but quiet",
     mood: "focus",
   },
 ];
@@ -257,6 +260,66 @@ const QUIET_TRACKS: Partial<Record<StudyTrackId, QuietTrack>> = {
     melodyGain: 0.035,
     melodyKind: "bell",
   },
+  "soft-lullaby": {
+    chords: [
+      [53, 57, 60, 64], // Fmaj7
+      [50, 53, 57, 62], // Dm7
+      [46, 53, 57, 62], // Bb add
+      [48, 55, 60, 64], // C add9
+    ],
+    melody: [
+      72, null, null, null, 69, null, 67, null,
+      65, null, null, null, 69, null, null, null,
+      74, null, 72, null, 69, null, null, null,
+      67, null, 65, null, null, null, null, null,
+    ],
+    stepMs: 680,
+    filterHz: 1000,
+    padGain: 0.03,
+    padSec: 5.6,
+    melodyGain: 0.045,
+    melodyKind: "piano",
+  },
+  "kalimba-dreams": {
+    chords: [
+      [43, 50, 55, 62], // G add9
+      [40, 47, 55, 59], // Em7
+      [48, 55, 60, 64], // C add9
+      [38, 50, 57, 62], // D sus
+    ],
+    melody: [
+      79, null, 74, null, 76, null, 79, null,
+      81, null, 79, null, 76, null, null, null,
+      71, null, 74, null, 76, null, 74, null,
+      71, null, null, null, null, null, null, null,
+    ],
+    stepMs: 520,
+    filterHz: 2000,
+    padGain: 0.015,
+    padSec: 5,
+    melodyGain: 0.038,
+    melodyKind: "bell",
+  },
+  "sunrise-keys": {
+    chords: [
+      [48, 55, 60, 64], // C add9
+      [43, 50, 55, 62], // G add9
+      [45, 52, 57, 64], // Am add9
+      [41, 48, 57, 60], // Fmaj7
+    ],
+    melody: [
+      76, null, null, 72, null, null, 74, null,
+      null, null, 67, null, null, null, null, null,
+      72, null, null, 76, null, null, 79, null,
+      null, null, 76, null, null, null, null, null,
+    ],
+    stepMs: 600,
+    filterHz: 1200,
+    padGain: 0.034,
+    padSec: 5.2,
+    melodyGain: 0.04,
+    melodyKind: "piano",
+  },
   "evening-glow": {
     chords: [
       [50, 57, 62, 66], // Dmaj add
@@ -278,6 +341,9 @@ const QUIET_TRACKS: Partial<Record<StudyTrackId, QuietTrack>> = {
     melodyKind: "piano",
   },
 };
+
+// Background noise (rain, wind, hiss) is switched off for every track.
+const NOISE_LAYER_ENABLED: boolean = false;
 
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
@@ -377,8 +443,8 @@ export class StudyMusicEngine {
   private startAmbientTexture() {
     this.stopAmbientTexture();
     if (!this.ctx || !this.lowpass) return;
-    // The quiet tracks have no background noise at all.
-    if (QUIET_TRACKS[this.trackId]) return;
+    // No track plays background noise (rain, wind or hiss). Only clean music.
+    if (!NOISE_LAYER_ENABLED) return;
 
     const ctx = this.ctx;
     const buffer = this.createNoiseBuffer(ctx);
