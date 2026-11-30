@@ -1,27 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g" cx="50%" cy="38%" r="75%">
-      <stop offset="0" stop-color="#34b85a"/><stop offset=".55" stop-color="#16943a"/><stop offset="1" stop-color="#09541f"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g transform="translate(256 256) scale(0.96) translate(-256 -266)">
+      <stop offset="0" stop-color="#34b85a"/><stop offset=".55" stop-color="#16943a"/><stop offset="1" stop-color="#09541f"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g transform="translate(256 256) scale(0.94) translate(-256 -272)">
   <g>
+    <!-- sparkles -->
+    <path d="M96 120 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z" fill="#FFD23F"/>
+    <path d="M420 96 l7 17 17 7 -17 7 -7 17 -7 -17 -17 -7 17 -7z" fill="#FFD23F"/>
+    <circle cx="438" cy="214" r="7" fill="#ffffff" opacity=".8"/>
+    <circle cx="70" cy="236" r="6" fill="#ffffff" opacity=".7"/>
+    <!-- shoulders -->
+    <path d="M120 400 C120 330 190 304 256 304 C322 304 392 330 392 400 Z" fill="#EF7D00"/>
+    <!-- neck -->
+    <rect x="232" y="276" width="48" height="44" rx="14" fill="#8a4f2a"/>
+    <!-- head -->
+    <ellipse cx="256" cy="226" rx="82" ry="84" fill="#a8613a"/>
+    <ellipse cx="256" cy="226" rx="82" ry="84" fill="none" stroke="#7a4122" stroke-width="3" opacity=".35"/>
+    <ellipse cx="168" cy="236" rx="12" ry="18" fill="#a8613a"/><ellipse cx="344" cy="236" rx="12" ry="18" fill="#a8613a"/>
+    <!-- eyes looking down at book -->
+    <ellipse cx="222" cy="232" rx="17" ry="19" fill="#fff"/><ellipse cx="290" cy="232" rx="17" ry="19" fill="#fff"/>
+    <circle cx="224" cy="240" r="10" fill="#1b1b1b"/><circle cx="292" cy="240" r="10" fill="#1b1b1b"/>
+    <circle cx="228" cy="236" r="3.5" fill="#fff"/><circle cx="296" cy="236" r="3.5" fill="#fff"/>
+    <path d="M200 206 Q222 192 244 204" fill="none" stroke="#2a1608" stroke-width="7" stroke-linecap="round"/>
+    <path d="M268 204 Q290 192 312 206" fill="none" stroke="#2a1608" stroke-width="7" stroke-linecap="round"/>
+    <!-- smile -->
+    <path d="M224 270 Q256 298 288 270" fill="#5b1f12" stroke="#2a1608" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M236 273 Q256 284 276 273 Q256 278 236 273Z" fill="#fff"/>
+    <ellipse cx="196" cy="266" rx="13" ry="8" fill="#e0794a" opacity=".55"/><ellipse cx="316" cy="266" rx="13" ry="8" fill="#e0794a" opacity=".55"/>
     <!-- graduation cap -->
-    <path d="M184 176 L184 216 Q256 256 328 216 L328 176 L256 206 Z" fill="#1c1c1c"/>
-    <polygon points="256,82 394,142 256,202 118,142" fill="#111111"/>
-    <polygon points="256,82 394,142 256,202 118,142" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="3"/>
-    <path d="M256 142 L384 152 L384 216" fill="none" stroke="#EF7D00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="375" y="212" width="18" height="38" rx="7" fill="#EF7D00"/>
-    <circle cx="256" cy="142" r="9" fill="#EF7D00"/>
-    <!-- book shadow -->
-    <ellipse cx="256" cy="446" rx="170" ry="14" fill="#000" opacity=".18"/>
-    <!-- orange cover -->
-    <path d="M82 398 C150 378 214 386 256 424 C298 386 362 378 430 398" fill="none" stroke="#EF7D00" stroke-width="16" stroke-linecap="round"/>
-    <!-- pages -->
-    <path d="M256 296 C214 264 150 260 94 280 L94 394 C150 374 214 378 256 412 Z" fill="#ffffff"/>
-    <path d="M256 296 C298 264 362 260 418 280 L418 394 C362 374 298 378 256 412 Z" fill="#f1f7f2"/>
-    <g fill="none" stroke="#b7dcc0" stroke-width="7" stroke-linecap="round">
-      <path d="M120 312 C160 302 202 306 236 326"/>
-      <path d="M120 340 C160 330 202 334 236 354"/>
-      <path d="M392 312 C352 302 310 306 276 326"/>
-      <path d="M392 340 C352 330 310 334 276 354"/>
+    <path d="M190 156 L190 190 Q256 222 322 190 L322 156 Z" fill="#1c1c1c"/>
+    <polygon points="256,66 404,126 256,186 108,126" fill="#111"/>
+    <polygon points="256,66 404,126 256,186 108,126" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
+    <circle cx="256" cy="126" r="9" fill="#EF7D00"/>
+    <path d="M256 126 L388 136 L388 206" fill="none" stroke="#FFD23F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="378" y="200" width="20" height="42" rx="8" fill="#FFD23F"/>
+    <!-- book -->
+    <ellipse cx="256" cy="470" rx="190" ry="14" fill="#000" opacity=".2"/>
+    <path d="M60 440 C140 414 214 424 256 462 C298 424 372 414 452 440 L452 456 C372 430 298 440 256 478 C214 440 140 430 60 456Z" fill="#DE2010"/>
+    <path d="M256 352 C208 322 130 318 70 346 L70 440 C140 414 214 424 256 462 Z" fill="#ffffff"/>
+    <path d="M256 352 C304 322 382 318 442 346 L442 440 C372 414 298 424 256 462 Z" fill="#eef7f0"/>
+    <g fill="none" stroke="#9fd3ac" stroke-width="7" stroke-linecap="round">
+      <path d="M100 372 C150 358 204 364 236 386"/><path d="M100 398 C150 384 204 390 236 410"/>
+      <path d="M412 372 C362 358 308 364 276 386"/><path d="M412 398 C362 384 308 390 276 410"/>
     </g>
-    <path d="M256 296 L256 412" stroke="#9fc9aa" stroke-width="4"/>
-    <!-- bookmark -->
-    <path d="M242 410 L242 458 L256 444 L270 458 L270 412 Z" fill="#DE2010"/>
+    <path d="M256 352 L256 462" stroke="#8fc29c" stroke-width="4"/>
+    <!-- hands holding book -->
+    <ellipse cx="96" cy="410" rx="26" ry="20" fill="#a8613a"/><ellipse cx="416" cy="410" rx="26" ry="20" fill="#a8613a"/>
   </g></g></svg>
