@@ -6,5 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
-untitled.tsx
-untitled-1.tsx
+dev-dist/
+untitled*.tsx
