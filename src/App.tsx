@@ -94,7 +94,7 @@ import { checkAdminSession, isUserAdmin, setAdminSession } from "./utils/adminAu
 const PROFILE_STORAGE_KEY = "lubuto_learner_profile_v1";
 const PROGRESS_STORAGE_KEY = "lubuto_study_progress_v1";
 const ONBOARDED_STORAGE_KEY = "kasukulu_onboarded_v1";
-const STUDY_MUSIC_STORAGE_KEY = "kasukulu_study_music_v1";
+const STUDY_MUSIC_STORAGE_KEY = "kasukulu_study_music_v2";
 
 interface StudyMusicPrefs {
   enabled: boolean;
@@ -106,7 +106,7 @@ function loadStudyMusicPrefs(): StudyMusicPrefs {
   try {
     const raw = localStorage.getItem(STUDY_MUSIC_STORAGE_KEY);
     if (!raw) {
-      return { enabled: true, trackId: "victoria-dawn", volume: 0.35 };
+      return { enabled: false, trackId: "victoria-dawn", volume: 0.35 };
     }
     const parsed = JSON.parse(raw) as Partial<StudyMusicPrefs>;
     const validTrack: StudyTrackId =
@@ -114,7 +114,7 @@ function loadStudyMusicPrefs(): StudyMusicPrefs {
         ? (parsed.trackId as StudyTrackId)
         : "victoria-dawn";
     return {
-      enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : true,
+      enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : false,
       trackId: validTrack,
       volume:
         typeof parsed.volume === "number"
@@ -122,7 +122,7 @@ function loadStudyMusicPrefs(): StudyMusicPrefs {
           : 0.35,
     };
   } catch {
-    return { enabled: true, trackId: "victoria-dawn", volume: 0.35 };
+    return { enabled: false, trackId: "victoria-dawn", volume: 0.35 };
   }
 }
 
