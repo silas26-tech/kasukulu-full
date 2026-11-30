@@ -89,6 +89,7 @@ import type { User } from "firebase/auth";
 import { accountLabel, signOutLearner, subscribeToAuth } from "./firebase";
 import { SignInModal, requestSignIn } from "./components/SignInModal";
 import { loadCloudAccount, saveCloudAccount } from "./utils/cloudProfile";
+import { pullAndMerge, shouldReloadAfterSync, startAutoSync } from "./utils/cloudSync";
 import { checkAdminSession, isUserAdmin, setAdminSession } from "./utils/adminAuth";
 
 const PROFILE_STORAGE_KEY = "lubuto_learner_profile_v1";
@@ -303,6 +304,31 @@ export default function App() {
       });
     return () => {
       cancelled = true;
+    };
+  }, [firebaseUser?.uid]);
+
+  // Keep the learner's progress on their account too: bring it onto this phone when they sign in,
+  // then save changes now and then.
+  useEffect(() => {
+    const uid = firebaseUser?.uid;
+    if (!uid) return;
+    let cancelled = false;
+    let stop: () => void = () => {};
+    pullAndMerge(uid)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.changed && shouldReloadAfterSync(uid)) {
+          window.setTimeout(() => window.location.reload(), 2000);
+          return;
+        }
+        stop = startAutoSync(uid);
+      })
+      .catch(() => {
+        // Offline or not allowed yet: the app keeps working from this phone.
+      });
+    return () => {
+      cancelled = true;
+      stop();
     };
   }, [firebaseUser?.uid]);
 

@@ -1,6 +1,7 @@
 import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import type { LearnerProfile } from "../data/curriculum";
+import { deleteCloudSync } from "./cloudSync";
 
 // The learner's profile (name, grade, level, language) saved to their account, so it comes back
 // on a new phone and the A-Level / school level cannot be changed by clearing the browser.
@@ -48,5 +49,10 @@ export async function saveCloudAccount(
 }
 
 export async function deleteCloudAccount(uid: string): Promise<void> {
+  try {
+    await deleteCloudSync(uid);
+  } catch {
+    // saved progress could not be removed right now
+  }
   await deleteDoc(doc(db, COLLECTION, uid));
 }
