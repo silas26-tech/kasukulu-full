@@ -347,6 +347,7 @@ export default function App() {
   // Live Call state
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
 
+  const [lessonOpen, setLessonOpen] = useState(false);
   // While a lesson is open the learner should see only the lesson (unless a live call is running).
   const hideTutors =
     rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting";
@@ -389,7 +390,6 @@ export default function App() {
   // Snap & Screenshot state
   const [snapModalOpen, setSnapModalOpen] = useState(false);
   const [snapExamMode, setSnapExamMode] = useState(false);
-  const [lessonOpen, setLessonOpen] = useState(false);
   const [isSendingSnap, setIsSendingSnap] = useState(false);
 
   // Refs for Live WebSocket & Web Audio
