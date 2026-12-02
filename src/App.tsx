@@ -375,9 +375,12 @@ export default function App() {
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
 
   const [lessonOpen, setLessonOpen] = useState(false);
+  // While an exam paper is being written the rest of the app is locked, so nobody can look things up.
+  const [examActive, setExamActive] = useState(false);
   // While a lesson is open the learner should see only the lesson (unless a live call is running).
   const hideTutors =
-    rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting";
+    examActive ||
+    (rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting");
 
   const [callError, setCallError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
@@ -1907,7 +1910,12 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Three-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
+      <header
+        className={`sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 ${
+          examActive ? "pointer-events-none select-none opacity-60" : ""
+        }`}
+        aria-disabled={examActive}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
           <a
@@ -2181,6 +2189,7 @@ export default function App() {
               setSnapExamMode(true);
               setSnapModalOpen(true);
             }}
+            onExamActiveChange={setExamActive}
             onSpeakText={(text, id) => void handleSpeakText(text, id)}
             speakingId={speakingId}
             rightTab={rightTab}
@@ -2794,6 +2803,7 @@ export default function App() {
             <RightStudyPanel
               incomingChallenge={incomingChallenge}
               onChallengeHandled={() => setIncomingChallenge(null)}
+              onExamActiveChange={setExamActive}
               activeTab={rightTab}
               onTabChange={setRightTab}
               wingMode="school"
@@ -2909,6 +2919,7 @@ export default function App() {
       />
 
       <SignInModal />
+      {!examActive && (
       <BottomNav
         isALevel={profile.grade === "A-Level"}
         isAdmin={isAdmin}
@@ -2933,6 +2944,7 @@ export default function App() {
           }
         }}
       />
+      )}
 
       <ProfileModal
         open={profileOpen}

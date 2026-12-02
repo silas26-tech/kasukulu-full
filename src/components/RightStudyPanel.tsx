@@ -67,6 +67,8 @@ export type StudyTab =
 interface RightStudyPanelProps {
   incomingChallenge?: Challenge | null;
   onChallengeHandled?: () => void;
+  /** Called with true while an exam paper is being written. */
+  onExamActiveChange?: (active: boolean) => void;
   activeTab: StudyTab;
   onTabChange: (tab: StudyTab) => void;
   wingMode?: "school" | "alevel";
@@ -134,6 +136,7 @@ const ALEVEL_SUBJECT_FILTERS = [
 export function RightStudyPanel({
   incomingChallenge,
   onChallengeHandled,
+  onExamActiveChange,
   activeTab,
   onTabChange,
   wingMode = "school",
@@ -171,6 +174,8 @@ export function RightStudyPanel({
   onRemoveWeakness,
   onClearAllWeaknesses,
 }: RightStudyPanelProps) {
+  // While an exam paper is being written, only the exam itself (and the calculator) can be used.
+  const [examRunning, setExamRunning] = useState(false);
   const [gradeFilter, setGradeFilter] = useState<"All" | GradeLevel>(
     profile.grade === "A-Level" ? "Grade 12" : profile.grade
   );
@@ -308,7 +313,8 @@ export function RightStudyPanel({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onTabChange(tab.id as StudyTab)}
-                className={`inline-flex items-center justify-center gap-1.5 shrink-0 py-2 px-3.5 rounded-xl border text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                disabled={examRunning && tab.id !== "exams"}
+                className={`inline-flex items-center justify-center gap-1.5 shrink-0 py-2 px-3.5 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl border text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                   active
                     ? activeClass
                     : "bg-white border-slate-200/90 text-slate-700 hover:text-slate-950 hover:border-emerald-600/50 hover:bg-emerald-50/50 shadow-2xs"
@@ -657,7 +663,7 @@ export function RightStudyPanel({
 
         {activeTab === "exams" && (
           <div className="space-y-4">
-          <TopicDrill profile={profile} />
+          {!examRunning && <TopicDrill profile={profile} />}
           <ExamPanel
             profile={profile}
             weaknesses={progress.weaknesses ?? []}
@@ -665,6 +671,10 @@ export function RightStudyPanel({
             onAskTutorText={onAskTutorText}
             incomingChallenge={incomingChallenge}
             onChallengeHandled={onChallengeHandled}
+            onActiveChange={(active) => {
+              setExamRunning(active);
+              onExamActiveChange?.(active);
+            }}
           />
           </div>
         )}

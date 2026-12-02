@@ -110,6 +110,8 @@ interface ALevelWingProps {
   onToggleTurnRecording: () => void;
   onOpenSnapModal: () => void;
   onScanQuestion?: () => void;
+  /** Called with true while an exam paper is being written. */
+  onExamActiveChange?: (active: boolean) => void;
   onSpeakText: (text: string, id: string) => void;
   speakingId: string | null;
 
@@ -177,6 +179,7 @@ export function ALevelWing({
   onToggleTurnRecording,
   onOpenSnapModal,
   onScanQuestion,
+  onExamActiveChange,
   onSpeakText,
   speakingId,
   rightTab,
@@ -202,8 +205,10 @@ export function ALevelWing({
 }: ALevelWingProps) {
   // While a lesson is open the learner sees only the lesson (unless a live call is running).
   const [lessonOpen, setLessonOpen] = useState(false);
+  const [examRunning, setExamRunning] = useState(false);
   const hideTutors =
-    rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting";
+    examRunning ||
+    (rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting");
   const [sectionTab, setSectionTab] = useState<ALevelSectionTab>("guidelines");
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string>(
     A_LEVEL_SUBJECT_GUIDELINES[0].id
@@ -1223,6 +1228,10 @@ export function ALevelWing({
               onOpenSnapModal={onOpenSnapModal}
               onScanQuestion={onScanQuestion}
               onLessonActiveChange={setLessonOpen}
+              onExamActiveChange={(active) => {
+                setExamRunning(active);
+                onExamActiveChange?.(active);
+              }}
               onAskTutorAboutWeakness={onAskTutorAboutWeakness}
               onRemoveWeakness={onRemoveWeakness}
               onClearAllWeaknesses={onClearAllWeaknesses}

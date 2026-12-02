@@ -41,7 +41,12 @@ interface ExamPanelProps {
   /** A challenge opened from a friend's WhatsApp link. */
   incomingChallenge?: Challenge | null;
   onChallengeHandled?: () => void;
+  /** Tells the app when a paper is being written, so it can lock the rest of the app. */
+  onActiveChange?: (active: boolean) => void;
 }
+
+// Leaving the exam screen this many times submits the paper.
+const MAX_LEAVES = 3;
 
 type Mode = "mock" | "weak" | "challenge-send" | "challenge-play";
 
@@ -62,6 +67,7 @@ interface SavedRun {
   answers: Record<number, number>;
   endsAt: number | null; // epoch ms; null for untimed practice
   challenge?: ChallengeMeta | null;
+  leaves?: number;
 }
 
 interface HistoryItem {
@@ -70,6 +76,7 @@ interface HistoryItem {
   mode: Mode;
   percentage: number;
   at?: number;
+  leaves?: number;
 }
 
 function loadRun(): SavedRun | null {
@@ -146,6 +153,7 @@ export function ExamPanel({
   onAskTutorText,
   incomingChallenge = null,
   onChallengeHandled,
+  onActiveChange,
 }: ExamPanelProps) {
   const subjects = ZAMBIAN_SUBJECTS_BY_GRADE[profile.grade] ?? [];
   const [subject, setSubject] = useState<string>(subjects[0] ?? "");
@@ -162,6 +170,10 @@ export function ExamPanel({
   const [runLabel, setRunLabel] = useState<string>("");
   const [activeChallenge, setActiveChallenge] = useState<ChallengeMeta | null>(null);
   const [copied, setCopied] = useState(false);
+  const [leaves, setLeaves] = useState(0);
+  const [leftOut, setLeftOut] = useState(false);
+  const [showWarning, setShowWarning] = useState(false);
+  const confirmingRef = useRef(false);
   const submittedRef = useRef(false);
   const nextVariantRef = useRef(Math.floor(Math.random() * 3));
 
@@ -174,13 +186,54 @@ export function ExamPanel({
   // Keep the saved run up to date so a refresh does not lose the exam.
   useEffect(() => {
     if (phase !== "exam") return;
-    saveRun({ mode, subject: runLabel, questions, answers, endsAt, challenge: activeChallenge });
-  }, [phase, mode, runLabel, questions, answers, endsAt, activeChallenge]);
+    saveRun({ mode, subject: runLabel, questions, answers, endsAt, challenge: activeChallenge, leaves });
+  }, [phase, mode, runLabel, questions, answers, endsAt, activeChallenge, leaves]);
 
-  const submit = (auto = false) => {
+  // While a paper is being written the rest of the app is locked (no tutors, lessons or other tabs).
+  useEffect(() => {
+    onActiveChange?.(phase === "exam");
+    return () => onActiveChange?.(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  // Count every time the learner leaves the exam screen (another tab, another app, locking the phone).
+  useEffect(() => {
+    if (phase !== "exam") return;
+    let hiddenAt: number | null = null;
+    const gone = () => {
+      if (confirmingRef.current || hiddenAt !== null) return;
+      hiddenAt = Date.now();
+    };
+    const back = () => {
+      if (hiddenAt === null) return;
+      const away = Date.now() - hiddenAt;
+      hiddenAt = null;
+      if (away < 1500) return; // a quick blink is not leaving
+      setLeaves((n) => n + 1);
+      setShowWarning(true);
+    };
+    const onVisibility = () => (document.visibilityState === "hidden" ? gone() : back());
+    window.addEventListener("blur", gone);
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("blur", gone);
+      window.removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [phase]);
+
+  // Too many exits: the paper is submitted as it stands.
+  useEffect(() => {
+    if (phase === "exam" && leaves >= MAX_LEAVES) submit(false, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaves, phase]);
+
+  const submit = (auto = false, byLeaving = false) => {
     if (submittedRef.current) return;
     submittedRef.current = true;
     setTimedOut(auto);
+    setLeftOut(byLeaving);
     questions.forEach((q, i) => {
       const picked = answers[i];
       if (picked === undefined) return;
@@ -200,6 +253,7 @@ export function ExamPanel({
         mode,
         percentage: pct,
         at: Date.now(),
+        leaves,
       })
     );
     saveRun(null);
@@ -237,6 +291,9 @@ export function ExamPanel({
     setQuestions(qs);
     setAnswers({});
     setTimedOut(false);
+    setLeaves(0);
+    setLeftOut(false);
+    setShowWarning(false);
     setEndsAt(minutes ? Date.now() + minutes * 60 * 1000 : null);
     setPhase("exam");
   };
@@ -354,6 +411,9 @@ export function ExamPanel({
     setAnswers(resumable.answers ?? {});
     setEndsAt(resumable.endsAt);
     setTimedOut(false);
+    setLeftOut(false);
+    setShowWarning(false);
+    setLeaves(resumable.leaves ?? 0);
     setPhase("exam");
   };
 
@@ -575,7 +635,15 @@ export function ExamPanel({
   if (phase === "exam") {
     const lowTime = endsAt !== null && secondsLeft <= 60;
     return (
-      <div className="space-y-4">
+      <div
+        className="space-y-4"
+        onCopy={(e) => e.preventDefault()}
+        onCut={(e) => e.preventDefault()}
+        onPaste={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
+        style={{ userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
+      >
         <div className="sticky top-0 z-10 -mx-1 px-1 py-2 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between gap-3">
           <div className="text-xs text-slate-700">
             <span className="font-bold text-slate-900">{runLabel}</span>
@@ -593,6 +661,25 @@ export function ExamPanel({
             </div>
           )}
         </div>
+
+        {showWarning && leaves > 0 && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-300 bg-red-50 p-4 flex items-start justify-between gap-3"
+          >
+            <p className="text-sm text-red-800">
+              <span className="font-bold">You left the exam screen.</span> This is warning {leaves} of{" "}
+              {MAX_LEAVES}. Stay on this screen. At {MAX_LEAVES} warnings your paper is submitted as it is.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowWarning(false)}
+              className="shrink-0 text-xs font-semibold text-red-800 underline cursor-pointer"
+            >
+              OK
+            </button>
+          </div>
+        )}
 
         <ol className="space-y-5">
           {questions.map((q, qi) => (
@@ -636,13 +723,15 @@ export function ExamPanel({
           <button
             type="button"
             onClick={() => {
-              if (
-                answeredCount < questions.length &&
-                !window.confirm(
+              if (answeredCount < questions.length) {
+                confirmingRef.current = true;
+                const ok = window.confirm(
                   `You have ${questions.length - answeredCount} unanswered question(s). Submit anyway?`
-                )
-              ) {
-                return;
+                );
+                window.setTimeout(() => {
+                  confirmingRef.current = false;
+                }, 500);
+                if (!ok) return;
               }
               submit(false);
             }}
@@ -666,6 +755,16 @@ export function ExamPanel({
         </div>
         {timedOut && (
           <p className="text-xs font-semibold text-red-700">Time is up. Your answers were submitted.</p>
+        )}
+        {leftOut && (
+          <p className="text-xs font-semibold text-red-700">
+            Your paper was submitted because you left the exam screen {MAX_LEAVES} times.
+          </p>
+        )}
+        {!leftOut && leaves > 0 && (
+          <p className="text-xs font-semibold text-amber-700">
+            You left the exam screen {leaves} time{leaves === 1 ? "" : "s"} during this paper.
+          </p>
         )}
         <div className="text-4xl font-extrabold text-slate-900 tabular-nums">{pct}%</div>
         <div className="text-sm text-slate-700">
