@@ -47,6 +47,9 @@ import { TutorPortrait } from "./components/TutorPortrait";
 import { VoiceWaveform } from "./components/VoiceWaveform";
 import { ProfileModal } from "./components/ProfileModal";
 import { BottomNav, type BottomNavTarget } from "./components/BottomNav";
+import { FeedbackButton } from "./components/FeedbackButton";
+import { WelcomeTour, TOUR_DONE_KEY } from "./components/WelcomeTour";
+import { recordActivity } from "./utils/usage";
 import { WelcomeOnboarding } from "./components/WelcomeOnboarding";
 import { LegalModal, type LegalTab } from "./components/LegalModal";
 import { RefreshButton } from "./components/RefreshButton";
@@ -306,6 +309,40 @@ export default function App() {
       cancelled = true;
     };
   }, [firebaseUser?.uid]);
+
+  const [tourDone, setTourDone] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(TOUR_DONE_KEY) === "1";
+    } catch {
+      return true;
+    }
+  });
+  const finishTour = () => {
+    setTourDone(true);
+    try {
+      localStorage.setItem(TOUR_DONE_KEY, "1");
+    } catch {
+      // ignore
+    }
+  };
+
+  // Learners who already studied never need the welcome tour.
+  useEffect(() => {
+    if (!tourDone && (progress.sessionsCompleted > 0 || progress.quizAnswered > 0)) finishTour();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourDone, progress.sessionsCompleted, progress.quizAnswered]);
+
+  // Anonymous daily usage counts, so the owner can see how many testers use and return to the app.
+  useEffect(() => {
+    if (!hasOnboarded) return;
+    const today = progress.dailyActivity?.[getLocalDateKey()];
+    recordActivity({
+      grade: profile.grade,
+      signedIn: Boolean(firebaseUser),
+      sessions: today?.sessions ?? 0,
+      quizAnswered: today?.quizAnswered ?? 0,
+    });
+  }, [hasOnboarded, profile.grade, firebaseUser, progress.dailyActivity]);
 
   // Keep the learner's progress on their account too: bring it onto this phone when they sign in,
   // then save changes now and then.
@@ -2944,6 +2981,24 @@ export default function App() {
           }
         }}
       />
+      )}
+
+      {hasOnboarded && !examActive && (
+        <FeedbackButton
+          grade={profile.grade}
+          signedIn={Boolean(firebaseUser)}
+          screen={appView === "studio" ? `studio:${rightTab}` : appView}
+        />
+      )}
+
+      {hasOnboarded && !tourDone && !examActive && (appView === "home" || appView === "alevel") && (
+        <WelcomeTour
+          onClose={finishTour}
+          onStart={() => {
+            finishTour();
+            if (profile.grade !== "A-Level") navigateAppView("studio", "lesson");
+          }}
+        />
       )}
 
       <ProfileModal

@@ -20,6 +20,7 @@ export const SYNC_KEYS = [
   "kasukulu_flashcards_v1",
   "kasukulu_alevel_checklist_v1",
   "kasukulu_streak_celebrated_v1",
+  "kasukulu_tour_done_v1",
 ];
 
 const MAX_VALUE = 150_000;
