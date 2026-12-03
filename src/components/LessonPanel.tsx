@@ -25,6 +25,7 @@ import {
   WifiOff,
   XCircle,
   Camera,
+  ArrowLeft,
 } from "lucide-react";
 import type {
   LearnerProfile,
@@ -773,6 +774,28 @@ export function LessonPanel({
     </div>
   ) : null;
 
+  // Back to the list of parts (the lesson and unfinished work stay saved on the phone).
+  const backToList = () => {
+    setPhase("idle");
+    setLesson(null);
+    setActivePart("");
+    setError(null);
+    setNotice(null);
+    setSaved(readSaved(storageKey));
+    setPartsTick((n) => n + 1);
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 30);
+  };
+  const backBar = (
+    <button
+      type="button"
+      onClick={backToList}
+      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950 min-h-[36px] cursor-pointer"
+    >
+      <ArrowLeft className="w-4 h-4" />
+      {wantsParts && parts ? "All parts of this topic" : "Back to the lesson start"}
+    </button>
+  );
+
   // ---------- Reading the lesson ----------
   if (phase === "reading") {
     const totalParts = lesson.sections.length;
@@ -786,6 +809,7 @@ export function LessonPanel({
     };
     return (
       <div ref={readingTopRef} className="space-y-5 scroll-mt-20">
+        {backBar}
         {noticeBar}
 
         <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50/60 p-5 space-y-2.5">
@@ -1122,6 +1146,7 @@ export function LessonPanel({
   if (phase === "exercise") {
     return (
       <div className="space-y-5">
+        {backBar}
         {noticeBar}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-1.5">
           <h3 className="text-base font-bold text-slate-900">
@@ -1325,6 +1350,7 @@ export function LessonPanel({
 
   return (
     <div className="space-y-5">
+      {backBar}
       <div
         className={`rounded-2xl border p-5 text-center space-y-2 ${
           strong

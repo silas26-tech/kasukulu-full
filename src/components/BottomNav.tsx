@@ -86,7 +86,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
           { id: "calendar" as const, label: "Calendar", hint: "Study plan", icon: CalendarDays },
         ]),
     { id: "competitions", label: "Competitions", hint: "Win prizes", icon: Trophy },
-    { id: "profile", label: "My profile", hint: "Name, grade, sign in", icon: SlidersHorizontal },
+    { id: "profile", label: "Settings", hint: "Profile, account, music", icon: SlidersHorizontal },
     ...(isAdmin
       ? [{ id: "admin" as const, label: "Admin", hint: "Owner only", icon: ShieldCheck }]
       : []),

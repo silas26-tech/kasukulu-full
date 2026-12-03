@@ -13,7 +13,7 @@ import {
   PhoneOff,
   Send,
   ShieldCheck,
-  SlidersHorizontal,
+  Settings,
   Square,
   Trophy,
   Volume2,
@@ -48,6 +48,9 @@ import { VoiceWaveform } from "./components/VoiceWaveform";
 import { ProfileModal } from "./components/ProfileModal";
 import { BottomNav, type BottomNavTarget } from "./components/BottomNav";
 import { FeedbackButton } from "./components/FeedbackButton";
+import { ConnectionBanner } from "./components/ConnectionBanner";
+import { SettingsModal } from "./components/SettingsModal";
+import { LimitReachedModal } from "./components/LimitReachedModal";
 import { WelcomeTour, TOUR_DONE_KEY } from "./components/WelcomeTour";
 import { recordActivity } from "./utils/usage";
 import { WelcomeOnboarding } from "./components/WelcomeOnboarding";
@@ -220,6 +223,7 @@ export default function App() {
   const [progress, setProgress] = useState<StudyProgress>(loadProgress);
   useDailyReminder(progress);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [appView, setAppView] = useState<
     | "home"
@@ -1213,6 +1217,46 @@ export default function App() {
     [appView, callStatus, profile.grade, selectedTutorId, stopLiveCall, stopTtsPlayback]
   );
 
+  // The phone's Back button steps back through the screens the learner opened
+  // (and cannot be used to leave an exam paper).
+  const historyStarted = useRef(false);
+  const lastViewRef = useRef(appView);
+  const restoringRef = useRef(false);
+  useEffect(() => {
+    const state = { kv: appView, kt: rightTab };
+    if (restoringRef.current) {
+      restoringRef.current = false;
+      lastViewRef.current = appView;
+      window.history.replaceState(state, "");
+      return;
+    }
+    if (!historyStarted.current) {
+      historyStarted.current = true;
+      window.history.replaceState(state, "");
+      return;
+    }
+    if (appView !== lastViewRef.current) window.history.pushState(state, "");
+    else window.history.replaceState(state, "");
+    lastViewRef.current = appView;
+  }, [appView, rightTab]);
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      if (examActive) {
+        // Stay inside the exam: undo the back step.
+        window.history.pushState({ kv: appView, kt: rightTab }, "");
+        return;
+      }
+      const s = e.state as { kv?: typeof appView; kt?: StudyTab } | null;
+      if (!s || !s.kv) return;
+      if (s.kv === appView && (!s.kt || s.kt === rightTab)) return;
+      restoringRef.current = true;
+      navigateAppView(s.kv, s.kt);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [examActive, appView, rightTab, navigateAppView]);
+
   // Take the learner straight to the challenge once they have finished sign-up.
   useEffect(() => {
     if (!incomingChallenge || !hasOnboarded || challengeOpenedRef.current) return;
@@ -2143,15 +2187,19 @@ export default function App() {
             />
             <button
               type="button"
-              onClick={() => setProfileOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Settings"
+              title="Settings"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 transition-colors shrink-0 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Personalize</span>
+              <Settings className="w-5 h-5" />
             </button>
           </div>
         </div>
       </header>
+
+      <ConnectionBanner />
+      <LimitReachedModal suppress={examActive} />
 
       <StudyMusicBar
         musicEnabled={musicPrefs.enabled}
@@ -2969,7 +3017,7 @@ export default function App() {
         }
         onGo={(target: BottomNavTarget) => {
           if (target === "profile") {
-            setProfileOpen(true);
+            setSettingsOpen(true);
           } else if (target === "home") {
             navigateAppView(profile.grade === "A-Level" ? "alevel" : "home");
           } else if (target === "lessons") {
@@ -3000,6 +3048,23 @@ export default function App() {
           }}
         />
       )}
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        name={profile.name}
+        gradeLabel={profile.grade}
+        accountName={firebaseUser ? accountLabel(firebaseUser) : null}
+        onSignIn={requestSignIn}
+        onSignOut={() => void signOutLearner()}
+        onOpenProfile={() => setProfileOpen(true)}
+        musicEnabled={musicPrefs.enabled}
+        musicDisabled={inLiveVoiceClass}
+        onToggleMusic={handleToggleStudyMusic}
+        onOpenLegal={() => setLegalTab("privacy")}
+        isAdmin={isAdmin}
+        onOpenAdmin={() => navigateAppView("admin")}
+      />
 
       <ProfileModal
         open={profileOpen}

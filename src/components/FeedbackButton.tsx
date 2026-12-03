@@ -38,6 +38,12 @@ export function FeedbackButton({ grade, signedIn, screen }: FeedbackButtonProps)
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const openIt = () => setOpen(true);
+    window.addEventListener("kasukulu:open-feedback", openIt);
+    return () => window.removeEventListener("kasukulu:open-feedback", openIt);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
