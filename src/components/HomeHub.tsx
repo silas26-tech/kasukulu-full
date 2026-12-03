@@ -36,6 +36,8 @@ import {
 } from "../data/studyCalendar";
 import { DailyGoalCard } from "./DailyGoalCard";
 import { DistinctionRoad } from "./DistinctionRoad";
+import { ExamPlanCard } from "./ExamPlanCard";
+import { StreakCelebration } from "./StreakCelebration";
 import { LevelAndBadgesCard } from "./LevelAndBadgesCard";
 import { TutorPortrait } from "./TutorPortrait";
 import type { StudyTab } from "./RightStudyPanel";
@@ -305,6 +307,8 @@ export function HomeHub({
         </div>
       </section>
 
+      <StreakCelebration studyStreak={studyStreak} />
+
       {/* Study Streak Tracker Banner */}
       <section
         aria-label="Study Streak Tracker"
@@ -532,6 +536,15 @@ export function HomeHub({
           </button>
         </div>
       </section>
+
+      {nextExamInfo && (
+        <ExamPlanCard
+          daysLeft={nextExamInfo.daysLeft}
+          examTitle={nextExamInfo.exam.title}
+          weaknesses={progress.weaknesses ?? []}
+          onOpenDestination={onOpenDestination}
+        />
+      )}
 
       {/* Nationwide Competitions & Prizes Spotlight */}
       <section aria-label="Nationwide ECZ Competitions" className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
