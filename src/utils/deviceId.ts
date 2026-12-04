@@ -53,7 +53,26 @@ export function installDeviceIdHeader(): void {
         headers.set("X-Kasukulu-Device", id);
         const token = await authHeader();
         if (token) headers.set("X-Kasukulu-Auth", token);
-        return original(input, { ...init, headers });
+        const response = await original(input, { ...init, headers });
+        if (response.status === 429) {
+          // Tell the app, so it can show a friendly "come back tomorrow" screen.
+          void response
+            .clone()
+            .json()
+            .then((body) => {
+              const retry = Number(response.headers.get("Retry-After"));
+              window.dispatchEvent(
+                new CustomEvent("kasukulu:ai-limit", {
+                  detail: {
+                    message: String(body?.error ?? ""),
+                    retryAfterSec: Number.isFinite(retry) && retry > 0 ? retry : 60,
+                  },
+                })
+              );
+            })
+            .catch(() => {});
+        }
+        return response;
       }
     } catch {
       // fall through to the plain request
