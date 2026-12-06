@@ -39,7 +39,10 @@ export function installDeviceIdHeader(): void {
   installed = true;
   const id = getDeviceId();
   const original = window.fetch.bind(window);
+  const friendly = () =>
+    new Error("Can't reach Kasukulu right now. Check your internet (or data bundle) and try again.");
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    let apiInit: RequestInit | null = null;
     try {
       const url =
         typeof input === "string"
@@ -53,30 +56,41 @@ export function installDeviceIdHeader(): void {
         headers.set("X-Kasukulu-Device", id);
         const token = await authHeader();
         if (token) headers.set("X-Kasukulu-Auth", token);
-        const response = await original(input, { ...init, headers });
-        if (response.status === 429) {
-          // Tell the app, so it can show a friendly "come back tomorrow" screen.
-          void response
-            .clone()
-            .json()
-            .then((body) => {
-              const retry = Number(response.headers.get("Retry-After"));
-              window.dispatchEvent(
-                new CustomEvent("kasukulu:ai-limit", {
-                  detail: {
-                    message: String(body?.error ?? ""),
-                    retryAfterSec: Number.isFinite(retry) && retry > 0 ? retry : 60,
-                  },
-                })
-              );
-            })
-            .catch(() => {});
-        }
-        return response;
+        apiInit = { ...init, headers };
       }
     } catch {
-      // fall through to the plain request
+      apiInit = null; // send the plain request
     }
-    return original(input, init);
+    if (!apiInit) return original(input, init);
+
+    let response: Response;
+    try {
+      response = await original(input, apiInit);
+    } catch (err) {
+      // A cancelled request is not a connection problem.
+      if (err instanceof DOMException && err.name === "AbortError") throw err;
+      // Browsers say "Failed to fetch" / "Load failed" here. Say something a learner understands.
+      if (err instanceof TypeError) throw friendly();
+      throw err;
+    }
+    if (response.status === 429) {
+      // Tell the app, so it can show a friendly "come back tomorrow" screen.
+      void response
+        .clone()
+        .json()
+        .then((body) => {
+          const retry = Number(response.headers.get("Retry-After"));
+          window.dispatchEvent(
+            new CustomEvent("kasukulu:ai-limit", {
+              detail: {
+                message: String(body?.error ?? ""),
+                retryAfterSec: Number.isFinite(retry) && retry > 0 ? retry : 60,
+              },
+            })
+          );
+        })
+        .catch(() => {});
+    }
+    return response;
   };
 }

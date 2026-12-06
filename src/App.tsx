@@ -2182,7 +2182,10 @@ export default function App() {
 
           {/* Zone 3: Primary Actions */}
           <div className="flex items-center gap-2 shrink-0">
-            <PWAInstallButton />
+            {/* On small phones the install button is in Settings, so the header stays tidy. */}
+            <div className="hidden md:block">
+              <PWAInstallButton />
+            </div>
             <RefreshButton
               callActive={callStatus === "connected" || callStatus === "connecting"}
             />

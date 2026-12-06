@@ -199,7 +199,7 @@ export function StudyMusicBar({
           <div
             role="group"
             aria-label="Study music track"
-            className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/90 overflow-x-auto max-w-[340px] sm:max-w-[480px] no-scrollbar"
+            className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/90 overflow-x-auto max-w-[88vw] min-[400px]:max-w-[340px] sm:max-w-[480px] no-scrollbar"
           >
             {displayedTracks.map((track) => {
               const selected = track.id === trackId;
