@@ -4,6 +4,7 @@ import { Download, Smartphone, X } from "lucide-react";
 import {
   clearSavedInstallPrompt,
   getSavedInstallPrompt,
+  isAppInstalled,
   subscribeInstallPrompt,
   wasJustInstalled,
   type BeforeInstallPromptEvent,
@@ -16,10 +17,7 @@ export function PWAInstallButton() {
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
+    setIsInstalled(isAppInstalled());
 
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
@@ -27,7 +25,8 @@ export function PWAInstallButton() {
 
     const sync = () => {
       setDeferredPrompt(getSavedInstallPrompt());
-      if (wasJustInstalled()) setIsInstalled(true);
+      if (wasJustInstalled() || isAppInstalled()) setIsInstalled(true);
+      else if (getSavedInstallPrompt()) setIsInstalled(false);
     };
     sync();
     return subscribeInstallPrompt(sync);

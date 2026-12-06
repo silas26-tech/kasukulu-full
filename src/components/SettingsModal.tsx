@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { PWAInstallButton } from "./PWAInstallButton";
+import { isAppInstalled } from "../utils/installPrompt";
 import { getTextSize, setTextSize, type TextSize } from "../utils/textSize";
 
 export const OPEN_FEEDBACK_EVENT = "kasukulu:open-feedback";
@@ -201,9 +202,13 @@ export function SettingsModal(props: SettingsModalProps) {
             </div>
             <Row
               icon={Smartphone}
-              title="Put Kasukulu on your home screen"
-              hint="Open it like an app, and use saved lessons faster."
-              right={<PWAInstallButton />}
+              title={isAppInstalled() ? "Kasukulu is on your device" : "Put Kasukulu on your home screen"}
+              hint={
+                isAppInstalled()
+                  ? "Installed. You can open it from your home screen."
+                  : "Open it like an app, and use saved lessons faster."
+              }
+              right={isAppInstalled() ? undefined : <PWAInstallButton />}
             />
           </section>
 
