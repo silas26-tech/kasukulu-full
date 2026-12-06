@@ -3,13 +3,13 @@
 // ─────────────────────────────────────────────────────────────────────────
 export const LEGAL = {
   /** The person or company that runs Kasukulu (e.g. "Kasukulu Learning Ltd"). */
-  operatorName: "[Your name or company name]",
+  operatorName: "Lufungulo Silas",
   /** An email address learners and parents can write to. */
-  contactEmail: "[your-email@example.com]",
+  contactEmail: "razeensilas@gmail.com",
   /** Where the operator is based. */
   country: "Zambia",
   /** Shown at the top of both documents. Update when you change the text. */
-  lastUpdated: "November 2026",
+  lastUpdated: "December 2026",
 } as const;
 
 export const ECZ_DISCLAIMER_SHORT =
@@ -44,7 +44,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "What is saved on your own device",
     paragraphs: [
-      "These things are stored in your browser on your device. We do not receive a copy:",
+      "These things are stored in your browser on your device. We only receive a copy if you sign in to an account, or where stated below:",
     ],
     bullets: [
       "Your learner profile: first name, school (optional), grade, province, language preference and learning pace.",
@@ -52,6 +52,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Your study tools: flashcards, mistake bank, study calendar, lesson notes, saved lessons and settings.",
       "If you add your parent's WhatsApp number to share your weekly report, it is kept only on this device.",
       "A random anonymous ID for this device. It contains no personal details and is sent with AI requests so each learner gets a fair daily allowance.",
+      "If you create an account, your profile and progress are also saved to your account so you can find them on a new phone.",
+      "We count anonymous usage, such as how many learners open Kasukulu each day. These counts contain no names, messages or other personal details.",
     ],
   },
   {
