@@ -38,7 +38,13 @@ export function FeedbackButton({ grade, signedIn, screen }: FeedbackButtonProps)
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const openIt = () => setOpen(true);
+    const openIt = (e: Event) => {
+      const d = (e as CustomEvent<{ type?: FeedbackType; message?: string } | undefined>).detail;
+      if (d?.type) setType(d.type);
+      if (d?.message) setMessage(d.message);
+      setSent(false);
+      setOpen(true);
+    };
     window.addEventListener("kasukulu:open-feedback", openIt);
     return () => window.removeEventListener("kasukulu:open-feedback", openIt);
   }, []);

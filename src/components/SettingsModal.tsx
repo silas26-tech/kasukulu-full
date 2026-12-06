@@ -5,6 +5,7 @@ import {
   LogIn,
   LogOut,
   MessageSquarePlus,
+  Sparkles,
   Music,
   ShieldCheck,
   Smartphone,
@@ -207,6 +208,15 @@ export function SettingsModal(props: SettingsModalProps) {
           </section>
 
           <section className="rounded-2xl border border-slate-200 overflow-hidden">
+            <Row
+              icon={Sparkles}
+              title="Plans and study time"
+              hint="See how much tutor time you have left today."
+              onClick={() => {
+                onClose();
+                window.dispatchEvent(new Event("kasukulu:open-plans"));
+              }}
+            />
             <Row
               icon={MessageSquarePlus}
               title="Send feedback"

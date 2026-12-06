@@ -786,6 +786,32 @@ async function startServer() {
     res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
   });
 
+  // How much free tutor time this learner has left today (not charged).
+  app.get("/api/me/allowance", async (req, res) => {
+    try {
+      const key = await accountKeyFor(req);
+      const zambiaNow = new Date(Date.now() + 2 * 60 * 60 * 1000);
+      const day = zambiaNow.toISOString().slice(0, 10);
+      const used = key && day === userUsageDay ? userUsage.get(key) ?? 0 : 0;
+      const limit = AI_USER_DAILY;
+      const left = Math.max(0, limit - used);
+      const msLeft =
+        Date.UTC(zambiaNow.getUTCFullYear(), zambiaNow.getUTCMonth(), zambiaNow.getUTCDate() + 1) -
+        zambiaNow.getTime();
+      res.json({
+        plan: "free",
+        used,
+        limit,
+        left,
+        voiceClassesLeft: Math.floor(left / LIVE_START_COST),
+        voiceMinutesEach: Math.round(LIVE_MAX_MS / 60000),
+        resetsInMinutes: Math.max(1, Math.ceil(msLeft / 60000)),
+      });
+    } catch {
+      res.status(500).json({ error: "Could not read allowance" });
+    }
+  });
+
   // Turn-based personalized tutoring chat (returns spoken text + structured blackboard note)
   app.post("/api/tutor/chat", async (req, res) => {
     try {

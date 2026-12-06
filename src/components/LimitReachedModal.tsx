@@ -63,6 +63,18 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
             </p>
           ))}
         </div>
+        {daily && (
+          <button
+            type="button"
+            onClick={() => {
+              setInfo(null);
+              window.dispatchEvent(new Event("kasukulu:open-plans"));
+            }}
+            className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold cursor-pointer"
+          >
+            See plans for more study time
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setInfo(null)}
