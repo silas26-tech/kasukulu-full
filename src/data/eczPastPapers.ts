@@ -255,8 +255,6 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     tutorId: "chanda",
     sourceLabel: "Kasukulu practice paper in ECZ style. Not an official ECZ paper.",
     verified: false,
-    pdfUrl:
-      "/assets/aistudio/Grade_12_Mathematics_Paper_2_2016_Specimen_-_Marking_Scheme_b3c9d16d.pdf",
     questions: [
       {
         number: "Q1",

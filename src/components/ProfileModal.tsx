@@ -4,6 +4,7 @@ import { LegalModal, type LegalTab } from "./LegalModal";
 import { deleteMyData } from "../utils/deleteMyData";
 import {
   type GradeLevel,
+  formForGrade,
   type LanguageAid,
   type LearnerProfile,
   type LearningPace,
@@ -220,14 +221,17 @@ export function ProfileModal({
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    {grade}
+                    <span className="block leading-tight">{grade}</span>
+                    {formForGrade(grade) && (
+                      <span className="block text-[10px] font-normal opacity-70 leading-tight">{formForGrade(grade)}</span>
+                    )}
                   </button>
                 );
               })}
             </div>
             {!BOTH_LEVELS_UNLOCKED && (
               <p className="mt-1.5 text-[11px] text-slate-500">
-                You can move between Grades 7 to 12. Switching between A-Level and school grades is available only with a plan that covers both.
+                You can move between Grade 7 and Grade 12 (Forms 1 to 5 are Grades 8 to 12). Switching between A-Level and school grades is available only with a plan that covers both.
               </p>
             )}
           </div>

@@ -10,6 +10,7 @@ import {
   ZAMBIAN_PROVINCES,
   ZAMBIAN_SUBJECTS_BY_GRADE,
   type GradeLevel,
+  formForGrade,
   type LanguageAid,
   type LearnerProfile,
   type LearningPace,
@@ -483,7 +484,10 @@ export function WelcomeOnboarding({
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          {g}
+                          <span className="block leading-tight">{g}</span>
+                          {formForGrade(g) && (
+                            <span className="block text-[10px] font-normal opacity-70 leading-tight">{formForGrade(g)}</span>
+                          )}
                         </button>
                       );
                     })}

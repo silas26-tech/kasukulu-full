@@ -4,6 +4,7 @@ import {
   ECZ_TOPICS,
   ZAMBIAN_SUBJECTS_BY_GRADE,
   type GradeLevel,
+  formForGrade,
   type SyllabusTopic,
 } from "../data/curriculum";
 
@@ -461,6 +462,9 @@ export function SubjectsPanel({
                 }`}
               >
                 {grade}
+                {grade !== "All" && formForGrade(grade) && (
+                  <span className="ml-1 text-[10px] font-normal opacity-70">({formForGrade(grade)})</span>
+                )}
               </button>
             );
           })}

@@ -7,6 +7,14 @@ export type GradeLevel =
   | "Grade 12"
   | "A-Level";
 
+/** Zambian secondary "Form" name: Grade 8 is Form 1 ... Grade 12 is Form 5. */
+export function formForGrade(grade: string): string | null {
+  const m = /^Grade (\d+)$/.exec(grade);
+  if (!m) return null;
+  const n = Number(m[1]) - 7;
+  return n >= 1 && n <= 5 ? `Form ${n}` : null;
+}
+
 export type LanguageAid =
   | "English Only"
   | "English + Bemba"
