@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Smartphone,
   Type,
+  UserPlus,
   UserRound,
   X,
 } from "lucide-react";
@@ -220,6 +221,15 @@ export function SettingsModal(props: SettingsModalProps) {
               onClick={() => {
                 onClose();
                 window.dispatchEvent(new Event("kasukulu:open-plans"));
+              }}
+            />
+            <Row
+              icon={UserPlus}
+              title="Invite a friend"
+              hint="Send Kasukulu to a friend on WhatsApp."
+              onClick={() => {
+                onClose();
+                window.dispatchEvent(new Event("kasukulu:open-invite"));
               }}
             />
             <Row
