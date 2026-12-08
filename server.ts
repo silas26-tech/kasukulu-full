@@ -219,11 +219,20 @@ type GenerateContentPayload = Omit<
 // answer in a few seconds. Set FAST_MODEL on Render to change it (default: the lite model).
 const FAST_MODEL = process.env.FAST_MODEL || "gemini-3.1-flash-lite";
 
+// The main and backup models can be changed on Render (Environment) without new code:
+// PRIMARY_MODEL and FALLBACK_MODEL.
+const PRIMARY_MODEL = process.env.PRIMARY_MODEL || "gemini-4-hydrogen";
+const FALLBACK_MODEL = process.env.FALLBACK_MODEL || "gemini-3.1-flash-lite";
+
+function rawErrorText(err: unknown): string {
+  return (err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 300);
+}
+
 async function generateContentWithFallback(
   ai: GoogleGenAI,
   payload: GenerateContentPayload,
-  primaryModel = "gemini-4-hydrogen",
-  fallbackModel = "gemini-3.1-flash-lite"
+  primaryModel = PRIMARY_MODEL,
+  fallbackModel = FALLBACK_MODEL
 ) {
   try {
     const result = await withRetry(() =>
@@ -241,7 +250,7 @@ async function generateContentWithFallback(
       isQuotaOrAvailabilityError(primaryErr)
     ) {
       console.warn(
-        `Model ${primaryModel} hit quota/availability limit; falling back to ${fallbackModel}.`
+        `Model ${primaryModel} hit quota/availability limit; falling back to ${fallbackModel}. Google said: ${rawErrorText(primaryErr)}`
       );
       const fallbackResult = await withRetry(() =>
         ai.models.generateContent({
@@ -279,7 +288,7 @@ async function generateFast(
     return result;
   } catch (err) {
     if (isDailyQuotaError(err)) throw err;
-    console.warn("Fast model failed, using the normal model:", formatErrorMessage(err));
+    console.warn(`Fast model (${FAST_MODEL}) failed, using the normal model. Google said: ${rawErrorText(err)}`);
     return generateContentWithFallback(ai, payload);
   }
 }
