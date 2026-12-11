@@ -1,4 +1,4 @@
-import { SyllabusTopic } from './curriculum';
+import type { SyllabusTopic } from './curriculum.ts';
 
 export type IctOLevelForm = 'Form 1' | 'Form 2' | 'Form 3' | 'Form 4';
 

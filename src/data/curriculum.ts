@@ -1,3 +1,4 @@
+import { buildFormSyllabusTopics } from "./formSyllabusTopics.ts";
 export type GradeLevel =
   | "Grade 7"
   | "Grade 8"
@@ -421,7 +422,7 @@ export const A_LEVEL_TUTORS: TutorPersona[] = TUTORS.filter(
   (t) => Boolean(t.isALevelSpecialist)
 );
 
-export const ECZ_TOPICS: SyllabusTopic[] = [
+const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   // Grade 7
   {
     id: "g7-math-ratios",
@@ -1676,6 +1677,12 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
     starterPrompt:
       "Walk me through calculating ROCE, current ratio, and operating cash flow for a limited company.",
   },
+];
+
+/** Every syllabus topic: the core topics above plus the detailed Form 1 to 4 syllabi. */
+export const ECZ_TOPICS: SyllabusTopic[] = [
+  ...BASE_ECZ_TOPICS,
+  ...buildFormSyllabusTopics(),
 ];
 
 export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
