@@ -709,7 +709,7 @@ export function AdminDashboard({
               Curriculum Topics & Syllabus Coverage
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              Overview of ECZ Grade 7, 9, 12 and A-Level syllabus topics mapped to AI tutors.
+              Overview of ECZ Grade 7, Form 1 to 5 (Grades 8 to 12) and A-Level syllabus topics mapped to AI tutors.
             </p>
           </div>
 

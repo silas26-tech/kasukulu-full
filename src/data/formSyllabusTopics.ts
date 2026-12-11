@@ -85,6 +85,8 @@ function convert(spec: Spec): SyllabusTopic[] {
     const grades = FORM_TO_GRADES[t.form];
     if (!grades || !t.title || !t.summary) continue;
     for (const grade of grades) {
+      // Label topics with the Form that matches the grade (Grade 8 = Form 1 ... Grade 12 = Form 5).
+      const formName = `Form ${Number(grade.replace("Grade ", "")) - 7}`;
       const joint = (grade === "Grade 8" || grade === "Grade 9") && spec.jointSubject;
       out.push({
         id: `${t.id}-g${grade.replace("Grade ", "")}`,
@@ -93,8 +95,8 @@ function convert(spec: Spec): SyllabusTopic[] {
         subject: joint ? (spec.jointSubject as string) : spec.subject,
         title: joint ? `${spec.subject}: ${t.title}` : t.title,
         summary: t.summary,
-        keyTerms: [t.unit ?? t.component ?? spec.subject, t.form],
-        starterPrompt: `Teach me "${t.title}" from the ${t.form} ${spec.subject} syllabus. Start simply and give me an example.`,
+        keyTerms: [t.unit ?? t.component ?? spec.subject, formName],
+        starterPrompt: `Teach me "${t.title}" from the ${formName} ${spec.subject} syllabus. Start simply and give me an example.`,
       });
     }
   }

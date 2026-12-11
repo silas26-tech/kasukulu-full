@@ -17,7 +17,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'Kasukulu — Personalized AI Voice Tutors',
           short_name: 'Kasukulu',
-          description: 'Personalized AI voice tutors for Zambian learners across Grade 7, 9, 12 and A-Level.',
+          description: 'Personalized AI voice tutors for Zambian learners from Grade 7 to Form 5 (Grade 12) and A-Level.',
           theme_color: '#047857',
           background_color: '#f8fafc',
           display: 'standalone',

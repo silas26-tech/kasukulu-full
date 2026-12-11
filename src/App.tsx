@@ -2964,7 +2964,7 @@ export default function App() {
         {/* Discreet Platform Footer */}
         <footer className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <div>
-            Kasukulu — Personalized AI Voice Tutors for Zambian Learners (Grades 7, 9, 12 &amp; A-Level)
+            Kasukulu — Personalized AI Voice Tutors for Zambian Learners (Grade 7, Forms 1 to 5 &amp; A-Level)
             <div className="mt-1 text-[11px] text-slate-400">
               Independent app. Not affiliated with, endorsed by or associated with the Examinations Council of Zambia (ECZ).
             </div>

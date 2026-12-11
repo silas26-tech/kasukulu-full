@@ -110,7 +110,7 @@ export function HomeHub({
       id: "past-papers",
       title: "Practice ECZ Past Papers",
       description:
-        "Revise real Grade 7, 9, and 12 ECZ exam questions with M1/A1 marking schemes and step-by-step tutor coaching.",
+        "Revise real ECZ exam questions for Grade 7, Form 2 (Grade 9) and Form 5 (Grade 12) with M1/A1 marking schemes and step-by-step tutor coaching.",
       cta: "Open Past Papers",
       icon: FileText,
       iconTone: "bg-amber-100 text-amber-900",
@@ -557,7 +557,7 @@ export function HomeHub({
               Nationwide ECZ Competition Dashboard & Prizes
             </div>
             <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-              Record your name and school, sit timed Grade 7, 9, or 12 tests
+              Record your name and school, sit timed tests for your grade
               marked right inside Kasukulu, and compete for study tablets,
               50 GB data bundles, and Pioneer Passes.
             </p>

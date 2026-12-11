@@ -258,7 +258,7 @@ export function WelcomeOnboarding({
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 text-white space-y-1.5">
                     <div className="text-xs font-medium text-emerald-300">
-                      Built for Zambia · Grades 7, 9 & 12
+                      Built for Zambia · Grade 7 to Form 5 & A-Level
                     </div>
                     <p className="text-sm font-medium leading-snug text-slate-100">
                       Listen, write out your steps on the study pad, and revise
