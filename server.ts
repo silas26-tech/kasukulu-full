@@ -1305,7 +1305,7 @@ async function startServer() {
         res.status(400).json({ error: "Unknown topic." });
         return;
       }
-      const cacheKey = `parts1|${topic.id}`;
+      const cacheKey = `parts2|${topic.id}`;
       const cached = readJsonFromDisk(cacheKey);
       if (cached && Array.isArray(cached.parts)) {
         refundAllowance(req);
@@ -1315,7 +1315,7 @@ async function startServer() {
       const ai = getAiClient();
       const prompt = [
         `Split the ECZ ${topic.grade} ${topic.subject} topic "${topic.title}" into 3 to 6 small parts for a Zambian learner.`,
-        "Each part must be ONE idea or ONE sub-topic that can be learned in about 8 minutes, listed in the order they should be taught (easiest and most basic first). Together the parts must cover what the ECZ syllabus and exams ask on this topic. Do not repeat a part. If the title joins several areas (for example 'Banking, Insurance, Advertising & Warehousing'), give each area its own part, and split a big area into two parts if needed.",
+        "Each part must be ONE idea or ONE sub-topic that can be learned in about 8 minutes, listed in the order they should be taught: the easiest and most basic first, and each part must build only on the parts before it, so a learner never meets an idea before they have learned what it needs. Choose and word the parts around what ECZ exam questions on this topic actually ask. Together the parts must cover what the ECZ syllabus and exams ask on this topic. Do not repeat a part. If the title joins several areas (for example 'Banking, Insurance, Advertising & Warehousing'), give each area its own part, and split a big area into two parts if needed.",
         'For each part give a "title" (at most 8 words, plain English) and a "blurb" (one short sentence saying what the learner will be able to do after it).',
         topic.keyTerms?.length ? `Syllabus key terms: ${topic.keyTerms.join(", ")}.` : "",
         topic.summary ? `Topic summary: ${topic.summary}` : "",
@@ -1399,7 +1399,7 @@ async function startServer() {
       const safePart = topicId && !safeCustom ? cleanLine(part, 120) : "";
       // The tutor is decided by the topic, so ready-made topics share one lesson per grade.
       const cacheKey = [
-        "v9",
+        "v10",
         topicId ? "" : tutorId,
         profile?.grade ?? "",
         profile?.languageAid ?? "",
@@ -1444,9 +1444,11 @@ async function startServer() {
             : `Write a short, focused lesson on ONE single topic: "${focusTitle}" for a ${profile.grade} Zambian learner (${profile.pace} pace) following the ECZ syllabus. It should take a learner about 10 to 12 minutes to read and work through. Teach ONLY this one topic. Do NOT wander into other topics, other chapters or the wider syllabus. If the topic title is very broad, choose its single most important idea and teach only that. If you need an idea from another topic, mention it in one short sentence and move on.`,
           "TEACHING STYLE: very simple English that a Grade 7 learner can follow, like a patient teacher talking to one learner. Short sentences. Everyday words. Define every hard word the first time it appears. Build from what the learner already knows, then go a little deeper, one small idea at a time.",
           ("STRUCTURE: an introduction (2 to 4 short sentences saying what the topic is and why it matters in real life). Then exactly 5 sections. Each section covers one small idea of this topic only and has a heading, an explanation of 100 to 160 words (use blank lines between short paragraphs), a worked example. Put ONLY the problem in 'example' (one short line, for example 'Solve x² − 5x + 6 = 0'). Put the solution in 'exampleSteps': 3 to 7 separate short lines, ONE step per line, each showing what we do and the working (for example 'Step 1: Find two numbers that multiply to 6 and add to −5: −2 and −3', 'Step 2: Write the brackets: (x − 2)(x − 3) = 0'). The last line gives the final answer. Never put the whole solution in one sentence, one keyPoint sentence to remember, a checkQuestion (one short question that tests only this section) and a checkAnswer (the answer in one short sentence). Include the common mistakes learners make. At least half of the examples must use everyday Zambian life (kwacha, nshima, maize, minibuses, markets, football, villages and towns).").replace("exactly 5 sections", `exactly ${nSections} sections`),
+          "ORDER (CRITICAL): Teach in the order a learner must learn things. Start with the simplest idea, and let each section build only on the sections before it. Never use a word, symbol or method before you have explained it. Start every section after the first with one short sentence that links it to the one before (for example 'Now that you can ..., let us ...'). Do not jump between ideas, do not skip a step, and do not repeat an idea that was already taught.",
+          "EXAM FOCUS (CRITICAL): Everything in this lesson must prepare the learner for the way ECZ examines this topic. In the introduction, say in one short sentence what ECZ usually asks on this topic. In every section, make the worked example and the checkQuestion the kind of question ECZ asks, with the same command words (state, define, explain, calculate and so on) and the marks in brackets at the end of the checkQuestion, for example '(2 marks)'. In the explanation, say how many points or steps earn the marks. Never invent past-paper years or say a question is a real past-paper question.",
           "Finish with 4 to 5 summary points.",
           'DEFINITIONS: give "definitions": 3 to 6 key words of this lesson. Each has a "term" and a "meaning" written as ONE short, very simple sentence that a Grade 7 learner understands. Keep the idea ECZ marking schemes expect, but in simpler words.',
-          'ECZ-STYLE EXAMPLES: give "eczExamples": 2 or 3 practice questions written the way ECZ writes exam questions on this topic (same command words such as define, state, list, explain, calculate, and the marks in brackets, for example "(2 marks)"). Each has a short model "answer" that shows exactly what earns the marks. Never say they are real past-paper questions.',
+          'ECZ-STYLE EXAMPLES: give "eczExamples": 3 practice questions, ordered from easiest to hardest, written the way ECZ writes exam questions on this topic and covering different ways ECZ asks it (same command words such as define, state, list, explain, calculate, and the marks in brackets, for example "(2 marks)"). Each has a short model "answer" that shows exactly what earns the marks. Never say they are real past-paper questions.',
           `ECZ KEY THINGS: also give "mustKnow": 5 to 7 short items that a ${profile.grade} learner MUST know on this topic to score well in the ECZ exam (key definitions, formulas, rules, facts, and skills the ECZ syllabus and past papers ask for). Each item is one short sentence in simple English. Also give "examTip": one sentence on how ECZ usually asks about this topic and how to earn full marks (for example, show every step, include units, write the formula first).${topic?.keyTerms?.length ? ` Syllabus key terms for this topic: ${topic.keyTerms.join(", ")}.` : ""}`,
           "EXERCISE (it tests only what the lesson taught): 5 multiple-choice questions (exactly 4 plain-text options, no A-D prefixes, a 0-based correctIndex, and a short kind explanation) and 2 written questions. Written questions ask the learner to explain, work out, or apply an idea in their own words. Give each written question a maxMarks of 2, 3 or 4, a list of 2 to 4 markingPoints (the specific ideas or steps that earn marks) and a short modelAnswer.",
           WRITING_RULES,
