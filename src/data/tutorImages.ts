@@ -10,6 +10,7 @@ import chisangaImg from "../assets/images/tutor_dr_chisanga_1795114814359.jpg";
 import mulengaImg from "../assets/images/tutor_madam_mulenga_1795114828125.jpg";
 import nganduImg from "../assets/images/tutor_mr_ngandu_1795114841511.jpg";
 import mumbaImg from "../assets/images/tutor_madam_mumba_1795114854199.jpg";
+import makunguImg from "../assets/images/tutor_madam_makungu_1795200000000.jpg";
 
 export const TUTOR_IMAGES: Record<string, string> = {
   chanda: chandaImg,
@@ -24,5 +25,6 @@ export const TUTOR_IMAGES: Record<string, string> = {
   mulenga: mulengaImg,
   ngandu: nganduImg,
   mumba: mumbaImg,
+  makungu: makunguImg,
 };
 
