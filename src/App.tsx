@@ -1379,28 +1379,24 @@ export default function App() {
       if (s.includes("econ") || s.includes("account")) return "mulenga";
       return "kaluba";
     }
+    if (s.includes("add") && s.includes("math")) return "daka";
     if (s.includes("math")) return "chanda";
-    if (s.includes("chem") || s.includes("bio") || s.includes("integrated science")) {
-      return "mwansa";
-    }
+    if (s.includes("chem")) return "lungu";
+    if (s.includes("bio") || s.includes("integrated science")) return "mwansa";
     if (s.includes("phys") || s.includes("combined science")) return "phiri";
-    if (s.includes("computer") || s.includes("ict") || s.includes("creative")) {
-      return "chisanga";
-    }
-    if (s.includes("account") || s.includes("commerce") || s.includes("business")) {
-      return "mulenga";
-    }
-    if (s.includes("geo") || s.includes("agric")) return "ngandu";
-    if (s.includes("literature") || s.includes("zambian")) return "mumba";
-    if (
-      s.includes("english") ||
-      s.includes("civic") ||
-      s.includes("social") ||
-      s.includes("history") ||
-      s.includes("religious")
-    ) {
-      return "banda";
-    }
+    if (s.includes("creative") || s.startsWith("art")) return "njovu";
+    if (s.includes("computer") || s.includes("ict")) return "chisanga";
+    if (s.includes("commerce") || s.includes("business")) return "zimba";
+    if (s.includes("account")) return "mulenga";
+    if (s.includes("agric")) return "sakala";
+    if (s.includes("geo")) return "ngandu";
+    if (s.includes("literature")) return "mumba";
+    if (s.includes("zambian")) return "bwalya";
+    if (s.includes("history")) return "zulu";
+    if (s.includes("social")) return "makungu";
+    if (s.includes("civic")) return "janety";
+    if (s.includes("religious")) return "mwila";
+    if (s.includes("english")) return "banda";
     return "chanda";
   };
 
