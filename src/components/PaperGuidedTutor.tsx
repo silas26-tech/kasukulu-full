@@ -17,6 +17,69 @@ interface Msg {
   text: string;
 }
 
+interface PaperSection {
+  title: string;
+  rule: string;
+  /** How many of this section's questions the learner must answer (null = all of them). */
+  pick: number | null;
+  questions: PaperQuestion[];
+}
+
+const questionMarks = (q: PaperQuestion) => q.parts.reduce((sum, p) => sum + p.marks, 0);
+
+/** Split a paper the way ECZ sets it: Paper 2 has a compulsory Section A and a Section B where you choose four. */
+export function splitIntoSections(paperId: string, questions: PaperQuestion[]): PaperSection[] {
+  const isPaper2 = /-p2/.test(paperId);
+  let cut = questions.findIndex((q) => /^\s*section b/i.test(q.stem));
+  if (cut < 0 && isPaper2 && questions.length >= 12) cut = 6;
+  if (!isPaper2 || cut <= 0) {
+    return [{ title: "All questions", rule: "Answer all the questions in this paper.", pick: null, questions }];
+  }
+  const a = questions.slice(0, cut);
+  const b = questions.slice(cut);
+  const aMarks = a.reduce((n, q) => n + questionMarks(q), 0);
+  const bEach = Math.round(b.reduce((n, q) => n + questionMarks(q), 0) / Math.max(1, b.length));
+  return [
+    {
+      title: "Section A",
+      rule: `Compulsory. Answer ALL ${a.length} questions${aMarks ? ` (${aMarks} marks)` : ""}.`,
+      pick: null,
+      questions: a,
+    },
+    {
+      title: "Section B",
+      rule: `Choose any 4 of the ${b.length} questions${bEach ? `, ${bEach} marks each` : ""}. Tick "I will do this one" on the 4 you pick.`,
+      pick: 4,
+      questions: b,
+    },
+  ];
+}
+
+function usePicked(paperId: string): [string[], (n: string) => void] {
+  const key = `kasukulu_paper_picks_v1:${paperId}`;
+  const [picked, setPicked] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.map(String) : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggle = (n: string) => {
+    setPicked((prev) => {
+      const next = prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n];
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        /* storage can be blocked; picking still works for this visit */
+      }
+      return next;
+    });
+  };
+  return [picked, toggle];
+}
+
 export function hasGuidedQuestions(paperId: string): boolean {
   return (REAL_PAPER_QUESTIONS[paperId]?.length ?? 0) > 0;
 }
@@ -24,6 +87,8 @@ export function hasGuidedQuestions(paperId: string): boolean {
 export function PaperGuidedTutor({ paperId, profile, tutorId, tutorName }: Props) {
   const questions = REAL_PAPER_QUESTIONS[paperId] ?? [];
   const [chosen, setChosen] = useState<{ q: PaperQuestion; part: string } | null>(null);
+  const [picked, togglePick] = usePicked(paperId);
+  const sections = splitIntoSections(paperId, questions);
 
   if (!chosen) {
     return (
@@ -32,10 +97,50 @@ export function PaperGuidedTutor({ paperId, profile, tutorId, tutorName }: Props
           <strong className="font-semibold">Choose a question.</strong> {tutorName} will guide you one small
           step at a time so you learn to solve it yourself. The worked answers stay hidden.
         </div>
-        {questions.map((q) => (
-          <div key={q.number} className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
+        {sections.map((sec) => {
+          const pickedHere = sec.questions.filter((q) => picked.includes(q.number)).length;
+          return (
+          <div key={sec.title} className="space-y-3">
+            {sections.length > 1 && (
+              <div className="rounded-xl bg-slate-900 text-white px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold">{sec.title}</h2>
+                  {sec.pick !== null && (
+                    <span
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                        pickedHere === sec.pick
+                          ? "bg-emerald-400 text-emerald-950"
+                          : pickedHere > sec.pick
+                          ? "bg-red-300 text-red-950"
+                          : "bg-amber-300 text-amber-950"
+                      }`}
+                    >
+                      {pickedHere} of {sec.pick} chosen
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-200 mt-1 leading-relaxed">{sec.rule}</p>
+                {sec.pick !== null && pickedHere > sec.pick && (
+                  <p className="text-xs text-red-200 mt-1">
+                    You have chosen too many. In the exam you only answer {sec.pick}.
+                  </p>
+                )}
+              </div>
+            )}
+        {sec.questions.map((q) => (
+          <div
+            key={q.number}
+            className={`rounded-xl border bg-white p-4 space-y-2.5 ${
+              sec.pick !== null && picked.includes(q.number) ? "border-emerald-500 ring-1 ring-emerald-500" : "border-slate-200"
+            }`}
+          >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900">Question {q.number}</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Question {q.number}
+                {questionMarks(q) > 0 && (
+                  <span className="ml-2 text-[11px] font-medium text-slate-500">[{questionMarks(q)} marks]</span>
+                )}
+              </h3>
               <button
                 type="button"
                 onClick={() => setChosen({ q, part: "" })}
@@ -45,6 +150,17 @@ export function PaperGuidedTutor({ paperId, profile, tutorId, tutorName }: Props
                 Go through it with {tutorName}
               </button>
             </div>
+            {sec.pick !== null && (
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer min-h-[36px]">
+                <input
+                  type="checkbox"
+                  checked={picked.includes(q.number)}
+                  onChange={() => togglePick(q.number)}
+                  className="w-4 h-4 accent-emerald-700"
+                />
+                I will do this one
+              </label>
+            )}
             {q.stem && <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">{q.stem}</p>}
             {q.diagram && (
               <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 leading-relaxed">
@@ -77,6 +193,9 @@ export function PaperGuidedTutor({ paperId, profile, tutorId, tutorName }: Props
             )}
           </div>
         ))}
+          </div>
+          );
+        })}
       </div>
     );
   }
