@@ -22,6 +22,7 @@ import {
   getStreakMilestones,
   type LearnerProfile,
   type StudyProgress,
+  type SyllabusTopic,
 } from "../data/curriculum";
 import {
   getGreetingForLanguageAndTime,
@@ -38,6 +39,7 @@ import { DailyGoalCard } from "./DailyGoalCard";
 import { DistinctionRoad } from "./DistinctionRoad";
 import { ExamPlanCard } from "./ExamPlanCard";
 import { StreakCelebration } from "./StreakCelebration";
+import { ContinueStudyingCard } from "./ContinueStudyingCard";
 import { LevelAndBadgesCard } from "./LevelAndBadgesCard";
 import { TutorPortrait } from "./TutorPortrait";
 import type { StudyTab } from "./RightStudyPanel";
@@ -60,6 +62,7 @@ interface HomeHubProps {
   onOpenCalendar: () => void;
   onStartScheduledStudy: (tutorId: string, topicNote?: string) => void;
   onOpenProfile: () => void;
+  onContinueTopic: (topic: SyllabusTopic) => void;
 }
 
 export function HomeHub({
@@ -74,6 +77,7 @@ export function HomeHub({
   onOpenCalendar,
   onStartScheduledStudy,
   onOpenProfile,
+  onContinueTopic,
 }: HomeHubProps) {
   const [bannerImgFailed, setBannerImgFailed] = useState(false);
 
@@ -308,6 +312,8 @@ export function HomeHub({
       </section>
 
       <StreakCelebration studyStreak={studyStreak} />
+
+      <ContinueStudyingCard grade={profile.grade} onContinue={onContinueTopic} />
 
       {/* Study Streak Tracker Banner */}
       <section

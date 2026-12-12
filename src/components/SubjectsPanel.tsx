@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
+import { describeResume, getResume } from "../utils/resume";
 import {
   ECZ_TOPICS,
   ZAMBIAN_SUBJECTS_BY_GRADE,
@@ -335,6 +336,7 @@ export function SubjectsPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {visibleSubjectTopics.map((topic) => {
             const isActive = topic.id === activeTopicId;
+            const resume = getResume(topic.id);
             return (
               <div
                 key={topic.id}
@@ -362,7 +364,7 @@ export function SubjectsPanel({
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 truncate">
-                    {isActive ? "Active topic" : "Ready for revision"}
+                    {resume ? `Stopped at: ${describeResume(resume)}` : isActive ? "Active topic" : "Ready for revision"}
                   </span>
                   <button
                     type="button"
@@ -373,7 +375,7 @@ export function SubjectsPanel({
                         : "bg-slate-900 text-white hover:bg-emerald-700"
                     }`}
                   >
-                    <span>Study Topic</span>
+                    <span>{resume && resume.state !== "done" ? "Continue" : "Study Topic"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

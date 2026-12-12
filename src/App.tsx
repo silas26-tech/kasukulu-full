@@ -65,6 +65,7 @@ import {
   type Challenge,
 } from "./utils/challenge";
 import { getDeviceId } from "./utils/deviceId";
+import { getResume } from "./utils/resume";
 import { readJson } from "./utils/readJson";
 import { HomeHub, type HomeDestination } from "./components/HomeHub";
 import { useDailyReminder } from "./components/ReminderCard";
@@ -1358,8 +1359,10 @@ export default function App() {
     setSelectedTutorId(topic.tutorId);
     setCustomTopic("");
     const destView = topic.grade === "A-Level" ? "alevel" : "studio";
-    navigateAppView(destView, "blackboard", topic.tutorId, topic);
-    void handleRefreshBlackboard(topic, "", topic.tutorId, topic.grade);
+    // A learner who already started this topic goes straight to their lesson, where "Continue" waits.
+    const resuming = getResume(topic.id) !== null;
+    navigateAppView(destView, resuming ? "lesson" : "blackboard", topic.tutorId, topic);
+    if (!resuming) void handleRefreshBlackboard(topic, "", topic.tutorId, topic.grade);
   };
 
   const resolveTutorIdForSubject = (
@@ -2348,6 +2351,7 @@ export default function App() {
               navigateAppView("studio", "blackboard", tutorId);
             }}
             onOpenProfile={() => setProfileOpen(true)}
+            onContinueTopic={handleSelectTopicFromSubjects}
           />
         ) : appView === "calendar" ? (
           <StudyCalendarView

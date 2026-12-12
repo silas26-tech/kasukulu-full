@@ -7,6 +7,7 @@ import {
   readCachedParts,
   type LessonPart,
 } from "../utils/lessonParts";
+import { saveResume } from "../utils/resume";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
 import { SymbolBar } from "./SymbolBar";
 import {
@@ -362,6 +363,22 @@ export function LessonPanel({
         ? { phase, sectionIndex, mcqAnswers, writtenAnswers }
         : null;
     writeSaved(lessonKey, { lesson, savedAt: Date.now(), progress });
+    // Remember where the learner is in this topic, so "Continue" can bring them back.
+    if (
+      activeTopic &&
+      !customTopic.trim() &&
+      lessonKey.startsWith(storageKey) &&
+      (phase === "reading" || phase === "exercise" || phase === "marking" || phase === "results")
+    ) {
+      saveResume({
+        topicId: activeTopic.id,
+        at: Date.now(),
+        part: lesson.part ?? activePart,
+        state: phase === "reading" ? "reading" : phase === "exercise" ? "exercise" : "done",
+        section: sectionIndex,
+        sections: lesson.sections.length,
+      });
+    }
   }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers]);
 
   const clearAnswers = () => {

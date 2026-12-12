@@ -13,6 +13,7 @@ const PROGRESS_KEY = "lubuto_study_progress_v1";
 export const SYNC_KEYS = [
   PROGRESS_KEY,
   "kasukulu_parts_done_v1",
+  "kasukulu_resume_v1",
   "kasukulu_topic_mastery_v1",
   "kasukulu_mistake_bank_v1",
   "kasukulu_exam_history_v1",
