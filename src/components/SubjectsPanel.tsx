@@ -41,7 +41,8 @@ function getCanonicalTopicSubject(topic: SyllabusTopic): string {
   if (topic.grade === "A-Level") {
     if (
       topic.subject === "Pure Mathematics" ||
-      topic.subject === "Mathematics (Mechanics)"
+      topic.subject === "Mathematics (Mechanics)" ||
+      topic.subject === "Mathematics (Statistics)"
     ) {
       return "A-Level Mathematics (9709)";
     }

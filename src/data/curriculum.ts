@@ -1,4 +1,8 @@
 import { buildFormSyllabusTopics } from "./formSyllabusTopics.ts";
+import { GRADE7_TOPICS } from "./grade7Syllabus.ts";
+import { ALEVEL_MATH_TOPICS } from "./alevelMathSyllabus.ts";
+import { ALEVEL_SCIENCE_TOPICS } from "./alevelSciencesSyllabus.ts";
+import { ALEVEL_OTHER_TOPICS } from "./alevelOtherSyllabus.ts";
 export type GradeLevel =
   | "Grade 7"
   | "Grade 8"
@@ -1865,6 +1869,10 @@ function assignSubjectTutor(t: SyllabusTopic): SyllabusTopic {
 export const ECZ_TOPICS: SyllabusTopic[] = [
   ...BASE_ECZ_TOPICS,
   ...buildFormSyllabusTopics(),
+  ...GRADE7_TOPICS,
+  ...ALEVEL_MATH_TOPICS,
+  ...ALEVEL_SCIENCE_TOPICS,
+  ...ALEVEL_OTHER_TOPICS,
 ].map(assignSubjectTutor);
 
 export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
