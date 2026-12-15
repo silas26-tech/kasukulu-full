@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { describeResume, getResume } from "../utils/resume";
+import { diagramsFor } from "../data/diagramLibrary";
 import {
   ECZ_TOPICS,
   ZAMBIAN_SUBJECTS_BY_GRADE,
@@ -338,6 +339,11 @@ export function SubjectsPanel({
           {visibleSubjectTopics.map((topic) => {
             const isActive = topic.id === activeTopicId;
             const resume = getResume(topic.id);
+            const topicDiagrams = diagramsFor(
+              topic.title,
+              `${topic.subject} ${topic.title}`,
+              2
+            );
             return (
               <div
                 key={topic.id}
@@ -361,6 +367,11 @@ export function SubjectsPanel({
                   <p className="text-xs text-slate-600 leading-relaxed">
                     {topic.summary}
                   </p>
+                  {topicDiagrams.length > 0 && (
+                    <p className="text-[11px] font-medium text-sky-800 bg-sky-50 border border-sky-100 rounded-md px-2 py-1 inline-block">
+                      Diagram: {topicDiagrams.map((d) => d.title).join(" · ")}
+                    </p>
+                  )}
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">

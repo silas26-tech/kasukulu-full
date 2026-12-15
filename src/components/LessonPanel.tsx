@@ -943,7 +943,7 @@ export function LessonPanel({
               </div>
 
               <LessonDiagrams
-                text={`${sec.heading} ${sec.explanation} ${i === 0 ? lesson.title : ""}`}
+                text={`${sec.heading} ${sec.explanation} ${i === 0 ? `${lesson.title}` : ""}`}
                 subjectHint={activeTopic && !customTopic.trim() ? `${activeTopic.subject} ${activeTopic.title}` : ""}
                 onAsk={onAskTutorText}
               />
