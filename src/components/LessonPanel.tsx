@@ -10,6 +10,7 @@ import {
 import { saveResume } from "../utils/resume";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
 import { SymbolBar } from "./SymbolBar";
+import { LessonDiagrams } from "./LessonDiagrams";
 import {
   AlertCircle,
   ArrowRight,
@@ -940,6 +941,12 @@ export function LessonPanel({
               <div className="space-y-2.5">
                 <Paragraphs text={sec.explanation} />
               </div>
+
+              <LessonDiagrams
+                text={`${sec.heading} ${sec.explanation} ${i === 0 ? lesson.title : ""}`}
+                subjectHint={activeTopic && !customTopic.trim() ? `${activeTopic.subject} ${activeTopic.title}` : ""}
+                onAsk={onAskTutorText}
+              />
 
               {sec.example && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 flex items-start gap-2.5">
