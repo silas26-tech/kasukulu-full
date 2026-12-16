@@ -29,6 +29,7 @@ import {
   type NationwideCompetition,
 } from "./src/data/competitions.ts";
 import { speakableMath, tidyDeep, tidyMath } from "./src/utils/mathText.ts";
+import { SUPPORT_GUIDE } from "./src/data/supportGuide.ts";
 import { REAL_PAPER_QUESTIONS } from "./src/data/realPaperQuestions.ts";
 
 // Hidden worked solutions for the real past papers (server only, never sent to learners).
@@ -745,6 +746,31 @@ function writeExamToDisk(key: string, questions: ExamQuestion[]): void {
 const blackboardCache = new Map<string, Record<string, unknown>>();
 const lessonCache = new Map<string, Record<string, unknown>>();
 
+const escalateHits = new Map<string, number[]>();
+
+/** Sends a plain email to the owner through Resend. Needs RESEND_API_KEY on the host; otherwise it quietly does nothing. */
+async function emailOwner(subject: string, text: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !process.env.OWNER_EMAIL) return false;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM || "Kasukulu <onboarding@resend.dev>",
+        to: [process.env.OWNER_EMAIL],
+        subject,
+        text,
+      }),
+    });
+    if (!r.ok) console.warn("Email not sent:", r.status, (await r.text()).slice(0, 200));
+    return r.ok;
+  } catch (err) {
+    console.warn("Email not sent:", formatErrorMessage(err));
+    return false;
+  }
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "15mb" }));
@@ -788,6 +814,161 @@ async function startServer() {
     }
     res.set("Cache-Control", "no-store");
     res.json(usageReport());
+  });
+
+  // ---------------------------------------------------------------------------
+  // AI officers. They advise and draft only; people stay in charge.
+  // ---------------------------------------------------------------------------
+
+  // Support officer: answers "how do I use Kasukulu" questions from a short, true guide.
+  app.post("/api/tutor/support", async (req, res) => {
+    try {
+      const question = String(req.body?.question ?? "").trim().slice(0, 600);
+      const grade = String(req.body?.grade ?? "").slice(0, 20);
+      const history = Array.isArray(req.body?.history) ? req.body.history.slice(-4) : [];
+      if (question.length < 2) {
+        res.status(400).json({ error: "Please type your question." });
+        return;
+      }
+      const ai = getAiClient();
+      const historyText = history
+        .map((m: { role?: string; text?: string }) => `${m?.role === "officer" ? "Officer" : "Learner"}: ${String(m?.text ?? "").slice(0, 400)}`)
+        .join("\n");
+      const response = await generateFast(
+        ai,
+        {
+          contents: [historyText ? `Earlier:\n${historyText}` : "", `Learner${grade ? ` (${grade})` : ""} asks: "${question}"`]
+            .filter(Boolean)
+            .join("\n\n"),
+          config: {
+            systemInstruction:
+              "You are the Kasukulu support officer. Answer ONLY from the guide below, in friendly, plain English a Zambian school learner understands, in 1 to 4 short sentences, with no markdown symbols. " +
+              "If the guide does not clearly answer, or it is about a bug, a lost account, payments, personal data, or something you cannot do, set needsHuman to true and say a person from the Kasukulu team will read it. " +
+              "If the question is a school-subject question, tell them to ask the subject tutor in Studio and set needsHuman to false. Never invent features. Never promise exam results.\n\nGUIDE:\n" +
+              SUPPORT_GUIDE,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: { answer: { type: Type.STRING }, needsHuman: { type: Type.BOOLEAN } },
+              required: ["answer", "needsHuman"],
+            },
+          },
+        },
+        350
+      );
+      const parsed = JSON.parse((response.text ?? "{}").trim());
+      res.json({
+        answer: String(parsed.answer ?? "").slice(0, 700) || "Please send this to the Kasukulu team and they will help.",
+        needsHuman: Boolean(parsed.needsHuman),
+      });
+    } catch (err) {
+      const status = getHttpStatusForError(err);
+      console.warn("Support officer notice:", formatErrorMessage(err));
+      res.status(status).json({ error: formatErrorMessage(err) });
+    }
+  });
+
+  // Study coach: turns a learner's numbers into a short weekly plan.
+  app.post("/api/tutor/coach", async (req, res) => {
+    try {
+      const b = req.body ?? {};
+      const name = String(b.name ?? "").trim().slice(0, 40) || "Learner";
+      const grade = String(b.grade ?? "").slice(0, 20);
+      const num = (v: unknown) => Math.max(0, Math.min(100000, Math.floor(Number(v) || 0)));
+      const strs = (v: unknown, n: number) =>
+        Array.isArray(v) ? v.slice(0, n).map((x) => String(x).slice(0, 80)) : [];
+      const facts = {
+        grade,
+        sessions: num(b.sessions),
+        quizAnswered: num(b.quizAnswered),
+        quizCorrect: num(b.quizCorrect),
+        streakDays: num(b.streak),
+        recentTopics: strs(b.recentTopics, 12),
+        weakSpots: strs(b.weakSpots, 10),
+        last7Days: Array.isArray(b.last7)
+          ? b.last7.slice(0, 7).map((d: Record<string, unknown>) => ({
+              date: String(d?.date ?? "").slice(0, 10),
+              sessions: num(d?.sessions),
+              quizAnswered: num(d?.quizAnswered),
+              quizCorrect: num(d?.quizCorrect),
+            }))
+          : [],
+      };
+      const ai = getAiClient();
+      const response = await generateFast(
+        ai,
+        {
+          contents: `Learner first name: ${name.split(/\s+/)[0]}\nFacts (JSON): ${JSON.stringify(facts)}\n\nWrite their plan for the coming week.`,
+          config: {
+            systemInstruction:
+              "You are the Kasukulu study coach for a Zambian ECZ learner. Use ONLY the facts given. Be warm, specific and realistic: about 30 to 45 minutes a day. " +
+              "Prioritise weak spots, then recent topics to revise, then new topics. If there is little data, give a gentle starter plan and say so. " +
+              "Plain English, no markdown symbols. NEVER promise passes, distinctions or exam results; praise effort and consistency instead.",
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                summary: { type: Type.STRING },
+                focus: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: { topic: { type: Type.STRING }, why: { type: Type.STRING } },
+                    required: ["topic", "why"],
+                  },
+                },
+                days: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: { day: { type: Type.STRING }, task: { type: Type.STRING } },
+                    required: ["day", "task"],
+                  },
+                },
+                encouragement: { type: Type.STRING },
+              },
+              required: ["summary", "focus", "days", "encouragement"],
+            },
+          },
+        },
+        700
+      );
+      res.json(tidyDeep(JSON.parse((response.text ?? "{}").trim())));
+    } catch (err) {
+      const status = getHttpStatusForError(err);
+      console.warn("Study coach notice:", formatErrorMessage(err));
+      res.status(status).json({ error: formatErrorMessage(err) });
+    }
+  });
+
+  // Hand-over from the support officer: emails the owner (if an email key is set on the host).
+  // The message is also saved in the admin "Messages" list by the app itself.
+  app.post("/api/support/escalate", async (req, res) => {
+    try {
+      const ip = clientIp(req);
+      const now = Date.now();
+      const hits = (escalateHits.get(ip) ?? []).filter((t) => now - t < 60 * 60 * 1000);
+      if (hits.length >= 5) {
+        res.status(429).json({ error: "Too many messages. Please try again later." });
+        return;
+      }
+      hits.push(now);
+      escalateHits.set(ip, hits);
+      const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, n);
+      const message = clean(req.body?.message, 1200);
+      if (message.length < 3) {
+        res.status(400).json({ error: "Please write a message." });
+        return;
+      }
+      const sent = await emailOwner(
+        "Kasukulu: new support message",
+        `From: ${clean(req.body?.name, 60) || "a learner"} (${clean(req.body?.grade, 20) || "grade unknown"})\nContact: ${clean(req.body?.contact, 120) || "none given"}\n\n${message}`
+      );
+      res.json({ ok: true, emailed: sent });
+    } catch (err) {
+      console.warn("Escalate failed:", formatErrorMessage(err));
+      res.json({ ok: true, emailed: false });
+    }
   });
 
   // Health check

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { UsageCostCard } from "./UsageCostCard";
 import { TesterInsightsPanel } from "./TesterInsightsPanel";
+import { SupportMessagesPanel } from "./SupportMessagesPanel";
 import type { User } from "firebase/auth";
 import {
   Activity,
@@ -48,7 +49,7 @@ interface AdminDashboardProps {
   onAdminSignOut: () => void;
 }
 
-type AdminTab = "overview" | "learners" | "tutors" | "competitions" | "curriculum" | "usage" | "testers" | "security";
+type AdminTab = "overview" | "learners" | "tutors" | "competitions" | "curriculum" | "usage" | "messages" | "testers" | "security";
 
 export function AdminDashboard({
   profile,
@@ -299,6 +300,7 @@ export function AdminDashboard({
             { id: "competitions", label: "Competition Entries", icon: Award },
             { id: "curriculum", label: "Curriculum & Topics", icon: BookOpen },
             { id: "usage", label: "Usage & Cost", icon: Activity },
+            { id: "messages", label: "Messages", icon: Users },
             { id: "testers", label: "Testers & Feedback", icon: Users },
             { id: "security", label: "Security & Firebase", icon: Database },
           ] as const
@@ -741,6 +743,7 @@ export function AdminDashboard({
       {/* TAB 6: SECURITY & FIREBASE */}
       {adminTab === "usage" && <UsageCostCard />}
 
+      {adminTab === "messages" && <SupportMessagesPanel />}
       {adminTab === "testers" && <TesterInsightsPanel />}
 
       {adminTab === "security" && (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ParentReportCard } from "./ParentReportCard";
 import { ReminderCard } from "./ReminderCard";
+import { StudyCoachCard } from "./StudyCoachCard";
 import {
   ArrowRight,
   BarChart3,
@@ -370,6 +371,8 @@ export function HomeHub({
       <LevelAndBadgesCard progress={progress} studyStreak={studyStreak} />
 
       <ParentReportCard profile={profile} progress={progress} />
+
+      <StudyCoachCard name={profile.name} grade={profile.grade} progress={progress} studyStreak={studyStreak} />
 
       <ReminderCard />
 

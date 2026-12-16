@@ -48,6 +48,7 @@ import { VoiceWaveform } from "./components/VoiceWaveform";
 import { ProfileModal } from "./components/ProfileModal";
 import { BottomNav, type BottomNavTarget } from "./components/BottomNav";
 import { FeedbackButton } from "./components/FeedbackButton";
+import { SupportOfficer } from "./components/SupportOfficer";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import { SettingsModal } from "./components/SettingsModal";
 import { LimitReachedModal } from "./components/LimitReachedModal";
@@ -3037,6 +3038,8 @@ export default function App() {
         }}
       />
       )}
+
+      {hasOnboarded && !examActive && <SupportOfficer name={profile.name} grade={profile.grade} />}
 
       {hasOnboarded && !examActive && (
         <FeedbackButton
