@@ -7,6 +7,7 @@ import { SignInPanel } from "./SignInPanel";
 import {
   A_LEVEL_TUTORS,
   ECZ_SCHOOL_TUTORS,
+  ECZ_TOPICS,
   ZAMBIAN_PROVINCES,
   ZAMBIAN_SUBJECTS_BY_GRADE,
   type GradeLevel,
@@ -16,6 +17,7 @@ import {
   type LearningPace,
 } from "../data/curriculum";
 import { TutorPortrait } from "./TutorPortrait";
+import { loadGce, saveGce, type GceDetails } from "../utils/gce";
 import { PWAInstallButton } from "./PWAInstallButton";
 import { LegalModal, type LegalTab } from "./LegalModal";
 import { ECZ_DISCLAIMER_SHORT } from "../data/legal";
@@ -62,6 +64,10 @@ const PACES: { value: LearningPace; detail: string }[] = [
   },
 ];
 
+function gceSubjectChoices(): string[] {
+  return Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === "Grade 12").map((t) => t.subject))).sort();
+}
+
 export function WelcomeOnboarding({
   initialProfile,
   onComplete,
@@ -81,6 +87,7 @@ export function WelcomeOnboarding({
   const [tutorId, setTutorId] = useState<string>(
     initialProfile.grade === "A-Level" ? "kaluba" : "chanda"
   );
+  const [gce, setGce] = useState<GceDetails>(() => loadGce());
   const [nameError, setNameError] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -116,6 +123,7 @@ export function WelcomeOnboarding({
       return;
     }
     setNameError(null);
+    saveGce({ ...gce, enabled: gce.enabled && grade === "Grade 12" });
     onComplete(
       {
         name: cleanName,
@@ -493,6 +501,96 @@ export function WelcomeOnboarding({
                     })}
                   </div>
                     </>
+                  )}
+                  {grade !== "A-Level" && (
+                    <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-3">
+                      <label className="flex items-start gap-2.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={gce.enabled}
+                          onChange={(e) => {
+                            setGce((g) => ({ ...g, enabled: e.target.checked }));
+                            if (e.target.checked) {
+                              setGrade("Grade 12");
+                              if (!ECZ_SCHOOL_TUTORS.some((t) => t.id === tutorId)) setTutorId(ECZ_SCHOOL_TUTORS[0].id);
+                            }
+                          }}
+                          className="mt-0.5"
+                        />
+                        <span className="text-sm text-slate-800">
+                          <span className="font-semibold">I am writing GCE</span> (private candidate, not in a school class)
+                        </span>
+                      </label>
+                      {gce.enabled && (
+                        <div className="space-y-3 text-sm text-slate-800">
+                          <div>
+                            <span className="block text-xs font-semibold mb-1">Is this your first time?</span>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {([["first", "First time"], ["resit", "I am rewriting"]] as const).map(([v, label]) => (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  aria-pressed={gce.attempt === v}
+                                  onClick={() => setGce((g) => ({ ...g, attempt: v }))}
+                                  className={`py-1.5 rounded-lg text-xs font-medium border ${gce.attempt === v ? "bg-white border-amber-500 text-slate-900" : "border-transparent bg-amber-100 text-slate-700"}`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="block text-xs font-semibold mb-1">Subjects you will write (tap to choose)</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {gceSubjectChoices().map((sub) => {
+                                const on = gce.subjects.includes(sub);
+                                return (
+                                  <button
+                                    key={sub}
+                                    type="button"
+                                    aria-pressed={on}
+                                    onClick={() =>
+                                      setGce((g) => ({
+                                        ...g,
+                                        subjects: on ? g.subjects.filter((x) => x !== sub) : [...g.subjects, sub].slice(0, 12),
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1 rounded-full text-xs border ${on ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-700 border-slate-300"}`}
+                                  >
+                                    {sub}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="block text-xs font-semibold mb-1">Have you registered with ECZ yet?</span>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {([["yes", "Yes"], ["not-yet", "Not yet"]] as const).map(([v, label]) => (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  aria-pressed={gce.registered === v}
+                                  onClick={() => setGce((g) => ({ ...g, registered: v }))}
+                                  className={`py-1.5 rounded-lg text-xs font-medium border ${gce.registered === v ? "bg-white border-amber-500 text-slate-900" : "border-transparent bg-amber-100 text-slate-700"}`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <label className="block">
+                            <span className="block text-xs font-semibold mb-1">Your exam month (if you know it, optional)</span>
+                            <input
+                              type="date"
+                              value={gce.examDate}
+                              onChange={(e) => setGce((g) => ({ ...g, examDate: e.target.value }))}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                            />
+                          </label>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
 

@@ -1,0 +1,47 @@
+// GCE candidates are private candidates who write the ECZ General Certificate of Education
+// (Grade 12 level) outside a normal school class. Their choices are kept on this device.
+const KEY = "kasukulu_gce_v1";
+
+export interface GceDetails {
+  enabled: boolean;
+  attempt: "first" | "resit";
+  subjects: string[];
+  examDate: string; // YYYY-MM-DD, or ""
+  registered: "yes" | "not-yet" | "";
+  done: string[]; // ticked checklist ids
+}
+
+export const GCE_EVENT = "kasukulu:gce-changed";
+
+const EMPTY: GceDetails = { enabled: false, attempt: "first", subjects: [], examDate: "", registered: "", done: [] };
+
+export function loadGce(): GceDetails {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...EMPTY };
+    const p = JSON.parse(raw) as Partial<GceDetails>;
+    return {
+      enabled: Boolean(p.enabled),
+      attempt: p.attempt === "resit" ? "resit" : "first",
+      subjects: Array.isArray(p.subjects) ? p.subjects.map(String).slice(0, 12) : [],
+      examDate: typeof p.examDate === "string" ? p.examDate.slice(0, 10) : "",
+      registered: p.registered === "yes" || p.registered === "not-yet" ? p.registered : "",
+      done: Array.isArray(p.done) ? p.done.map(String).slice(0, 30) : [],
+    };
+  } catch {
+    return { ...EMPTY };
+  }
+}
+
+export function saveGce(d: GceDetails): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(d));
+  } catch {
+    // storage blocked: the choice lasts until the page is closed
+  }
+  window.dispatchEvent(new Event(GCE_EVENT));
+}
+
+export function isGceCandidate(): boolean {
+  return loadGce().enabled;
+}

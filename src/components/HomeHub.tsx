@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ParentReportCard } from "./ParentReportCard";
 import { ReminderCard } from "./ReminderCard";
+import { GceHub } from "./GceHub";
+import { WhatsAppShareCard } from "./WhatsAppShareCard";
 import { StudyCoachCard } from "./StudyCoachCard";
 import {
   ArrowRight,
@@ -359,6 +361,8 @@ export function HomeHub({
         onGo={onOpenDestination}
       />
 
+      <GceHub grade={profile.grade} progress={progress} onOpenDestination={onOpenDestination} />
+
       {/* Daily study goal */}
       <DailyGoalCard
         progress={progress}
@@ -375,6 +379,8 @@ export function HomeHub({
       <StudyCoachCard name={profile.name} grade={profile.grade} progress={progress} studyStreak={studyStreak} />
 
       <ReminderCard />
+
+      <WhatsAppShareCard name={profile.name} />
 
       {/* Exams and weak-spot practice */}
       <section
