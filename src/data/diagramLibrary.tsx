@@ -13,6 +13,11 @@ import {
 import {
   BearingsDiagram, DemandSupply, SolidShapes, StatisticsCharts, TriangleTypes, TrigGraphs, VennDiagram,
 } from "../components/MoreMathDiagrams";
+import { CarbonCycle, MosquitoCycle, ReflexArc, SeedGermination } from "../components/LifeDiagrams";
+import {
+  BondingDiagram, ElectrolysisCell, HeatTransfer, LeversDiagram, MagnetField, ReliefRainfall, WaveDiagram,
+} from "../components/PhysChemDiagrams";
+import { LogicGates, NetworkTopologies, Quadrilaterals, TAccount, TransformationsDiagram } from "../components/TechMathDiagrams";
 import {
   AnglesDiagram, CircleParts, LinearGraph, NumberLineInequality, PythagorasTriangle,
   QuadraticGraph, TrigTriangle,
@@ -66,6 +71,22 @@ export const DIAGRAMS: LessonDiagram[] = [
   { id: "trig-graphs", title: "Graphs of sine and cosine", caption: "Sine and cosine graphs are waves that repeat every 360°.", match: /(sine|cosine|trigonometric).{0,40}(graph|curve|wave)|graphs? of (sin|cos|trig)/i, subject: MATH, render: () => <TrigGraphs /> },
   { id: "stats-charts", title: "Bar chart and pie chart", caption: "Pie chart angle = (frequency ÷ total) × 360°.", match: /bar (chart|graph)|pie chart|frequency table|data representation|histogram|represent(ing|ation of)? data|collecting and showing data|statistics and graphs/i, subject: MATH, render: () => <StatisticsCharts /> },
   { id: "demand-supply", title: "Demand and supply", caption: "The market is in equilibrium where the demand and supply curves meet.", match: /(?<!aggregate )\b(demand|supply)\b|equilibrium price|market price|price mechanism/i, subject: /econ|commerce|business/i, render: () => <DemandSupply /> },
+  { id: "carbon-cycle", title: "The carbon cycle", caption: "Carbon moves between the air, plants, animals and decomposers.", match: /carbon cycle|combustion.{0,40}carbon dioxide/i, subject: BIO, render: () => <CarbonCycle /> },
+  { id: "reflex", title: "A reflex arc", caption: "A reflex is a fast, automatic response that does not wait for the brain.", match: /reflex|neurone|neuron|nervous system|spinal cord/i, subject: BIO, render: () => <ReflexArc /> },
+  { id: "seed", title: "A seed and germination", caption: "A seed needs water, oxygen and warmth to germinate.", match: /germination|structure of a seed|radicle|plumule|cotyledon/i, subject: /biolog|science|agric/i, render: () => <SeedGermination /> },
+  { id: "mosquito", title: "Life cycle of the mosquito", caption: "Mosquitoes breed in still water. Draining stagnant water helps prevent malaria.", match: /mosquito|malaria|anopheles|metamorphosis/i, subject: /biolog|health|science|agric/i, render: () => <MosquitoCycle /> },
+  { id: "bonding", title: "Ionic and covalent bonding", caption: "Ionic bonds transfer electrons. Covalent bonds share electrons.", match: /ionic bond|covalent bond|chemical bonding|\bbonding\b/i, subject: /chem|science/i, render: () => <BondingDiagram /> },
+  { id: "electrolysis", title: "Electrolysis", caption: "Positive ions go to the cathode. Negative ions go to the anode.", match: /electrolysis|electrolyte|electrode|cathode|anode/i, subject: /chem|physic|science/i, render: () => <ElectrolysisCell /> },
+  { id: "waves", title: "Transverse and longitudinal waves", caption: "Light is transverse. Sound is longitudinal. v = fλ.", match: /transverse|longitudinal|wavelength|\bwaves\b|wave motion|sound waves/i, subject: /physic|science/i, render: () => <WaveDiagram /> },
+  { id: "magnet", title: "Magnetic field of a bar magnet", caption: "Field lines run from North to South outside the magnet.", match: /\bmagnet|magnetic field|field lines/i, subject: /physic|science/i, render: () => <MagnetField /> },
+  { id: "levers", title: "Classes of lever", caption: "The position of the fulcrum, load and effort decides the class.", match: /lever|moment of a force|principle of moments|fulcrum|simple machines?/i, subject: /physic|science/i, render: () => <LeversDiagram /> },
+  { id: "heat", title: "Heat transfer", caption: "Heat moves by conduction, convection and radiation.", match: /(?<!electrical )\bconduction\b|\bconvection\b|heat transfer|transfer of (heat|thermal)/i, subject: /physic|science/i, render: () => <HeatTransfer /> },
+  { id: "rainfall", title: "Relief rainfall", caption: "Air is forced up a mountain, cools, and rain falls on the windward side.", match: /relief rainfall|types of rainfall|convectional rainfall|frontal rainfall|rain shadow/i, subject: /geograph/i, render: () => <ReliefRainfall /> },
+  { id: "logic", title: "Logic gates", caption: "AND, OR and NOT gates with their truth tables.", match: /logic gates?|boolean|truth table|and gate|or gate|not gate/i, subject: /ict|comput|technolog/i, render: () => <LogicGates /> },
+  { id: "topology", title: "Network topologies", caption: "Star, ring and bus layouts for connecting computers.", match: /topolog|star network|bus network|ring network|network types/i, subject: /ict|comput|technolog/i, render: () => <NetworkTopologies /> },
+  { id: "transform", title: "Transformations", caption: "Reflection, translation, rotation and enlargement.", match: /^(?!.*(graph|matri)).*(transformations?|reflection in (a|the)|\brotations?\b|\btranslations?\b|enlargement)/i, subject: MATH, render: () => <TransformationsDiagram /> },
+  { id: "quads", title: "Quadrilaterals", caption: "Know the properties of each special four-sided shape.", match: /quadrilateral|parallelogram|rhombus|trapezium|\bkite\b|properties of (shapes|polygons)|plane shapes/i, subject: MATH, render: () => <Quadrilaterals /> },
+  { id: "taccount", title: "Double entry (T-accounts)", caption: "Every transaction is debited in one account and credited in another.", match: /double[- ]entry|ledger|t-account|debit|credit|trial balance/i, subject: /account/i, render: () => <TAccount /> },
 ];
 
 /** Picks up to `max` diagrams that suit a piece of lesson text. */
