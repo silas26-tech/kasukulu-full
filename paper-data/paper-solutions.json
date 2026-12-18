@@ -1257,5 +1257,1181 @@
     }
    ]
   }
+ },
+ "real-g12-math-2025-p1": {
+  "1": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Expand both brackets (−2x × −1 = +2x) ; 3x + 9 − 2x² + 2x ; collect like terms",
+     "answer": "−2x² + 5x + 9"
+    }
+   ]
+  },
+  "2": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "4^(1/2) = √4 = 2 ; 2 × 4 = 8",
+     "answer": "8"
+    }
+   ]
+  },
+  "3": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Group in pairs: (3a − c) − b(3a − c) ; = (3a − c)(1 − b)",
+     "answer": "(3a − c)(1 − b)"
+    }
+   ]
+  },
+  "4": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "B ∩ C is the overlap of circles B and C ; A′ is everything outside circle A ; remove the part of the overlap that lies inside A",
+     "answer": "Shade the part where B and C overlap that is outside circle A"
+    }
+   ]
+  },
+  "5": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "(x − 1)² = 25 ; x − 1 = ±5 ; x = 1 + 5 or x = 1 − 5",
+     "answer": "x = 6 or x = −4"
+    }
+   ]
+  },
+  "6": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Gradient of PQ = (4 − 0)/(0 − (−4)) = 1 ; perpendicular gradient = −1 ; line passes through O(0,0) so intercept is 0",
+     "answer": "y = −x"
+    }
+   ]
+  },
+  "7": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Rows become columns",
+     "answer": "Aᵀ = (1 2 3 ; −5 4 7), i.e. rows (1 2 3) and (−5 4 7)"
+    },
+    {
+     "label": "(b)",
+     "solution": "BC is (1×2)(2×1) = 1×1 ; BC = (−2 × 3 + 4 × 1) ; = (−6 + 4)",
+     "answer": "BC = (−2)"
+    }
+   ]
+  },
+  "8": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Elements not in P (2, 4, 6) must be in Q ; P ∩ Q = {5, 7} so 5 and 7 are in Q but 1 and 3 are not",
+     "answer": "Q = {2, 4, 5, 6, 7}"
+    },
+    {
+     "label": "(b)",
+     "solution": "Dividend per share = total dividend ÷ number of shares ; = 2 050 ÷ 1 025",
+     "answer": "R2.00 per share"
+    }
+   ]
+  },
+  "9": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "a = 7, d = 4 ; T10 = a + 9d = 7 + 36",
+     "answer": "43"
+    },
+    {
+     "label": "(b)",
+     "solution": "S12 = 12/2 × [2a + 11d] ; = 6 × [14 + 44] = 6 × 58",
+     "answer": "348"
+    }
+   ]
+  },
+  "10": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "P(miss) = 1 − 1/8",
+     "answer": "7/8"
+    },
+    {
+     "label": "(b)",
+     "solution": "Area ratio 5 : 20 = 1 : 4 ; length ratio 1 : 2 ; volume ratio 1 : 8 ; V(X) = 200 ÷ 8",
+     "answer": "25 cm³"
+    }
+   ]
+  },
+  "11": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Distance = speed × time = 650 × 6",
+     "answer": "3 900 nautical miles"
+    },
+    {
+     "label": "(b)",
+     "solution": "Time difference = 3 hours so Q is east of P ; 3 × 15° = 45° ; 45° east of 15°W = 45° − 15° = 30°E",
+     "answer": "30°E"
+    }
+   ]
+  },
+  "12": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Upper limit 500.5, lower limit 499.5 ; tolerance = 500.5 − 499.5",
+     "answer": "1 ml"
+    },
+    {
+     "label": "(b)",
+     "solution": "Percentage error = absolute error ÷ actual value × 100 ; = 0.5/500 × 100",
+     "answer": "0.1%"
+    }
+   ]
+  },
+  "13": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Order 3 means repeats every 360° ÷ 3 = 120° ; rotate BOC through 120° and 240° about O",
+     "answer": "Triangles DOE and FOA"
+    },
+    {
+     "label": "(b)",
+     "solution": "Right-angled triangle with sides 3 and 4 ; hypotenuse = √(9 + 16) = 5 ; sin = opposite/hypotenuse",
+     "answer": "3/5"
+    }
+   ]
+  },
+  "14": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Bearing of L from M = 110° + 180° = 290° ; K is 62° anticlockwise from direction ML ; 290° − 62°",
+     "answer": "228°"
+    },
+    {
+     "label": "(b)",
+     "solution": "Angle KLM = 180° − 62° − 85° = 33° ; bearing of K from L = 110° + 33° = 143° ; bearing of L from K = 143° + 180°",
+     "answer": "323°"
+    }
+   ]
+  },
+  "15": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "AB = √[(−10 − (−13))² + (−2 − 2)²] ; = √(3² + 4²) = √25",
+     "answer": "5 units"
+    },
+    {
+     "label": "(c)",
+     "solution": "n > 2 in both cases so S = (n − 2) × 180° ; S = 1440: n − 2 = 8 so n = 10 ; n = 18: S = 16 × 180 = 2880°",
+     "answer": "n = 10 (when S = 1440°); S = 2880° (when n = 18)"
+    }
+   ]
+  },
+  "16": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "y = 2x + 1 so x = (y − 1)/2",
+     "answer": "f⁻¹(x) = (x − 1)/2"
+    },
+    {
+     "label": "(b)",
+     "solution": "gf(x) = g(2x + 1) = 3/(2x + 1 − 2)",
+     "answer": "gf(x) = 3/(2x − 1)"
+    },
+    {
+     "label": "(c)",
+     "solution": "gf(2) = 3/(2 × 2 − 1) = 3/3",
+     "answer": "1"
+    }
+   ]
+  },
+  "17": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "OB = OC so angle OCB = 40° ; angle between tangent and chord = angle in alternate segment ; ABT = ACB",
+     "answer": "40°"
+    },
+    {
+     "label": "(b)",
+     "solution": "AC is a diameter so angle ABC = 90° ; BAC = 180° − 90° − 40°",
+     "answer": "50°"
+    },
+    {
+     "label": "(c)",
+     "solution": "BDC = BAC = 50° (same segment) ; in triangle CXD: 180° − 32° − 50°",
+     "answer": "98°"
+    }
+   ]
+  },
+  "18": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "p = kq/r² ; 9 = k × 12/4 = 3k",
+     "answer": "k = 3"
+    },
+    {
+     "label": "(b)",
+     "solution": "p = 3q/r² = 3 × 42/9 = 126/9",
+     "answer": "a = 14"
+    },
+    {
+     "label": "(c)",
+     "solution": "The value b is not in the table as shown; method: r² = 3q/p, r = √(3q/p)",
+     "answer": "Cannot be determined from the paper as shown (check)"
+    }
+   ]
+  },
+  "19": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "∫6x² dx = 2x³ ; ∫x dx = x²/2 ; ∫3 dx = 3x",
+     "answer": "2x³ − x²/2 + 3x + c"
+    },
+    {
+     "label": "(b)",
+     "solution": "Vertices of M: (2,1), (5,1), (5,3) ; move each 2 left and 1 up ; (0,2), (3,2), (3,4)",
+     "answer": "Triangle N with vertices (0, 2), (3, 2) and (3, 4)"
+    }
+   ]
+  },
+  "20": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "a + 2b = (7 + 2m, 2 − 6) = (5, n) ; 7 + 2m = 5 so m = −1 ; n = 2 − 6",
+     "answer": "m = −1, n = −4"
+    },
+    {
+     "label": "(b)",
+     "solution": "Area = (63/360) × (22/7) × r² = 0.55r² ; r² = 66.55 ÷ 0.55 = 121",
+     "answer": "r = 11 cm"
+    }
+   ]
+  },
+  "21": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Vertical line x = 1 with R on the left: x ≤ 1 ; line through (0,0) and (−5,2): 2x + 5y = 0, R above: 2x + 5y ≥ 0 ; line through (−5,2) and (0,5): 5y = 3x + 25, R below: 5y ≤ 3x + 25",
+     "answer": "x ≤ 1, 2x + 5y ≥ 0, 5y ≤ 3x + 25"
+    }
+   ]
+  },
+  "22": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Raise both sides to power 2/3 ; x = 8^(2/3) = (∛8)² = 2²",
+     "answer": "x = 4"
+    },
+    {
+     "label": "(b)",
+     "solution": "At A and B y = 0: x² − 12x + 11 = 0 ; (x − 1)(x − 11) = 0",
+     "answer": "A(1, 0) and B(11, 0)"
+    }
+   ]
+  }
+ },
+ "real-g12-math-2025-p1-gce": {
+  "1": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "2y − 6 − 6 + 3y",
+     "answer": "5y − 12"
+    }
+   ]
+  },
+  "2": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Fourth root of 16/81 = 2/3 since 2⁴ = 16 and 3⁴ = 81 ; (2/3)³ = 8/27",
+     "answer": "8/27"
+    }
+   ]
+  },
+  "3": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "b(2a − 3) + 5(2a − 3)",
+     "answer": "(2a − 3)(b + 5)"
+    }
+   ]
+  },
+  "4": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "½x² = 8 ; x² = 16",
+     "answer": "x = 4 or x = −4"
+    }
+   ]
+  },
+  "5": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "The shaded part is inside A but outside both B and C",
+     "answer": "A ∩ (B ∪ C)′ (or A ∩ B′ ∩ C′)"
+    }
+   ]
+  },
+  "6": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Dividend per share = 56 000 ÷ 6 000 ; 36 shares: 56 000 × 36 ÷ 6 000",
+     "answer": "K336.00"
+    }
+   ]
+  },
+  "9": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "P(late) = 1 − 0.05",
+     "answer": "0.95"
+    },
+    {
+     "label": "(b)",
+     "solution": "2ˣ⁻¹ = 4 = 2² ; x − 1 = 2",
+     "answer": "x = 3"
+    }
+   ]
+  },
+  "10": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Primes from 10 to 20",
+     "answer": "P = {11, 13, 17, 19}"
+    },
+    {
+     "label": "(b)",
+     "solution": "Area = (45/360) × (22/7) × r² = 77 ; (1/8) × (22/7) × r² = 77 ; r² = 77 × 8 × 7 ÷ 22 = 196",
+     "answer": "r = 14 cm"
+    }
+   ]
+  },
+  "11": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "B is on 40°W and C on 65°E ; difference in longitude = 40 + 65 = 105° ; time = 105 × 4 = 420 min",
+     "answer": "7 hours"
+    },
+    {
+     "label": "(b)",
+     "solution": "Distance = 900 × 7 = 6 300 nautical miles ; 1° of latitude = 60 nm ; 6 300 ÷ 60 = 105",
+     "answer": "105°"
+    }
+   ]
+  },
+  "12": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "0.5% of 25 kg = 0.125 kg ; highest mass = 25 + 0.125",
+     "answer": "25.125 kg"
+    },
+    {
+     "label": "(b)",
+     "solution": "Volume remaining = 20 − 12.5 = 7.5 litres, to the nearest 0.1 litre ; absolute error = ½ × 0.1 = 0.05 ; relative error = 0.05 ÷ 7.5",
+     "answer": "1/150 (≈ 0.0067)"
+    }
+   ]
+  },
+  "13": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Angle at the centre = 2 × angle at the circumference ; EOD = 2 × EAD = 2 × 31°",
+     "answer": "62°"
+    },
+    {
+     "label": "(b)",
+     "solution": "BD is a diameter so BCD = 90° ; BC = CD so CDB = (180 − 90) ÷ 2 = 45° ; ADC = ADB + BDC = 18° + 45°",
+     "answer": "63°"
+    },
+    {
+     "label": "(c)",
+     "solution": "Triangle EOD is isosceles (OE = OD) ; OED = ODE = (180 − 62) ÷ 2 = 59° ; ADE = ODE − ODA = 59° − 18° = 41° ; EXD = 180° − 59° − 41°",
+     "answer": "80°"
+    }
+   ]
+  },
+  "14": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "BD = √(10² − 8²) = 6 cm ; BC = 6 + 12 = 18 cm ; tan ACB = AB ÷ BC = 8 ÷ 18",
+     "answer": "4/9"
+    },
+    {
+     "label": "(b)",
+     "solution": "Gradient of CD with C(0, 4), D(6, 0) = (0 − 4) ÷ (6 − 0) = −2/3 ; AB ⊥ CD so gradient of AB = 3/2 ; AB passes through (1, 0) ; y = (3/2)(x − 1)",
+     "answer": "y = (3/2)x − 3/2 (2y = 3x − 3)"
+    }
+   ]
+  },
+  "15": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "24 = k × 16 ÷ 2² ; 24 = 4k",
+     "answer": "k = 6"
+    },
+    {
+     "label": "(b)",
+     "solution": "p = 6 × 6 ÷ 3² = 36 ÷ 9",
+     "answer": "p = 4"
+    },
+    {
+     "label": "(c)",
+     "solution": "12 = 6 × 18 ÷ q² ; q² = 108 ÷ 12 = 9",
+     "answer": "q = 3 or q = −3"
+    }
+   ]
+  },
+  "16": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "3x³/3 + 4x²/2 + c",
+     "answer": "x³ + 2x² + c"
+    },
+    {
+     "label": "(b)",
+     "solution": "Each vertex of P moves 3 units right and 2 units down, e.g. (1, 5) → (4, 3) and (4, 5) → (7, 3)",
+     "answer": "a translation by the vector (3, −2)"
+    }
+   ]
+  },
+  "17": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Bearing of Q from P = 135° so bearing of P from Q = 315° ; all angles of the triangle are 60° ; from (b) the bearing of O from Q is 255°, so bearing of Q from O = 255° − 180° = 075° ; OP is 60° anticlockwise from OQ: 075° − 60°",
+     "answer": "015°"
+    },
+    {
+     "label": "(b)",
+     "solution": "At Q, QO is 60° anticlockwise from QP: 315° − 60°",
+     "answer": "255°"
+    }
+   ]
+  },
+  "18": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "The square ends map onto themselves every quarter turn about PQ",
+     "answer": "order 4"
+    },
+    {
+     "label": "(b)",
+     "solution": "Input box (parallelogram): Input b, h ; process box (rectangle): A = ½ × b × h ; then Output A, End",
+     "answer": "Input b, h ; A = ½ × b × h"
+    }
+   ]
+  },
+  "19": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "y = (x + 3)/2 ; x = 2y − 3",
+     "answer": "f⁻¹(x) = 2x − 3"
+    },
+    {
+     "label": "(b)",
+     "solution": "gf(x) = 1 − 2 × (x + 3)/2 = 1 − x − 3",
+     "answer": "gf(x) = −x − 2"
+    },
+    {
+     "label": "(c)",
+     "solution": "gf(−7) = 7 − 2",
+     "answer": "5"
+    }
+   ]
+  },
+  "20": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "AB = √[(−4 + 7)² + (5 − 1)²] = √(9 + 16)",
+     "answer": "5 units"
+    },
+    {
+     "label": "(b)",
+     "solution": "Area ratio = 180 : 80 = 9 : 4 ; length ratio = 3 : 2 ; volume ratio = 27 : 8 ; V_B = 810 × 8 ÷ 27",
+     "answer": "240 cm³"
+    }
+   ]
+  },
+  "21": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Horizontal line through (0, −2): R is above it so y ≥ −2 ; line through (0, 5) and (2, 0): 5x + 2y = 10, R is below/left so 5x + 2y ≤ 10 ; line through (−1, 0) and (0, 2): y = 2x + 2, R is below/right so y ≤ 2x + 2",
+     "answer": "y ≥ −2, 5x + 2y ≤ 10, y ≤ 2x + 2"
+    }
+   ]
+  },
+  "22": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "OP = OQ − PQ = (4, −1) − (2, 3) = (2, −4)",
+     "answer": "P(2, −4)"
+    },
+    {
+     "label": "(b)(i)",
+     "solution": "x² − 6x + 5 = 0 ; (x − 1)(x − 5) = 0",
+     "answer": "A(1, 0), B(5, 0)"
+    },
+    {
+     "label": "(b)(ii)",
+     "solution": "x = (1 + 5) ÷ 2 = 3 ; y = 9 − 18 + 5 = −4",
+     "answer": "(3, −4)"
+    }
+   ]
+  }
+ },
+ "real-g12-math-2026-p1-gce": {
+  "1": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "A power of 1/3 means cube root ; ∛27 / ∛64 = 3/4",
+     "answer": "3/4"
+    }
+   ]
+  },
+  "2": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Group in pairs ; p(q − 3) − q(q − 3) ; (q − 3)(p − q)",
+     "answer": "(q − 3)(p − q)"
+    }
+   ]
+  },
+  "3": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Expand bracket: 8x + 4 − 6x + 9 ; collect like terms",
+     "answer": "2x + 13"
+    }
+   ]
+  },
+  "4": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "2x² = 72 ; x² = 36 ; x = ±√36",
+     "answer": "x = 6 or x = −6"
+    }
+   ]
+  },
+  "5": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "(P ∪ Q)′ is everything outside both circles P and Q ; intersect with R: the part of R outside P and Q",
+     "answer": "Shade the part of circle R that does not overlap P or Q"
+    }
+   ]
+  },
+  "6": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Number of shares = total money ÷ price per share ; 25 250 ÷ 25 = 1 010",
+     "answer": "1 010 shares"
+    }
+   ]
+  },
+  "7": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "a = −11 ; 7th term a + 6d = 13 ; −11 + 6d = 13 ; 6d = 24",
+     "answer": "d = 4"
+    },
+    {
+     "label": "(b)",
+     "solution": "Tn = a + (n − 1)d ; −11 + 4(n − 1) ; = 4n − 15",
+     "answer": "Tn = 4n − 15"
+    }
+   ]
+  },
+  "8": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Primes among 1–6: 2, 3, 5 (1 is not prime) ; P = 3/6",
+     "answer": "1/2"
+    },
+    {
+     "label": "(b)",
+     "solution": "OB = OA + AB ; (1, 1) + (6, 5) = (7, 6)",
+     "answer": "B(7, 6)"
+    }
+   ]
+  },
+  "9": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Rows become columns",
+     "answer": "Aᵀ = (3 −1 / 4 0)"
+    },
+    {
+     "label": "(b)",
+     "solution": "AB is 2×1 ; Row 1: 3(−1) + 4(3) = 9 ; Row 2: (−1)(−1) + 0(3) = 1",
+     "answer": "AB = (9 / 1)"
+    }
+   ]
+  },
+  "10": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Even numbers from 0 up to but not including 10",
+     "answer": "R = {0, 2, 4, 6, 8}"
+    },
+    {
+     "label": "(b)",
+     "solution": "T = G − F ; (5 − (−4), −4 − 1) = (9, −5)",
+     "answer": "T = (9 / −5)"
+    }
+   ]
+  },
+  "11": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Same meridian so use latitude difference ; 30° + 30° = 60° ; 60 × 60 = 3 600",
+     "answer": "3 600 nm"
+    },
+    {
+     "label": "(b)",
+     "solution": "4 minutes per degree ; 30° × 4 = 120 min = 2 h ; 0° is east of 30°W so ahead ; 09 35 + 2 h",
+     "answer": "11 35 hours"
+    }
+   ]
+  },
+  "12": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Relative error = absolute error ÷ n ; 0.2 = 5/n ; n = 5 ÷ 0.2",
+     "answer": "n = 25"
+    },
+    {
+     "label": "(b)",
+     "solution": "Percentage error = relative error × 100% ; 0.2 × 100%",
+     "answer": "20%"
+    }
+   ]
+  },
+  "13": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "AĈB = 180° − AĈD so cos AĈB = 12/13 ; BC = 12, AC = 13, AB = √(169 − 144) = 5 ; sin CÂB = BC/AC",
+     "answer": "12/13"
+    },
+    {
+     "label": "(b)",
+     "solution": "Write 12/x³ = 12x⁻³ ; ∫12x⁻³ dx = −6x⁻² ; ∫3x² dx = x³",
+     "answer": "−6/x² − x³ + c"
+    }
+   ]
+  },
+  "14": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "OB = OC so OĈB = OB̂C = 50° ; BÔC = 80° ; angle at circumference is half: 80° ÷ 2",
+     "answer": "40°"
+    },
+    {
+     "label": "(b)",
+     "solution": "BĈD = 50° + 25° = 75° ; ABCD cyclic so opposite angles sum to 180° ; 180° − 75°",
+     "answer": "105°"
+    },
+    {
+     "label": "(c)",
+     "solution": "Alternate segment: CB̂T = BD̂C = 40° ; BĈT = 180° − 75° = 105° ; BT̂C = 180° − 40° − 105°",
+     "answer": "35°"
+    }
+   ]
+  },
+  "15": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Volume ratio 8 000 : 1 000 = 8 ; length ratio = ∛8 = 2 ; y = 20 × 2",
+     "answer": "y = 40"
+    },
+    {
+     "label": "(b)",
+     "solution": "Gradient AB = 6/9 = 2/3 ; perpendicular gradient −3/2 ; y − 9 = −3/2(x − 2)",
+     "answer": "y = −3/2 x + 12 (or 2y + 3x = 24)"
+    }
+   ]
+  },
+  "16": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "p = kq/r² ; 6 = 18k/9 = 2k",
+     "answer": "k = 3"
+    },
+    {
+     "label": "(b)",
+     "solution": "9 = 3q/25 ; q = 9 × 25 / 3",
+     "answer": "q = 75"
+    },
+    {
+     "label": "(c)",
+     "solution": "3 = 3 × 25 / r² ; r² = 25",
+     "answer": "r = 5 or r = −5"
+    }
+   ]
+  },
+  "17": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Flat cross: 2 vertical planes along the arms, 2 vertical diagonal planes, 1 horizontal plane ; total 5",
+     "answer": "5"
+    },
+    {
+     "label": "(b)",
+     "solution": "Start ; Enter r, h ; v = π × r × r × h ; Output v ; Stop",
+     "answer": "Enter r, h; v = πr²h"
+    }
+   ]
+  },
+  "18": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Area = (60/360) × πr² ; (1/6) × (22/7) × 10.5² = (1/6) × 346.5",
+     "answer": "57.75 cm²"
+    },
+    {
+     "label": "(b)",
+     "solution": "Midpoint = ((3 + (−9))/2, (6 + 4)/2)",
+     "answer": "(−3, 5)"
+    }
+   ]
+  },
+  "19": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "y = 2/(x − 9) ; x − 9 = 2/y ; x = 2/y + 9",
+     "answer": "f⁻¹(x) = 2/x + 9 (= (9x + 2)/x)"
+    },
+    {
+     "label": "(b)",
+     "solution": "fg(x) = f(x + 5) = 2/(x + 5 − 9)",
+     "answer": "fg(x) = 2/(x − 4)"
+    },
+    {
+     "label": "(c)",
+     "solution": "2/(x − 4) = 1 ; x − 4 = 2",
+     "answer": "x = 6"
+    }
+   ]
+  },
+  "20": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Back bearing differs by 180° ; 060° + 180°",
+     "answer": "240°"
+    },
+    {
+     "label": "(b)",
+     "solution": "OQ = QP so QÔP = QP̂O = 55° ; OQ̂P = 180° − 110° = 70° ; bearing = 240° − 70°",
+     "answer": "170°"
+    }
+   ]
+  },
+  "21": {
+   "parts": [
+    {
+     "label": "",
+     "solution": "Read each boundary: x = 2 with left shaded: x ≥ 2 ; y = 5 shaded above: y ≤ 5 ; y = −1 shaded below: y ≥ −1 ; sloping line through (4,5) and (9,0) has gradient −1: x + y = 9, shaded above: x + y ≤ 9",
+     "answer": "x ≥ 2, y ≤ 5, y ≥ −1, x + y ≤ 9"
+    }
+   ]
+  },
+  "22": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "4^(3x) = 2^(6x) and 8 = 2³ ; 6x = 3",
+     "answer": "x = 1/2"
+    },
+    {
+     "label": "(b)(i)",
+     "solution": "y = 0: −2x + 4 = 0 gives x = 2, x + 5 = 0 gives x = −5",
+     "answer": "A(−5, 0), B(2, 0)"
+    },
+    {
+     "label": "(b)(ii)",
+     "solution": "Max midway between roots: x = (−5 + 2)/2 = −1.5 ; y = (7)(3.5)",
+     "answer": "24.5"
+    }
+   ]
+  },
+  "23": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "a = change in speed ÷ time = 10 ÷ 8",
+     "answer": "1.25 m/s²"
+    },
+    {
+     "label": "(b)",
+     "solution": "Area under graph ; ½×8×10 + 60×10 + ½×32×10 = 40 + 600 + 160",
+     "answer": "800 m"
+    },
+    {
+     "label": "(c)",
+     "solution": "Deceleration from t = 68 to 100: 10/32 = 0.3125 ; at t = 84 decelerated 16 s ; v = 10 − 0.3125×16",
+     "answer": "5 m/s"
+    }
+   ]
+  }
+ },
+ "real-g12-math-2026-p2-gce": {
+  "1": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Common denominator (x − 3)(1 − 2x) ; = [7(1 − 2x) − 8(x − 3)] / [(x − 3)(1 − 2x)] ; = (7 − 14x − 8x + 24) / [(x − 3)(1 − 2x)]",
+     "answer": "(31 − 22x) / [(x − 3)(1 − 2x)]"
+    },
+    {
+     "label": "(b)(i)",
+     "solution": "1st ball: Green 2/5, Blue 3/5 ; After Green: Green 1/4, Blue 3/4 ; After Blue: Green 2/4, Blue 2/4",
+     "answer": "Tree diagram with branches G 2/5, B 3/5; then G 1/4, B 3/4 after G; G 2/4, B 2/4 after B"
+    },
+    {
+     "label": "(b)(ii)",
+     "solution": "P(G then B) + P(B then G) = (2/5 × 3/4) + (3/5 × 2/4) ; = 6/20 + 6/20 = 12/20",
+     "answer": "3/5"
+    }
+   ]
+  },
+  "2": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "All three: 4 ; M and B only: 9 − 4 = 5; M and G only: 10 − 4 = 6; B and G only: 7 − 4 = 3 ; M only: 25 − (5+6+4) = 10 ; B only: 20 − (5+3+4) = 8 ; G only: 15 − (6+3+4) = 2 ; Like none: 40 − (10+8+2+5+6+3+4) = 2",
+     "answer": "Venn: M only 10, B only 8, G only 2, M∩B only 5, M∩G only 6, B∩G only 3, all three 4, none 2"
+    },
+    {
+     "label": "(a)(ii)(a)",
+     "solution": "Guavas only from the Venn diagram",
+     "answer": "2"
+    },
+    {
+     "label": "(a)(ii)(b)",
+     "solution": "5 + 6 + 3",
+     "answer": "14"
+    },
+    {
+     "label": "(a)(ii)(c)",
+     "solution": "40 − 20",
+     "answer": "20"
+    },
+    {
+     "label": "(b)(i)",
+     "solution": "det M = 3(x − 3) − (−1)(x + 2) = 3x − 9 + x + 2 = 4x − 7 ; 4x − 7 = 5, so 4x = 12",
+     "answer": "x = 3"
+    },
+    {
+     "label": "(b)(ii)",
+     "solution": "With x = 3: M = (0 −1 / 5 3), det M = 5 ; M⁻¹ = (1/5)(3 1 / −5 0)",
+     "answer": "M⁻¹ = (3/5 1/5 / −1 0)"
+    }
+   ]
+  },
+  "3": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "ar = 6 and ar³ = 1.5 ; Dividing: r² = 1.5/6 = 0.25, so r = ±1/2 ; r = 1/2 gives a = 12; r = −1/2 gives a = −12",
+     "answer": "r = 1/2, a = 12 (or r = −1/2, a = −12)"
+    },
+    {
+     "label": "(a)(ii)",
+     "solution": "T8 = ar⁷ = 12 × (1/2)⁷ = 12/128 (the other pair gives the same value)",
+     "answer": "3/32 (= 0.09375)"
+    },
+    {
+     "label": "(a)(iii)",
+     "solution": "S∞ = a / (1 − r) = 12 / (1/2)",
+     "answer": "24 (or −8 for r = −1/2, a = −12)"
+    },
+    {
+     "label": "(b)",
+     "solution": "Integrate: [3x − 2x² + 3x³ − x⁴] from −1 to 1 ; At x = 1: 3 − 2 + 3 − 1 = 3 ; At x = −1: −3 − 2 − 3 − 1 = −9 ; 3 − (−9) = 12",
+     "answer": "12"
+    }
+   ]
+  },
+  "4": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "Draw PQ = 10 cm ; At Q measure 50° and mark R along that arm with QR = 7 cm ; Join PR",
+     "answer": "Triangle PQR constructed"
+    },
+    {
+     "label": "(a)(ii)",
+     "solution": "Measure PR ; Check by cosine rule: PR² = 10² + 7² − 2(10)(7)cos 50° = 59.0",
+     "answer": "PR ≈ 7.7 cm (measured)"
+    },
+    {
+     "label": "(b)(i)",
+     "solution": "Draw an arc of radius 6 cm with centre Q",
+     "answer": "Arc of radius 6 cm centred at Q"
+    },
+    {
+     "label": "(b)(ii)",
+     "solution": "Draw a line parallel to QR, 2 cm from it, inside the triangle",
+     "answer": "Line parallel to QR at 2 cm"
+    },
+    {
+     "label": "(b)(iii)",
+     "solution": "Bisect angle QPR (equidistant from PR and PQ)",
+     "answer": "Bisector of angle QPR"
+    },
+    {
+     "label": "(c)",
+     "solution": "Shade the part of the triangle inside the arc (≤ 6 cm from Q), above the parallel line (more than 2 cm from QR) and on the PR side of the angle bisector (nearer PR than PQ)",
+     "answer": "Shaded region bounded by the arc, the parallel line and the bisector"
+    }
+   ]
+  },
+  "5": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "OB = OA + AB",
+     "answer": "2a + 2b"
+    },
+    {
+     "label": "(a)(ii)",
+     "solution": "MB = MA + AB = a + 2b",
+     "answer": "a + 2b"
+    },
+    {
+     "label": "(a)(iii)",
+     "solution": "AN = (2/3)AB = (4/3)b, so ON = OA + AN",
+     "answer": "2a + (4/3)b"
+    },
+    {
+     "label": "(a)(iv)",
+     "solution": "MN = MA + AN",
+     "answer": "a + (4/3)b"
+    },
+    {
+     "label": "(b)",
+     "solution": "Quadratic formula with a = 1, b = 6, c = 1 ; x = [−6 ± √(36 − 4)] / 2 = (−6 ± √32) / 2 = −3 ± 2√2 ; x = −3 + 2.828 = −0.172 or x = −3 − 2.828 = −5.828",
+     "answer": "x = −0.17 or x = −5.83"
+    }
+   ]
+  },
+  "6": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "2x² − 50 = 2(x² − 25) = 2(x − 5)(x + 5) ; Cancel (x + 5)",
+     "answer": "2(x − 5) = 2x − 10"
+    },
+    {
+     "label": "(b)",
+     "solution": "Start (oval) ; Input h, A₁, A₂ (parallelogram) ; Decision (diamond): is A₁ × A₂ < 0? ; Yes → Output \"A₁ × A₂ must be positive\" → Stop ; No → Process (rectangle): V = h/3 × [A₁ + A₂ + √(A₁ × A₂)] ; Output V (parallelogram) ; Stop (oval)",
+     "answer": "One flowchart with these symbols, joined by arrows, both branches ending at Stop"
+    }
+   ]
+  },
+  "7": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "y = 64 − 80 − 4 + 5 = −15",
+     "answer": "q = −15"
+    },
+    {
+     "label": "(a)(ii)",
+     "solution": "Plot (−2, −21), (−1, 0), (0, 5), (1, 0), (2, −9), (3, −16), (4, −15), (5.2, 5.2) with the given scales and join with a smooth curve",
+     "answer": "Smooth curve drawn through the plotted points"
+    },
+    {
+     "label": "(a)(iii)(a)",
+     "solution": "Read where the curve crosses y = 0 ; Check: it factorises as (x − 5)(x − 1)(x + 1)",
+     "answer": "x = −1, 1 or 5"
+    },
+    {
+     "label": "(a)(iii)(b)",
+     "solution": "Draw the line y = 2x − 15 on the same axes and read the x-values where it meets the curve",
+     "answer": "x ≈ −1.9, 2.2 and 4.7"
+    },
+    {
+     "label": "(b)",
+     "solution": "dy/dx = 3x² − 2x − 15 ; At x = 1: gradient = 3 − 2 − 15 = −14 ; y − (−12) = −14(x − 1), so y = −14x + 2",
+     "answer": "y = −14x + 2"
+    }
+   ]
+  },
+  "8": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "AC² = 125² + 57² − 2(125)(57)cos 91.2° ; = 15 625 + 3 249 + 298.4 = 19 172.4",
+     "answer": "AC ≈ 138 cm (138.5)"
+    },
+    {
+     "label": "(a)(ii)",
+     "solution": "Area = ½ × 125 × 57 × sin 91.2° = 3 562.5 × 0.99978",
+     "answer": "≈ 3 560 cm² (3 561.7)"
+    },
+    {
+     "label": "(a)(iii)",
+     "solution": "It is the perpendicular height h on AC: ½ × AC × h = area ; h = 2 × 3 561.7 ÷ 138.46",
+     "answer": "≈ 51.4 cm"
+    },
+    {
+     "label": "(b)",
+     "solution": "Basic angle: tan⁻¹(0.7) = 35.0° ; tan is positive in the 3rd quadrant: θ = 180° + 35.0°",
+     "answer": "θ = 215.0°"
+    },
+    {
+     "label": "(c)",
+     "solution": "Multiply by the reciprocal: 52x²y² / 5a²b² × 10a³b² / 13x²y³ ; = (52 × 10)/(5 × 13) × a/y = 8a/y",
+     "answer": "8a/y"
+    }
+   ]
+  },
+  "9": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "Mid-values x = 5, 15, 25, 35, 45, 55 with f = 4, 16, 18, 20, 10, 2 ; Σf = 70, Σfx = 1 970, Σfx² = 65 750 ; Mean = 1 970 / 70 = 28.14 ; Variance = Σfx²/Σf − mean² = 939.29 − 792.02 = 147.27 ; SD = √147.27",
+     "answer": "≈ 12.1 years"
+    },
+    {
+     "label": "(b)(i)",
+     "solution": "Cumulative frequency ÷ 70 ; ≤ 40: 58/70 = 0.83; ≤ 50: 68/70 = 0.97; ≤ 60: 70/70 = 1.00",
+     "answer": "0.83, 0.97, 1.00"
+    },
+    {
+     "label": "(b)(ii)",
+     "solution": "Plot (0, 0), (10, 0.06), (20, 0.29), (30, 0.54), (40, 0.83), (50, 0.97), (60, 1.00) and draw a smooth S-shaped curve",
+     "answer": "Smooth relative cumulative frequency curve"
+    },
+    {
+     "label": "(b)(iii)",
+     "solution": "Lower quartile: read x at y = 0.25 → about 18.4 years ; Upper quartile: read x at y = 0.75 → about 37.3 years ; IQR = 37.3 − 18.4",
+     "answer": "≈ 19 years"
+    }
+   ]
+  },
+  "10": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "At least 100 type A: x ≥ 100 ; at least 50 type B: y ≥ 50 ; at most 600 in total: x + y ≤ 600 ; B not more than twice A: y ≤ 2x",
+     "answer": "x ≥ 100, y ≥ 50, x + y ≤ 600, y ≤ 2x"
+    },
+    {
+     "label": "(b)",
+     "solution": "Draw x = 100, y = 50, x + y = 600 and y = 2x and shade the unwanted sides ; The wanted region has vertices (100, 50), (100, 200), (200, 400) and (550, 50)",
+     "answer": "Region with vertices (100, 50), (100, 200), (200, 400), (550, 50)"
+    },
+    {
+     "label": "(c)",
+     "solution": "P = 10x + 15y ; (100, 50): K1 750; (100, 200): K4 000; (200, 400): K8 000; (550, 50): K6 250",
+     "answer": "200 type A and 400 type B bricks"
+    },
+    {
+     "label": "(d)",
+     "solution": "P = 10(200) + 15(400) = 2 000 + 6 000",
+     "answer": "K8 000"
+    }
+   ]
+  },
+  "11": {
+   "parts": [
+    {
+     "label": "(a)",
+     "solution": "(x, y) → (y, −x) maps every vertex",
+     "answer": "Rotation of 90° clockwise about the origin (0, 0)"
+    },
+    {
+     "label": "(b)",
+     "solution": "Each image point is −2 times the original: A₂ = −2 × A, and so on",
+     "answer": "Centre (0, 0), scale factor −2"
+    },
+    {
+     "label": "(c)(i)",
+     "solution": "y is unchanged and x increases by 2y: (x, y) → (x + 2y, y)",
+     "answer": "Matrix (1 2 / 0 1)"
+    },
+    {
+     "label": "(c)(ii)",
+     "solution": "Shear with x-axis invariant; x changes by 2y",
+     "answer": "Shear factor 2 (x-axis invariant)"
+    },
+    {
+     "label": "(d)",
+     "solution": "Matrix (3 0 / 0 1) is a stretch parallel to the x-axis, factor 3 ; Multiply each x-coordinate by 3",
+     "answer": "A₄(−9, 1), B₄(−6, 4), C₄(−12, 3)"
+    }
+   ]
+  },
+  "12": {
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "solution": "Radii 12 cm and 3 cm. Similar triangles: H/12 = (H − 15)/3 ; 3H = 12H − 180, so H = 20",
+     "answer": "20 cm"
+    },
+    {
+     "label": "(a)(ii)",
+     "solution": "Large cone minus the small cone on top (height 5 cm) ; V = (1/3)π(12² × 20 − 3² × 5) = (1/3)(3.142)(2 880 − 45) ; = 3.142 × 945",
+     "answer": "≈ 2 969 cm³"
+    }
+   ]
+  }
  }
 }

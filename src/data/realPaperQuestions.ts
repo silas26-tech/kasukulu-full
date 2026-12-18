@@ -1512,5 +1512,1489 @@ export const REAL_PAPER_QUESTIONS: Record<string, PaperQuestion[]> = {
    ],
    "caution": false
   }
- ]
+ ],
+ "real-g12-math-2025-p1": [
+  {
+   "number": "1",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Simplify 3(x + 3) − 2x(x − 1).",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "2",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Evaluate 4^(1/2) × 4.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "3",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Factorise completely 3a − c − 3ab + bc.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "4",
+   "stem": "",
+   "diagram": "A Venn diagram: a rectangle (universal set E) containing three overlapping circles A, B and C. A is top-left, B is top-right, C is at the bottom centre; each overlaps the other two.",
+   "parts": [
+    {
+     "label": "",
+     "question": "Shade A′ ∩ (B ∩ C) on the diagram in the answer space.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "5",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Solve the equation (x − 1)² − 25 = 0.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "6",
+   "stem": "In the following diagram, P is the point (0, 4), Q is the point (−4, 0) and O is the origin.",
+   "diagram": "Coordinate axes with origin O. P(0, 4) lies on the y-axis, Q(−4, 0) lies on the x-axis. A straight line joins Q to P.",
+   "parts": [
+    {
+     "label": "",
+     "question": "Find the equation of a straight line through O which is perpendicular to line PQ.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "7",
+   "stem": "Given that A is the 3×2 matrix with rows (1 −5), (2 4), (3 7), B = (−2 4) and C is the column matrix (3 over 1), find the:",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Transpose of A",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Matrix BC",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "8",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "If P = {1, 3, 5, 7}, P ∪ Q = {1, 2, 3, 4, 5, 6, 7} and P ∩ Q = {5, 7}. List Q.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "A village banking cooperative for women declared a dividend at the end of a financial year. What was the dividend per share if Mrs Spence who owned 1025 shares received R2 050.00?",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "9",
+   "stem": "Given that 7, 11, 15, 19, … is an arithmetic progression, find",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the 10th term.",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "Find the sum of the first 12 terms.",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "10",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "The probability that a learner will not miss the school bus on any particular day is 1/8. What is the probability that the learner will miss the bus on any particular day?",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Two similar solids X and Y have surface areas 5 cm² and 20 cm² respectively. If the volume of solid Y is 200 cm³, calculate the volume of solid X.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "11",
+   "stem": "The diagram shows the positions of three points P, Q and R on the earth's surface.",
+   "diagram": "A globe with poles N and S, showing two lines of longitude and dotted latitude circles. P and Q lie on the same upper latitude circle (Q to the right of P); R lies on a lower latitude circle on the left, on the same meridian as P.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "A plane flying at a speed of 650 knots takes 6 hours to fly from P to R. Find the distance, in nautical miles, between P and R.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "When it is 08 00 hours at P, the time at Q is 11 00 hours. Given that P is on longitude 15°W, find the longitude on which Q lies.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "12",
+   "stem": "A bottle of mineral water has a capacity of 500 ± 0.5 millilitres. Find the",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Tolerance",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "Percentage error",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "13",
+   "stem": "",
+   "diagram": "A circle with centre O divided into six identical triangles by lines through O. Points on the circle in order: A (top left), B (top right), C (right), D (bottom right), E (bottom left), F (left). Triangle BOC is shaded.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Name two other triangles that should be shaded so that the figure has a rotational symmetry of order 3 about O.",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "Given that tan BÂC = 3/4, find the value of sin BÂC.",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "14",
+   "stem": "In the following diagram, L, K and M are points on level ground. The bearing of M from L is 110°, angle LMK = 62° and angle LKM = 85°. Find the bearing of",
+   "diagram": "A north line is drawn through L pointing up. L is at the top-left; M is to the right and lower, K is below M towards the bottom. Angle between north and LM at L is 110°; angle at M (LMK) is 62°; angle at K (LKM) is 85°.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "K from M",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "L from K",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "15",
+   "stem": "(b) The following diagram shows a flowchart for a program to calculate the sum (S) of interior angles of a polygon with n sides.",
+   "diagram": "Flowchart: Start; Enter n; decision 'Is n ≤ 2?'; Yes → Print 'error, n is not valid'; No → S ← (n − 2) × 180°, then Print S; Stop. Table for part (c): columns n and S; first column n is blank with S = 1440°; second column n = 18 with S blank.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the length of a straight line joining the points A(−13, 2) and B(−10, −2).",
+     "marks": 0
+    },
+    {
+     "label": "(c)",
+     "question": "Use the flow chart to complete the table in the answer space below.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "16",
+   "stem": "The functions f and g are defined as f(x) = 2x + 1 and g(x) = 3/(x − 2). Find",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "f⁻¹(x)",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "gf(x)",
+     "marks": 2
+    },
+    {
+     "label": "(c)",
+     "question": "gf(2)",
+     "marks": 1
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "17",
+   "stem": "A, B, C and D are points on the circumference of a circle centre O, such that angle OBC = 40°, angle DCA = 32° and TR is a tangent to the circle at B. The diameter AC and chord BD intersect at X. Find",
+   "diagram": "Circle with centre O. Points on circumference: D (left), A (lower left), B (bottom), C (top right). AC passes through O as a diameter; chord BD crosses AC at X. Tangent TR touches the circle at B (T lower left, R right). Angle OBC = 40° marked at B; angle DCA = 32° marked at C.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "ABT",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "OAB",
+     "marks": 0
+    },
+    {
+     "label": "(c)",
+     "question": "CXD",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "18",
+   "stem": "Three variables p, q and r are such that p varies as q and inversely as the square of r. The following table shows some corresponding values of p, q and r. Find the",
+   "diagram": "Table with rows p, q, r and two columns of values: first column p = 9, q = 12, r = 2; second column p = a, q = 42, r = 3. (Part (c) refers to b, which does not appear in the table as printed.)",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "value of k, the constant of variation,",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "value of a,",
+     "marks": 0
+    },
+    {
+     "label": "(c)",
+     "question": "positive value of b.",
+     "marks": 0
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "19",
+   "stem": "",
+   "diagram": "Grid with x and y axes. Triangle M is a right-angled triangle with vertices at (2, 1), (5, 1) and (5, 3).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find ∫(6x² − x + 3) dx.",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "On the diagram in the answer space, draw triangle N, the image of triangle M under translation T = (−2 over 1).",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "20",
+   "stem": "",
+   "diagram": "(b) Sector OAB of a circle, centre O, radius r, with angle AOB = 63°.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "The vectors a = (7 over 2), b = (m over −3) and c = (5 over n) are such that a + 2b = c. Find the values of m and n.",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "Given that the area of the sector AOB is 66.55 cm², calculate the radius. [π = 22/7]",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "21",
+   "stem": "",
+   "diagram": "Graph with x and y axes. A vertical boundary at x = 1 (hatched on the right). A line descending to the right through (−5, 2) and (0, 0). A line rising to the right through (−5, 2) and (0, 5). The unshaded triangular region R lies between these lines and left of x = 1.",
+   "parts": [
+    {
+     "label": "",
+     "question": "Write three inequalities that define the unshaded region R on the diagram.",
+     "marks": 0
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "22",
+   "stem": "",
+   "diagram": "(b) A graph of y = −x² + 12x − 11 (downward parabola) cutting the x-axis at A and B; not shown in the scan.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Solve the equation x^(3/2) = 8.",
+     "marks": 0
+    },
+    {
+     "label": "(b)",
+     "question": "The following is the graph of y = −x² + 12x − 11. The graph cuts the x-axis at A and B. (Remaining wording and sub-parts of (b) are not visible in the scan.)",
+     "marks": 0
+    }
+   ],
+   "caution": true
+  }
+ ],
+ "real-g12-math-2025-p1-gce": [
+  {
+   "number": "1",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Simplify 2(y − 3) − 3(2 − y).",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "2",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Evaluate (⁴√(16/81))³.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "3",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Factorise completely 2ab − 3b + 10a − 15.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "4",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Solve the equation ½x² − 8 = 0.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "5",
+   "stem": "",
+   "diagram": "Venn diagram inside a universal set E with three overlapping circles A, B and C. A overlaps both B and C, and B and C also overlap each other. The shaded region is the part of A that lies outside both B and C.",
+   "parts": [
+    {
+     "label": "",
+     "question": "Use set notation to describe the shaded region in the Venn diagram.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "6",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "A company with 6 000 shares declared a dividend of K56 000.00. What amount will Betty receive for her 36 shares?",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "9",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "The probability that Gift will not be late for a job interview is 0.05. What is the probability that he will be late for the interview?",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Solve the equation 2ˣ⁻¹ − 4 = 0.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "10",
+   "stem": "The diagram shows a sector POQ. Arc PQ subtends an angle of 45° at the centre.",
+   "diagram": "Sector POQ with centre O. Radius OP and radius OQ, with arc PQ subtending an angle of 45° at the centre O. OQ is horizontal.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Given that P = {x : 10 ≤ x ≤ 20, x is a prime number}, list set P.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Given that the area of sector POQ is 77 cm², calculate the radius of the sector. [π = 22/7]",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "11",
+   "stem": "The diagram shows the positions of three towns A, B and C on the earth's surface.",
+   "diagram": "Globe with poles N and S. Town A is on the 40°W meridian at latitude 50°N. Town B is on the 40°W meridian in the southern hemisphere. Town C is on the 65°E meridian, at the same latitude as B (both in the southern hemisphere).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "What is the time difference between B and C?",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "A plane flying due south from A to B at 900 knots takes 7 hours. Find the difference in latitude between A and B.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "12",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "If a machine that loads mealie meal into 25 kg bags has a tolerance of 0.5%, find the highest acceptable mass of any bag loaded by this machine.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "If 12.5 litres of water was poured out of a container containing 20 litres of water, find the relative error of the volume of water that remained in the container.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "13",
+   "stem": "A, B, C, D and E are points on the circumference of a circle with centre O. Angle ADB = 18°, angle EAD = 31° and BC = CD.",
+   "diagram": "Circle with centre O and points A, B, C, D, E on the circumference (A left, E top, D right, C bottom, B lower left). Chords AE, AB, BC, CD, ED and AD are drawn, and BD passes through O. Line EO meets chord AD at X. Angle EAD = 31° at A and angle ADB = 18° at D are marked; BC and CD are marked equal.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find angle EOD.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find angle ADC.",
+     "marks": 1
+    },
+    {
+     "label": "(c)",
+     "question": "Find angle EXD.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "14",
+   "stem": "",
+   "diagram": "(a) Triangle ABC with right angle at B; AB = 8 cm vertical, point D on BC with AD = 10 cm, DC = 12 cm, B-D-C in a line. (b) Graph: C is at (0, 4) on the y-axis, D is at (6, 0) on the x-axis, B lies on line CD. Line AB goes from A on the negative y-axis up through the point (1, 0) on the x-axis to B, and is perpendicular to CD.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "In the diagram, AB = 8 cm, AD = 10 cm, DC = 12 cm and angle ABC = 90°. Find the value of tan ACB.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "In the diagram, AB is perpendicular to CD. Find the equation of line AB.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "15",
+   "stem": "It is given that x = kz/y², where k is the constant of variation. The table shows some corresponding values of x, y and z. Use the information given in the table to find the following.",
+   "diagram": "Table: x = 24, p, 12; y = 2, 3, q; z = 16, 6, 18 (three columns: (24, 2, 16), (p, 3, 6), (12, q, 18)).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the value of k.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find the value of p.",
+     "marks": 1
+    },
+    {
+     "label": "(c)",
+     "question": "Find the values of q.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "16",
+   "stem": "",
+   "diagram": "(b) Grid graph. Quadrilateral P has vertices about (1, 5), (4, 5), (4, 4), (2, 3). Quadrilateral Q has vertices about (4, 3), (7, 3), (7, 2), (5, 1).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find ∫(3x² + 4x) dx.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "In the diagram, quadrilateral P is mapped onto Q by a single transformation S. Describe fully the transformation S.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "17",
+   "stem": "The diagram shows three points O, P and Q on level ground. OPQ is an equilateral triangle and the bearing of Q from P is 135°.",
+   "diagram": "North lines are drawn at O and at P. O is at the bottom, P is above O and slightly to the right, Q is to the right of both, lower than P. The angle between north at P and PQ is marked 135°. OP = PQ = OQ (equilateral).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the bearing of P from O.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Find the bearing of O from Q.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "18",
+   "stem": "",
+   "diagram": "(a) A cuboid with a rectangular base and square ends; PQ is the central axis running through the middle between the two square ends. (b) Flowchart: Begin → blank parallelogram (input) → blank rectangle (process) → parallelogram 'Output A' → End.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Write down the order of rotational symmetry of the cuboid about the axis PQ.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "In the answer space below is an incomplete program flowchart to calculate the area, A, of a triangle with base b and height h. Complete the flowchart by writing appropriate statements in the blank symbols.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "19",
+   "stem": "The functions f and g are defined by f(x) = (x + 3)/2 and g(x) = 1 − 2x.",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find f⁻¹(x).",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find gf(x).",
+     "marks": 2
+    },
+    {
+     "label": "(c)",
+     "question": "Find gf(−7).",
+     "marks": 1
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "20",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "The points A and B are (−7, 1) and (−4, 5) respectively. Find the length of the line AB.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Two similar pyramids A and B have surface areas 180 cm² and 80 cm² respectively. The volume of pyramid A is 810 cm³. Calculate the volume of pyramid B.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "21",
+   "stem": "",
+   "diagram": "Graph with shaded (hatched) boundaries and unshaded region R. Boundary 1: horizontal line y = −2. Boundary 2: a steep line through (0, 5) and (2, 0), sloping downwards to the right. Boundary 3: a steep line through (−1, 0) and (0, 2), sloping upwards to the right. R is the unshaded triangle-like region above y = −2 between the two sloping lines, containing the origin.",
+   "parts": [
+    {
+     "label": "",
+     "question": "Write three inequalities that define the unshaded region R.",
+     "marks": 5
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "22",
+   "stem": "The sketch represents the graph of the curve y = x² − 6x + 5 passing through A, B and C (used in part (b)).",
+   "diagram": "Sketch of the parabola y = x² − 6x + 5 opening upwards. It crosses the x-axis at A (left) and B (right), crosses the y-axis at C above the origin, and has its minimum between A and B.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Given that PQ→ = (2, 3) and OQ→ = (4, −1) (column vectors), find the coordinates of P.",
+     "marks": 2
+    },
+    {
+     "label": "(b)(i)",
+     "question": "Find the coordinates of A and B.",
+     "marks": 2
+    },
+    {
+     "label": "(b)(ii)",
+     "question": "Find the coordinates of the turning point of the curve.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  }
+ ],
+ "real-g12-math-2026-p1-gce": [
+  {
+   "number": "1",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Evaluate (27/64)^(1/3).",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "2",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Factorise completely pq − 3p − q² + 3q.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "3",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Simplify 8x + 4 − 3(2x − 3).",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "4",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "Solve the equation 2x² − 72 = 0.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "5",
+   "stem": "",
+   "diagram": "Venn diagram inside a rectangle E: three overlapping circles P (top left), Q (top right) and R (bottom, overlapping both P and Q).",
+   "parts": [
+    {
+     "label": "",
+     "question": "Shade (P ∪ Q)′ ∩ R on the diagram in the answer space.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "6",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "",
+     "question": "The market value of a share is K25.00. How many shares can be bought from K25 250.00?",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "7",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "The first and seventh terms of an arithmetic progression are −11 and 13 respectively. Find the common difference, d.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Find the nth term.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "8",
+   "stem": "The following cards are placed in a box (a): 1, 2, 3, 4, 5, 6.",
+   "diagram": "Six cards numbered 1, 2, 3, 4, 5 and 6 in a box.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "If a card is selected at random from the box, find the probability that the number on the card is a prime number.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "If A is the point (1, 1) and AB = (6 / 5) as a column vector, find the coordinates of B.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "9",
+   "stem": "Given that matrix A = (3 4 / −1 0) (rows: 3 4 and −1 0) and matrix B = (−1 / 3) (a column).",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find Aᵀ.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find AB.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "10",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Given that R = {x: 0 ≤ x < 10, x is an even number}, list the elements of set R.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "A point F(−4, 1) is mapped onto a point G(5, −4) by a translation T. Express T as a column vector.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "11",
+   "stem": "In the following diagram, NS is the Prime Meridian. The positions of towns A and B are (30°S, 30°W) and (30°N, 30°W) respectively.",
+   "diagram": "Globe with poles N and S; NS is the Prime Meridian (0°). Equator and parallels 30°N and 30°S drawn. A at 30°S and B at 30°N, both on the meridian 30°W.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the distance between A and B in nautical miles.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "If the local time at B is 09 35 hours, what is the local time at the Prime Meridian?",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "12",
+   "stem": "The absolute error of a number n is 5 and the relative error for the same number is 0.2.",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the value of n.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Find the percentage error.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "13",
+   "stem": "(a) Triangle ABC is right angled at B, BCD is a straight line and cos AĈD = −12/13.",
+   "diagram": "Triangle ABC with right angle at B; A directly above B; BC horizontal and extended through C to D.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the value of sin CÂB.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Find ∫(12/x³ − 3x²) dx.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "14",
+   "stem": "The points A, B, C and D are on the circumference of a circle centre O such that angle OBC = 50° and angle OCD = 25°. BT is a tangent to the circle at B.",
+   "diagram": "Circle with centre O; points A (left), D (top), B (bottom), C (right) on the circle; chords AD, DB, BC, CD, AB drawn; O lies inside near DB, OB and OC joined with angle OBC = 50° at B and OCD = 25° at C; tangent BT drawn from B, passing through/line BC extended to T on the right.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find angle BDC.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find angle BAD.",
+     "marks": 1
+    },
+    {
+     "label": "(c)",
+     "question": "Find angle BTD.",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "15",
+   "stem": "(b) The diagram shows a straight line AB passing through the points A(5, 0) and B(14, 6). C is a point (2, 9).",
+   "diagram": "x-y axes. Straight line through A(5, 0) on the x-axis and B(14, 6), sloping upward. Point C(2, 9) plotted left of the y-axis position, at y = 9.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Two buckets A and B are geometrically similar. The height of bucket A is 20 cm and that of bucket B is y cm. Given that the volumes of bucket A and bucket B are 1 000 cm³ and 8 000 cm³ respectively, find the value of y.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Find the equation of the line perpendicular to AB that passes through the point C.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "16",
+   "stem": "p varies as q and inversely as the square of r, and when p = 6, q = 18 and r = 3.",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the value of k, the constant of variation.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find the value of q when p = 9 and r = 5.",
+     "marks": 1
+    },
+    {
+     "label": "(c)",
+     "question": "Find the values of r when p = 3 and q = 25.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "17",
+   "stem": "(a) The following figure is made up of five identical cubes. (b) The answer space shows an incomplete program written in Pseudocode for calculating the volume (v) of a cylinder given the height (h) and radius (r). Complete the program. [v = πr²h]",
+   "diagram": "(a) 3D figure of five identical cubes arranged as a flat plus/cross shape: one centre cube with a cube attached on each of four sides. (b) Pseudocode: Start; Enter ........ ; v = ........ ; Output v; Stop.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "State the number of planes of symmetry for the figure.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Complete the program: Enter ......... ; v = .........",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "18",
+   "stem": "(a) The diagram shows a sector of a circle with centre O and radius 10.5 cm. Angle POQ = 60°.",
+   "diagram": "Sector with centre O, radii OP and OQ each 10.5 cm, angle POQ = 60°, arc PQ.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the area of the sector. [π = 22/7]",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "The points P and Q have coordinates (3, 6) and (−9, 4) respectively. Find the coordinates of the midpoint of PQ.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "19",
+   "stem": "Given that f(x) = 2/(x − 9) and g(x) = x + 5, find:",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find f⁻¹(x).",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find fg(x).",
+     "marks": 1
+    },
+    {
+     "label": "(c)",
+     "question": "Find the value of x for which fg(x) = 1.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "20",
+   "stem": "In the following diagram, angle POQ = 55°, OQ = QP and the bearing of Q from O is 060°.",
+   "diagram": "North arrow at O. Q is up-right of O at bearing 060° from north; P is down-right of O; angle between OQ and OP is 55°. OQ and QP are marked equal (tick marks).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the bearing of O from Q.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Find the bearing of P from Q.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "21",
+   "stem": "",
+   "diagram": "x-y plane. Vertical line x = 2 (shaded on its left); horizontal line y = 5 (shaded above); horizontal line y = −1 (shaded below); sloping line through (4, 5) and (9, 0) (shaded on its upper right side). Unshaded region R is the enclosed area bounded by these four lines.",
+   "parts": [
+    {
+     "label": "",
+     "question": "Write the four inequalities that define the unshaded region R on the XOY plane.",
+     "marks": 5
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "22",
+   "stem": "(b) The diagram shows a sketch of the graph of y = (−2x + 4)(x + 5).",
+   "diagram": "Downward-opening parabola y = (−2x + 4)(x + 5) with maximum to the left of the y-axis; it cuts the x-axis at A (left of the origin O) and B (right of O).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Solve the equation 4^(3x) = 8.",
+     "marks": 2
+    },
+    {
+     "label": "(b)(i)",
+     "question": "Find the coordinates of A and B.",
+     "marks": 2
+    },
+    {
+     "label": "(b)(ii)",
+     "question": "Find the maximum value of y.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "23",
+   "stem": "The following diagram shows the speed-time graph of a particle which starts from rest and accelerates uniformly to a speed of 10 m/s in 8 seconds. It then travels at a constant speed for 60 seconds before decelerating uniformly to rest in a further 32 seconds.",
+   "diagram": "Speed (m/s) against time (s). Line rises from (0, 0) to (8, 10), horizontal at 10 m/s until t = 68, then falls straight to (100, 0).",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Find the acceleration of the particle during the first 8 seconds.",
+     "marks": 1
+    },
+    {
+     "label": "(b)",
+     "question": "Find the total distance covered by the particle.",
+     "marks": 2
+    },
+    {
+     "label": "(c)",
+     "question": "Find the speed of the particle at t = 84 seconds.",
+     "marks": 3
+    }
+   ],
+   "caution": false
+  }
+ ],
+ "real-g12-math-2026-p2-gce": [
+  {
+   "number": "1",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Express 7/(x − 3) − 8/(1 − 2x) as a single fraction in its simplest form.",
+     "marks": 3
+    },
+    {
+     "label": "(b)(i)",
+     "question": "A box contains 2 green balls and 3 blue balls. A ball is selected at random from the box and not replaced. A second ball is then selected. Draw a tree diagram to illustrate the outcomes.",
+     "marks": 2
+    },
+    {
+     "label": "(b)(ii)",
+     "question": "What is the probability of selecting two balls of different colours?",
+     "marks": 3
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "2",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "In a group of 40 girls, 25 like mangoes, 20 like bananas, 15 like guavas, 9 like mangoes and bananas, 10 like mangoes and guavas, 7 like bananas and guavas and 4 like all the three types of fruits. Illustrate this information in a Venn diagram.",
+     "marks": 2
+    },
+    {
+     "label": "(a)(ii)(a)",
+     "question": "How many girls like guavas only?",
+     "marks": 1
+    },
+    {
+     "label": "(a)(ii)(b)",
+     "question": "How many girls like two types of fruits?",
+     "marks": 1
+    },
+    {
+     "label": "(a)(ii)(c)",
+     "question": "How many girls do not like bananas?",
+     "marks": 1
+    },
+    {
+     "label": "(b)(i)",
+     "question": "Given that the determinant of matrix M = (x−3, −1 / x+2, 3) is 5, find the value of x.",
+     "marks": 2
+    },
+    {
+     "label": "(b)(ii)",
+     "question": "Given that the determinant of matrix M = (x−3, −1 / x+2, 3) is 5, find the inverse of matrix M.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "3",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "The second and fourth terms of a geometric progression are 6 and 1.5 respectively. Find the common ratio and the first term.",
+     "marks": 3
+    },
+    {
+     "label": "(a)(ii)",
+     "question": "For the same geometric progression (2nd term 6, 4th term 1.5), find the 8th term.",
+     "marks": 2
+    },
+    {
+     "label": "(a)(iii)",
+     "question": "For the same geometric progression (2nd term 6, 4th term 1.5), find the sum to infinity of the progression.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Evaluate ∫ from −1 to 1 of (3 − 4x + 9x² − 4x³) dx.",
+     "marks": 3
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "4",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "Construct a triangle PQR in which PQ = 10 cm, QR = 7 cm and angle PQR = 50°.",
+     "marks": 1
+    },
+    {
+     "label": "(a)(ii)",
+     "question": "Measure and write the length PR.",
+     "marks": 1
+    },
+    {
+     "label": "(b)(i)",
+     "question": "Within triangle PQR, construct the locus of points which are 6 cm from Q.",
+     "marks": 1
+    },
+    {
+     "label": "(b)(ii)",
+     "question": "Within triangle PQR, construct the locus of points which are 2 cm from QR.",
+     "marks": 1
+    },
+    {
+     "label": "(b)(iii)",
+     "question": "Within triangle PQR, construct the locus of points which are equidistant from PR and PQ.",
+     "marks": 2
+    },
+    {
+     "label": "(c)",
+     "question": "A point T, within the triangle PQR is such that it is less than or equal to 6 cm from Q, more than 2 cm from QR and nearer to PR than PQ. Indicate clearly by shading, the region in which T must lie.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "5",
+   "stem": "In the diagram, OA = 2a, AB = 2b, M is the midpoint of OA and AN = 2NB. Express in terms of a and/or b:",
+   "diagram": "Triangle OAB (vectors shown with arrows). O at the left, A at the lower right, B at the top right. OA is labelled 2a and AB is labelled 2b. M is the midpoint of OA. N lies on AB with AN = 2NB. Lines MB and MN are drawn from M.",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "OB",
+     "marks": 1
+    },
+    {
+     "label": "(a)(ii)",
+     "question": "MB",
+     "marks": 1
+    },
+    {
+     "label": "(a)(iii)",
+     "question": "ON",
+     "marks": 1
+    },
+    {
+     "label": "(a)(iv)",
+     "question": "MN",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Solve the equation x² + 6x + 1 = 0, giving your answers correct to 2 decimal places.",
+     "marks": 5
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "6",
+   "stem": "",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Simplify (2x² − 50)/(x + 5).",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Study the following pseudocode:\nStart\n  Enter h, A₁, A₂\n  IF A₁*A₂ < 0 THEN\n    Display error message \"A₁*A₂ must be positive\"\n  Else V = h/3*[A₁ + A₂ + square root of (A₁*A₂)]\n  ENDIF\n  Display V\nStop\nDraw a flowchart corresponding to the pseudocode above.",
+     "marks": 5
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "7",
+   "stem": "Section B: answer any four questions in this section. The variables x and y are connected by the equation y = x³ − 5x² − x + 5 as shown in the table.",
+   "diagram": "Table of values: x = −2, −1, 0, 1, 2, 3, 4, 5.2 with y = −21, 0, 5, 0, −9, −16, q, 5.2 respectively. Parts (a)(ii) and (a)(iii) are answered on a grid (graph paper).",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "Calculate the value of q.",
+     "marks": 1
+    },
+    {
+     "label": "(a)(ii)",
+     "question": "Using a scale of 2 cm to represent 1 unit on the x-axis for −2 ≤ x ≤ 6 and 2 cm to represent 5 units on the y-axis for −25 ≤ y ≤ 10, draw the graph of y = x³ − 5x² − x + 5.",
+     "marks": 3
+    },
+    {
+     "label": "(a)(iii)(a)",
+     "question": "Use your graph to solve the equation x³ − 5x² − x + 5 = 0.",
+     "marks": 2
+    },
+    {
+     "label": "(a)(iii)(b)",
+     "question": "Use your graph to solve the equation x³ − 5x² − x + 5 = 2x − 15.",
+     "marks": 3
+    },
+    {
+     "label": "(b)",
+     "question": "Find the equation of a tangent to the curve y = x³ − x² − 15x + 3 at the point (1, −12).",
+     "marks": 3
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "8",
+   "stem": "In the triangle, AB = 125 cm, BC = 57 cm and angle ABC = 91.2°. Calculate:",
+   "diagram": "Triangle ABC with AB = 125 cm as the horizontal base, BC = 57 cm drawn almost vertically upward from B, and angle ABC = 91.2° at B. A is at the left, C at the top.",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "AC,",
+     "marks": 2
+    },
+    {
+     "label": "(a)(ii)",
+     "question": "the area of triangle ABC,",
+     "marks": 2
+    },
+    {
+     "label": "(a)(iii)",
+     "question": "the shortest distance from B to AC.",
+     "marks": 2
+    },
+    {
+     "label": "(b)",
+     "question": "Solve the equation tan θ = 0.7 for 180° ≤ θ ≤ 360°.",
+     "marks": 1
+    },
+    {
+     "label": "(c)",
+     "question": "Simplify (52x²y² / 5a²b²) ÷ (13x²y³ / 10a³b²).",
+     "marks": 2
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "9",
+   "stem": "The frequency table shows the distribution by age of 70 people in a town.",
+   "diagram": "Frequency table: age (years) 0<x≤10: 4; 10<x≤20: 16; 20<x≤30: 18; 30<x≤40: 20; 40<x≤50: 10; 50<x≤60: 2. Part (b) has a relative cumulative frequency table: age ≤0, ≤10, ≤20, ≤30, ≤40, ≤50, ≤60 with cumulative frequency 0, 4, 20, 38, 58, 68, 70 and relative cumulative frequency 0.00, 0.06, 0.29, 0.54, then blanks for ≤40, ≤50 and ≤60.",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Calculate the standard deviation.",
+     "marks": 6
+    },
+    {
+     "label": "(b)(i)",
+     "question": "Using the information in the frequency table, complete the relative cumulative frequency table (the entries for ≤ 40, ≤ 50 and ≤ 60 are blank).",
+     "marks": 1
+    },
+    {
+     "label": "(b)(ii)",
+     "question": "Using a scale of 2 cm to represent 10 units on the x-axis for 0 ≤ x ≤ 60 and 2 cm to represent 0.1 unit on the y-axis for 0 ≤ y ≤ 1, draw a smooth relative cumulative frequency curve.",
+     "marks": 3
+    },
+    {
+     "label": "(b)(iii)",
+     "question": "Showing your method clearly, use your graph to estimate the interquartile range.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "10",
+   "stem": "A man intends to make two types of bricks, type A and type B for sale. He intends to make at least 100 type A bricks and at least 50 type B bricks. He wants to make at most 600 bricks altogether. The number of type B bricks must not be more than two times the number of type A bricks.",
+   "diagram": "",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Let x be the number of type A bricks and y the number of type B bricks. Write four inequalities which satisfy the above conditions.",
+     "marks": 4
+    },
+    {
+     "label": "(b)",
+     "question": "Using a scale of 2 cm to represent 100 bricks on each axis, draw the x-axis for 0 ≤ x ≤ 700 and y-axis for 0 ≤ y ≤ 700 respectively and shade the unwanted region to show clearly the region in which the solution of the inequalities lie.",
+     "marks": 4
+    },
+    {
+     "label": "(c)",
+     "question": "Given that the profit on the sale of a type A brick is K10.00 and on a type B brick is K15.00, how many bricks of each type should he make to maximise profit?",
+     "marks": 2
+    },
+    {
+     "label": "(d)",
+     "question": "Calculate the maximum profit.",
+     "marks": 2
+    }
+   ],
+   "caution": false
+  },
+  {
+   "number": "11",
+   "stem": "Study the diagram below and answer the questions that follow.",
+   "diagram": "Grid diagram with x and y axes showing triangle ABC with A(−3, 1), B(−2, 4), C(−4, 3). Image triangles also drawn: A₁B₁C₁ with A₁(1, 3), B₁(4, 2), C₁(3, 4); A₂B₂C₂ with A₂(6, −2), B₂(4, −8), C₂(8, −6); A₃B₃C₃ with A₃(−1, 1), B₃(6, 4), C₃(2, 3). (Coordinates read from the drawn diagram.)",
+   "parts": [
+    {
+     "label": "(a)",
+     "question": "Triangle ABC is mapped onto triangle A₁B₁C₁ by a single transformation. Describe fully this transformation.",
+     "marks": 3
+    },
+    {
+     "label": "(b)",
+     "question": "An enlargement maps triangle ABC onto triangle A₂B₂C₂. Find the centre of the enlargement and scale factor.",
+     "marks": 3
+    },
+    {
+     "label": "(c)(i)",
+     "question": "Triangle ABC is mapped onto triangle A₃B₃C₃ by a shear. Find the matrix of this transformation.",
+     "marks": 2
+    },
+    {
+     "label": "(c)(ii)",
+     "question": "Triangle ABC is mapped onto triangle A₃B₃C₃ by a shear. Find the shear factor.",
+     "marks": 1
+    },
+    {
+     "label": "(d)",
+     "question": "A transformation with the matrix (3 0 / 0 1) maps triangle ABC onto triangle A₄B₄C₄, not on the diagram. Find the coordinates of A₄, B₄ and C₄.",
+     "marks": 3
+    }
+   ],
+   "caution": true
+  },
+  {
+   "number": "12",
+   "stem": "",
+   "diagram": "A frustum of a cone with base diameter 24 cm, top diameter 6 cm and height 15 cm (the diagram shows these values).",
+   "parts": [
+    {
+     "label": "(a)(i)",
+     "question": "The diagram shows a frustum of a cone with base diameter and top diameter of 24 cm and 6 cm respectively. The height of the frustum is 15 cm. [Take π as 3.142] Calculate the height of the cone.",
+     "marks": 2
+    },
+    {
+     "label": "(a)(ii)",
+     "question": "For the same frustum [Take π as 3.142], calculate the volume of the frustum.",
+     "marks": 4
+    }
+   ],
+   "caution": true
+  }
+ ],
 };

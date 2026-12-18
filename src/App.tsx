@@ -49,6 +49,7 @@ import { ProfileModal } from "./components/ProfileModal";
 import { BottomNav, type BottomNavTarget } from "./components/BottomNav";
 import { FeedbackButton } from "./components/FeedbackButton";
 import { SupportOfficer } from "./components/SupportOfficer";
+import { PaywallGate } from "./components/PaywallGate";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import { SettingsModal } from "./components/SettingsModal";
 import { LimitReachedModal } from "./components/LimitReachedModal";
@@ -902,6 +903,20 @@ export default function App() {
     stopTtsPlayback();
     setCallError(null);
     setCallStatus("connecting");
+
+    // Live voice classes can be paused by the Kasukulu team. Check before asking for the microphone.
+    try {
+      const f = await fetch("/api/features").then((r) => (r.ok ? r.json() : null));
+      if (f && f.liveVoice === false) {
+        setCallError(
+          "Live voice classes are paused for now so every learner can use Kasukulu free. They will open soon. Meanwhile, use Push-to-Talk & Type with your tutor."
+        );
+        setCallStatus("error");
+        return;
+      }
+    } catch {
+      // If the check fails, carry on and let the normal connection handle it.
+    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -2385,12 +2400,14 @@ export default function App() {
               </button>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-              <SubjectsPanel
-                defaultGrade={profile.grade}
-                activeTopicId={activeTopic?.id ?? null}
-                onSelectTopic={handleSelectTopicFromSubjects}
-                onStartCustomSubjectTopic={handleStartCustomSubjectTopic}
-              />
+              <PaywallGate feature="lessons" title="Lessons and quizzes">
+                <SubjectsPanel
+                  defaultGrade={profile.grade}
+                  activeTopicId={activeTopic?.id ?? null}
+                  onSelectTopic={handleSelectTopicFromSubjects}
+                  onStartCustomSubjectTopic={handleStartCustomSubjectTopic}
+                />
+              </PaywallGate>
             </div>
           </div>
         ) : appView === "papers" ? (
@@ -2406,23 +2423,25 @@ export default function App() {
               </button>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-              <PastPapersPanel
-                profile={effectiveProfile}
-                tutorId={activeTutor.id}
-                tutorName={activeTutor.name}
-                defaultGrade={
-                  effectiveProfile.grade === "A-Level"
-                    ? "A-Level"
-                    : effectiveProfile.grade
-                }
-                wingMode={
-                  effectiveProfile.grade === "A-Level" ? "alevel" : "school"
-                }
-                onRecordQuizAnswer={handleRecordQuizAnswer}
-                onSpeakText={(text, id) => void handleSpeakText(text, id)}
-                speakingId={speakingId}
-                onAddWeakness={handleAddWeakness}
-              />
+              <PaywallGate feature="papers" title="Past papers and mock exams">
+                <PastPapersPanel
+                  profile={effectiveProfile}
+                  tutorId={activeTutor.id}
+                  tutorName={activeTutor.name}
+                  defaultGrade={
+                    effectiveProfile.grade === "A-Level"
+                      ? "A-Level"
+                      : effectiveProfile.grade
+                  }
+                  wingMode={
+                    effectiveProfile.grade === "A-Level" ? "alevel" : "school"
+                  }
+                  onRecordQuizAnswer={handleRecordQuizAnswer}
+                  onSpeakText={(text, id) => void handleSpeakText(text, id)}
+                  speakingId={speakingId}
+                  onAddWeakness={handleAddWeakness}
+                />
+              </PaywallGate>
             </div>
           </div>
         ) : appView === "competitions" ? (
