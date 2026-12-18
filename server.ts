@@ -600,6 +600,8 @@ async function getAdmin(): Promise<AdminHandles | null> {
 const LESSON_CACHE_DIR = path.resolve(
   process.env.LESSON_CACHE_DIR || ".cache/lessons"
 );
+// Set LIVE_ENABLED=false on the host to pause live voice classes (they cost the most). Everything else keeps working.
+const LIVE_ENABLED = String(process.env.LIVE_ENABLED ?? "true").toLowerCase() !== "false";
 const LIVE_MAX_MS = (Number(process.env.LIVE_MAX_MINUTES) || 6) * 60 * 1000;
 
 function lessonDiskPath(key: string): string {
@@ -972,6 +974,11 @@ async function startServer() {
   });
 
   // Health check
+  // Which optional features are switched on. Live voice classes can be paused with LIVE_ENABLED=false on the host.
+  app.get("/api/features", (_req, res) => {
+    res.json({ liveVoice: LIVE_ENABLED });
+  });
+
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
   });
@@ -2765,6 +2772,11 @@ async function startServer() {
         `http://${req.headers.host || "localhost"}`
       );
       if (parsedUrl.pathname === "/live") {
+        if (!LIVE_ENABLED) {
+          socket.write("HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n");
+          socket.destroy();
+          return;
+        }
         const ip = clientIp(req);
         const openNow = liveSessionsByIp.get(ip) ?? 0;
         const blocked =
