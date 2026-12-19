@@ -113,20 +113,20 @@ export function HomeHub({
     tone: string;
     onClick: () => void;
   }> = [
-    { id: "lessons", label: "Subjects and lessons", icon: BookOpen, tone: "bg-emerald-700 text-white", onClick: () => onOpenDestination({ tab: "topics" }) },
-    { id: "papers", label: "Past papers", icon: FileText, tone: "bg-amber-100 text-amber-900", onClick: () => onOpenDestination({ tab: "papers" }) },
-    { id: "quiz", label: "Quizzes", icon: CheckSquare, tone: "bg-sky-100 text-sky-900", onClick: () => onOpenDestination({ tab: "quiz" }) },
-    { id: "voice", label: "Voice class", icon: PhoneCall, tone: "bg-emerald-100 text-emerald-900", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
-    { id: "pad", label: "Study pad", icon: PenTool, tone: "bg-violet-100 text-violet-900", onClick: () => onOpenDestination({ tab: "pad" }) },
-    { id: "progress", label: "My progress", icon: BarChart3, tone: "bg-rose-100 text-rose-900", onClick: () => onOpenDestination({ tab: "progress" }) },
-    { id: "timetable", label: "School timetable", icon: Clock, tone: "bg-slate-100 text-slate-800", onClick: () => scrollToId("school-timetable") },
-    { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "bg-teal-100 text-teal-900", onClick: onOpenCalendar },
+    { id: "lessons", label: "Subjects and lessons", icon: BookOpen, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "topics" }) },
+    { id: "papers", label: "Past papers", icon: FileText, tone: "from-amber-400 to-orange-500", onClick: () => onOpenDestination({ tab: "papers" }) },
+    { id: "quiz", label: "Quizzes", icon: CheckSquare, tone: "from-sky-400 to-blue-600", onClick: () => onOpenDestination({ tab: "quiz" }) },
+    { id: "voice", label: "Voice class", icon: PhoneCall, tone: "from-teal-400 to-emerald-600", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
+    { id: "pad", label: "Study pad", icon: PenTool, tone: "from-violet-400 to-purple-600", onClick: () => onOpenDestination({ tab: "pad" }) },
+    { id: "progress", label: "My progress", icon: BarChart3, tone: "from-rose-400 to-pink-600", onClick: () => onOpenDestination({ tab: "progress" }) },
+    { id: "timetable", label: "School timetable", icon: Clock, tone: "from-slate-500 to-slate-700", onClick: () => scrollToId("school-timetable") },
+    { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "from-cyan-400 to-teal-600", onClick: onOpenCalendar },
     ...(showGce
-      ? [{ id: "gce", label: "GCE corner", icon: GraduationCap, tone: "bg-amber-500 text-white", onClick: () => scrollToId("gce-corner") }]
+      ? [{ id: "gce", label: "GCE corner", icon: GraduationCap, tone: "from-amber-400 to-yellow-600", onClick: () => scrollToId("gce-corner") }]
       : []),
-    { id: "competition", label: "Competition", icon: Trophy, tone: "bg-amber-100 text-amber-900", onClick: onOpenCompetitions },
-    { id: "packages", label: "Packages", icon: ShoppingBag, tone: "bg-emerald-50 text-emerald-800", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
-    { id: "help", label: "Help", icon: LifeBuoy, tone: "bg-emerald-600 text-white", onClick: () => window.dispatchEvent(new Event("kasukulu:open-help")) },
+    { id: "competition", label: "Competition", icon: Trophy, tone: "from-yellow-400 to-amber-600", onClick: onOpenCompetitions },
+    { id: "packages", label: "Packages", icon: ShoppingBag, tone: "from-lime-500 to-green-700", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
+    { id: "help", label: "Help", icon: LifeBuoy, tone: "from-emerald-400 to-green-600", onClick: () => window.dispatchEvent(new Event("kasukulu:open-help")) },
   ];
 
   const dailyQuote = getDailyStudyQuote();
@@ -153,23 +153,9 @@ export function HomeHub({
           <p className="text-sm sm:text-base text-emerald-50/90 max-w-xl leading-relaxed">
             Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {profile.grade} are all here, ready whenever you are. Study a little every day and watch yourself improve. Tap anything below to begin. 🇿🇲
           </p>
-          <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-emerald-100">
-            <span className="tabular-nums">
-              <strong className="text-amber-300 font-semibold">{studyStreak}</strong> day streak 🔥
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
-              <strong className="text-white font-semibold">{progress.sessionsCompleted}</strong> sessions
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
-              <strong className="text-white font-semibold">{accuracyPct}%</strong> quiz accuracy
-            </span>
-            <span aria-hidden="true">·</span>
-            <button type="button" onClick={onOpenProfile} className="underline hover:text-white whitespace-nowrap cursor-pointer">
-              Edit profile
-            </button>
-          </div>
+          <button type="button" onClick={onOpenProfile} className="pt-1 text-xs text-emerald-100 underline hover:text-white cursor-pointer">
+            Edit profile
+          </button>
         </div>
 
         <div className="hidden lg:block lg:col-span-4 relative min-h-[200px] bg-emerald-950">
@@ -186,6 +172,25 @@ export function HomeHub({
         </div>
       </section>
 
+      {/* Today at a glance */}
+      <section aria-label="Your progress today" className="grid grid-cols-3 gap-2.5 sm:gap-3 -mt-3">
+        {[
+          { e: "🔥", v: String(studyStreak), l: studyStreak === 1 ? "day streak" : "day streak" },
+          { e: "🎯", v: `${accuracyPct}%`, l: "quiz accuracy" },
+          { e: "📚", v: String(progress.sessionsCompleted), l: "sessions" },
+        ].map((x) => (
+          <div key={x.l} className="rounded-2xl bg-white border border-slate-200 shadow-sm px-2 py-3 text-center">
+            <div className="text-lg leading-none">{x.e}</div>
+            <div className="mt-1 text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums leading-none">{x.v}</div>
+            <div className="mt-1 text-[10px] sm:text-xs text-slate-600 font-medium">{x.l}</div>
+          </div>
+        ))}
+      </section>
+
+      <StreakCelebration studyStreak={studyStreak} />
+
+      <ContinueStudyingCard grade={profile.grade} onContinue={onContinueTopic} />
+
       {/* Everything in Kasukulu, one tap away */}
       <section aria-label="Everything in Kasukulu" className="space-y-3">
         <div>
@@ -200,10 +205,10 @@ export function HomeHub({
                 key={t.id}
                 type="button"
                 onClick={t.onClick}
-                className="rounded-2xl border border-slate-200 bg-white px-2 py-3.5 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-2xs hover:border-emerald-700 active:scale-95 transition cursor-pointer min-h-[96px]"
+                className="rounded-2xl border border-slate-200 bg-white px-1.5 py-3.5 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-sm hover:border-emerald-600 hover:shadow-md active:scale-95 transition cursor-pointer min-h-[104px]"
               >
-                <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${t.tone}`}>
-                  <Icon className="w-5 h-5" />
+                <span className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${t.tone} text-white shadow-md flex items-center justify-center`}>
+                  <Icon className="w-6 h-6" />
                 </span>
                 <span className="text-[11px] sm:text-sm font-semibold text-slate-900 leading-tight text-balance">{t.label}</span>
               </button>
@@ -211,18 +216,6 @@ export function HomeHub({
           })}
         </div>
       </section>
-
-      <StreakCelebration studyStreak={studyStreak} />
-
-      <ContinueStudyingCard grade={profile.grade} onContinue={onContinueTopic} />
-
-      <div id="gce-corner" className="scroll-mt-4">
-        <GceHub grade={profile.grade} progress={progress} onOpenDestination={onOpenDestination} />
-      </div>
-
-      <div id="school-timetable" className="scroll-mt-4">
-        <SchoolTimetableCard grade={profile.grade} onOpenDestination={onOpenDestination} />
-      </div>
 
       {/* Daily study goal */}
       <DailyGoalCard
@@ -232,15 +225,7 @@ export function HomeHub({
         }
       />
 
-      <details className="group rounded-2xl border border-slate-200 bg-white shadow-2xs">
-        <summary className="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer list-none">
-          <span>
-            <span className="block text-base font-semibold text-slate-900">My progress</span>
-            <span className="block text-xs text-slate-600">Streak, level, badges, distinction road and parent report</span>
-          </span>
-          <span aria-hidden="true" className="text-slate-500 text-sm transition-transform group-open:rotate-180">▾</span>
-        </summary>
-        <div className="space-y-4 px-4 pb-5">
+
       {/* Daily Encouragement Quote Banner */}
       <section
         aria-label="Daily Study Encouragement"
@@ -263,6 +248,24 @@ export function HomeHub({
         </div>
       </section>
 
+
+      <div id="gce-corner" className="scroll-mt-4">
+        <GceHub grade={profile.grade} progress={progress} onOpenDestination={onOpenDestination} />
+      </div>
+
+      <div id="school-timetable" className="scroll-mt-4">
+        <SchoolTimetableCard grade={profile.grade} onOpenDestination={onOpenDestination} />
+      </div>
+
+      <details className="group rounded-2xl border border-slate-200 bg-white shadow-2xs">
+        <summary className="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer list-none">
+          <span>
+            <span className="block text-base font-semibold text-slate-900">My progress</span>
+            <span className="block text-xs text-slate-600">Streak, level, badges, distinction road and parent report</span>
+          </span>
+          <span aria-hidden="true" className="text-slate-500 text-sm transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div className="space-y-4 px-4 pb-5">
       {/* Study Streak Tracker Banner */}
       <section
         aria-label="Study Streak Tracker"
