@@ -16,10 +16,15 @@ import {
   FileText,
   Flame,
   Flag,
+  GraduationCap,
+  LifeBuoy,
   PenTool,
   PhoneCall,
+  ShoppingBag,
   Trophy,
 } from "lucide-react";
+import { OPEN_STORE_EVENT } from "./PaywallGate";
+import { loadGce } from "../utils/gce";
 import {
   calculateStudyStreak,
   getDailyStudyQuote,
@@ -92,75 +97,36 @@ export function HomeHub({
       ? Math.round((progress.quizCorrect / progress.quizAnswered) * 100)
       : 0;
 
-  const activities: Array<{
+  const scrollToId = (id: string) => {
+    try {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch {
+      // ignore
+    }
+  };
+  const showGce = profile.grade === "Grade 12" && loadGce().enabled;
+
+  const tiles: Array<{
     id: string;
-    title: string;
-    description: string;
-    cta: string;
+    label: string;
     icon: typeof PhoneCall;
-    iconTone: string;
-    dest: HomeDestination;
+    tone: string;
+    onClick: () => void;
   }> = [
-    {
-      id: "voice-call",
-      title: "Live Voice Class with a Tutor",
-      description:
-        "Speak aloud in a calm, interactive voice class where your tutor explains one step at a time and writes notes on screen.",
-      cta: "Open Voice Studio",
-      icon: PhoneCall,
-      iconTone: "bg-emerald-700 text-white",
-      dest: { tab: "blackboard", voiceMode: "live" },
-    },
-    {
-      id: "past-papers",
-      title: "Practice ECZ Past Papers",
-      description:
-        "Revise real ECZ exam questions for Grade 7, Form 2 (Grade 9) and Form 5 (Grade 12) with M1/A1 marking schemes and step-by-step tutor coaching.",
-      cta: "Open Past Papers",
-      icon: FileText,
-      iconTone: "bg-amber-100 text-amber-900",
-      dest: { tab: "papers" },
-    },
-    {
-      id: "writing-pad",
-      title: "Write & Check on Study Pad",
-      description:
-        "Write equations or draw diagrams on ruled or grid paper and send your working directly to your tutor.",
-      cta: "Open Writing Pad",
-      icon: PenTool,
-      iconTone: "bg-emerald-50 text-emerald-800",
-      dest: { tab: "pad" },
-    },
-    {
-      id: "topics",
-      title: "Browse Subjects & Topics",
-      description:
-        "Explore all ECZ & A-Level subjects on their own and choose any syllabus topic inside each subject to revise.",
-      cta: "Browse Subjects",
-      icon: BookOpen,
-      iconTone: "bg-slate-100 text-slate-800",
-      dest: { tab: "topics" },
-    },
-    {
-      id: "quiz",
-      title: "Take an ECZ Practice Quiz",
-      description:
-        "Test your exam readiness with 3 targeted multiple-choice questions and spoken explanations.",
-      cta: "Start Quiz",
-      icon: CheckSquare,
-      iconTone: "bg-emerald-50 text-emerald-800",
-      dest: { tab: "quiz" },
-    },
-    {
-      id: "progress",
-      title: "Track Weekly Consistency",
-      description:
-        "Review your 7-day study sessions chart, quiz accuracy trend, and saved blackboard revision notes.",
-      cta: "View Progress",
-      icon: BarChart3,
-      iconTone: "bg-amber-100 text-amber-900",
-      dest: { tab: "progress" },
-    },
+    { id: "lessons", label: "Subjects and lessons", icon: BookOpen, tone: "bg-emerald-700 text-white", onClick: () => onOpenDestination({ tab: "topics" }) },
+    { id: "papers", label: "Past papers", icon: FileText, tone: "bg-amber-100 text-amber-900", onClick: () => onOpenDestination({ tab: "papers" }) },
+    { id: "quiz", label: "Quizzes", icon: CheckSquare, tone: "bg-sky-100 text-sky-900", onClick: () => onOpenDestination({ tab: "quiz" }) },
+    { id: "voice", label: "Voice class", icon: PhoneCall, tone: "bg-emerald-100 text-emerald-900", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
+    { id: "pad", label: "Study pad", icon: PenTool, tone: "bg-violet-100 text-violet-900", onClick: () => onOpenDestination({ tab: "pad" }) },
+    { id: "progress", label: "My progress", icon: BarChart3, tone: "bg-rose-100 text-rose-900", onClick: () => onOpenDestination({ tab: "progress" }) },
+    { id: "timetable", label: "School timetable", icon: Clock, tone: "bg-slate-100 text-slate-800", onClick: () => scrollToId("school-timetable") },
+    { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "bg-teal-100 text-teal-900", onClick: onOpenCalendar },
+    ...(showGce
+      ? [{ id: "gce", label: "GCE corner", icon: GraduationCap, tone: "bg-amber-500 text-white", onClick: () => scrollToId("gce-corner") }]
+      : []),
+    { id: "competition", label: "Competition", icon: Trophy, tone: "bg-amber-100 text-amber-900", onClick: onOpenCompetitions },
+    { id: "packages", label: "Packages", icon: ShoppingBag, tone: "bg-emerald-50 text-emerald-800", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
+    { id: "help", label: "Help", icon: LifeBuoy, tone: "bg-emerald-600 text-white", onClick: () => window.dispatchEvent(new Event("kasukulu:open-help")) },
   ];
 
   const dailyQuote = getDailyStudyQuote();
@@ -169,103 +135,44 @@ export function HomeHub({
 
   return (
     <div className="space-y-8">
-      {/* Editorial Hero Showcase (appears immediately after StudyMusicBar) */}
-      <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
-        <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="text-xs font-medium text-emerald-300">
-              <span>
-                {langItem.id === "english"
-                  ? `${timeGreeting.phrase}${isReturningLearner ? " — Welcome back" : ""}`
-                  : `${timeGreeting.phrase} (${timeGreeting.translation})${isReturningLearner ? " — Welcome back" : ""}`}
-              </span>
-              <span aria-hidden="true"> · </span>
-              {profile.grade}
-              <span aria-hidden="true"> · </span>
-              {profile.languageAid}
-              <span aria-hidden="true"> · </span>
-              {profile.province}
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-[1.12] text-balance">
-              What would you like to do today, {profile.name || "Learner"}?
-            </h1>
-            <p className="text-sm text-slate-300 max-w-xl leading-relaxed">Pick one thing below. Your tutors open when you start learning.</p>
+      {/* Welcome */}
+      <section className="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-950 text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+        <div className="lg:col-span-8 p-5 sm:p-8 lg:p-10 space-y-3">
+          <div className="text-xs font-medium text-emerald-200">
+            {langItem.id === "english"
+              ? timeGreeting.phrase
+              : `${timeGreeting.phrase} (${timeGreeting.translation})`}
+            <span aria-hidden="true"> · </span>
+            {profile.grade}
           </div>
-
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenDestination({ tab: "blackboard", voiceMode: "live" })
-                }
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
-              >
-                <PhoneCall className="w-4 h-4" />
-                <span>Live Voice Class</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenDestination({ tab: "papers" })}
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-amber-300" />
-                <span>ECZ Past Papers</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenCalendar}
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
-              >
-                <CalendarDays className="w-4 h-4 text-emerald-300" />
-                <span>Study Calendar</span>
-              </button>
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
-              <span className="tabular-nums">
-                <strong className="text-amber-300 font-semibold">
-                  {studyStreak}
-                </strong>{" "}
-                day streak 🔥
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                <strong className="text-white font-semibold">
-                  {progress.sessionsCompleted}
-                </strong>{" "}
-                sessions
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                <strong className="text-emerald-300 font-semibold">
-                  {accuracyPct}%
-                </strong>{" "}
-                quiz accuracy
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                <strong className="text-white font-semibold">
-                  {progress.savedNotes.length}
-                </strong>{" "}
-                saved notes
-              </span>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={onOpenProfile}
-                className="text-slate-200 underline hover:text-white whitespace-nowrap"
-              >
-                Edit Profile
-              </button>
-            </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-balance">
+            {isReturningLearner ? "Welcome back to " : "Welcome to "}
+            <span className="text-amber-300">Kasukulu</span>
+          </h1>
+          <p className="text-base sm:text-lg font-semibold text-amber-200">Learn it. Practise it. Own it.</p>
+          <p className="text-sm sm:text-base text-emerald-50/90 max-w-xl leading-relaxed">
+            Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {profile.grade} are all here, ready whenever you are. Study a little every day and watch yourself improve. Tap anything below to begin. 🇿🇲
+          </p>
+          <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-emerald-100">
+            <span className="tabular-nums">
+              <strong className="text-amber-300 font-semibold">{studyStreak}</strong> day streak 🔥
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              <strong className="text-white font-semibold">{progress.sessionsCompleted}</strong> sessions
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              <strong className="text-white font-semibold">{accuracyPct}%</strong> quiz accuracy
+            </span>
+            <span aria-hidden="true">·</span>
+            <button type="button" onClick={onOpenProfile} className="underline hover:text-white whitespace-nowrap cursor-pointer">
+              Edit profile
+            </button>
           </div>
         </div>
 
-        {/* Desk Photography Panel */}
-        <div className="hidden lg:block lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] bg-slate-900">
+        <div className="hidden lg:block lg:col-span-4 relative min-h-[200px] bg-emerald-950">
           {!bannerImgFailed && (
             <img
               src={deskBannerImg}
@@ -275,14 +182,33 @@ export function HomeHub({
               className="w-full h-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent lg:bg-gradient-to-r lg:from-slate-950/70 lg:via-slate-950/20 lg:to-transparent" />
-          <div className="absolute bottom-4 left-5 right-5 text-xs text-slate-100">
-            <span className="font-semibold text-amber-300">
-              Audio + Live Board + Pad
-            </span>
-            <span aria-hidden="true"> · </span>
-            <span>See equations & steps while your tutor explains</span>
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/70 via-emerald-950/10 to-transparent" />
+        </div>
+      </section>
+
+      {/* Everything in Kasukulu, one tap away */}
+      <section aria-label="Everything in Kasukulu" className="space-y-3">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">Everything in Kasukulu</h2>
+          <p className="text-xs text-slate-600">Tap any one to start.</p>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          {tiles.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={t.onClick}
+                className="rounded-2xl border border-slate-200 bg-white px-2 py-3.5 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-2xs hover:border-emerald-700 active:scale-95 transition cursor-pointer min-h-[96px]"
+              >
+                <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${t.tone}`}>
+                  <Icon className="w-5 h-5" />
+                </span>
+                <span className="text-[11px] sm:text-sm font-semibold text-slate-900 leading-tight text-balance">{t.label}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -290,56 +216,13 @@ export function HomeHub({
 
       <ContinueStudyingCard grade={profile.grade} onContinue={onContinueTopic} />
 
-      {/* Activity Choice Grid */}
-      <section aria-label="Choose a study activity" className="space-y-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900">
-            Choose What You Want To Do
-          </h2>
-          <span className="hidden sm:inline text-xs text-slate-500">
-            6 study tools · tailored for {profile.grade}
-          </span>
-        </div>
+      <div id="gce-corner" className="scroll-mt-4">
+        <GceHub grade={profile.grade} progress={progress} onOpenDestination={onOpenDestination} />
+      </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {activities.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onOpenDestination(item.dest)}
-                className="group text-left rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 hover:border-emerald-700 hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between gap-3 sm:gap-4 cursor-pointer shadow-2xs"
-              >
-                <div className="space-y-3">
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.iconTone}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="hidden sm:block text-xs text-slate-600 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:text-emerald-900">
-                  <span>{item.cta}</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <GceHub grade={profile.grade} progress={progress} onOpenDestination={onOpenDestination} />
-
-      <SchoolTimetableCard grade={profile.grade} onOpenDestination={onOpenDestination} />
+      <div id="school-timetable" className="scroll-mt-4">
+        <SchoolTimetableCard grade={profile.grade} onOpenDestination={onOpenDestination} />
+      </div>
 
       {/* Daily study goal */}
       <DailyGoalCard

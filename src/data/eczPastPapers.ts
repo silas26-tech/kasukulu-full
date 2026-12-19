@@ -649,6 +649,63 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     ],
   },
   {
+    id: "prac-g9-bio-pollination",
+    year: 2026,
+    grade: "Grade 9",
+    subject: "Biology",
+    paperCode: "Practice",
+    paperNumber: "Paper 2",
+    title: "Practice: Biology (Reproduction in Plants and Pollination)",
+    durationMinutes: 15,
+    totalMarks: 8,
+    tutorId: "mwansa",
+    sourceLabel: "Kasukulu practice questions in ECZ style. Not an official ECZ paper. Open the Parts of a flower diagram in the lesson first.",
+    verified: false,
+    questions: [
+      {
+        number: "Q1",
+        marks: 2,
+        type: "structured",
+        prompt: "State the job of each of these parts of a flower: (a) the anther, (b) the stigma.",
+        markingGuide: [
+          "B1: Anther: makes (and releases) pollen grains, which contain the male gametes",
+          "B1: Stigma: the top of the carpel; it is sticky and receives the pollen grains",
+        ],
+      },
+      {
+        number: "Q2",
+        marks: 2,
+        type: "structured",
+        prompt: "Give two features of the petals of an insect-pollinated flower and say how each one helps pollination.",
+        markingGuide: [
+          "B1: Large, brightly coloured petals: they attract insects from a distance",
+          "B1: Scent and nectar guides (markings on the petals): they lead insects to the nectar, so the insect touches the anthers and stigma",
+        ],
+      },
+      {
+        number: "Q3",
+        marks: 2,
+        type: "structured",
+        prompt: "Explain two ways in which flowers avoid self-pollination.",
+        markingGuide: [
+          "B1: Protogyny (or protandry): the stigma and anthers ripen at different times, for example the stigma is ready before the anthers release pollen",
+          "B1: Herkogamy: the anthers and stigma are at different positions or heights in the flower, so pollen is less likely to land on its own stigma",
+          "Other accepted: separate male and female flowers; self-incompatibility (the stigma rejects pollen from the same plant). Any two, with an explanation.",
+        ],
+      },
+      {
+        number: "Q4",
+        marks: 2,
+        type: "structured",
+        prompt: "After the pollen tube has entered the ovule, describe what happens to the two male gametes (double fertilisation).",
+        markingGuide: [
+          "B1: One male gamete fuses with the egg cell to form a diploid zygote (2n), which grows into the embryo",
+          "B1: The other male gamete fuses with the two polar nuclei to form a triploid endosperm nucleus (3n), which becomes the food store of the seed",
+        ],
+      },
+    ],
+  },
+  {
     id: "ecz-g12-civic-2023-p2",
     year: 2023,
     grade: "Grade 12",
