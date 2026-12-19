@@ -429,6 +429,8 @@ export default function App() {
     (rightTab === "lesson" && lessonOpen && callStatus !== "connected" && callStatus !== "connecting");
 
   const [callError, setCallError] = useState<string | null>(null);
+  // On phones the music controls stay folded away until the learner asks for them.
+  const [musicBarOpenOnPhone, setMusicBarOpenOnPhone] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const [turnState, setTurnState] = useState<TurnState>("idle");
@@ -2223,6 +2225,17 @@ export default function App() {
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 
+      <div className="sm:hidden border-b border-slate-200 bg-white px-4 py-1.5">
+        <button
+          type="button"
+          onClick={() => setMusicBarOpenOnPhone((v) => !v)}
+          aria-expanded={musicBarOpenOnPhone}
+          className="text-xs font-medium text-slate-700 cursor-pointer"
+        >
+          {musicBarOpenOnPhone ? "Hide study music ▴" : "Study music ▾"}
+        </button>
+      </div>
+      <div className={musicBarOpenOnPhone ? "block" : "hidden sm:block"}>
       <StudyMusicBar
         musicEnabled={musicPrefs.enabled}
         isPlaying={isMusicPlaying}
@@ -2235,6 +2248,7 @@ export default function App() {
         onSelectTrack={handleSelectStudyTrack}
         onVolumeChange={handleStudyVolumeChange}
       />
+      </div>
 
       <main
         id="studio"

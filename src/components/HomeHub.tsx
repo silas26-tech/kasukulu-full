@@ -171,7 +171,7 @@ export function HomeHub({
     <div className="space-y-8">
       {/* Editorial Hero Showcase (appears immediately after StudyMusicBar) */}
       <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
-        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-5">
           <div className="space-y-3">
             <div className="text-xs font-medium text-emerald-300">
               <span>
@@ -186,7 +186,7 @@ export function HomeHub({
               <span aria-hidden="true"> · </span>
               {profile.province}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.12] text-balance">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-[1.12] text-balance">
               What would you like to do today, {profile.name || "Learner"}?
             </h1>
             <p className="text-sm text-slate-300 max-w-xl leading-relaxed">Pick one thing below. Your tutors open when you start learning.</p>
@@ -199,16 +199,16 @@ export function HomeHub({
                 onClick={() =>
                   onOpenDestination({ tab: "blackboard", voiceMode: "live" })
                 }
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Start Live Voice Class</span>
+                <span>Live Voice Class</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onOpenDestination({ tab: "papers" })}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
               >
                 <FileText className="w-4 h-4 text-amber-300" />
                 <span>ECZ Past Papers</span>
@@ -217,7 +217,7 @@ export function HomeHub({
               <button
                 type="button"
                 onClick={onOpenCalendar}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
               >
                 <CalendarDays className="w-4 h-4 text-emerald-300" />
                 <span>Study Calendar</span>
@@ -296,12 +296,12 @@ export function HomeHub({
           <h2 className="text-base font-semibold text-slate-900">
             Choose What You Want To Do
           </h2>
-          <span className="text-xs text-slate-500">
+          <span className="hidden sm:inline text-xs text-slate-500">
             6 study tools · tailored for {profile.grade}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {activities.map((item) => {
             const Icon = item.icon;
             return (
@@ -309,7 +309,7 @@ export function HomeHub({
                 key={item.id}
                 type="button"
                 onClick={() => onOpenDestination(item.dest)}
-                className="group text-left rounded-2xl border border-slate-200 bg-white p-5 hover:border-emerald-700 hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer shadow-2xs"
+                className="group text-left rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 hover:border-emerald-700 hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between gap-3 sm:gap-4 cursor-pointer shadow-2xs"
               >
                 <div className="space-y-3">
                   <div
@@ -318,10 +318,10 @@ export function HomeHub({
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="text-base font-semibold text-slate-900">
+                    <h3 className="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="hidden sm:block text-xs text-slate-600 leading-relaxed">
                       {item.description}
                     </p>
                   </div>

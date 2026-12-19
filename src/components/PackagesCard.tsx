@@ -65,7 +65,7 @@ export function PackagesCard({ name, grade }: { name: string; grade: string }) {
 
   return (
     <section aria-label="Packages" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-2">
             <Package className="w-4 h-4 text-violet-600" /> Packages

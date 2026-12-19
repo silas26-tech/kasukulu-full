@@ -85,7 +85,7 @@ export function StudyCoachCard({ name, grade, progress, studyStreak }: Props) {
 
   return (
     <section aria-label="Study coach" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500" /> Your study coach
