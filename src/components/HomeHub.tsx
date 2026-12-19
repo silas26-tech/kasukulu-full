@@ -3,6 +3,7 @@ import { ParentReportCard } from "./ParentReportCard";
 import { ReminderCard } from "./ReminderCard";
 import { GceHub } from "./GceHub";
 import { SchoolTimetableCard } from "./SchoolTimetableCard";
+import { PackagesCard } from "./PackagesCard";
 import { WhatsAppShareCard } from "./WhatsAppShareCard";
 import { StudyCoachCard } from "./StudyCoachCard";
 import {
@@ -378,6 +379,8 @@ export function HomeHub({
       <LevelAndBadgesCard progress={progress} studyStreak={studyStreak} />
 
       <ParentReportCard profile={profile} progress={progress} />
+
+      <PackagesCard name={profile.name} grade={profile.grade} />
 
       <StudyCoachCard name={profile.name} grade={profile.grade} progress={progress} studyStreak={studyStreak} />
 
