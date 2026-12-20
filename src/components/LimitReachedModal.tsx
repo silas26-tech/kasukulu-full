@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Moon } from "lucide-react";
+import { OPEN_STORE_EVENT } from "./PaywallGate";
 
 export const AI_LIMIT_EVENT = "kasukulu:ai-limit";
 
@@ -28,12 +29,12 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
   const waitMin = Math.max(1, Math.ceil(info.retryAfterSec / 60));
 
   const title = daily
-    ? "You finished today's free tutor time"
+    ? "Your free time is finished"
     : busy
     ? "The tutors are very busy today"
     : "Please slow down a little";
   const text = daily
-    ? "Great effort! Your free time starts again tomorrow morning (midnight, Zambia time)."
+    ? "To continue studying with your tutors, you need to pay for a package. Choose one below. Without a package, your free time starts again tomorrow morning (midnight, Zambia time)."
     : busy
     ? "Many learners are studying right now. Please try again later today or tomorrow."
     : `Please wait about ${waitMin} minute${waitMin === 1 ? "" : "s"} and try again.`;
@@ -50,7 +51,16 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
           <h2 className="text-xl font-extrabold text-slate-900">{title}</h2>
           <p className="text-sm text-slate-600 leading-relaxed">{text}</p>
         </div>
-        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left space-y-2">
+        {daily ? (
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-left space-y-2">
+            <p className="text-xs font-bold text-amber-900">Packages</p>
+            <p className="text-sm text-slate-900 flex justify-between gap-3"><span><b>3 major subjects</b> (you choose them)</span><b>K150</b></p>
+            <p className="text-sm text-slate-900 flex justify-between gap-3"><span><b>1 subject</b></span><b>K75</b></p>
+            <p className="text-xs text-slate-600">A-Level packages and a full package are coming soon.</p>
+          </div>
+        ) : null}
+        {!daily && (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left space-y-2">
           <p className="text-xs font-bold text-slate-800">You can still:</p>
           {[
             "Open lessons you saved on your phone",
@@ -63,16 +73,17 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
             </p>
           ))}
         </div>
+        )}
         {daily && (
           <button
             type="button"
             onClick={() => {
               setInfo(null);
-              window.dispatchEvent(new Event("kasukulu:open-plans"));
+              window.dispatchEvent(new CustomEvent(OPEN_STORE_EVENT, { detail: { product: "subj3" } }));
             }}
             className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold cursor-pointer"
           >
-            See plans for more study time
+            Choose a package to continue
           </button>
         )}
         <button
@@ -80,7 +91,7 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
           onClick={() => setInfo(null)}
           className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer"
         >
-          OK
+          {daily ? "Not now" : "OK"}
         </button>
       </div>
     </div>

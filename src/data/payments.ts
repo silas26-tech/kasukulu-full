@@ -6,31 +6,33 @@ export const PAY_NETWORKS = "Airtel Money or MTN Money";
 
 export type Feature = "lessons" | "papers";
 
+/** How long a subject package lasts (one school term). Change here, and the same number in firestore.rules. */
+export const PACK_DAYS = 90;
+
 export interface Product {
   id: string;
   title: string;
   desc: string;
   amount: number; // kwacha
   minutes: number; // voice minutes added (0 if none)
-  days: number; // access length in days (0 if none)
-  grants: ("all" | Feature)[]; // what the access covers
+  days: number; // access length in days
+  subjects: number; // how many subjects the learner chooses (they are locked once paid)
+  grants: ("all" | Feature)[]; // older whole-app access (not used by subject packages)
 }
 
-// Starting prices. They are guesses: change them after you see real costs.
-// If you change a price here, change the same price in firestore.rules too.
+// Prices. If you change a price here, change the same price in firestore.rules too.
 export const PRODUCTS: Product[] = [
-  { id: "plus_month", title: "Kasukulu Plus: 1 month", desc: "Everything: lessons, quizzes, past papers, mock exams, GCE corner", amount: 50, minutes: 0, days: 30, grants: ["all"] },
-  { id: "plus_term", title: "Kasukulu Plus: 3 months", desc: "Everything for one school term", amount: 120, minutes: 0, days: 90, grants: ["all"] },
-  { id: "papers_term", title: "Past papers and mocks: 3 months", desc: "All guided past papers and mock exams", amount: 40, minutes: 0, days: 90, grants: ["papers"] },
-  { id: "lessons_term", title: "Lessons and quizzes: 3 months", desc: "All subject lessons, diagrams and quizzes", amount: 40, minutes: 0, days: 90, grants: ["lessons"] },
-  { id: "gce_pass", title: "GCE pass: 6 months", desc: "Everything, for GCE candidates preparing to write", amount: 150, minutes: 0, days: 180, grants: ["all"] },
-  { id: "voice_10", title: "10 voice minutes", desc: "For live voice classes", amount: 15, minutes: 10, days: 0, grants: [] },
-  { id: "voice_30", title: "30 voice minutes", desc: "For live voice classes", amount: 40, minutes: 30, days: 0, grants: [] },
-  { id: "voice_90", title: "90 voice minutes", desc: "For live voice classes", amount: 90, minutes: 90, days: 0, grants: [] },
+  { id: "subj3", title: "3 major subjects", desc: "Choose 3 subjects. They open for one school term and cannot be changed after you pay.", amount: 150, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
+  { id: "subj1", title: "1 subject", desc: "Choose 1 subject. It opens for one school term and cannot be changed after you pay.", amount: 75, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+];
+
+// Shown in the store as "coming soon". Price and details to be set later.
+export const COMING_SOON = [
+  { id: "alevel", title: "A-Level packages", desc: "Coming soon" },
+  { id: "full", title: "Full package: all subjects", desc: "Coming soon" },
 ];
 
 // Which parts of the app need a package. Keep everything false while you test with your first learners.
-// Set a part to true to lock it for people without a package.
 export const PAYWALL: Record<Feature, boolean> = {
   lessons: false,
   papers: false,

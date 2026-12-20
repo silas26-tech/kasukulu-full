@@ -15,6 +15,7 @@ interface Order {
   days: number;
   amount: number;
   reference: string;
+  subjects: string[];
   status: string;
   at: Date | null;
 }
@@ -46,6 +47,7 @@ export function TokenOrdersPanel() {
             days: Number(x.days) || 0,
             amount: Number(x.amount) || 0,
             reference: String(x.reference ?? ""),
+            subjects: Array.isArray(x.subjects) ? x.subjects.map((v: unknown) => String(v)).slice(0, 5) : [],
             status: String(x.status ?? "pending"),
             at: x.createdAt?.toDate ? x.createdAt.toDate() : null,
           };
@@ -64,7 +66,7 @@ export function TokenOrdersPanel() {
 
   const approve = async (o: Order) => {
     const prod = PRODUCTS.find((p) => p.id === o.product);
-    const what = prod ? prod.title : `${o.minutes} minutes`;
+    const what = prod ? `${prod.title}${o.subjects.length ? ": " + o.subjects.join(", ") : ""}` : `${o.minutes} minutes`;
     if (!window.confirm(`Confirm you received K${o.amount} (ID ${o.reference}) and switch on: ${what}?`)) return;
     try {
       await runTransaction(db, async (tx) => {
@@ -79,7 +81,15 @@ export function TokenOrdersPanel() {
             access[g] = start + o.days * 86400000;
           }
         }
-        tx.set(wRef, { minutes: (Number(cur.minutes) || 0) + (o.minutes || 0), access, updatedAt: serverTimestamp() }, { merge: true });
+        // Subject packages: each chosen subject is opened for the package length and locked to this learner.
+        const subjectAccess: Record<string, number> = { ...(cur.subjectAccess ?? {}) };
+        if (o.days > 0) {
+          for (const sub of o.subjects) {
+            const start = Math.max(now, Number(subjectAccess[sub]) || 0);
+            subjectAccess[sub] = start + o.days * 86400000;
+          }
+        }
+        tx.set(wRef, { minutes: (Number(cur.minutes) || 0) + (o.minutes || 0), access, subjectAccess, updatedAt: serverTimestamp() }, { merge: true });
         tx.update(doc(db, "token_orders", o.id), { status: "approved", decidedAt: serverTimestamp() });
       });
       setOrders((r) => r.map((x) => (x.id === o.id ? { ...x, status: "approved" } : x)));
@@ -120,7 +130,7 @@ export function TokenOrdersPanel() {
           <h2 className="text-lg font-bold text-slate-900 inline-flex items-center gap-2">
             <Wallet className="w-5 h-5 text-violet-700" /> Package payments
           </h2>
-          <p className="text-xs text-slate-600">{pending.length} waiting. Check each payment in your mobile money messages before approving.</p>
+          <p className="text-xs text-slate-600">{pending.length} waiting. Match each payment by phone number, amount and time in your mobile money messages before approving.</p>
         </div>
         <div className="flex items-center gap-2">
           <label className="text-xs text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
@@ -141,13 +151,13 @@ export function TokenOrdersPanel() {
               <span>{o.at ? o.at.toLocaleString() : ""}</span>
             </div>
             <p className="text-sm text-slate-900">
-              <b>K{o.amount}</b> for {PRODUCTS.find((p) => p.id === o.product)?.title ?? `${o.minutes} minutes`} · Paid from <b>{o.phone}</b> · ID <b>{o.reference}</b>
+              <b>K{o.amount}</b> for {PRODUCTS.find((p) => p.id === o.product)?.title ?? `${o.minutes} minutes`}{o.subjects.length ? `: ${o.subjects.join(", ")}` : ""} · Paid from <b>{o.phone}</b> · ID <b>{o.reference}</b>
             </p>
             <p className="text-[11px] text-slate-500 break-all">Wallet: {o.wallet}</p>
             {o.status === "pending" ? (
               <div className="flex gap-2">
                 <button type="button" onClick={() => void approve(o)} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Approve and add minutes
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Approve and switch on
                 </button>
                 <button type="button" onClick={() => void reject(o)} className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
                   <XCircle className="w-3.5 h-3.5" /> Reject

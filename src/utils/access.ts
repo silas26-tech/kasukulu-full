@@ -9,9 +9,17 @@ export const WALLET_EVENT = "kasukulu:wallet-refresh";
 export interface Wallet {
   minutes: number;
   access: Record<string, number>; // "all" | "lessons" | "papers" -> expiry in ms
+  subjects: Record<string, number>; // paid subject name -> expiry in ms
 }
 
-const EMPTY: Wallet = { minutes: 0, access: {} };
+const EMPTY: Wallet = { minutes: 0, access: {}, subjects: {} };
+
+/** Subjects the learner has paid for and that are still active. */
+export function activeSubjects(w: Wallet | null, now = Date.now()): string[] {
+  return Object.entries(w?.subjects ?? {})
+    .filter(([, until]) => until > now)
+    .map(([name]) => name);
+}
 
 export async function fetchWallet(): Promise<Wallet | null> {
   try {
@@ -23,7 +31,13 @@ export async function fetchWallet(): Promise<Wallet | null> {
       const v = Number(d.access?.[k]);
       if (Number.isFinite(v) && v > 0) access[k] = v;
     }
-    return { minutes: Math.max(0, Number(d.minutes) || 0), access };
+    const subjects: Record<string, number> = {};
+    const sa = d.subjectAccess ?? {};
+    for (const k of Object.keys(sa)) {
+      const v = Number(sa[k]);
+      if (Number.isFinite(v) && v > 0) subjects[k] = v;
+    }
+    return { minutes: Math.max(0, Number(d.minutes) || 0), access, subjects };
   } catch {
     return null; // could not check: do not lock people out because of a network problem
   }

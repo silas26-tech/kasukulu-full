@@ -309,6 +309,9 @@ const LIVE_MAX_PER_IP = Number(process.env.LIVE_MAX_PER_IP) || 5;
 // Each learner (anonymous device ID) gets their own daily allowance so a few heavy
 // users cannot use up the whole Gemini quota. 1 point per request; a live call costs 10.
 const AI_USER_DAILY = Number(process.env.AI_USER_DAILY) || 60;
+// Every paid subject adds this much to the learner's daily allowance (checked in their wallet).
+// One subject: 60 + 40 = 100 a day. Three subjects: 60 + 120 = 180 a day.
+const AI_PER_SUBJECT = Number(process.env.AI_PER_SUBJECT) || 40;
 const LIVE_START_COST = 10; // a live voice session costs far more than one request
 const TRUST_PROXY_HOPS =
   process.env.TRUST_PROXY_HOPS !== undefined
@@ -361,6 +364,53 @@ function rememberDevice(deviceId: string, uid: string) {
   deviceToUid.set(deviceId, uid);
 }
 
+// A learner's package lives in Firestore at token_wallets/{deviceId} (the rules let anyone read
+// one wallet by its id). We read it here with the plain REST API, so no extra setup is needed.
+const paidCache = new Map<string, { subjects: number; at: number }>();
+let firestoreBase: string | null | undefined;
+
+function getFirestoreBase(): string | null {
+  if (firestoreBase !== undefined) return firestoreBase;
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "firebase-applet-config.json"), "utf8"));
+    const dbId = cfg.firestoreDatabaseId || "(default)";
+    firestoreBase = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/${encodeURIComponent(dbId)}/documents`;
+  } catch {
+    firestoreBase = null;
+  }
+  return firestoreBase;
+}
+
+/** How many subjects this device has paid for (still active). Cached for a few minutes. */
+async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
+  const id = deviceIdFrom(req);
+  if (!id || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) return 0;
+  const hit = paidCache.get(id);
+  const now = Date.now();
+  if (hit && now - hit.at < (hit.subjects > 0 ? 5 * 60_000 : 60_000)) return hit.subjects;
+  let count = hit?.subjects ?? 0;
+  try {
+    const base = getFirestoreBase();
+    if (base) {
+      const r = await fetch(`${base}/token_wallets/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(3000) });
+      if (r.status === 404) {
+        count = 0;
+      } else if (r.ok) {
+        type FsNum = { integerValue?: string; doubleValue?: number };
+        const doc = (await r.json()) as { fields?: { subjectAccess?: { mapValue?: { fields?: Record<string, FsNum> } } } };
+        const map = doc.fields?.subjectAccess?.mapValue?.fields ?? {};
+        count = Object.values(map).filter((f) => Number(f.integerValue ?? f.doubleValue ?? 0) > now).length;
+      }
+    }
+  } catch {
+    // keep the last known answer
+  }
+  count = Math.min(count, 10);
+  if (paidCache.size > 5000) paidCache.clear();
+  paidCache.set(id, { at: now, subjects: count });
+  return count;
+}
+
 function deviceOrAccountKey(req: http.IncomingMessage): string | null {
   const deviceId = deviceIdFrom(req);
   if (!deviceId) return null;
@@ -401,7 +451,8 @@ async function accountKeyFor(req: http.IncomingMessage): Promise<string | null> 
 /** Per-learner daily allowance. Days roll over at midnight Zambia time (UTC+2). */
 function checkUserAllowance(
   deviceId: string | null,
-  cost: number
+  cost: number,
+  dailyLimit: number = AI_USER_DAILY
 ): { message: string; retryAfterSec: number } | null {
   if (!deviceId) return null; // the per-IP limit still applies
   const now = Date.now();
@@ -412,13 +463,15 @@ function checkUserAllowance(
     userUsage.clear();
   }
   const used = userUsage.get(deviceId) ?? 0;
-  if (used + cost > AI_USER_DAILY) {
+  if (used + cost > dailyLimit) {
     const msLeft =
       Date.UTC(zambiaNow.getUTCFullYear(), zambiaNow.getUTCMonth(), zambiaNow.getUTCDate() + 1) -
       zambiaNow.getTime();
     return {
       message:
-        "You've used all your free tutor time for today. Great effort! Come back tomorrow for more.",
+        dailyLimit > AI_USER_DAILY
+          ? "You've used all your tutor time for today. Great effort! It starts again tomorrow."
+          : "You've used all your free tutor time for today. Great effort! Come back tomorrow for more.",
       retryAfterSec: Math.max(60, Math.ceil(msLeft / 1000)),
     };
   }
@@ -430,11 +483,12 @@ function checkUserAllowance(
 function checkAiAllowance(
   ip: string,
   cost = 1,
-  deviceId: string | null = null
+  deviceId: string | null = null,
+  dailyLimit: number = AI_USER_DAILY
 ): { message: string; retryAfterSec: number } | null {
   const now = Date.now();
 
-  const userBlocked = checkUserAllowance(deviceId, cost);
+  const userBlocked = checkUserAllowance(deviceId, cost, dailyLimit);
   if (userBlocked) return userBlocked;
 
   const today = new Date(now).toISOString().slice(0, 10);
@@ -783,7 +837,8 @@ async function startServer() {
     async (req: express.Request, res: express.Response, next: express.NextFunction) => {
       const ip = clientIp(req);
       const deviceId = await accountKeyFor(req);
-      const blocked = checkAiAllowance(ip, 1, deviceId);
+      const paidSubjects = await paidSubjectCount(req);
+      const blocked = checkAiAllowance(ip, 1, deviceId, AI_USER_DAILY + paidSubjects * AI_PER_SUBJECT);
       if (!blocked) {
         (req as unknown as { aiCharge: unknown }).aiCharge = { ip, deviceId, cost: 1 };
       }
@@ -990,13 +1045,14 @@ async function startServer() {
       const zambiaNow = new Date(Date.now() + 2 * 60 * 60 * 1000);
       const day = zambiaNow.toISOString().slice(0, 10);
       const used = key && day === userUsageDay ? userUsage.get(key) ?? 0 : 0;
-      const limit = AI_USER_DAILY;
+      const paidSubjects = await paidSubjectCount(req);
+      const limit = AI_USER_DAILY + paidSubjects * AI_PER_SUBJECT;
       const left = Math.max(0, limit - used);
       const msLeft =
         Date.UTC(zambiaNow.getUTCFullYear(), zambiaNow.getUTCMonth(), zambiaNow.getUTCDate() + 1) -
         zambiaNow.getTime();
       res.json({
-        plan: "free",
+        plan: paidSubjects > 0 ? "paid" : "free",
         used,
         limit,
         left,

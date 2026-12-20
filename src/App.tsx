@@ -53,6 +53,7 @@ import { PaywallGate } from "./components/PaywallGate";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import { SettingsModal } from "./components/SettingsModal";
 import { LimitReachedModal } from "./components/LimitReachedModal";
+import { StoreHost } from "./components/PackagesCard";
 import { PlansModal } from "./components/PlansModal";
 import { InviteFriendsModal } from "./components/InviteFriendsModal";
 import { WelcomeTour, TOUR_DONE_KEY } from "./components/WelcomeTour";
@@ -2222,6 +2223,7 @@ export default function App() {
 
       <ConnectionBanner />
       <LimitReachedModal suppress={examActive} />
+      <StoreHost name={profile.name} grade={profile.grade} />
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 

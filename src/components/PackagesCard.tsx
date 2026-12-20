@@ -3,11 +3,13 @@ import { addDoc, collection, doc, getDoc, serverTimestamp } from "firebase/fires
 import { CheckCircle2, Clock, Package, X } from "lucide-react";
 import { db } from "../firebase";
 import { getDeviceId } from "../utils/deviceId";
-import { PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
-import { WALLET_EVENT, useWallet } from "../utils/access";
+import { COMING_SOON, PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
+import { ECZ_TOPICS } from "../data/curriculum";
+import { WALLET_EVENT, activeSubjects, useWallet } from "../utils/access";
 import { OPEN_STORE_EVENT } from "./PaywallGate";
 
 const ORDERS_KEY = "kasukulu_token_orders_v1";
+const STORE_CLOSED_EVENT = "kasukulu:store-closed";
 
 interface OrderRef {
   id: string;
@@ -28,9 +30,36 @@ function loadOrders(): OrderRef[] {
 
 const dateLabel = (ms: number) => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-export function PackagesCard({ name, grade }: { name: string; grade: string }) {
-  const { wallet, refresh } = useWallet();
+/** Lives once in App. Opens the packages window from anywhere (Home, a locked page, or when free time runs out). */
+export function StoreHost({ name, grade }: { name: string; grade: string }) {
   const [open, setOpen] = useState(false);
+  const [initial, setInitial] = useState<string | null>(null);
+  useEffect(() => {
+    const openIt = (e: Event) => {
+      const d = (e as CustomEvent<{ product?: string } | undefined>).detail;
+      setInitial(d?.product ?? null);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_STORE_EVENT, openIt);
+    return () => window.removeEventListener(OPEN_STORE_EVENT, openIt);
+  }, []);
+  if (!open) return null;
+  return (
+    <StoreModal
+      wallet={getDeviceId()}
+      name={name}
+      grade={grade}
+      initialProduct={initial}
+      onClose={() => {
+        setOpen(false);
+        window.dispatchEvent(new Event(STORE_CLOSED_EVENT));
+      }}
+    />
+  );
+}
+
+export function PackagesCard({ name: _name, grade: _grade }: { name: string; grade: string }) {
+  const { wallet, refresh } = useWallet();
   const [orders, setOrders] = useState<(OrderRef & { status: string })[]>([]);
 
   const loadStatuses = async () => {
@@ -50,17 +79,14 @@ export function PackagesCard({ name, grade }: { name: string; grade: string }) {
 
   useEffect(() => {
     void loadStatuses();
-    const openIt = () => setOpen(true);
-    window.addEventListener(OPEN_STORE_EVENT, openIt);
-    return () => window.removeEventListener(OPEN_STORE_EVENT, openIt);
+    const again = () => void loadStatuses();
+    window.addEventListener(STORE_CLOSED_EVENT, again);
+    return () => window.removeEventListener(STORE_CLOSED_EVENT, again);
   }, []);
 
   const now = Date.now();
-  const active: string[] = [];
-  const a = wallet?.access ?? {};
-  if ((a.all ?? 0) > now) active.push(`Everything until ${dateLabel(a.all)}`);
-  if ((a.lessons ?? 0) > now) active.push(`Lessons and quizzes until ${dateLabel(a.lessons)}`);
-  if ((a.papers ?? 0) > now) active.push(`Past papers and mocks until ${dateLabel(a.papers)}`);
+  const mySubjects = Object.entries(wallet?.subjects ?? {}).filter(([, until]) => until > now);
+  const active: string[] = mySubjects.map(([n, until]) => `${n} until ${dateLabel(until)}`);
   const waiting = orders.filter((o) => o.status === "pending").length;
 
   return (
@@ -70,15 +96,13 @@ export function PackagesCard({ name, grade }: { name: string; grade: string }) {
           <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-2">
             <Package className="w-4 h-4 text-violet-600" /> Packages
           </h2>
-          <p className="text-xs text-slate-600">Pay by mobile money for lessons, past papers, mock exams, GCE and voice minutes.</p>
+          <p className="text-xs text-slate-600">Pay by mobile money for the subjects you want: 3 major subjects K150 or 1 subject K75.</p>
         </div>
-        <button type="button" onClick={() => setOpen(true)} className="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+        <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_STORE_EVENT))} className="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
           See packages
         </button>
       </div>
-      <p className="text-sm text-slate-800">
-        <span className="font-bold">{wallet ? wallet.minutes : "…"}</span> voice minutes
-      </p>
+      {active.length > 0 && <p className="text-xs font-semibold text-slate-700">Your subjects</p>}
       {active.length > 0 && (
         <ul className="text-xs text-emerald-800 space-y-0.5">
           {active.map((t) => (
@@ -95,7 +119,7 @@ export function PackagesCard({ name, grade }: { name: string; grade: string }) {
       )}
       {orders.some((o) => o.status === "rejected") && (
         <p className="text-xs rounded-lg bg-red-50 border border-red-200 text-red-800 p-2.5">
-          A payment could not be matched. Check the transaction ID and send it again, or message us on WhatsApp.
+          A payment could not be matched. Check the phone number and amount and send it again, or message us on WhatsApp.
         </p>
       )}
       <button
@@ -109,35 +133,42 @@ export function PackagesCard({ name, grade }: { name: string; grade: string }) {
       >
         Refresh my packages
       </button>
-      {open && (
-        <StoreModal
-          wallet={getDeviceId()}
-          name={name}
-          grade={grade}
-          onClose={() => {
-            setOpen(false);
-            void loadStatuses();
-          }}
-        />
-      )}
     </section>
   );
 }
 
-function StoreModal({ wallet, name, grade, onClose }: { wallet: string; name: string; grade: string; onClose: () => void }) {
-  const [pick, setPick] = useState<Product | null>(null);
+function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: string; name: string; grade: string; initialProduct?: string | null; onClose: () => void }) {
+  const { wallet: w } = useWallet();
+  const [pick, setPick] = useState<Product | null>(() => PRODUCTS.find((p) => p.id === initialProduct) ?? null);
+  const [chosen, setChosen] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
+  const isALevel = grade === "A-Level";
+  const subjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === grade).map((t) => t.subject))).sort();
+  const owned = new Set(activeSubjects(w));
+  const needed = pick?.subjects ?? 0;
+  const ready = !!pick && chosen.length === needed;
+
+  const choosePack = (p: Product) => {
+    setPick(p);
+    setChosen((c) => c.slice(0, p.subjects));
+    setError(null);
+  };
+  const toggle = (s: string) => {
+    if (!pick || owned.has(s)) return;
+    setChosen((c) => (c.includes(s) ? c.filter((x) => x !== s) : c.length >= pick.subjects ? c : [...c, s]));
+  };
+
   const submit = async () => {
-    if (!pick) return;
-    const ref = reference.trim();
+    if (!pick || !ready) return;
+    // The transaction ID is optional. We find the payment by phone number, amount and time.
+    const ref = reference.trim().length >= 4 ? reference.trim() : "no-id";
     const ph = phone.trim();
     if (ph.replace(/\D/g, "").length < 9) return setError("Enter the phone number you paid from.");
-    if (ref.length < 4) return setError("Enter the transaction ID from your payment message.");
     setBusy(true);
     setError(null);
     try {
@@ -147,9 +178,10 @@ function StoreModal({ wallet, name, grade, onClose }: { wallet: string; name: st
         grade: String(grade).slice(0, 20),
         phone: ph.slice(0, 20),
         product: pick.id,
-        minutes: pick.minutes,
+        minutes: 0,
         days: pick.days,
         amount: pick.amount,
+        subjects: chosen,
         reference: ref.slice(0, 40),
         status: "pending",
         createdAt: serverTimestamp(),
@@ -169,29 +201,8 @@ function StoreModal({ wallet, name, grade, onClose }: { wallet: string; name: st
     }
   };
 
-  const group = (title: string, items: Product[]) => (
-    <div className="space-y-2">
-      <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{title}</p>
-      {items.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          aria-pressed={pick?.id === p.id}
-          onClick={() => setPick(p)}
-          className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left cursor-pointer ${pick?.id === p.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200"}`}
-        >
-          <span>
-            <span className="block font-semibold text-slate-900 text-sm">{p.title}</span>
-            <span className="block text-xs text-slate-600">{p.desc}</span>
-          </span>
-          <span className="font-bold text-slate-900 shrink-0">K{p.amount}</span>
-        </button>
-      ))}
-    </div>
-  );
-
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-label="Kasukulu packages">
+    <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-label="Kasukulu packages">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-slate-900/50" />
       <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
         <div className="flex items-center justify-between">
@@ -205,28 +216,85 @@ function StoreModal({ wallet, name, grade, onClose }: { wallet: string; name: st
             <p className="inline-flex items-center gap-2 font-semibold text-emerald-700">
               <CheckCircle2 className="w-5 h-5" /> Payment details sent.
             </p>
-            <p>We will check your payment and switch your package on. This can take a few hours. Then tap "Refresh my packages" on Home.</p>
+            <p>We will check your payment and switch on: <b>{chosen.join(", ")}</b>. This can take a few hours. Then tap "Refresh my packages" on Home.</p>
             <button type="button" onClick={onClose} className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold cursor-pointer">
               OK
             </button>
           </div>
         ) : (
           <>
-            {group("Study packages", PRODUCTS.filter((p) => p.days > 0))}
-            {group("Voice minutes", PRODUCTS.filter((p) => p.minutes > 0))}
-            {pick && (
+            {isALevel ? (
+              <p className="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3">
+                A-Level packages are coming soon. Message us on WhatsApp and we will tell you when they are ready.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 1: choose a package</p>
+                {PRODUCTS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={pick?.id === p.id}
+                    onClick={() => choosePack(p)}
+                    className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left cursor-pointer ${pick?.id === p.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200"}`}
+                  >
+                    <span>
+                      <span className="block font-semibold text-slate-900 text-sm">{p.title}</span>
+                      <span className="block text-xs text-slate-600">{p.desc}</span>
+                    </span>
+                    <span className="font-bold text-slate-900 shrink-0">K{p.amount}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {COMING_SOON.map((c) => (
+              <div key={c.id} className="w-full flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 px-4 py-3 opacity-70">
+                <span className="font-semibold text-slate-800 text-sm">{c.title}</span>
+                <span className="text-xs font-semibold text-slate-500 shrink-0">Coming soon</span>
+              </div>
+            ))}
+
+            {pick && !isALevel && (
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Step 2: choose your {needed === 1 ? "subject" : `${needed} subjects`} ({chosen.length} of {needed})
+                </p>
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                  Your choice is locked when you pay. You cannot change these subjects until the package ends.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {subjects.map((s) => {
+                    const on = chosen.includes(s);
+                    const mine = owned.has(s);
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        disabled={mine}
+                        aria-pressed={on}
+                        onClick={() => toggle(s)}
+                        className={`px-3 py-2 rounded-full border text-xs font-semibold cursor-pointer ${on ? "bg-emerald-600 text-white border-emerald-600" : mine ? "bg-slate-100 text-slate-400 border-slate-200" : "bg-white text-slate-800 border-slate-300"}`}
+                      >
+                        {s}
+                        {mine ? " (yours)" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {ready && pick && (
               <div className="space-y-3 rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 3: pay</p>
                 <ol className="text-sm text-slate-800 space-y-1.5 list-decimal pl-5">
                   <li>
                     Send <b>K{pick.amount}</b> by {PAY_NETWORKS} to <b>{PAY_TO_NUMBER}</b>. The name will show as <b>{PAY_TO_NAME}</b>.
                   </li>
-                  <li>
-                    Copy the <b>transaction ID</b> from the confirmation message.
-                  </li>
-                  <li>Type it below and send.</li>
+                  <li>Type the phone number you paid from below and tap the green button. You do not need to copy anything.</li>
                 </ol>
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={20} placeholder="Phone number you paid from" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900" />
-                <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={40} placeholder="Transaction ID" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900" />
+                <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={40} placeholder="Transaction ID (optional, helps us find it faster)" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900" />
                 {error && <p className="text-xs text-red-700">{error}</p>}
                 <button type="button" disabled={busy} onClick={() => void submit()} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer">
                   {busy ? "Sending…" : `I have paid K${pick.amount}. Send.`}
