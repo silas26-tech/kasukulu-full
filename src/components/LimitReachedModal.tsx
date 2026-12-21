@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Moon } from "lucide-react";
 import { OPEN_STORE_EVENT } from "./PaywallGate";
+import { PRODUCTS } from "../data/payments";
+import { loadGce } from "../utils/gce";
 
 export const AI_LIMIT_EVENT = "kasukulu:ai-limit";
 
@@ -54,9 +56,13 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
         {daily ? (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-left space-y-2">
             <p className="text-xs font-bold text-amber-900">Packages</p>
-            <p className="text-sm text-slate-900 flex justify-between gap-3"><span><b>3 major subjects</b> (you choose them)</span><b>K150</b></p>
-            <p className="text-sm text-slate-900 flex justify-between gap-3"><span><b>1 subject</b></span><b>K75</b></p>
-            <p className="text-xs text-slate-600">A-Level packages and a full package are coming soon.</p>
+            {PRODUCTS.filter((p) => p.track === (loadGce().enabled ? "gce" : "school")).map((p) => (
+              <p key={p.id} className="text-sm text-slate-900 flex justify-between gap-3">
+                <span><b>{p.title}</b> · {p.tagline}</span>
+                <b>K{p.amount}</b>
+              </p>
+            ))}
+            <p className="text-xs text-slate-600">Packs last one month. A-Level packages are coming soon.</p>
           </div>
         ) : null}
         {!daily && (
@@ -79,7 +85,7 @@ export function LimitReachedModal({ suppress = false }: { suppress?: boolean }) 
             type="button"
             onClick={() => {
               setInfo(null);
-              window.dispatchEvent(new CustomEvent(OPEN_STORE_EVENT, { detail: { product: "subj3" } }));
+              window.dispatchEvent(new CustomEvent(OPEN_STORE_EVENT, { detail: { product: loadGce().enabled ? "gce3" : "subj3" } }));
             }}
             className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold cursor-pointer"
           >

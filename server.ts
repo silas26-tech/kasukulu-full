@@ -310,7 +310,7 @@ const LIVE_MAX_PER_IP = Number(process.env.LIVE_MAX_PER_IP) || 5;
 // users cannot use up the whole Gemini quota. 1 point per request; a live call costs 10.
 const AI_USER_DAILY = Number(process.env.AI_USER_DAILY) || 60;
 // Every paid subject adds this much to the learner's daily allowance (checked in their wallet).
-// One subject: 60 + 40 = 100 a day. Three subjects: 60 + 120 = 180 a day.
+// One subject: 60 + 40 = 100 a day. Three: 180. Five or more (Complete): 260.
 const AI_PER_SUBJECT = Number(process.env.AI_PER_SUBJECT) || 40;
 const LIVE_START_COST = 10; // a live voice session costs far more than one request
 const TRUST_PROXY_HOPS =
@@ -405,7 +405,7 @@ async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
   } catch {
     // keep the last known answer
   }
-  count = Math.min(count, 10);
+  count = Math.min(count, 5); // "Complete" counts the same as five subjects
   if (paidCache.size > 5000) paidCache.clear();
   paidCache.set(id, { at: now, subjects: count });
   return count;

@@ -5,6 +5,7 @@ import { db } from "../firebase";
 import { getDeviceId } from "../utils/deviceId";
 import { COMING_SOON, PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
 import { ECZ_TOPICS } from "../data/curriculum";
+import { loadGce } from "../utils/gce";
 import { WALLET_EVENT, activeSubjects, useWallet } from "../utils/access";
 import { OPEN_STORE_EVENT } from "./PaywallGate";
 
@@ -96,7 +97,7 @@ export function PackagesCard({ name: _name, grade: _grade }: { name: string; gra
           <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-2">
             <Package className="w-4 h-4 text-violet-600" /> Packages
           </h2>
-          <p className="text-xs text-slate-600">Pay by mobile money for the subjects you want: 3 major subjects K150 or 1 subject K75.</p>
+          <p className="text-xs text-slate-600">Monthly packages. Choose your subjects and pay by mobile money.</p>
         </div>
         <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_STORE_EVENT))} className="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
           See packages
@@ -139,7 +140,11 @@ export function PackagesCard({ name: _name, grade: _grade }: { name: string; gra
 
 function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: string; name: string; grade: string; initialProduct?: string | null; onClose: () => void }) {
   const { wallet: w } = useWallet();
-  const [pick, setPick] = useState<Product | null>(() => PRODUCTS.find((p) => p.id === initialProduct) ?? null);
+  const [pick, setPick] = useState<Product | null>(() => {
+    const gceTrack = loadGce().enabled;
+    const want = PRODUCTS.find((p) => p.id === initialProduct);
+    return want && want.track === (gceTrack ? "gce" : "school") ? want : null;
+  });
   const [chosen, setChosen] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
   const [reference, setReference] = useState("");
@@ -148,10 +153,13 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
   const [done, setDone] = useState(false);
 
   const isALevel = grade === "A-Level";
+  const isGce = loadGce().enabled; // GCE candidates get their own packages later
   const subjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === grade).map((t) => t.subject))).sort();
   const owned = new Set(activeSubjects(w));
-  const needed = pick?.subjects ?? 0;
-  const ready = !!pick && chosen.length === needed;
+  const takesAll = !!pick && pick.subjects === 0;
+  const needed = takesAll ? subjects.length : (pick?.subjects ?? 0);
+  const finalChosen = takesAll ? subjects : chosen;
+  const ready = !!pick && !isALevel && (pick.track === (isGce ? "gce" : "school")) && (takesAll ? subjects.length > 0 : chosen.length === needed);
 
   const choosePack = (p: Product) => {
     setPick(p);
@@ -181,7 +189,7 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
         minutes: 0,
         days: pick.days,
         amount: pick.amount,
-        subjects: chosen,
+        subjects: finalChosen,
         reference: ref.slice(0, 40),
         status: "pending",
         createdAt: serverTimestamp(),
@@ -216,7 +224,7 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
             <p className="inline-flex items-center gap-2 font-semibold text-emerald-700">
               <CheckCircle2 className="w-5 h-5" /> Payment details sent.
             </p>
-            <p>We will check your payment and switch on: <b>{chosen.join(", ")}</b>. This can take a few hours. Then tap "Refresh my packages" on Home.</p>
+            <p>We will check your payment and switch on: <b>{finalChosen.join(", ")}</b>. This can take a few hours. Then tap "Refresh my packages" on Home.</p>
             <button type="button" onClick={onClose} className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold cursor-pointer">
               OK
             </button>
@@ -230,7 +238,7 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
             ) : (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 1: choose a package</p>
-                {PRODUCTS.map((p) => (
+                {PRODUCTS.filter((p) => p.track === (isGce ? "gce" : "school")).map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -239,8 +247,10 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
                     className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left cursor-pointer ${pick?.id === p.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200"}`}
                   >
                     <span>
-                      <span className="block font-semibold text-slate-900 text-sm">{p.title}</span>
-                      <span className="block text-xs text-slate-600">{p.desc}</span>
+                      <span className="block font-bold text-slate-900 text-sm">
+                        {p.title} <span className="font-medium text-slate-600">· {p.tagline}</span>
+                      </span>
+                      <span className="block text-xs text-slate-600">{p.desc} Lasts one month.</span>
                     </span>
                     <span className="font-bold text-slate-900 shrink-0">K{p.amount}</span>
                   </button>
@@ -254,7 +264,7 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
               </div>
             ))}
 
-            {pick && !isALevel && (
+            {pick && !isALevel && !takesAll && (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Step 2: choose your {needed === 1 ? "subject" : `${needed} subjects`} ({chosen.length} of {needed})
@@ -284,12 +294,17 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
               </div>
             )}
 
+            {takesAll && pick && (
+              <p className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs p-3">
+                {pick.title} opens all {subjects.length} subjects for {grade}: {subjects.join(", ")}.
+              </p>
+            )}
             {ready && pick && (
               <div className="space-y-3 rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 3: pay</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{takesAll ? "Step 2: pay" : "Step 3: pay"}</p>
                 <ol className="text-sm text-slate-800 space-y-1.5 list-decimal pl-5">
                   <li>
-                    Send <b>K{pick.amount}</b> by {PAY_NETWORKS} to <b>{PAY_TO_NUMBER}</b>. The name will show as <b>{PAY_TO_NAME}</b>.
+                    Send <b>K{pick.amount}</b> for {pick.title} by {PAY_NETWORKS} to <b>{PAY_TO_NUMBER}</b>. The name will show as <b>{PAY_TO_NAME}</b>.
                   </li>
                   <li>Type the phone number you paid from below and tap the green button. You do not need to copy anything.</li>
                 </ol>
