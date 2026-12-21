@@ -22,16 +22,18 @@ interface SubjectsPanelProps {
   ) => void;
 }
 
-const GRADE_OPTIONS: Array<"All" | GradeLevel> = [
-  "All",
-  "Grade 7",
-  "Grade 8",
-  "Grade 9",
-  "Grade 10",
-  "Grade 11",
-  "Grade 12",
-  "A-Level",
-];
+type LevelName = "All" | "Primary" | "Secondary" | "A-Level";
+const LEVEL_OPTIONS: LevelName[] = ["All", "Primary", "Secondary", "A-Level"];
+const LEVEL_GRADES: Record<Exclude<LevelName, "All">, GradeLevel[]> = {
+  Primary: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7"],
+  Secondary: ["Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"],
+  "A-Level": ["A-Level"],
+};
+function levelOfGrade(g: "All" | GradeLevel): LevelName {
+  if (g === "All") return "All";
+  if (g === "A-Level") return "A-Level";
+  return Number(g.replace("Grade ", "")) <= 7 ? "Primary" : "Secondary";
+}
 
 function normalizeGradeSubjectName(raw: string): string {
   if (raw.startsWith("Zambian Languages")) return "Zambian Languages";
@@ -102,6 +104,7 @@ export function SubjectsPanel({
     defaultGrade
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const [levelTab, setLevelTab] = useState<LevelName>(levelOfGrade(defaultGrade));
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [subjectGradeSubFilter, setSubjectGradeSubFilter] = useState<
     "All" | GradeLevel
@@ -487,30 +490,64 @@ export function SubjectsPanel({
 
       {/* Grade Filter & Search */}
       <div className="space-y-2.5">
-        <div className="flex items-center gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl overflow-x-auto no-scrollbar">
-          {GRADE_OPTIONS.map((grade) => {
-            const active = gradeFilter === grade;
+        <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl">
+          {LEVEL_OPTIONS.map((lv) => {
+            const active = levelTab === lv;
             return (
               <button
-                key={grade}
+                key={lv}
                 type="button"
-                onClick={() => handleGradeFilterChange(grade)}
-                className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                onClick={() => {
+                  setLevelTab(lv);
+                  if (lv === "All") {
+                    handleGradeFilterChange("All");
+                  } else {
+                    const list = LEVEL_GRADES[lv];
+                    handleGradeFilterChange(list.includes(defaultGrade) ? defaultGrade : list[list.length - 1]);
+                  }
+                }}
+                className={`py-2 px-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   active
-                    ? grade === "A-Level"
-                      ? "bg-slate-900 text-amber-300 shadow-xs font-semibold"
-                      : "bg-emerald-700 text-white shadow-xs font-semibold"
+                    ? lv === "Primary"
+                      ? "bg-orange-500 text-white shadow-xs"
+                      : lv === "A-Level"
+                      ? "bg-slate-900 text-amber-300 shadow-xs"
+                      : "bg-emerald-700 text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
                 }`}
               >
-                {grade}
-                {grade !== "All" && formForGrade(grade) && (
-                  <span className="ml-1 text-[10px] font-normal opacity-70">({formForGrade(grade)})</span>
-                )}
+                {lv}
               </button>
             );
           })}
         </div>
+
+        {levelTab !== "All" && levelTab !== "A-Level" && (
+          <div className="flex items-center gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl overflow-x-auto no-scrollbar">
+            {LEVEL_GRADES[levelTab].map((grade) => {
+              const active = gradeFilter === grade;
+              return (
+                <button
+                  key={grade}
+                  type="button"
+                  onClick={() => handleGradeFilterChange(grade)}
+                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? levelTab === "Primary"
+                        ? "bg-orange-500 text-white shadow-xs font-semibold"
+                        : "bg-emerald-700 text-white shadow-xs font-semibold"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                  }`}
+                >
+                  {levelTab === "Primary" ? grade.replace("Grade ", "Gr ") : grade}
+                  {formForGrade(grade) && (
+                    <span className="ml-1 text-[10px] font-normal opacity-70">({formForGrade(grade)})</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

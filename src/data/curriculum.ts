@@ -1,9 +1,16 @@
 import { buildFormSyllabusTopics } from "./formSyllabusTopics.ts";
 import { GRADE7_TOPICS } from "./grade7Syllabus.ts";
+import { PRIMARY_TOPICS } from "./primarySyllabus.ts";
 import { ALEVEL_MATH_TOPICS } from "./alevelMathSyllabus.ts";
 import { ALEVEL_SCIENCE_TOPICS } from "./alevelSciencesSyllabus.ts";
 import { ALEVEL_OTHER_TOPICS } from "./alevelOtherSyllabus.ts";
 export type GradeLevel =
+  | "Grade 1"
+  | "Grade 2"
+  | "Grade 3"
+  | "Grade 4"
+  | "Grade 5"
+  | "Grade 6"
   | "Grade 7"
   | "Grade 8"
   | "Grade 9"
@@ -1882,6 +1889,7 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   ...BASE_ECZ_TOPICS,
   ...buildFormSyllabusTopics(),
   ...GRADE7_TOPICS,
+  ...PRIMARY_TOPICS,
   ...ALEVEL_MATH_TOPICS,
   ...ALEVEL_SCIENCE_TOPICS,
   ...ALEVEL_OTHER_TOPICS,
@@ -2058,6 +2066,54 @@ export const ZAMBIAN_SUBJECTS_ALL: string[] = [
 ];
 
 export const ZAMBIAN_SUBJECTS_BY_GRADE: Record<GradeLevel, string[]> = {
+  "Grade 1": [
+    "Mathematics",
+    "English Language",
+    "Integrated Science",
+    "Social Studies",
+    "Zambian Languages",
+    "Creative & Technology Studies",
+  ],
+  "Grade 2": [
+    "Mathematics",
+    "English Language",
+    "Integrated Science",
+    "Social Studies",
+    "Zambian Languages",
+    "Creative & Technology Studies",
+  ],
+  "Grade 3": [
+    "Mathematics",
+    "English Language",
+    "Integrated Science",
+    "Social Studies",
+    "Zambian Languages",
+    "Creative & Technology Studies",
+  ],
+  "Grade 4": [
+    "Mathematics",
+    "English Language",
+    "Integrated Science",
+    "Social Studies",
+    "Zambian Languages",
+    "Creative & Technology Studies",
+  ],
+  "Grade 5": [
+    "Mathematics",
+    "English Language",
+    "Integrated Science",
+    "Social Studies",
+    "Zambian Languages",
+    "Creative & Technology Studies",
+  ],
+  "Grade 6": [
+    "Mathematics",
+    "English Language",
+    "Integrated Science",
+    "Social Studies",
+    "Zambian Languages",
+    "Creative & Technology Studies",
+  ],
   "Grade 7": [
     "Mathematics",
     "Integrated Science",

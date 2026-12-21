@@ -29,8 +29,8 @@ interface WelcomeOnboardingProps {
   onComplete: (profile: LearnerProfile, tutorId: string) => void;
 }
 
+const PRIMARY_GRADES: GradeLevel[] = ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7"];
 const GRADES: GradeLevel[] = [
-  "Grade 7",
   "Grade 8",
   "Grade 9",
   "Grade 10",
@@ -178,15 +178,12 @@ export function WelcomeOnboarding({
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-                <div className="text-xs font-medium text-emerald-800">
-                  Grade 7
-                  <span aria-hidden="true"> · </span>
-                  Grade 9
-                  <span aria-hidden="true"> · </span>
-                  Grade 12
-                  <span aria-hidden="true"> · </span>
-                  English, Bemba, Nyanja, Tonga & Lozi
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="rounded-full bg-orange-500 text-white px-3 py-1">Primary · Grade 1 to 7</span>
+                  <span className="rounded-full bg-emerald-700 text-white px-3 py-1">Secondary · Grade 8 to 12</span>
+                  <span className="rounded-full bg-slate-900 text-amber-300 px-3 py-1">A-Level</span>
                 </div>
+                <div className="text-xs font-medium text-emerald-800">English, Bemba, Nyanja, Tonga & Lozi</div>
 
                 <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1] text-balance">
                   Welcome to Kasukulu — study aloud with patient Zambian AI tutors
@@ -266,7 +263,7 @@ export function WelcomeOnboarding({
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 text-white space-y-1.5">
                     <div className="text-xs font-medium text-emerald-300">
-                      Built for Zambia · Grade 7 to Form 5 & A-Level
+                      Built for Zambia · Grade 1 to Form 5 & A-Level
                     </div>
                     <p className="text-sm font-medium leading-snug text-slate-100">
                       Listen, write out your steps on the study pad, and revise
@@ -425,39 +422,42 @@ export function WelcomeOnboarding({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Are you an A-Level learner?
+                    Which level are you in?
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-3">
-                    {[
-                      { label: "No, Grade 7 to 12", value: false },
-                      { label: "Yes, A-Level", value: true },
-                    ].map((o) => {
-                      const active = (grade === "A-Level") === o.value;
+                  <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl mb-3">
+                    {([
+                      { label: "Primary", sub: "Grade 1 to 7", key: "primary" },
+                      { label: "Secondary", sub: "Grade 8 to 12", key: "secondary" },
+                      { label: "A-Level", sub: "Sixth form", key: "alevel" },
+                    ] as const).map((o) => {
+                      const cur =
+                        grade === "A-Level" ? "alevel" : PRIMARY_GRADES.includes(grade) ? "primary" : "secondary";
+                      const active = cur === o.key;
                       return (
                         <button
-                          key={o.label}
+                          key={o.key}
                           type="button"
                           aria-pressed={active}
                           onClick={() => {
-                            if (o.value) {
+                            if (o.key === "alevel") {
                               setGrade("A-Level");
-                              if (!A_LEVEL_TUTORS.some((t) => t.id === tutorId)) {
-                                setTutorId(A_LEVEL_TUTORS[0].id);
-                              }
-                            } else if (grade === "A-Level") {
-                              setGrade("Grade 12");
-                              if (!ECZ_SCHOOL_TUTORS.some((t) => t.id === tutorId)) {
-                                setTutorId(ECZ_SCHOOL_TUTORS[0].id);
-                              }
+                              if (!A_LEVEL_TUTORS.some((t) => t.id === tutorId)) setTutorId(A_LEVEL_TUTORS[0].id);
+                            } else {
+                              if (o.key === "primary") setGrade("Grade 5");
+                              else if (cur !== "secondary") setGrade("Grade 10");
+                              if (!ECZ_SCHOOL_TUTORS.some((t) => t.id === tutorId)) setTutorId(ECZ_SCHOOL_TUTORS[0].id);
                             }
                           }}
-                          className={`py-2 px-2 rounded-lg text-xs font-medium transition-colors ${
+                          className={`py-2 px-1 rounded-lg transition-colors ${
                             active
-                              ? "bg-white text-slate-900 shadow-xs"
+                              ? o.key === "primary"
+                                ? "bg-orange-500 text-white shadow-xs"
+                                : "bg-white text-slate-900 shadow-xs"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          {o.label}
+                          <span className="block text-xs font-bold leading-tight">{o.label}</span>
+                          <span className="block text-[10px] font-normal opacity-80 leading-tight">{o.sub}</span>
                         </button>
                       );
                     })}
@@ -468,7 +468,7 @@ export function WelcomeOnboarding({
                     ECZ Grade Level
                   </span>
                   <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
-                    {GRADES.map((g) => {
+                    {(PRIMARY_GRADES.includes(grade) ? PRIMARY_GRADES : GRADES).map((g) => {
                       const active = grade === g;
                       return (
                         <button
@@ -502,7 +502,7 @@ export function WelcomeOnboarding({
                   </div>
                     </>
                   )}
-                  {grade !== "A-Level" && (
+                  {grade !== "A-Level" && !PRIMARY_GRADES.includes(grade) && (
                     <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-3">
                       <label className="flex items-start gap-2.5 cursor-pointer">
                         <input
