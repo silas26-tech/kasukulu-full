@@ -29,6 +29,11 @@ import { LITERATURE_FORM_TOPICS } from "./literatureFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "./zambianLanguagesFormSyllabus.ts";
 import { ART_AND_DESIGN_FORM_TOPICS } from "./artAndDesignFormSyllabus.ts";
 import { CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS } from "./creativeTechnologyStudiesFormSyllabus.ts";
+import {
+  RE_2044_TOPICS, RE_2046_TOPICS, GMD_TOPICS, HOME_ECONOMICS_TOPICS, FASHION_TOPICS,
+  DESIGN_TECH_TOPICS, PE_TOPICS, MUSIC_TOPICS, WOODWORK_TOPICS, METALWORK_TOPICS,
+  FRENCH_TOPICS, CHINESE_TOPICS,
+} from "./moreSubjectsSyllabus.ts";
 
 const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
   "Form 1": ["Grade 8"],
@@ -53,6 +58,8 @@ interface Spec {
   tutorId: string;
   /** Grades 8 and 9 list this subject under a joint subject, with the subject name in front of the title. */
   jointSubject?: string;
+  /** Only use topics from these forms (for example the old Religious Education list stays for Forms 1 and 2). */
+  onlyForms?: string[];
 }
 
 const SPECS: Spec[] = [
@@ -67,7 +74,19 @@ const SPECS: Spec[] = [
   { raw: COMBINED_SCIENCE_FORM_TOPICS, subject: "Combined Science", tutorId: "phiri" },
   { raw: GEOGRAPHY_FORM_TOPICS, subject: "Geography", tutorId: "ngandu", jointSubject: "Social Studies" },
   { raw: HISTORY_FORM_TOPICS, subject: "History", tutorId: "zulu", jointSubject: "Social Studies" },
-  { raw: RELIGIOUS_EDUCATION_FORM_TOPICS, subject: "Religious Education", tutorId: "mwila", jointSubject: "Social Studies" },
+  { raw: RELIGIOUS_EDUCATION_FORM_TOPICS, subject: "Religious Education", tutorId: "mwila", jointSubject: "Social Studies", onlyForms: ["Form 1", "Form 2"] },
+  { raw: RE_2044_TOPICS, subject: "Religious Education 2044", tutorId: "mwila" },
+  { raw: RE_2046_TOPICS, subject: "Religious Education 2046", tutorId: "mwila" },
+  { raw: GMD_TOPICS, subject: "Geometrical and Mechanical Drawing", tutorId: "njovu" },
+  { raw: HOME_ECONOMICS_TOPICS, subject: "Home Economics", tutorId: "njovu" },
+  { raw: FASHION_TOPICS, subject: "Fashion and Fabrics", tutorId: "njovu" },
+  { raw: DESIGN_TECH_TOPICS, subject: "Design and Technology", tutorId: "njovu" },
+  { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
+  { raw: MUSIC_TOPICS, subject: "Music", tutorId: "janety" },
+  { raw: WOODWORK_TOPICS, subject: "Woodwork", tutorId: "njovu" },
+  { raw: METALWORK_TOPICS, subject: "Metalwork", tutorId: "njovu" },
+  { raw: FRENCH_TOPICS, subject: "French", tutorId: "banda" },
+  { raw: CHINESE_TOPICS, subject: "Chinese", tutorId: "banda" },
   { raw: SOCIAL_STUDIES_FORM_TOPICS, subject: "Social Studies", tutorId: "makungu" },
   { raw: CIVIC_EDUCATION_FORM_TOPICS, subject: "Civic Education", tutorId: "janety" },
   { raw: AGRICULTURAL_SCIENCE_FORM_TOPICS, subject: "Agricultural Science", tutorId: "sakala" },
@@ -84,6 +103,7 @@ function convert(spec: Spec): SyllabusTopic[] {
   for (const t of spec.raw as RawFormTopic[]) {
     const grades = FORM_TO_GRADES[t.form];
     if (!grades || !t.title || !t.summary) continue;
+    if (spec.onlyForms && !spec.onlyForms.includes(t.form)) continue;
     for (const grade of grades) {
       // Label topics with the Form that matches the grade (Grade 8 = Form 1 ... Grade 12 = Form 5).
       const formName = `Form ${Number(grade.replace("Grade ", "")) - 7}`;

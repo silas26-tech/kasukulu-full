@@ -136,29 +136,40 @@ export function HomeHub({
   return (
     <div className="space-y-8">
       {/* Welcome */}
-      <section className="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-950 text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
-        <div className="lg:col-span-8 p-5 sm:p-8 lg:p-10 space-y-3">
-          <div className="text-xs font-medium text-emerald-200">
+      <section className="relative rounded-3xl bg-gradient-to-br from-emerald-400 via-emerald-100 to-white text-slate-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-lg ring-1 ring-emerald-500/30">
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1.5 flex z-10">
+          <span className="flex-1 bg-emerald-400" />
+          <span className="flex-1 bg-red-500" />
+          <span className="flex-1 bg-slate-950" />
+          <span className="flex-1 bg-orange-400" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-white/50 blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-52 h-52 rounded-full bg-white/40 blur-2xl" />
+        <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-10 pt-7 sm:pt-9 space-y-3">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold tracking-wide text-white">
+            <span aria-hidden="true">🇿🇲</span> Made in Zambia · Kasukulu ku chalo
+          </div>
+          <div className="text-sm font-bold text-emerald-950">
             {langItem.id === "english"
               ? timeGreeting.phrase
               : `${timeGreeting.phrase} (${timeGreeting.translation})`}
             <span aria-hidden="true"> · </span>
             {profile.grade}
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-balance">
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance">
             {isReturningLearner ? "Welcome back to " : "Welcome to "}
-            <span className="text-amber-300">Kasukulu</span>
+            <span className="text-emerald-900 underline decoration-orange-500 decoration-4 underline-offset-[6px]">Kasukulu</span>
           </h1>
-          <p className="text-base sm:text-lg font-semibold text-amber-200">Learn it. Practise it. Own it.</p>
-          <p className="text-sm sm:text-base text-emerald-50/90 max-w-xl leading-relaxed">
-            Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {profile.grade} are all here, ready whenever you are. Study a little every day and watch yourself improve. Tap anything below to begin. 🇿🇲
+          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-orange-700">Learn it. Practise it. Own it.</p>
+          <p className="text-base sm:text-lg font-semibold text-slate-950 max-w-xl leading-relaxed">
+            Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {profile.grade} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
           </p>
-          <button type="button" onClick={onOpenProfile} className="pt-1 text-xs text-emerald-100 underline hover:text-white cursor-pointer">
+          <button type="button" onClick={onOpenProfile} className="pt-1 text-sm font-bold text-emerald-900 underline hover:text-white cursor-pointer">
             Edit profile
           </button>
         </div>
 
-        <div className="hidden lg:block lg:col-span-4 relative min-h-[200px] bg-emerald-950">
+        <div className="relative block h-44 sm:h-56 lg:h-auto lg:col-span-4 lg:min-h-[200px] bg-emerald-950">
           {!bannerImgFailed && (
             <img
               src={deskBannerImg}
@@ -168,7 +179,7 @@ export function HomeHub({
               className="w-full h-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/70 via-emerald-950/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-emerald-950/30 via-transparent to-transparent lg:from-emerald-950/40" />
         </div>
       </section>
 

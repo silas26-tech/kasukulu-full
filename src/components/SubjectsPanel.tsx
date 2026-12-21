@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { describeResume, getResume } from "../utils/resume";
+import { ZAMBIAN_LANGS, getZLang, setZLang } from "../utils/zlang";
 import { diagramsFor } from "../data/diagramLibrary";
 import {
   ECZ_TOPICS,
@@ -106,6 +107,7 @@ export function SubjectsPanel({
     "All" | GradeLevel
   >("All");
   const [customTopicTitle, setCustomTopicTitle] = useState("");
+  const [zLangChoice, setZLangChoice] = useState<string>(() => getZLang());
 
   const subjectEntries = useMemo<SubjectEntry[]>(() => {
     const trimmedQuery = searchQuery.trim().toLowerCase();
@@ -290,6 +292,32 @@ export function SubjectsPanel({
               </p>
             </div>
           </div>
+
+          {activeSubjectEntry.name === "Zambian Languages" && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+              <div className="text-sm font-bold text-emerald-900">Which Zambian language do you study?</div>
+              <p className="text-xs text-emerald-800/90 mt-0.5">Choose one. Your tutor will teach you in it.</p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {ZAMBIAN_LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => {
+                      setZLang(l);
+                      setZLangChoice(l);
+                    }}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition-colors cursor-pointer ${
+                      zLangChoice === l
+                        ? "bg-emerald-600 border-emerald-600 text-white"
+                        : "bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+                    }`}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2.5">

@@ -1856,6 +1856,18 @@ const SUBJECT_TUTOR: Record<string, string> = {
   "Zambian Languages": "bwalya",
   "Art and Design": "njovu",
   "Creative & Technology Studies": "njovu",
+  "Religious Education 2044": "mwila",
+  "Religious Education 2046": "mwila",
+  "Geometrical and Mechanical Drawing": "njovu",
+  "Home Economics": "njovu",
+  "Fashion and Fabrics": "njovu",
+  "Design and Technology": "njovu",
+  "Woodwork": "njovu",
+  "Metalwork": "njovu",
+  "Physical Education": "janety",
+  "Music": "janety",
+  French: "banda",
+  Chinese: "banda",
 };
 
 function assignSubjectTutor(t: SyllabusTopic): SyllabusTopic {
@@ -1873,7 +1885,10 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   ...ALEVEL_MATH_TOPICS,
   ...ALEVEL_SCIENCE_TOPICS,
   ...ALEVEL_OTHER_TOPICS,
-].map(assignSubjectTutor);
+]
+  // Grades 10 to 12 study Religious Education as 2044 or 2046, so the old combined list is hidden there.
+  .filter((t) => !(t.subject === "Religious Education" && ["Grade 10", "Grade 11", "Grade 12"].includes(t.grade)))
+  .map(assignSubjectTutor);
 
 export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
   (t) => t.grade !== "A-Level"
@@ -2063,6 +2078,10 @@ export const ZAMBIAN_SUBJECTS_BY_GRADE: Record<GradeLevel, string[]> = {
     "Zambian Languages",
     "Creative & Technology Studies",
     "Agricultural Science",
+    "Home Economics",
+    "Design and Technology",
+    "Physical Education",
+    "Music",
   ],
   "Grade 9": [
     "Mathematics",
@@ -2075,6 +2094,10 @@ export const ZAMBIAN_SUBJECTS_BY_GRADE: Record<GradeLevel, string[]> = {
     "Zambian Languages",
     "Creative & Technology Studies",
     "Agricultural Science",
+    "Home Economics",
+    "Design and Technology",
+    "Physical Education",
+    "Music",
   ],
   "Grade 10": [
     "Mathematics",
@@ -2092,8 +2115,19 @@ export const ZAMBIAN_SUBJECTS_BY_GRADE: Record<GradeLevel, string[]> = {
     "Commerce",
     "Computer Studies / ICT",
     "Agricultural Science",
-    "Religious Education",
+    "Religious Education 2044",
+    "Religious Education 2046",
     "Zambian Languages",
+    "Geometrical and Mechanical Drawing",
+    "Home Economics",
+    "Fashion and Fabrics",
+    "Design and Technology",
+    "Physical Education",
+    "Music",
+    "Woodwork",
+    "Metalwork",
+    "French",
+    "Chinese",
   ],
   "Grade 11": [
     "Mathematics",
@@ -2111,8 +2145,19 @@ export const ZAMBIAN_SUBJECTS_BY_GRADE: Record<GradeLevel, string[]> = {
     "Commerce",
     "Computer Studies / ICT",
     "Agricultural Science",
-    "Religious Education",
+    "Religious Education 2044",
+    "Religious Education 2046",
     "Zambian Languages",
+    "Geometrical and Mechanical Drawing",
+    "Home Economics",
+    "Fashion and Fabrics",
+    "Design and Technology",
+    "Physical Education",
+    "Music",
+    "Woodwork",
+    "Metalwork",
+    "French",
+    "Chinese",
   ],
   "Grade 12": [
     "Mathematics",
@@ -2130,9 +2175,20 @@ export const ZAMBIAN_SUBJECTS_BY_GRADE: Record<GradeLevel, string[]> = {
     "Commerce",
     "Computer Studies / ICT",
     "Agricultural Science",
-    "Religious Education",
+    "Religious Education 2044",
+    "Religious Education 2046",
     "Zambian Languages",
     "Art and Design",
+    "Geometrical and Mechanical Drawing",
+    "Home Economics",
+    "Fashion and Fabrics",
+    "Design and Technology",
+    "Physical Education",
+    "Music",
+    "Woodwork",
+    "Metalwork",
+    "French",
+    "Chinese",
   ],
   "A-Level": [
     "A-Level Mathematics (9709)",

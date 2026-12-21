@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { zlangNote } from "./utils/zlang";
 import {
   BookOpen,
   CalendarDays,
@@ -1488,7 +1489,7 @@ export default function App() {
             role: m.role,
             text: m.text,
           })),
-          message: clean,
+          message: clean + zlangNote(activeTopic?.subject),
         }),
       });
       const data = await readJson(res);
