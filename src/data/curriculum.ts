@@ -1348,7 +1348,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-1",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.1 Introduction to Art Careers",
     summary:
@@ -1375,7 +1375,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-2",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.2 World Art History",
     summary:
@@ -1408,7 +1408,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-3",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.3 Drawing or Painting from Imagination",
     summary:
@@ -1439,7 +1439,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-4",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.4 Drawing or Painting from Observation",
     summary:
@@ -1469,7 +1469,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-5",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.5 Drawing or Painting from Still Life",
     summary:
@@ -1499,7 +1499,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-6",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.6 Figure Drawing or Painting",
     summary:
@@ -1529,7 +1529,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-7",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.7 Crafts",
     summary:
@@ -1566,7 +1566,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-8",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.8 Graphic Design (Computer Aided)",
     summary:
@@ -1600,7 +1600,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-9",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.9 Photography and Filming",
     summary:
@@ -1632,7 +1632,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-10",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.10 Sculpture",
     summary:
@@ -1666,7 +1666,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
   {
     id: "art-design-form4-4-11",
     tutorId: "mumba",
-    grade: "Grade 12",
+    grade: "Grade 11",
     subject: "Art and Design",
     title: "4.11 Entrepreneurship",
     summary:
