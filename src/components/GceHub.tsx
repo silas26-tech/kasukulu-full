@@ -1,5 +1,14 @@
-import { useEffect, useState } from "react";
-import { CalendarClock, CheckSquare, ChevronDown, ClipboardList, FileText, GraduationCap, Square } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  CalendarClock,
+  CheckSquare,
+  ChevronDown,
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  Square,
+  Sparkles,
+} from "lucide-react";
 import { ECZ_TOPICS, type StudyProgress } from "../data/curriculum";
 import { GCE_EVENT, loadGce, saveGce, type GceDetails } from "../utils/gce";
 import type { HomeDestination } from "./HomeHub";
@@ -7,21 +16,21 @@ import type { HomeDestination } from "./HomeHub";
 const CHECKLIST: { id: string; text: string }[] = [
   { id: "subjects", text: "Choose the subjects you will write" },
   { id: "centre", text: "Find an examination centre near you" },
-  { id: "id", text: "Get your identity document ready (ask ECZ which ones they accept)" },
-  { id: "fee", text: "Find out this year's entry fee and how to pay it" },
-  { id: "register", text: "Register with ECZ before the deadline" },
-  { id: "slip", text: "Collect your examination slip" },
-  { id: "papers", text: "Finish at least 3 past papers for each subject" },
-  { id: "mock", text: "Sit a timed mock exam" },
+  { id: "id", text: "Get your identity document ready (confirm accepted documents with ECZ)" },
+  { id: "fee", text: "Confirm the current entry fee and payment process with ECZ" },
+  { id: "register", text: "Register with ECZ before the published deadline" },
+  { id: "slip", text: "Collect and check your examination slip" },
+  { id: "papers", text: "Complete at least three practice papers for each subject" },
+  { id: "mock", text: "Sit a timed mock examination" },
 ];
 
 const WHAT_GCE_ASKS: string[] = [
-  "GCE is the ECZ examination for private candidates. It follows the Grade 12 syllabus, so you study the same topics as school learners.",
-  "Most subjects have more than one paper, for example Paper 1 and Paper 2. Papers mix short questions with longer structured questions. Some Paper 2 questions let you choose which ones to answer, so read the instructions first.",
-  "Read the command word: state, define, name, explain, describe, calculate, show that, discuss. Each one asks for a different kind of answer.",
-  "In Maths and Sciences, show all your working. Marks are given for the method as well as the final answer.",
-  "Manage your time: look at the marks for each question and spend your time in line with them.",
-  "Rules for registering, fees, dates and what to bring change from year to year. Always confirm with ECZ or your nearest examination centre.",
+  "GCE is the ECZ examination route for private candidates. The Grade 12 learning catalogue in Kasukulu is used as the starting point for revision.",
+  "Paper structure and question formats differ by subject. Check the current ECZ syllabus and examination instructions for the papers you are entering.",
+  "Pay close attention to command words such as state, define, describe, explain, calculate and discuss.",
+  "In Mathematics and Sciences, show the method and intermediate working where required; do not rely on a final answer alone.",
+  "Use the marks and instructions to plan your time. Leave time to review your answers.",
+  "Registration dates, fees, entry requirements and examination arrangements can change. Confirm current information directly with ECZ or an authorised examination centre.",
 ];
 
 function daysUntil(date: string): number | null {
@@ -42,6 +51,10 @@ interface Props {
 export function GceHub({ grade, progress, onOpenDestination }: Props) {
   const [gce, setGce] = useState<GceDetails>(loadGce);
   const [showAsks, setShowAsks] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [draftSubjects, setDraftSubjects] = useState<string[]>([]);
+  const [draftAttempt, setDraftAttempt] = useState<"first" | "resit">("first");
+  const [draftRegistered, setDraftRegistered] = useState<"yes" | "not-yet" | "">("");
 
   useEffect(() => {
     const sync = () => setGce(loadGce());
@@ -49,13 +62,129 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
     return () => window.removeEventListener(GCE_EVENT, sync);
   }, []);
 
-  if (!gce.enabled || grade !== "Grade 12") return null;
+  const availableSubjects = useMemo(
+    () => Array.from(new Set(
+      ECZ_TOPICS.filter((t) => t.grade === "Grade 12").map((t) => t.subject)
+    )).sort((a, b) => a.localeCompare(b)),
+    []
+  );
+
+  if (grade !== "Grade 12") return null;
+
+  const openSetup = () => {
+    setDraftSubjects(gce.subjects);
+    setDraftAttempt(gce.attempt);
+    setDraftRegistered(gce.registered);
+    setSetupOpen(true);
+  };
+
+  const saveSetup = () => {
+    if (draftSubjects.length === 0) return;
+    const next: GceDetails = {
+      ...gce,
+      enabled: true,
+      subjects: draftSubjects,
+      attempt: draftAttempt,
+      registered: draftRegistered,
+    };
+    setGce(next);
+    saveGce(next);
+    setSetupOpen(false);
+  };
 
   const update = (patch: Partial<GceDetails>) => {
     const next = { ...gce, ...patch };
     setGce(next);
     saveGce(next);
   };
+
+  if (!gce.enabled) {
+    return (
+      <section aria-label="GCE Wing setup" className="relative overflow-hidden rounded-3xl border border-amber-300 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-5 sm:p-7 text-white shadow-lg space-y-5">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
+        <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+              <Sparkles className="h-3.5 w-3.5" /> Separate private-candidate pathway
+            </span>
+            <h2 className="flex items-center gap-2 text-2xl font-black tracking-tight">
+              <GraduationCap className="h-7 w-7 text-amber-300" /> GCE Wing
+            </h2>
+            <p className="max-w-xl text-sm leading-relaxed text-slate-300">
+              Prepare for your ECZ General Certificate of Education as a private candidate with a subject-based study plan, guided revision, practice papers and mock exams.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 sm:min-w-36">
+            <p className="text-[11px] uppercase tracking-wide text-slate-400">Study pathway</p>
+            <p className="mt-1 text-sm font-bold text-amber-200">Grade 12 GCE</p>
+            <p className="text-xs text-slate-400">Private candidates</p>
+          </div>
+        </div>
+
+        {!setupOpen ? (
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-300/25 bg-white/5 p-4">
+            <div>
+              <p className="font-bold text-white">Are you writing the ECZ GCE?</p>
+              <p className="mt-1 text-xs text-slate-300">Set up your subjects and attempt type to open your GCE dashboard.</p>
+            </div>
+            <button type="button" onClick={openSetup} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-amber-200">
+              Set up my GCE Wing <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        ) : (
+          <div className="relative space-y-4 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
+            <div>
+              <h3 className="text-base font-bold text-white">Set up your GCE study profile</h3>
+              <p className="mt-1 text-xs text-slate-300">Choose the subjects you intend to enter. You can update these later.</p>
+            </div>
+            <fieldset className="space-y-2">
+              <legend className="text-xs font-bold uppercase tracking-wide text-amber-200">Your subjects ({draftSubjects.length})</legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {availableSubjects.map((subject) => {
+                  const checked = draftSubjects.includes(subject);
+                  return (
+                    <label key={subject} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${checked ? "border-amber-300 bg-amber-300/15 text-white" : "border-white/10 bg-slate-900/50 text-slate-200 hover:border-white/30"}`}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject) : [...prev, subject])}
+                        className="h-4 w-4 accent-amber-400"
+                      />
+                      <span>{subject}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {availableSubjects.length === 0 && <p className="text-xs text-amber-100">The Grade 12 subject catalogue is not available right now. Please try again later.</p>}
+            </fieldset>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1.5 text-xs font-semibold text-slate-200">
+                Are you writing for the first time or rewriting?
+                <select value={draftAttempt} onChange={(e) => setDraftAttempt(e.target.value as "first" | "resit")} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-sm text-white">
+                  <option value="first">First attempt</option>
+                  <option value="resit">Rewriting / resit</option>
+                </select>
+              </label>
+              <label className="space-y-1.5 text-xs font-semibold text-slate-200">
+                Have you registered with ECZ?
+                <select value={draftRegistered} onChange={(e) => setDraftRegistered(e.target.value as "yes" | "not-yet" | "")} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-sm text-white">
+                  <option value="">Not sure / not answered</option>
+                  <option value="yes">Yes, I have registered</option>
+                  <option value="not-yet">Not yet</option>
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={draftSubjects.length === 0} onClick={saveSetup} className="min-h-10 rounded-xl bg-amber-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40">Save and open GCE Wing</button>
+              <button type="button" onClick={() => setSetupOpen(false)} className="min-h-10 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-white/10">Cancel</button>
+            </div>
+            {draftSubjects.length === 0 && <p className="text-xs text-amber-100">Select at least one subject to continue.</p>}
+            <p className="text-[11px] leading-relaxed text-slate-400">The subjects shown are those currently available in Kasukulu's Grade 12 catalogue. Confirm your examination entries and subject codes with ECZ.</p>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   const studied = new Set(progress.topicsStudied ?? []);
   const rows = gce.subjects.map((sub) => {
@@ -69,129 +198,74 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
   const perWeek = weeks ? Math.ceil(left / weeks) : null;
 
   return (
-    <section aria-label="GCE corner" className="rounded-2xl border border-amber-300 bg-white p-5 shadow-2xs space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-amber-600" /> GCE corner
-          </h2>
-          <p className="text-xs text-slate-600">
-            For private candidates writing the ECZ GCE ({gce.attempt === "resit" ? "rewriting" : "first time"}).
-          </p>
+    <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-amber-300 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-5 sm:p-7 text-white shadow-lg space-y-5">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
+      <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+            <GraduationCap className="h-3.5 w-3.5" /> ECZ private candidates
+          </span>
+          <h2 className="text-2xl font-black tracking-tight">Your GCE Wing</h2>
+          <p className="text-sm text-slate-300">A focused revision space for your {gce.attempt === "resit" ? "GCE resit" : "first GCE attempt"}.</p>
         </div>
+        <button type="button" onClick={openSetup} className="min-h-10 rounded-xl border border-amber-200/30 bg-white/5 px-4 py-2 text-xs font-bold text-amber-100 hover:bg-white/10">Edit GCE profile</button>
       </div>
 
       {gce.registered === "not-yet" && (
-        <p className="text-xs rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2.5">
-          You said you have not registered yet. Ask ECZ or your nearest examination centre for this year's dates, fees and deadline (ecz.gov.zm). Do this early so you do not miss the deadline.
+        <p className="rounded-xl border border-amber-200/30 bg-amber-300/10 p-3 text-xs leading-relaxed text-amber-100">
+          You have not registered yet. Confirm this year's dates, fees, entry requirements and deadline directly with ECZ or an authorised examination centre.
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <CalendarClock className="w-4 h-4 text-slate-600" />
-        <label className="text-xs text-slate-700 inline-flex items-center gap-2">
-          Exam date
-          <input
-            type="date"
-            value={gce.examDate}
-            onChange={(e) => update({ examDate: e.target.value })}
-            className="rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-          />
-        </label>
-        {days !== null && days > 0 && (
-          <span className="text-sm font-bold text-slate-900">
-            {days} days left ({weeks} weeks)
-          </span>
-        )}
-        {days !== null && days <= 0 && <span className="text-xs text-slate-600">That date has passed. Pick your new date.</span>}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><p className="text-[10px] uppercase tracking-wide text-slate-400">Subjects</p><p className="mt-1 text-2xl font-black text-amber-200 tabular-nums">{gce.subjects.length}</p></div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><p className="text-[10px] uppercase tracking-wide text-slate-400">Topics left</p><p className="mt-1 text-2xl font-black text-white tabular-nums">{left}</p></div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><p className="text-[10px] uppercase tracking-wide text-slate-400">Topics per week</p><p className="mt-1 text-2xl font-black text-white tabular-nums">{perWeek ?? "—"}</p></div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><p className="text-[10px] uppercase tracking-wide text-slate-400">Registration</p><p className="mt-1 text-sm font-bold text-white">{gce.registered === "yes" ? "Registered" : gce.registered === "not-yet" ? "Not yet" : "Not set"}</p></div>
       </div>
-      {perWeek !== null && left > 0 && (
-        <p className="text-sm text-slate-800">
-          You have <span className="font-bold">{left}</span> topics left in your subjects. To finish in time, aim for about{" "}
-          <span className="font-bold">{perWeek}</span> topics a week, then use the last weeks for past papers.
-        </p>
-      )}
 
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Your subjects</p>
-        {rows.length === 0 ? (
-          <p className="text-xs text-slate-600">
-            You have not chosen subjects yet. Open Profile to add them, or tap Browse topics and start with the subjects you will write.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {rows.map((r) => (
-              <li key={r.sub}>
-                <div className="flex justify-between text-xs text-slate-800">
-                  <span className="font-semibold">{r.sub}</span>
-                  <span>
-                    {r.done}/{r.total} topics
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div className="h-full bg-emerald-600" style={{ width: `${r.total ? Math.round((r.done / r.total) * 100) : 0}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
+        <CalendarClock className="h-4 w-4 text-amber-200" />
+        <label className="inline-flex items-center gap-2 text-xs text-slate-200">Exam date
+          <input type="date" value={gce.examDate} onChange={(e) => update({ examDate: e.target.value })} className="rounded-lg border border-white/15 bg-slate-950 px-2 py-1.5 text-xs text-white" />
+        </label>
+        {days !== null && days > 0 && <span className="text-sm font-bold text-amber-200">{days} days left ({weeks} weeks)</span>}
+        {days !== null && days <= 0 && <span className="text-xs text-slate-300">That date has passed. Update your exam date.</span>}
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wide text-amber-200">Your subject progress</p><span className="text-[11px] text-slate-400">{rows.length} selected</span></div>
+        {rows.map((r) => (
+          <div key={r.sub} className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="mb-2 flex justify-between gap-3 text-xs"><span className="font-semibold text-white">{r.sub}</span><span className="text-slate-300">{r.done}/{r.total} topics</span></div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${r.total ? Math.round((r.done / r.total) * 100) : 0}%` }} /></div>
+          </div>
+        ))}
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => onOpenDestination({ tab: "papers" })} className="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-          <FileText className="w-3.5 h-3.5" /> GCE past papers
-        </button>
-        <button type="button" onClick={() => onOpenDestination({ tab: "exams" })} className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-          <ClipboardList className="w-3.5 h-3.5" /> Mock exam
-        </button>
-        <button type="button" onClick={() => onOpenDestination({ tab: "topics" })} className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-semibold cursor-pointer">
-          Browse topics
-        </button>
+        <button type="button" onClick={() => onOpenDestination({ tab: "papers" })} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-amber-300 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-200"><FileText className="h-4 w-4" /> GCE past papers</button>
+        <button type="button" onClick={() => onOpenDestination({ tab: "exams" })} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10"><ClipboardList className="h-4 w-4" /> Mock exam</button>
+        <button type="button" onClick={() => onOpenDestination({ tab: "topics" })} className="min-h-10 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10">Open My Classroom</button>
       </div>
 
-      <div>
-        <button
-          type="button"
-          onClick={() => setShowAsks((v) => !v)}
-          aria-expanded={showAsks}
-          className="w-full flex items-center justify-between text-sm font-bold text-slate-900 cursor-pointer"
-        >
-          What the GCE asks
-          <ChevronDown className={`w-4 h-4 transition-transform ${showAsks ? "rotate-180" : ""}`} />
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <button type="button" onClick={() => setShowAsks((v) => !v)} aria-expanded={showAsks} className="flex w-full items-center justify-between text-left text-sm font-bold text-white">
+          How to approach GCE questions <ChevronDown className={`h-4 w-4 transition-transform ${showAsks ? "rotate-180" : ""}`} />
         </button>
-        {showAsks && (
-          <ul className="mt-2 space-y-2 text-sm text-slate-700 list-disc pl-5">
-            {WHAT_GCE_ASKS.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        )}
+        {showAsks && <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed text-slate-300">{WHAT_GCE_ASKS.map((t) => <li key={t}>{t}</li>)}</ul>}
       </div>
 
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Your GCE checklist</p>
-        <ul className="space-y-1.5">
-          {CHECKLIST.map((c) => {
-            const on = gce.done.includes(c.id);
-            return (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => update({ done: on ? gce.done.filter((x) => x !== c.id) : [...gce.done, c.id] })}
-                  className="flex items-start gap-2 text-left text-sm text-slate-800 cursor-pointer"
-                >
-                  {on ? <CheckSquare className="w-4 h-4 mt-0.5 text-emerald-700 shrink-0" /> : <Square className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />}
-                  <span className={on ? "line-through text-slate-500" : ""}>{c.text}</span>
-                </button>
-              </li>
-            );
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <p className="mb-3 text-xs font-bold uppercase tracking-wide text-amber-200">Your GCE checklist</p>
+        <ul className="space-y-2">
+          {CHECKLIST.map((item) => {
+            const on = gce.done.includes(item.id);
+            return <li key={item.id}><button type="button" onClick={() => update({ done: on ? gce.done.filter((x) => x !== item.id) : [...gce.done, item.id] })} className="flex items-start gap-2 text-left text-xs leading-relaxed text-slate-200"><span className="mt-0.5 shrink-0">{on ? <CheckSquare className="h-4 w-4 text-emerald-300" /> : <Square className="h-4 w-4 text-slate-500" />}</span><span className={on ? "text-slate-400 line-through" : ""}>{item.text}</span></button></li>;
           })}
         </ul>
       </div>
-
-      <button type="button" onClick={() => update({ enabled: false })} className="text-xs text-slate-500 underline cursor-pointer">
-        I am not writing GCE (hide this)
-      </button>
+      <button type="button" onClick={() => update({ enabled: false })} className="text-[11px] text-slate-400 underline hover:text-white">I am not writing GCE (hide this wing)</button>
     </section>
   );
 }
