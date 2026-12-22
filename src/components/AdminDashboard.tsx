@@ -612,8 +612,8 @@ export function AdminDashboard({
                   </div>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
-                Online Now
+              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                Local preview
               </span>
             </div>
           </div>
