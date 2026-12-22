@@ -4,6 +4,8 @@ import { CheckCircle2, Download, Loader2, Trash2, WifiOff } from "lucide-react";
 import { ECZ_TOPICS } from "../data/curriculum";
 import type { SyllabusTopic } from "../data/curriculum";
 import { loadLessonParts, readCachedParts } from "../utils/lessonParts";
+import { useWallet } from "../utils/access";
+import { getUnlockedTopicIds } from "../data/monthlyStudyPlan";
 import type { LearnerProfile, TutorPersona } from "../data/curriculum";
 import {
   MAX_SAVED_LESSONS,
@@ -41,6 +43,7 @@ function useOnline(): boolean {
 
 export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
   const online = useOnline();
+  const { wallet } = useWallet();
   const [items, setItems] = useState<OfflineLessonItem[]>(listSavedLessons);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; title: string } | null>(null);
@@ -53,15 +56,22 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
   };
 
   // Topics for this tutor and grade that are not fully on the phone yet (a topic is a set of small parts).
+  const tutorTopics = ECZ_TOPICS.filter((topic) => topic.tutorId === tutor.id && topic.grade === profile.grade);
+  const packageSubject = tutorTopics[0]?.subject ?? "";
+  const packageExpiry = Math.max(wallet?.subjects?.[packageSubject] ?? 0, wallet?.access?.all ?? 0);
+  const packageGradeMatches = !wallet?.subjectGrades?.[packageSubject] || wallet.subjectGrades[packageSubject] === profile.grade;
+  const cycleStart = wallet?.subjectCycles?.[packageSubject] || Date.now();
+  const unlockedIds = new Set(packageExpiry > Date.now() && packageGradeMatches
+    ? getUnlockedTopicIds(tutorTopics, cycleStart)
+    : []);
   const nextTopics = useMemo(
-    () =>
-      ECZ_TOPICS.filter((t) => t.tutorId === tutor.id && t.grade === profile.grade).filter((t) => {
-        const parts = readCachedParts(t);
-        return !(parts && parts.every((p) => isLessonSaved(lessonStorageKey(profile, t, p.title))));
-      }),
+    () => tutorTopics.filter((topic) => unlockedIds.has(topic.id)).filter((topic) => {
+      const parts = readCachedParts(topic);
+      return !(parts && parts.every((part) => isLessonSaved(lessonStorageKey(profile, topic, part.title))));
+    }),
     // items changes whenever a lesson is saved or removed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tutor.id, profile, items]
+    [tutor.id, profile, items, wallet]
   );
 
   const downloadNext = async () => {
@@ -85,7 +95,7 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
       }
       for (let i = 0; i < queue.length; i++) {
         setProgress({ done: i, total: queue.length, title: `${queue[i].topic.title}: ${queue[i].part}` });
-        await downloadLessonForOffline(profile, queue[i].topic, queue[i].part);
+        await downloadLessonForOffline(profile, queue[i].topic, queue[i].part, packageExpiry);
         ok += 1;
         setItems(listSavedLessons());
       }
@@ -167,7 +177,7 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
         </p>
       )}
       <p className="text-[11px] text-slate-500">
-        Each new lesson uses a little of your daily AI allowance. Marking your written answers needs internet.
+        Only topics released for your current paid month can be downloaded. Saved lessons expire when the package expires. Marking written answers needs internet.
       </p>
 
       {showList && (
