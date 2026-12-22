@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarClock,
   CheckSquare,
@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ECZ_TOPICS, type StudyProgress } from "../data/curriculum";
+import { GCE_SUBJECTS, GCE_MAX_EXAM_SUBJECTS } from "../data/gceSubjects";
 import { GCE_EVENT, loadGce, saveGce, type GceDetails } from "../utils/gce";
 import type { HomeDestination } from "./HomeHub";
 
@@ -62,24 +63,19 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
     return () => window.removeEventListener(GCE_EVENT, sync);
   }, []);
 
-  const availableSubjects = useMemo(
-    () => Array.from(new Set(
-      ECZ_TOPICS.filter((t) => t.grade === "Grade 12").map((t) => t.subject)
-    )).sort((a, b) => a.localeCompare(b)),
-    []
-  );
+  const availableSubjects = GCE_SUBJECTS;
 
   if (grade !== "Grade 12") return null;
 
   const openSetup = () => {
-    setDraftSubjects(gce.subjects);
+    setDraftSubjects(gce.subjects.slice(0, GCE_MAX_EXAM_SUBJECTS));
     setDraftAttempt(gce.attempt);
     setDraftRegistered(gce.registered);
     setSetupOpen(true);
   };
 
   const saveSetup = () => {
-    if (draftSubjects.length === 0) return;
+    if (draftSubjects.length === 0 || draftSubjects.length > GCE_MAX_EXAM_SUBJECTS) return;
     const next: GceDetails = {
       ...gce,
       enabled: true,
@@ -138,24 +134,20 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
               <p className="mt-1 text-xs text-slate-300">Choose the subjects you intend to enter. You can update these later.</p>
             </div>
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold uppercase tracking-wide text-amber-200">Your subjects ({draftSubjects.length})</legend>
+              <legend className="text-xs font-bold uppercase tracking-wide text-amber-200">Your subjects ({draftSubjects.length}/{GCE_MAX_EXAM_SUBJECTS} maximum)</legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {availableSubjects.map((subject) => {
-                  const checked = draftSubjects.includes(subject);
+                  const checked = draftSubjects.includes(subject.name);
+                  const atLimit = draftSubjects.length >= GCE_MAX_EXAM_SUBJECTS && !checked;
                   return (
-                    <label key={subject} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${checked ? "border-amber-300 bg-amber-300/15 text-white" : "border-white/10 bg-slate-900/50 text-slate-200 hover:border-white/30"}`}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject) : [...prev, subject])}
-                        className="h-4 w-4 accent-amber-400"
-                      />
-                      <span>{subject}</span>
+                    <label key={subject.id} className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${checked ? "border-amber-300 bg-amber-300/15 text-white" : "border-white/10 bg-slate-900/50 text-slate-200 hover:border-white/30"} ${atLimit ? "opacity-50" : ""}`}>
+                      <input type="checkbox" checked={checked} disabled={atLimit} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject.name) : prev.length < GCE_MAX_EXAM_SUBJECTS ? [...prev, subject.name] : prev)} className="mt-0.5 h-4 w-4 accent-amber-400" />
+                      <span className="min-w-0 flex-1"><span className="block">{subject.name}</span><span className="block text-[10px] text-slate-400">ECZ {subject.code} · {subject.syllabusStatus === "partial" ? "Kasukulu topics available — syllabus audit pending" : "Kasukulu lessons not yet built"}</span></span>
                     </label>
                   );
                 })}
               </div>
-              {availableSubjects.length === 0 && <p className="text-xs text-amber-100">The Grade 12 subject catalogue is not available right now. Please try again later.</p>}
+              {availableSubjects.length === 0 && <p className="text-xs text-amber-100">The GCE subject catalogue is not available right now. Please try again later.</p>}
             </fieldset>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 text-xs font-semibold text-slate-200">
@@ -178,7 +170,7 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
               <button type="button" disabled={draftSubjects.length === 0} onClick={saveSetup} className="min-h-10 rounded-xl bg-amber-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40">Save and open GCE Wing</button>
               <button type="button" onClick={() => setSetupOpen(false)} className="min-h-10 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-white/10">Cancel</button>
             </div>
-            {draftSubjects.length === 0 && <p className="text-xs text-amber-100">Select at least one subject to continue.</p>}
+            {draftSubjects.length === 0 && <p className="text-xs text-amber-100">Select between one and nine subjects to continue.</p>}
             <p className="text-[11px] leading-relaxed text-slate-400">The subjects shown are those currently available in Kasukulu's Grade 12 catalogue. Confirm your examination entries and subject codes with ECZ.</p>
           </div>
         )}
@@ -204,11 +196,12 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gce-edit-title">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-200 bg-slate-950 p-5 text-white shadow-2xl sm:p-6">
             <div className="mb-4"><h3 id="gce-edit-title" className="text-lg font-black">Edit your GCE study profile</h3><p className="mt-1 text-xs text-slate-300">Update the subjects and registration details for your GCE preparation.</p></div>
-            <fieldset className="space-y-2"><legend className="text-xs font-bold uppercase tracking-wide text-amber-200">Subjects ({draftSubjects.length})</legend>
+            <fieldset className="space-y-2"><legend className="text-xs font-bold uppercase tracking-wide text-amber-200">Subjects ({draftSubjects.length}/{GCE_MAX_EXAM_SUBJECTS} maximum)</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {availableSubjects.map((subject) => {
-                  const checked = draftSubjects.includes(subject);
-                  return <label key={subject} className={checked ? "flex cursor-pointer items-center gap-2 rounded-xl border border-amber-300 bg-amber-300/15 px-3 py-2.5 text-sm" : "flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm"}><input type="checkbox" checked={checked} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject) : [...prev, subject])} className="h-4 w-4 accent-amber-400" />{subject}</label>;
+                  const checked = draftSubjects.includes(subject.name);
+                  const atLimit = draftSubjects.length >= GCE_MAX_EXAM_SUBJECTS && !checked;
+                  return <label key={subject.id} className={checked ? "flex cursor-pointer items-start gap-2 rounded-xl border border-amber-300 bg-amber-300/15 px-3 py-2.5 text-sm" : "flex cursor-pointer items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm"}><input type="checkbox" checked={checked} disabled={atLimit} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject.name) : prev.length < GCE_MAX_EXAM_SUBJECTS ? [...prev, subject.name] : prev)} className="mt-0.5 h-4 w-4 accent-amber-400" /><span><span className="block">{subject.name}</span><span className="block text-[10px] text-slate-400">ECZ {subject.code} · {subject.syllabusStatus === "partial" ? "Syllabus audit pending" : "Lessons not yet built"}</span></span></label>;
                 })}
               </div>
             </fieldset>
