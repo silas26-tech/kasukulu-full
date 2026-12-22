@@ -2029,7 +2029,7 @@ export default function App() {
             }}
             className="flex items-center gap-2.5 group cursor-pointer whitespace-nowrap shrink-0"
           >
-            <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 shadow-2xs group-hover:border-emerald-600 transition-colors">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border border-slate-200 shadow-2xs group-hover:border-emerald-600 transition-colors shrink-0">
               <img
                 src={appLogoImg}
                 alt="Kasukulu Study Logo"
