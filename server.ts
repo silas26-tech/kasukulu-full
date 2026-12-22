@@ -369,13 +369,13 @@ function rememberDevice(deviceId: string, uid: string) {
 // Learner package wallets are private. The server reads token_wallets/{deviceId} with Firebase Admin SDK; browser clients cannot read wallet documents.
 const paidCache = new Map<string, { subjects: number; at: number }>();
 /** Read the wallet through the trusted Admin SDK; never expose Firestore wallet reads to clients. */
-async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number>; subjectCycles: Record<string, number> } | null> {
+async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number>; subjectCycles: Record<string, number>; subjectGrades: Record<string, string> } | null> {
   if (!/^[a-f0-9]{32}$/i.test(id)) return null;
   const admin = await getAdmin();
   if (!admin) return null;
   try {
     const snap = await admin.db.collection("token_wallets").doc(id).get();
-    if (!snap.exists) return { minutes: 0, access: {}, subjects: {}, subjectCycles: {} };
+    if (!snap.exists) return { minutes: 0, access: {}, subjects: {}, subjectCycles: {}, subjectGrades: {} };
     const data = snap.data() ?? {};
     const numericMap = (value: unknown): Record<string, number> => {
       if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -388,6 +388,7 @@ async function readWalletForDevice(id: string): Promise<{ minutes: number; acces
       access: numericMap(data.access),
       subjects: numericMap(data.subjectAccess),
       subjectCycles: numericMap(data.subjectCycles),
+      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},
     };
   } catch {
     return null;
@@ -402,8 +403,9 @@ async function getMonthlyTopicAccess(req: http.IncomingMessage, topicId: string)
   const wallet = await readWalletForDevice(deviceId);
   if (!wallet) return { allowed: false, reason: "ACCESS_CHECK_UNAVAILABLE" as const };
   const now = Date.now();
+  const storedGrade = wallet.subjectGrades[topic.subject];
   const expiry = wallet.subjects[topic.subject] ?? wallet.access.all ?? 0;
-  if (expiry <= now) return { allowed: false, reason: "SUBSCRIPTION_REQUIRED" as const };
+  if ((storedGrade && storedGrade !== topic.grade) || expiry <= now) return { allowed: false, reason: "SUBSCRIPTION_REQUIRED" as const };
   const subjectTopics = ECZ_TOPICS.filter((item) => item.grade === topic.grade && item.subject === topic.subject);
   const startedAt = wallet.subjectCycles[topic.subject] || now;
   const stages = buildMonthlyStudyPlan(subjectTopics);
@@ -1260,13 +1262,15 @@ async function startServer() {
           const now = Date.now();
           for (const grant of product.grants) access[grant] = Math.max(now, Number(access[grant]) || 0) + product.days * 86400000;
           const subjectCycles = { ...(current.subjectCycles || {}) };
+          const subjectGrades = { ...(current.subjectGrades || {}) };
           for (const subject of chosen) {
             const previousExpiry = Number(subjectAccess[subject]) || 0;
             const previousStart = Number(subjectCycles[subject]) || 0;
             subjectAccess[subject] = Math.max(now, previousExpiry) + product.days * 86400000;
             if (!previousStart || previousExpiry <= now) subjectCycles[subject] = now;
+            subjectGrades[subject] = String(order.grade || "");
           }
-          tx.set(walletRef, { minutes: Math.max(0, Number(current.minutes) || 0), access, subjectAccess, subjectCycles, updatedAt: admin.serverTimestamp() }, { merge: true });
+          tx.set(walletRef, { minutes: Math.max(0, Number(current.minutes) || 0), access, subjectAccess, subjectCycles, subjectGrades, updatedAt: admin.serverTimestamp() }, { merge: true });
         }
         tx.update(orderRef, { status: decision, decidedAt: admin.serverTimestamp(), decidedBy: decoded.email || decoded.uid });
       });
@@ -1313,14 +1317,15 @@ async function startServer() {
     }
     res.set("Cache-Control", "no-store");
     const monthlyPlans = Object.entries(wallet.subjects)
-      .filter(([, expiry]) => expiry > Date.now())
+      .filter(([subject, expiry]) => expiry > Date.now() && (!wallet.subjectGrades[subject] || ECZ_TOPICS.some((topic) => topic.subject === subject && topic.grade === wallet.subjectGrades[subject])))
       .map(([subject, expiry]) => {
-        const subjectTopics = ECZ_TOPICS.filter((topic) => topic.subject === subject);
+        const grade = wallet.subjectGrades[subject];
+        const subjectTopics = ECZ_TOPICS.filter((topic) => topic.subject === subject && (!grade || topic.grade === grade));
         const startedAt = wallet.subjectCycles[subject] || Date.now();
         const stages = buildMonthlyStudyPlan(subjectTopics);
         const stageIndex = getCurrentStageIndex(startedAt);
         return {
-          subject, expiry, startedAt, term: stages[stageIndex].term,
+          subject, grade: grade || null, expiry, startedAt, term: stages[stageIndex].term,
           month: stages[stageIndex].month, stage: stages[stageIndex].stage,
           stages, unlockedTopicIds: getUnlockedTopicIds(subjectTopics, startedAt),
           allocation: "recommended" as const,
@@ -1383,14 +1388,23 @@ async function startServer() {
         imageMimeType?: string;
       } = req.body;
 
-      if (topicId) {
-        const access = await getMonthlyTopicAccess(req, topicId);
+      const accessTopic = topicId
+        ? ECZ_TOPICS.find((item) => item.id === topicId)
+        : customTopic?.trim()
+          ? ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId)
+          : null;
+      if (customTopic?.trim() && !accessTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a custom lesson.", code: "SUBJECT_REQUIRED" });
+        return;
+      }
+      if (accessTopic) {
+        const access = await getMonthlyTopicAccess(req, accessTopic.id);
         if (!access.allowed) {
           res.status(access.reason === "ACCESS_CHECK_UNAVAILABLE" ? 503 : 403).json({
             error: access.reason === "MONTH_NOT_UNLOCKED"
               ? `This topic is scheduled for Term ${access.term}, Month ${access.month}. Renew your monthly package to continue through the syllabus.`
               : access.reason === "SUBSCRIPTION_REQUIRED"
-              ? "An active package for this subject is required."
+              ? "An active package for this subject and grade is required."
               : "We could not verify your package. Please try again.",
             code: access.reason,
             schedule: access.reason === "MONTH_NOT_UNLOCKED" ? {
@@ -1955,14 +1969,23 @@ async function startServer() {
       const safeCustom = cleanLine(customTopic, 200);
       // One small part of a topic (for example "Types of banks"). Only for ready-made topics.
       const safePart = topicId && !safeCustom ? cleanLine(part, 120) : "";
-      if (topicId) {
-        const access = await getMonthlyTopicAccess(req, topicId);
+      const accessTopic = topicId
+        ? ECZ_TOPICS.find((item) => item.id === topicId)
+        : safeCustom
+          ? ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId)
+          : null;
+      if (safeCustom && !accessTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a custom lesson.", code: "SUBJECT_REQUIRED" });
+        return;
+      }
+      if (accessTopic) {
+        const access = await getMonthlyTopicAccess(req, accessTopic.id);
         if (!access.allowed) {
           res.status(access.reason === "ACCESS_CHECK_UNAVAILABLE" ? 503 : 403).json({
             error: access.reason === "MONTH_NOT_UNLOCKED"
               ? `This topic is scheduled for Term ${access.term}, Month ${access.month}. Renew your monthly package to continue through the syllabus.`
               : access.reason === "SUBSCRIPTION_REQUIRED"
-              ? "An active package for this subject is required."
+              ? "An active package for this subject and grade is required."
               : "We could not verify your package. Please try again.",
             code: access.reason,
             schedule: access.reason === "MONTH_NOT_UNLOCKED" ? {
@@ -1974,8 +1997,6 @@ async function startServer() {
           return;
         }
       }
-
-      // The tutor is decided by the topic, so ready-made topics share one lesson per grade.
       const cacheKey = [
         "v11",
         topicId ? "" : tutorId,
