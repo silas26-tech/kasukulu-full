@@ -151,7 +151,7 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
           {nextTopics.length === 0
-            ? `All ${gradeLabel(profile.grade)} ${tutor.name} lessons saved`
+            ? packageExpiry > Date.now() && packageGradeMatches ? "All currently released lessons are saved" : "An active subject package is required"
             : `Download next ${BATCH} lessons`}
         </button>
         {items.length > 0 && (
