@@ -387,8 +387,8 @@ export function AdminDashboard({
                 <span>Live Learner Count</span>
                 <Users className="w-4 h-4 text-emerald-700" />
               </div>
-              <div className="text-xl font-bold text-slate-700">Not connected</div>
-              <div className="text-xs text-slate-600">Live learner analytics are not yet connected.</div>
+              <div className="text-3xl font-bold text-slate-900 tabular-nums">{loadingLearners ? "…" : learnerEntries.length}</div>
+              <div className="text-xs text-slate-600">{learnerDirectoryError ? "Directory access needs attention." : "Saved learner profiles synced from Firebase."}</div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
