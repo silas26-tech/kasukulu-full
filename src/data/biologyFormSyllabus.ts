@@ -234,10 +234,10 @@ export const BIOLOGY_FORM_1_TO_4_TOPICS: BiologyFormTopic[] = [
     ],
   },
   {
-    id: 'bio-f1-1-6-4',
+    id: 'bio-f1-1-6-3',
     form: 'Form 1',
     unit: '1.6.0 Ecological Relationships and Evolution',
-    title: '1.6.4 The Soil – Composition and Fertility',
+    title: '1.6.3 The Soil – Composition and Fertility',
     summary: 'Soil components, clay vs. sandy vs. loamy soil properties, causes of fertility loss, and improving soil fertility.',
     keyPoints: [
       'Compare sandy, clay, and loam soils on drainage, air, and water holding',
