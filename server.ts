@@ -1117,8 +1117,8 @@ async function startServer() {
       }
       const now = Date.now();
       const existing = await admin.db.collection("token_orders")
-        .where("wallet", "==", wallet).where("status", "==", "pending").limit(5).get();
-      if (existing.size >= 3) {
+        .where("wallet", "==", wallet).limit(30).get();
+      if (existing.docs.filter((doc: any) => doc.data()?.status === "pending").length >= 3) {
         res.status(429).json({ error: "You already have several payments waiting for review." });
         return;
       }
