@@ -1910,6 +1910,7 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   // Grade 12 Religious Education is retained as the distinct ECZ 2044 and 2046 papers.
   // Grade 12 Biology now comes from the 2013 syllabus list, so the two older combined topics are dropped.
   .filter((t) => t.id !== "g12-bio-genetics" && t.id !== "g12-bio-ecology")
+  .filter((t) => !(t.subject === "Religious Education" && ["Grade 10", "Grade 11"].includes(t.grade)))
   .map(assignSubjectTutor);
 
 export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
