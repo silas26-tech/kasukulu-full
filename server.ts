@@ -1818,6 +1818,30 @@ async function startServer() {
         customTopic?: string;
       } = req.body;
 
+      const accessTopic = topicId
+        ? ECZ_TOPICS.find((item) => item.id === topicId)
+        : customTopic?.trim()
+          ? ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId)
+          : null;
+      if (customTopic?.trim() && !accessTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a custom note.", code: "SUBJECT_REQUIRED" });
+        return;
+      }
+      if (accessTopic) {
+        const access = await getMonthlyTopicAccess(req, accessTopic.id);
+        if (!access.allowed) {
+          res.status(access.reason === "ACCESS_CHECK_UNAVAILABLE" ? 503 : 403).json({
+            error: access.reason === "MONTH_NOT_UNLOCKED"
+              ? `This topic is scheduled for Term ${access.term}, Month ${access.month}. Renew your monthly package to continue.`
+              : access.reason === "SUBSCRIPTION_REQUIRED"
+                ? "An active package for this subject and grade is required."
+                : "We could not verify your package. Please try again.",
+            code: access.reason,
+          });
+          return;
+        }
+      }
+
       const cacheKey = [
         tutorId,
         profile?.grade ?? "",
@@ -3332,6 +3356,27 @@ async function startServer() {
           };
           const topic =
             ECZ_TOPICS.find((t) => t.id === msg.topicId) ?? null;
+          const accessTopic = topic || (msg.customTopic
+            ? ECZ_TOPICS.find((item) => item.grade === profile.grade && item.tutorId === String(msg.tutorId || "chanda"))
+            : null);
+          if (msg.customTopic && !accessTopic) {
+            sendToClient({ type: "error", message: "Choose a subject syllabus topic before starting a custom live lesson." });
+            return;
+          }
+          if (accessTopic) {
+            const access = await getMonthlyTopicAccess(req, accessTopic.id);
+            if (!access.allowed) {
+              sendToClient({
+                type: "error",
+                message: access.reason === "MONTH_NOT_UNLOCKED"
+                  ? `This topic is scheduled for Term ${access.term}, Month ${access.month}. Renew your monthly package to continue.`
+                  : access.reason === "SUBSCRIPTION_REQUIRED"
+                    ? "An active package for this subject and grade is required."
+                    : "We could not verify your package. Please try again.",
+              });
+              return;
+            }
+          }
 
           const customNote = msg.customTopic
             ? `\nCustom Learner Focus: ${msg.customTopic}`
