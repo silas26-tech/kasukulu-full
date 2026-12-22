@@ -38,7 +38,8 @@ export async function fetchWallet(): Promise<Wallet | null> {
       access: toExpiryMap(data.access),
       subjects: toExpiryMap(data.subjects),
       subjectCycles: toExpiryMap(data.subjectCycles),
-      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},\n      subjectStages: toExpiryMap(data.subjectStages),
+      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},
+      subjectStages: toExpiryMap(data.subjectStages),
     };
   } catch {
     return null; // verification unavailable: paid features remain locked
