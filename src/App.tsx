@@ -1480,7 +1480,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
         body: JSON.stringify({
           tutorId: targetTutor.id,
           profile: effectiveProfile,
@@ -1584,7 +1584,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
         body: JSON.stringify({
           tutorId: activeTutor.id,
           profile: effectiveProfile,
@@ -1680,7 +1680,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
         body: JSON.stringify({
           tutorId: activeTutor.id,
           profile: effectiveProfile,
@@ -1819,7 +1819,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/quiz", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
         body: JSON.stringify({
           tutorId: activeTutor.id,
           profile: effectiveProfile,
