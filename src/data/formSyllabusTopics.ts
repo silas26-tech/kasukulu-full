@@ -64,7 +64,7 @@ interface Spec {
 const SPECS: Spec[] = [
   // Official 2023 CBC Form 1–4 subject names only.
   // A subject is included here only where Kasukulu has a corresponding topic file.
-  // This is a catalogue mapping, not a claim that every topic file has passed syllabus audit.
+  // Legacy/draft subjects are deliberately excluded from this CBC feed. Topic files remain pending until checked against each official syllabus.
   { raw: PHYSICS_FORM_1_TO_4_TOPICS, subject: "Physics", tutorId: "phiri" },
   { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa" },
   { raw: CHEMISTRY_FORM_TOPICS, subject: "Chemistry", tutorId: "lungu" },
@@ -79,7 +79,6 @@ const SPECS: Spec[] = [
   { raw: AGRICULTURAL_SCIENCE_FORM_TOPICS, subject: "Agricultural Science", tutorId: "sakala" },
   { raw: PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS, subject: "Principles of Accounts", tutorId: "mulenga" },
   { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba" },
-  { raw: LITERATURE_FORM_TOPICS, subject: "Literature in English", tutorId: "mumba" },
   { raw: ZAMBIAN_LANGUAGES_FORM_TOPICS, subject: "Zambian Languages", tutorId: "bwalya" },
   { raw: ART_AND_DESIGN_FORM_TOPICS, subject: "Art and Design", tutorId: "njovu" },
   { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
