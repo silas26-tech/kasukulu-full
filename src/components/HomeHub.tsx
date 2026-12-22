@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import { ParentReportCard } from "./ParentReportCard";
 import { ReminderCard } from "./ReminderCard";
 import { GceHub } from "./GceHub";
@@ -154,7 +155,7 @@ export function HomeHub({
               ? timeGreeting.phrase
               : `${timeGreeting.phrase} (${timeGreeting.translation})`}
             <span aria-hidden="true"> · </span>
-            {profile.grade}
+            {gradeLabel(profile.grade)}
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance">
             {isReturningLearner ? "Welcome back to " : "Welcome to "}
@@ -162,7 +163,7 @@ export function HomeHub({
           </h1>
           <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-orange-700">Learn it. Practise it. Own it.</p>
           <p className="text-base sm:text-lg font-semibold text-slate-950 max-w-xl leading-relaxed">
-            Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {profile.grade} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
+            Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {gradeLabel(profile.grade)} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
           </p>
           <button type="button" onClick={onOpenProfile} className="pt-1 text-sm font-bold text-emerald-900 underline hover:text-white cursor-pointer">
             Edit profile
