@@ -1547,7 +1547,10 @@ export function LessonPanel({
                     {r.score} / {r.maxMarks} marks
                   </div>
                   <p>{r.feedback}</p>
-                  {(r.modelAnswer || w.modelAnswer) && (
+                   {(r.matchedPoints?.length ?? 0) > 0 && <div><strong>What earned marks</strong><ul className="list-disc pl-5 text-xs">{r.matchedPoints!.map((v, i) => <li key={i}>{v}</li>)}</ul></div>}
+                   {(r.missingPoints?.length ?? 0) > 0 && <div><strong>Important points to add next time</strong><ul className="list-disc pl-5 text-xs">{r.missingPoints!.map((v, i) => <li key={i}>{v}</li>)}</ul></div>}
+                   {(r.keyTerms?.length ?? 0) > 0 && <div className="flex flex-wrap gap-1.5 text-xs"><strong>Useful subject words:</strong>{r.keyTerms!.map((v, i) => <span key={i} className="rounded-full border px-2 py-1">{v}</span>)}</div>}
+                   {(r.modelAnswer || w.modelAnswer) && (
                     <p className="text-xs border-t border-black/10 pt-2">
                       <strong className="font-semibold">A good answer: </strong>
                       {r.modelAnswer || w.modelAnswer}
