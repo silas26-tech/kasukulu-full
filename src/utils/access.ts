@@ -23,7 +23,7 @@ export function activeSubjects(w: Wallet | null, now = Date.now()): string[] {
 
 export async function fetchWallet(): Promise<Wallet | null> {
   try {
-    const response = await fetch("/api/me/wallet", { cache: "no-store" });
+    const response = await fetch("/api/me/wallet", { cache: "no-store", headers: { "X-Kasukulu-Device": getDeviceId() } });
     if (!response.ok) return null;
     const data = await response.json() as Partial<Wallet>;
     const toExpiryMap = (value: unknown): Record<string, number> => {
