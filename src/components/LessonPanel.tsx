@@ -10,6 +10,7 @@ import {
 } from "../utils/lessonParts";
 import { saveResume } from "../utils/resume";
 import { getDeviceId } from "../utils/deviceId";
+import { useWallet } from "../utils/access";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
 import { SymbolBar } from "./SymbolBar";
 import { LessonDiagrams } from "./LessonDiagrams";
@@ -102,6 +103,7 @@ interface SavedLesson {
   submittedWritten?: Record<number, string>;
   writtenResults?: WrittenResult[] | null;
   completedAt?: number;
+  expiresAt?: number;
   boardInteractions?: BoardInteraction[];
 }
 
@@ -173,6 +175,10 @@ function readSaved(key: string): SavedLesson | null {
     const raw = localStorage.getItem(STORE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedLesson;
+    if (!(Number(parsed.expiresAt) > Date.now())) {
+      localStorage.removeItem(STORE_PREFIX + key);
+      return null;
+    }
     return isValidLesson(parsed?.lesson) ? parsed : null;
   } catch {
     return null;
@@ -280,6 +286,7 @@ export function LessonPanel({
   onActiveChange,
   onScanQuestion,
 }: LessonPanelProps) {
+  const { wallet, loading: walletLoading } = useWallet();
   const [phase, setPhase] = useState<Phase>("idle");
 
   // A lesson is "open" once the learner starts reading it. The screen then hides the tutor cards.
@@ -386,8 +393,12 @@ export function LessonPanel({
       phase === "reading" || phase === "exercise"
         ? { phase, sectionIndex, exerciseIndex, mcqAnswers, writtenAnswers }
         : null;
+    const topicExpiry = activeTopic
+      ? Math.max(wallet?.subjects?.[activeTopic.subject] ?? 0, wallet?.access?.all ?? 0)
+      : 0;
+    if (walletLoading || topicExpiry <= Date.now()) return;
     writeSaved(lessonKey, {
-      lesson, savedAt: Date.now(), progress,
+      lesson, savedAt: Date.now(), progress, expiresAt: topicExpiry,
       submittedMcq: phase === "results" ? submittedMcq : undefined,
       submittedWritten: phase === "results" ? submittedWritten : undefined,
       writtenResults: phase === "results" ? writtenResults : undefined,
