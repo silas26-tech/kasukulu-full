@@ -5,7 +5,7 @@ import { ECZ_TOPICS } from "../data/curriculum";
 import type { SyllabusTopic } from "../data/curriculum";
 import { loadLessonParts, readCachedParts } from "../utils/lessonParts";
 import { useWallet } from "../utils/access";
-import { getUnlockedTopicIds } from "../data/monthlyStudyPlan";
+import { getUnlockedTopicIdsThroughStage } from "../data/monthlyStudyPlan";
 import type { LearnerProfile, TutorPersona } from "../data/curriculum";
 import {
   MAX_SAVED_LESSONS,
