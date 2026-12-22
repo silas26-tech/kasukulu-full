@@ -137,7 +137,7 @@ export function HomeHub({
   return (
     <div className="space-y-8">
       {/* Welcome */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-emerald-400 via-emerald-100 to-white text-slate-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-lg ring-1 ring-emerald-500/30">
+      <section className="relative rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-200 to-amber-100 text-slate-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xl ring-1 ring-emerald-500/40">
         <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1.5 flex z-10">
           <span className="flex-1 bg-emerald-400" />
           <span className="flex-1 bg-red-500" />
@@ -147,7 +147,7 @@ export function HomeHub({
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-white/50 blur-2xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-52 h-52 rounded-full bg-white/40 blur-2xl" />
         <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-10 pt-7 sm:pt-9 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold tracking-wide text-white">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950 px-3 py-1 text-xs font-bold tracking-wide text-white shadow-sm">
             <span aria-hidden="true">🇿🇲</span> Made in Zambia · Kasukulu ku chalo
           </div>
           <div className="text-sm font-bold text-emerald-950">
@@ -159,9 +159,9 @@ export function HomeHub({
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance">
             {isReturningLearner ? "Welcome back to " : "Welcome to "}
-            <span className="text-emerald-900 underline decoration-orange-500 decoration-4 underline-offset-[6px]">Kasukulu</span>
+            <span className="text-emerald-950 underline decoration-amber-500 decoration-4 underline-offset-[6px]">Kasukulu</span>
           </h1>
-          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-orange-700">Learn it. Practise it. Own it.</p>
+          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-orange-800">Learn it. Practise it. Own it.</p>
           <p className="text-base sm:text-lg font-semibold text-slate-950 max-w-xl leading-relaxed">
             Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {gradeLabel(profile.grade)} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
           </p>
