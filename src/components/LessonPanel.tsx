@@ -94,6 +94,10 @@ interface SavedLesson {
   lesson: Lesson;
   savedAt: number;
   progress: SavedProgress | null;
+  submittedMcq?: Record<number, number>;
+  submittedWritten?: Record<number, string>;
+  writtenResults?: WrittenResult[] | null;
+  completedAt?: number;
 }
 
 interface LessonPanelProps {
@@ -285,6 +289,7 @@ export function LessonPanel({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedLesson | null>(null);
+  const [boardInteractions, setBoardInteractions] = useState<string[]>([]);
   // Taught one part at a time. The learner confirms they understood before moving on.
   const [sectionIndex, setSectionIndex] = useState(0);
   const [showCheckAnswer, setShowCheckAnswer] = useState(false);
@@ -355,10 +360,15 @@ export function LessonPanel({
   // Reaching the results means this part is done.
   useEffect(() => {
     if (phase === "results" && lessonKey) {
-      markPartDone(lessonKey);
+      const max = lesson ? lesson.mcq.length + lesson.written.reduce((n, w) => n + w.maxMarks, 0) : 0;
+      const score = lesson
+        ? lesson.mcq.filter((q, i) => submittedMcq[i] === q.correctIndex).length +
+          (writtenResults ?? []).reduce((n, result) => n + result.score, 0)
+        : 0;
+      if (max > 0 && writtenResults !== null && score / max >= 0.7) markPartDone(lessonKey);
       setPartsTick((n) => n + 1);
     }
-  }, [phase, lessonKey]);
+  }, [phase, lessonKey, lesson, submittedMcq, writtenResults]);
 
   // Keep the lesson and the learner's unfinished work on the device.
   useEffect(() => {
@@ -367,7 +377,13 @@ export function LessonPanel({
       phase === "reading" || phase === "exercise"
         ? { phase, sectionIndex, mcqAnswers, writtenAnswers }
         : null;
-    writeSaved(lessonKey, { lesson, savedAt: Date.now(), progress });
+    writeSaved(lessonKey, {
+      lesson, savedAt: Date.now(), progress,
+      submittedMcq: phase === "results" ? submittedMcq : undefined,
+      submittedWritten: phase === "results" ? submittedWritten : undefined,
+      writtenResults: phase === "results" ? writtenResults : undefined,
+      completedAt: phase === "results" ? Date.now() : undefined,
+    });
     // Remember where the learner is in this topic, so "Continue" can bring them back.
     if (
       activeTopic &&
@@ -384,7 +400,7 @@ export function LessonPanel({
         sections: lesson.sections.length,
       });
     }
-  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers]);
+  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults]);
 
   const clearAnswers = () => {
     setSectionIndex(0);
@@ -401,6 +417,9 @@ export function LessonPanel({
     setLesson(entry.lesson);
     setLessonKey(key);
     setActivePart(entry.lesson.part ?? "");
+    setSubmittedMcq(entry.submittedMcq ?? {});
+    setSubmittedWritten(entry.submittedWritten ?? {});
+    setWrittenResults(entry.writtenResults ?? null);
     setError(null);
     if (resume && entry.progress) {
       setMcqAnswers(entry.progress.mcqAnswers ?? {});
