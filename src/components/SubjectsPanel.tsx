@@ -268,7 +268,7 @@ export function SubjectsPanel({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            All Subjects
+            Back to My Classroom
           </button>
 
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -472,7 +472,7 @@ export function SubjectsPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">
-            Subjects & Syllabus Topics
+            My Classroom
           </h2>
           <p className="mt-1 text-xs text-slate-600">
             Pick a subject to view all syllabus topics inside it, then select
@@ -619,7 +619,7 @@ export function SubjectsPanel({
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:text-emerald-900">
-                  <span>Choose Topic</span>
+                  <span>Explore Subject</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </div>
               </button>
