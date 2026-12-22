@@ -11,7 +11,7 @@ export const PACK_DAYS = 30;
 
 export interface Product {
   id: string;
-  track: "school" | "gce"; // who the package is for
+  track: "primary" | "secondary" | "alevel" | "gce"; // who the package is for
   title: string; // the package name learners see
   tagline: string; // one short line under the name
   desc: string;
@@ -22,21 +22,30 @@ export interface Product {
   grants: ("all" | Feature)[]; // older whole-app access (not used by subject packages)
 }
 
-// Prices. If you change a price here, change the same price in firestore.rules too.
+// Prices are enforced again by the server in server.ts.
 export const PRODUCTS: Product[] = [
-  { id: "subj1", track: "school", title: "Focus", tagline: "1 subject", desc: "Pick one subject and go deep.", amount: 75, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
-  { id: "subj3", track: "school", title: "Trio", tagline: "3 major subjects", desc: "Pick three subjects. Our most popular pack.", amount: 150, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
-  { id: "subj5", track: "school", title: "High Five", tagline: "5 subjects", desc: "Pick five subjects and cover most of your timetable.", amount: 250, minutes: 0, days: PACK_DAYS, subjects: 5, grants: [] },
-  { id: "subj_all", track: "school", title: "Complete", tagline: "All subjects", desc: "Every subject for your grade. Nothing to choose.", amount: 350, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
-  // GCE candidates (people writing the GCE as private candidates)
+  // Primary: Grades 1–7
+  { id: "primary1", track: "primary", title: "Spark", tagline: "1 subject", desc: "Build a strong foundation in one subject.", amount: 50, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "primary3", track: "primary", title: "Grow", tagline: "3 subjects", desc: "Make steady progress across three subjects.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
+  { id: "primary_all", track: "primary", title: "Thrive", tagline: "All subjects", desc: "Explore every subject in your grade.", amount: 120, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+
+  // Secondary: Grades 8–12
+  { id: "subj1", track: "secondary", title: "Focus", tagline: "1 subject", desc: "Give one subject your full attention.", amount: 75, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "subj3", track: "secondary", title: "Trio", tagline: "3 major subjects", desc: "Choose three major subjects and prepare with purpose.", amount: 150, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
+  { id: "subj_all", track: "secondary", title: "Complete", tagline: "All subjects", desc: "Unlock every subject in your grade.", amount: 265, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+
+  // A-Level: one subject or the full four-subject pathway
+  { id: "alevel1", track: "alevel", title: "A-Level Focus", tagline: "1 subject", desc: "Build confidence in one A-Level subject.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "alevel_all", track: "alevel", title: "A-Level Complete", tagline: "All 4 subjects", desc: "Get access to your full four-subject pathway.", amount: 300, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+
+  // ECZ GCE private candidates keep a separate package range.
   { id: "gce1", track: "gce", title: "GCE Focus", tagline: "1 subject", desc: "Pick one GCE subject and go deep.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
   { id: "gce3", track: "gce", title: "GCE Trio", tagline: "3 subjects", desc: "Pick three GCE subjects.", amount: 200, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
   { id: "gce5", track: "gce", title: "GCE High Five", tagline: "5 subjects", desc: "Pick five GCE subjects.", amount: 300, minutes: 0, days: PACK_DAYS, subjects: 5, grants: [] },
   { id: "gce_all", track: "gce", title: "GCE Complete", tagline: "All subjects", desc: "Every GCE subject. Nothing to choose.", amount: 400, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
 ];
 
-// School packages are for school (internal) candidates. GCE candidates have their own prices. A-Level is "coming soon".
-export const COMING_SOON = [{ id: "alevel", title: "A-Level packages", desc: "Coming soon" }];
+// No package tiers are marked as coming soon.
 
 // Which parts of the app need a package. Keep everything false while you test with your first learners.
 export const PAYWALL: Record<Feature, boolean> = {
