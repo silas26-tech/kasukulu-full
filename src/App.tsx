@@ -2378,7 +2378,7 @@ export default function App() {
               }
               setBlackboard(note);
               setRightTab("blackboard");
-            }}}
+            }}
             onDeleteSavedNote={(id) => {
               setProgress((prev) => ({
                 ...prev,
