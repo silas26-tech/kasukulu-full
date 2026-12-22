@@ -1249,6 +1249,9 @@ export function ALevelWing({
       {sectionTab === "papers" && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <PastPapersPanel
+            profile={profile}
+            tutorId={activeTutor.id}
+            tutorName={activeTutor.name}
             defaultGrade="A-Level"
             wingMode="alevel"
             onRecordQuizAnswer={onRecordQuizAnswer}
