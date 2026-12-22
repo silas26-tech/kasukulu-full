@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gradeLabel } from "./data/curriculum";
 import { zlangNote } from "./utils/zlang";
 import {
@@ -52,6 +52,7 @@ import { BottomNav, type BottomNavTarget } from "./components/BottomNav";
 import { FeedbackButton } from "./components/FeedbackButton";
 import { SupportOfficer } from "./components/SupportOfficer";
 import { PaywallGate } from "./components/PaywallGate";
+import { useWallet } from "./utils/access";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import { SettingsModal } from "./components/SettingsModal";
 import { LimitReachedModal } from "./components/LimitReachedModal";
@@ -219,6 +220,7 @@ function nowTimeLabel(): string {
 }
 
 export default function App() {
+  const { wallet: learnerWallet } = useWallet();
   const [hasOnboarded, setHasOnboarded] = useState<boolean>(() => {
     try {
       return localStorage.getItem(ONBOARDED_STORAGE_KEY) === "true";
@@ -229,6 +231,14 @@ export default function App() {
   const [isReturningLearner, setIsReturningLearner] = useState<boolean>(hasOnboarded);
   const [profile, setProfile] = useState<LearnerProfile>(loadProfile);
   const [progress, setProgress] = useState<StudyProgress>(loadProgress);
+  const progressForCurrentPackage = useMemo<StudyProgress>(() => ({
+    ...progress,
+    savedNotes: progress.savedNotes.filter((note) => {
+      const expiry = Math.max(learnerWallet?.subjects?.[note.subject] ?? 0, learnerWallet?.access?.all ?? 0);
+      const gradeMatches = !learnerWallet?.subjectGrades?.[note.subject] || learnerWallet.subjectGrades[note.subject] === note.grade;
+      return expiry > Date.now() && gradeMatches;
+    }),
+  }), [progress, learnerWallet]);
   useDailyReminder(progress);
   const [profileOpen, setProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
