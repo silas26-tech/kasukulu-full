@@ -284,7 +284,7 @@ export function ALevelWing({
               ) : null}
               A-Level Wing
               <span aria-hidden="true"> · </span>
-              AS & A2 Upper-Sixth Sanctuary
+              Forms 5–6 National Advanced Level
               <span aria-hidden="true"> · </span>
               Separated from Grade 7–12
             </div>
@@ -347,7 +347,7 @@ export function ALevelWing({
                 requirements checked
               </span>
               <span aria-hidden="true">·</span>
-              <span>360 guided hrs/subject standard</span>
+              <span>Up to four selected subjects</span>
             </div>
           </div>
         </div>
@@ -369,10 +369,10 @@ export function ALevelWing({
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent lg:bg-gradient-to-r lg:from-slate-950/75 lg:via-slate-950/25 lg:to-transparent" />
           <div className="absolute bottom-4 left-5 right-5 text-xs text-slate-100">
             <span className="font-semibold text-amber-300">
-              AS & A2 Analytical Standard
+              Form 5–6 Advanced Study
             </span>
             <span aria-hidden="true"> · </span>
-            <span>Proofs, curly arrows, SI precision & M1/A1/B1 schemes</span>
+            <span>Concept mastery, practical skills & clear exam working</span>
           </div>
         </div>
       </section>
