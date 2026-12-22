@@ -59,6 +59,8 @@ const ROWS: Row[] = [
   ["gce-re46-06","Religious Education 2046","Moral principles and contemporary issues","Evaluate moral choices using relevant religious principles, evidence and balanced reasoning.","mumba",["2046","morality","evaluation"]],
   ["gce-re46-07","Religious Education 2046","Religion, culture and social change","Explore the relationship between religious belief, cultural practice and change in society, using relevant examples.","mumba",["2046","culture","social change"]],
 
+  ["gce-re46-08","Religious Education 2046","Religious identity, dialogue and religious diversity","Explain how religious identity is expressed, consider respectful engagement across beliefs and assess the role of dialogue in diverse communities.","mumba",["2046","religious identity","dialogue","diversity"]],
+
   // Creative and practical subjects.
   ["gce-music-05","Musical Arts Education","Music notation, rhythm and metre","Read and write appropriate musical notation, recognise rhythmic values and organise beats into metres.","njovu",["6020","notation","rhythm"]],
   ["gce-music-06","Musical Arts Education","Melody, harmony and musical structure","Identify melodic movement, harmonic relationships, phrases and common structural forms in studied music.","njovu",["6020","melody","harmony","form"]],
