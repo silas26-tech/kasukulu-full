@@ -11,6 +11,7 @@
 // CBC migration note: topic arrays are not automatically considered verified merely because
 // they are grouped by Form. Each subject must be checked against its final Ministry syllabus.
 import type { SyllabusTopic, GradeLevel } from "./curriculum.ts";
+import { MATHEMATICS_II_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS } from "./additionalCbcFormSyllabus.ts";
 import { PHYSICS_FORM_1_TO_4_TOPICS } from "./physicsFormSyllabus.ts";
 import { BIOLOGY_FORM_1_TO_4_TOPICS } from "./biologyFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "./ictFormSyllabus.ts";
@@ -69,14 +70,19 @@ const SPECS: Spec[] = [
   { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa" },
   { raw: CHEMISTRY_FORM_TOPICS, subject: "Chemistry", tutorId: "lungu" },
   { raw: ICT_FORM_1_TO_4_TOPICS, subject: "ICT", tutorId: "chisanga" },
+  { raw: COMPUTER_SCIENCE_FORM_TOPICS, subject: "Computer Science", tutorId: "chisanga" },
   { raw: ENGLISH_FORM_1_TO_4_TOPICS, subject: "English Language", tutorId: "banda" },
   { raw: LITERATURE_FORM_TOPICS, subject: "Literature in English", tutorId: "mumba" },
   { raw: MATHEMATICS_FORM_TOPICS, subject: "Mathematics I", tutorId: "chanda" },
+  { raw: MATHEMATICS_II_FORM_TOPICS, subject: "Mathematics II", tutorId: "chanda" },
   { raw: GEOGRAPHY_FORM_TOPICS, subject: "Geography", tutorId: "ngandu" },
   { raw: HISTORY_FORM_TOPICS, subject: "History", tutorId: "zulu" },
   { raw: RELIGIOUS_EDUCATION_FORM_TOPICS, subject: "Religious Education", tutorId: "mwila" },
   { raw: CIVIC_EDUCATION_FORM_TOPICS, subject: "Civic Education", tutorId: "janety" },
   { raw: AGRICULTURAL_SCIENCE_FORM_TOPICS, subject: "Agricultural Science", tutorId: "sakala" },
+  { raw: FOOD_AND_NUTRITION_FORM_TOPICS, subject: "Food and Nutrition", tutorId: "njovu" },
+  { raw: HOSPITALITY_MANAGEMENT_FORM_TOPICS, subject: "Hospitality Management", tutorId: "njovu" },
+  { raw: TRAVEL_AND_TOURISM_FORM_TOPICS, subject: "Travel and Tourism", tutorId: "zimba" },
   { raw: PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS, subject: "Principles of Accounts", tutorId: "mulenga" },
   { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba" },
   { raw: ZAMBIAN_LANGUAGES_FORM_TOPICS, subject: "Zambian Languages", tutorId: "bwalya" },
