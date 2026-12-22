@@ -1438,6 +1438,7 @@ export function LessonPanel({
   const gotScore = mcqScore + writtenScore;
   const pct = gotMax > 0 ? Math.round((gotScore / gotMax) * 100) : 0;
   const strong = pct >= 70;
+  const canAdvance = strong && !writtenPending;
 
   const mistakes: string[] = [
     ...lesson.mcq
@@ -1651,7 +1652,7 @@ export function LessonPanel({
           <RefreshCw className="w-4 h-4" />
           Try the exercise again
         </button>
-        {strong && nextPartTitle ? (
+        {canAdvance && nextPartTitle ? (
           <button
             type="button"
             onClick={() => {
@@ -1664,7 +1665,7 @@ export function LessonPanel({
             <ArrowRight className="w-4 h-4" />
           </button>
         ) : null}
-        {strong && (
+        {canAdvance && (
           <button
             type="button"
             onClick={onChooseAnotherTopic}
