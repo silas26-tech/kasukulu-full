@@ -11,6 +11,7 @@ export interface ALevelPathway {
   targetDegrees: string;
   coreSubjects: string[];
   recommendedFourth: string;
+  subjectOptions: string[];
   minimumEntry: string;
   tutorIds: string[];
 }
@@ -41,9 +42,9 @@ export const A_LEVEL_ENTRY_REQUIREMENTS: ALevelRequirementItem[] = [
   {
     id: "req-school-cert",
     category: "Academic Entry",
-    title: "Grade 12 School Certificate / IGCSE Foundation",
+    title: "School Certificate or equivalent",
     detail:
-      "Minimum 5 Credits or better (Grades 1–6 ECZ or A*–C IGCSE) including English Language and Mathematics before commencing Advanced Subsidiary (AS) study.",
+      "The 2023 Zambia Education Curriculum Framework states entry requires a School Certificate or equivalent with at least three credits or better in the area of specialisation. Confirm current placement requirements with the Ministry or DEBS office.",
   },
   {
     id: "req-subject-prereq",
@@ -70,41 +71,124 @@ export const A_LEVEL_ENTRY_REQUIREMENTS: ALevelRequirementItem[] = [
 
 export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
   {
-    id: "pathway-engineering",
-    title: "Engineering, Mining & Physical Sciences",
-    targetDegrees:
-      "Civil, Electrical, Mechanical Engineering, Mining, Computer Science (CBU, UNZA & Global)",
-    coreSubjects: ["Pure Mathematics & Mechanics", "Physics", "Chemistry"],
-    recommendedFourth: "Further Mathematics (or Computer Science)",
-    minimumEntry:
-      "Target BBB–AAA across 3 principal A-Level subjects for competitive scholarships.",
-    tutorIds: ["kaluba", "sibanda", "tembo"],
+    id: "natural-sciences",
+    title: "Natural Sciences",
+    targetDegrees: "Medicine, pharmacy, biomedical science, veterinary science and natural science degrees.",
+    coreSubjects: ["Biology", "Chemistry", "Physics"],
+    recommendedFourth: "Mathematics",
+    subjectOptions: ["Biology", "Chemistry", "Physics", "Mathematics", "Agricultural Science", "Geography"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Entry is subject to the Ministry's published eligibility and approved combinations.",
+    tutorIds: ["kangwa", "tembo", "sibanda", "kaluba"],
   },
   {
-    id: "pathway-medicine",
-    title: "Medicine, Pharmacy & Life Sciences",
-    targetDegrees:
-      "MBChB Medicine & Surgery, Pharmacy, Biomedical Sciences, Veterinary Medicine",
-    coreSubjects: ["Biology", "Chemistry", "Pure Mathematics (or Physics)"],
-    recommendedFourth: "AS General Paper / English Academic Writing",
-    minimumEntry:
-      "Chemistry and Biology at Grade A/B are mandatory for clinical & medical admissions.",
-    tutorIds: ["kangwa", "tembo", "kaluba"],
+    id: "agricultural-science",
+    title: "Agricultural Science",
+    targetDegrees: "Agriculture, animal science, crop science, soil science and agribusiness.",
+    coreSubjects: ["Agricultural Science", "Biology", "Chemistry"],
+    recommendedFourth: "Mathematics",
+    subjectOptions: ["Agricultural Science", "Biology", "Chemistry", "Mathematics", "Geography", "Business Studies"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["sakala", "kangwa", "tembo", "kaluba"],
   },
   {
-    id: "pathway-quant",
-    title: "Mathematics, Actuarial Science & Data",
-    targetDegrees:
-      "Actuarial Science, Quantitative Economics, Data Science, Pure & Applied Mathematics",
-    coreSubjects: [
-      "Pure Mathematics & Statistics",
-      "Further Mathematics",
-      "Physics (or Economics)",
-    ],
-    recommendedFourth: "AS Probability & Statistical Inference",
-    minimumEntry:
-      "Strong algebraic proof fluency and hypothesis-testing accuracy (Grade A target in Math).",
-    tutorIds: ["kaluba", "sibanda"],
+    id: "computer-science",
+    title: "Computer Science",
+    targetDegrees: "Computer science, software engineering, information systems, data science and related technology degrees.",
+    coreSubjects: ["Computer Science", "Mathematics", "Physics"],
+    recommendedFourth: "Design and Technology",
+    subjectOptions: ["Computer Science", "Mathematics", "Physics", "Design and Technology", "English Language", "Business Studies"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["chisanga", "kaluba", "sibanda"],
+  },
+  {
+    id: "design-technology",
+    title: "Design and Technology",
+    targetDegrees: "Engineering technology, industrial design, product design, architecture-related and technical programmes.",
+    coreSubjects: ["Design and Technology", "Mathematics", "Physics"],
+    recommendedFourth: "Computer Science",
+    subjectOptions: ["Design and Technology", "Mathematics", "Physics", "Computer Science", "Art and Design", "Business Studies"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["chisanga", "kaluba", "sibanda", "mumba"],
+  },
+  {
+    id: "business-studies",
+    title: "Business Studies",
+    targetDegrees: "Business administration, economics, finance, accounting, entrepreneurship and management.",
+    coreSubjects: ["Business Studies", "Accounting", "Economics"],
+    recommendedFourth: "Mathematics",
+    subjectOptions: ["Business Studies", "Accounting", "Economics", "Mathematics", "Geography", "English Language"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["zimba", "mulenga", "kaluba"],
+  },
+  {
+    id: "social-sciences-languages",
+    title: "Social Sciences and Languages",
+    targetDegrees: "Law, education, international relations, public administration, languages and social science degrees.",
+    coreSubjects: ["Geography", "History", "English Language"],
+    recommendedFourth: "Civic Education or a language",
+    subjectOptions: ["Geography", "Civic Education", "History", "Religious Studies", "English Language", "Literature in English", "Zambian Language", "French", "Chinese", "Portuguese", "Swahili"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["ngandu", "zulu", "banda", "mumba", "mwila"],
+  },
+  {
+    id: "performing-creative-arts",
+    title: "Performing and Creative Arts",
+    targetDegrees: "Fine art, music, performing arts, creative media, design and arts education.",
+    coreSubjects: ["Art and Design", "Music", "Literature in English"],
+    recommendedFourth: "English Language",
+    subjectOptions: ["Art and Design", "Music", "Literature in English", "English Language", "History", "Zambian Language"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["mumba", "banda", "zulu"],
+  },
+  {
+    id: "physical-education-sports",
+    title: "Physical Education and Sports",
+    targetDegrees: "Sports science, physical education, coaching, sport management and related health programmes.",
+    coreSubjects: ["Physical Education", "Biology", "Chemistry"],
+    recommendedFourth: "Geography or Mathematics",
+    subjectOptions: ["Physical Education", "Biology", "Chemistry", "Physics", "Geography", "Mathematics"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["kangwa", "sibanda", "kaluba", "ngandu"],
+  },
+  {
+    id: "hospitality-management",
+    title: "Hospitality Management",
+    targetDegrees: "Hospitality management, hotel management, catering, food service and tourism operations.",
+    coreSubjects: ["Hospitality Management", "Food and Nutrition", "Business Studies"],
+    recommendedFourth: "English Language",
+    subjectOptions: ["Hospitality Management", "Food and Nutrition", "Business Studies", "English Language", "Mathematics", "Travel and Tourism", "Chemistry"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["zimba", "mulenga", "banda", "tembo"],
+  },
+  {
+    id: "travel-tourism",
+    title: "Travel and Tourism",
+    targetDegrees: "Travel and tourism management, aviation services, destination management and hospitality.",
+    coreSubjects: ["Travel and Tourism", "Geography", "English Language"],
+    recommendedFourth: "Hospitality Management",
+    subjectOptions: ["Travel and Tourism", "Geography", "English Language", "Hospitality Management", "Business Studies", "History", "French"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["ngandu", "banda", "zimba"],
+  },
+  {
+    id: "textile-design-technology",
+    title: "Textile Design and Technology",
+    targetDegrees: "Textile technology, fashion design, apparel production, product development and creative enterprise.",
+    coreSubjects: ["Fashion and Fabrics", "Art and Design", "Design and Technology"],
+    recommendedFourth: "Business Studies",
+    subjectOptions: ["Fashion and Fabrics", "Art and Design", "Design and Technology", "Business Studies", "Mathematics", "English Language"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["mumba", "zimba", "chisanga"],
+  },
+  {
+    id: "nutrition-food-technology",
+    title: "Nutrition and Food Technology",
+    targetDegrees: "Nutrition, food science, food technology, dietetics-related and agricultural processing programmes.",
+    coreSubjects: ["Food and Nutrition", "Biology", "Chemistry"],
+    recommendedFourth: "Agricultural Science",
+    subjectOptions: ["Food and Nutrition", "Biology", "Chemistry", "Agricultural Science", "Mathematics", "Business Studies"],
+    minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
+    tutorIds: ["kangwa", "tembo", "sakala", "kaluba"],
   },
 ];
 
@@ -284,9 +368,9 @@ export const A_LEVEL_READINESS_CHECKLIST: ALevelChecklistItem[] = [
   },
   {
     id: "chk-combo",
-    title: "3-Subject A-Level Combination Locked",
+    title: "A-Level Subject Combination Selected",
     requirement:
-      "Selected a coherent university pathway (Engineering, Medicine, or Quantitative Sciences).",
+      "Selected a pathway and up to four subjects. The framework permits a minimum of three and maximum of four; final combinations must follow Ministry guidance.",
   },
   {
     id: "chk-syllabus",
