@@ -219,92 +219,7 @@ export async function signOutLearner(): Promise<void> {
   await signOut(auth);
 }
 
-export interface NewCompetitionEntryInput {
-  learnerName: string;
-  schoolName: string;
-  province: string;
-  grade: GradeLevel;
-  competitionId: string;
-  competitionTitle: string;
-  totalScore: number;
-  maxScore: number;
-  percentage: number;
-  timeTakenSeconds: number;
-  questionsCorrect: number;
-  questionsTotal: number;
-  markedSummary: string;
-}
-
-function clampString(value: string, maxLen: number): string {
-  return value.trim().replace(/\s+/g, " ").slice(0, maxLen);
-}
-
-export async function saveCompetitionEntry(
-  input: NewCompetitionEntryInput
-): Promise<string> {
-  const currentUser = auth.currentUser;
-  if (!currentUser) {
-    throw new Error("Please sign in before recording your score.");
-  }
-
-  const entryId = `entry-${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}`;
-  const path = "competition_entries";
-
-  const maxScore = Math.min(100, Math.max(1, Math.round(input.maxScore)));
-  const totalScore = Math.min(
-    maxScore,
-    Math.max(0, Math.round(input.totalScore))
-  );
-  const percentage = Math.min(
-    100,
-    Math.max(0, Math.round(input.percentage))
-  );
-  const questionsTotal = Math.min(
-    50,
-    Math.max(1, Math.round(input.questionsTotal))
-  );
-  const questionsCorrect = Math.min(
-    questionsTotal,
-    Math.max(0, Math.round(input.questionsCorrect))
-  );
-  const timeTakenSeconds = Math.min(
-    7200,
-    Math.max(1, Math.round(input.timeTakenSeconds))
-  );
-
-  const safeCompetitionId = input.competitionId
-    .replace(/[^a-zA-Z0-9_-]/g, "")
-    .slice(0, 128);
-
-  const payload = {
-    uid: currentUser.uid,
-    learnerName: clampString(input.learnerName, 80),
-    schoolName: clampString(input.schoolName, 120),
-    province: clampString(input.province, 40),
-    grade: input.grade,
-    competitionId: safeCompetitionId || "comp-general",
-    competitionTitle: clampString(input.competitionTitle, 120),
-    totalScore,
-    maxScore,
-    percentage,
-    timeTakenSeconds,
-    questionsCorrect,
-    questionsTotal,
-    markedSummary: clampString(input.markedSummary, 400),
-    status: "official" as const,
-    submittedAt: serverTimestamp(),
-  };
-
-  try {
-    await setDoc(doc(db, path, entryId), payload);
-    return entryId;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, `${path}/${entryId}`);
-  }
-}
-
+/** Leaderboard entries are written only by the verified server endpoint. */
 export type VerifiedRecordResult =
   | { ok: true; entryId: string }
   | { ok: false; notConfigured: boolean; error: string };
@@ -312,7 +227,7 @@ export type VerifiedRecordResult =
 /**
  * Asks the server to record a verified score. The server checks the Google sign-in and the
  * signed receipt from marking, then writes the entry itself, so the browser cannot make up a score.
- * If the server is not set up for this yet, notConfigured is true and the caller can fall back.
+ * If the server is not set up for this yet, notConfigured is true and publishing stays disabled.
  */
 export async function recordVerifiedEntry(input: {
   receipt: string;
