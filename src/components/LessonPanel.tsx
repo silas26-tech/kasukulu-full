@@ -296,6 +296,13 @@ export function LessonPanel({
   }, [phase]);
   useEffect(() => () => onActiveChange?.(false), []);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+
+
+  // The storage key the current lesson belongs to (so a topic switch can never save it under the wrong topic).
+  const [lessonKey, setLessonKey] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedLesson | null>(null);
   useEffect(() => {
     if (!lesson || !activeTopic || walletLoading) return;
     const expiry = Math.max(wallet?.subjects?.[activeTopic.subject] ?? 0, wallet?.access?.all ?? 0, saved?.expiresAt ?? 0);
@@ -314,12 +321,6 @@ export function LessonPanel({
     }, Math.max(0, expiry - Date.now() + 50));
     return () => window.clearTimeout(timer);
   }, [lesson, activeTopic, wallet, walletLoading, saved]);
-
-  // The storage key the current lesson belongs to (so a topic switch can never save it under the wrong topic).
-  const [lessonKey, setLessonKey] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [saved, setSaved] = useState<SavedLesson | null>(null);
   const [boardInteractions, setBoardInteractions] = useState<BoardInteraction[]>([]);
   const recordBoardInteraction = (action: string, detail: string) => {
     setBoardInteractions((current) => [...current, { action, detail: detail.slice(0, 240), at: Date.now() }].slice(-100));
