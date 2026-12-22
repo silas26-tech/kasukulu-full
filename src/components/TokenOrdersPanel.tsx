@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, RefreshCw, Wallet, XCircle } from "lucide-react";
 import { PRODUCTS } from "../data/payments";
+import { auth } from "../firebase";
+
+async function adminHeaders(json = false): Promise<Record<string, string>> {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Please sign in with the approved administrator account.");
+  const token = await user.getIdToken();
+  return { ...(json ? { "Content-Type": "application/json" } : {}), "X-Kasukulu-Auth": token };
+}
 
 interface Order {
   id: string;
@@ -30,7 +38,7 @@ export function TokenOrdersPanel() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/admin/orders", { cache: "no-store" });
+      const response = await fetch("/api/admin/orders", { cache: "no-store", headers: await adminHeaders() });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || "Could not load package orders.");
       setOrders((body.orders ?? []).map((x: any) => ({
@@ -57,7 +65,7 @@ export function TokenOrdersPanel() {
     setError(null);
     try {
       const response = await fetch(`/api/admin/orders/${encodeURIComponent(o.id)}/decision`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision }),
+        method: "POST", headers: await adminHeaders(true), body: JSON.stringify({ decision }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || "Could not update this order.");
@@ -75,7 +83,7 @@ export function TokenOrdersPanel() {
     }
     try {
       const response = await fetch("/api/admin/wallet/gift", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: await adminHeaders(true),
         body: JSON.stringify({ wallet: giftWallet.trim(), minutes: mins }),
       });
       const body = await response.json().catch(() => ({}));
