@@ -32,9 +32,10 @@ export interface EczPastPaper {
 
 export const ECZ_PAST_PAPERS: EczPastPaper[] = [
   // =========================================================================
-  // REAL PAST PAPERS (copies with questions and worked solutions, kept in order and in pairs)
-  // Source: ZEDPastPapers compilations of the ECZ papers. The worked solutions are NOT an
-  // official ECZ marking scheme. Tutor/teacher should check them.
+  // THIRD-PARTY REPORTED PAPER LISTINGS — NOT AUTHENTICATED BY ECZ
+  // These entries contain metadata only. No ECZ paper text or PDF is hosted here.
+  // Do not describe a listing as verified until an authorised original is checked and
+  // written permission or a clear licence for in-app reproduction is documented.
   // =========================================================================
   {
     id: "real-g12-math-2020-p1-gce",
@@ -48,7 +49,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2020 GCE paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
