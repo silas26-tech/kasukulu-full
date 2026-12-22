@@ -409,10 +409,9 @@ async function getMonthlyTopicAccess(req: http.IncomingMessage, topicId: string)
   const expiry = wallet.subjects[topic.subject] ?? wallet.access.all ?? 0;
   if ((storedGrade && storedGrade !== topic.grade) || expiry <= now) return { allowed: false, reason: "SUBSCRIPTION_REQUIRED" as const };
   const subjectTopics = ECZ_TOPICS.filter((item) => item.grade === topic.grade && item.subject === topic.subject);
-  const startedAt = wallet.subjectCycles[topic.subject] || now;
   const stages = buildMonthlyStudyPlan(subjectTopics);
-  const stageIndex = getCurrentStageIndex(startedAt, now);
-  const unlockedIds = new Set(getUnlockedTopicIds(subjectTopics, startedAt, now));
+  const stageIndex = getPaidStageIndex(wallet.subjectStageUnlocks[topic.subject] || [], now);
+  const unlockedIds = new Set(getUnlockedTopicIdsThroughStage(subjectTopics, stageIndex));
   const stage = stages[stageIndex];
   return {
     allowed: unlockedIds.has(topic.id),
