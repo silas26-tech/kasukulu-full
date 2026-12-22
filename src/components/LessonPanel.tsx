@@ -421,7 +421,7 @@ export function LessonPanel({
         sections: lesson.sections.length,
       });
     }
-  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions, exerciseIndex]);
+  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions, exerciseIndex, wallet, walletLoading, activeTopic]);
 
   const clearAnswers = () => {
     setSectionIndex(0);
