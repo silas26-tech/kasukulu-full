@@ -381,7 +381,7 @@ async function readWalletForDevice(id: string): Promise<{ minutes: number; acces
       if (!value || typeof value !== "object" || Array.isArray(value)) return {};
       return Object.fromEntries(Object.entries(value as Record<string, unknown>)
         .map(([key, raw]) => [key, Number(raw)])
-        .filter(([, value]) => Number.isFinite(value) && Number(value) > 0));
+        .filter(([, value]) => Number.isFinite(Number(value)) && Number(value) > 0));
     };
     return {
       minutes: Math.max(0, Number(data.minutes) || 0),
