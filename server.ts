@@ -445,7 +445,11 @@ async function hasPaidPaperAccess(req: http.IncomingMessage, paperId: string): P
   const wallet = await readWalletForDevice(id);
   if (!wallet) return false;
   const now = Date.now();
-  return (wallet.subjects[paper.subject] ?? 0) > now ||
+  const storedGrade = wallet.subjectGrades[paper.subject];
+  const subjectPackageIsForThisGrade =
+    (!storedGrade || storedGrade === paper.grade) &&
+    (wallet.subjects[paper.subject] ?? 0) > now;
+  return subjectPackageIsForThisGrade ||
     (wallet.access.all ?? 0) > now ||
     (wallet.access.papers ?? 0) > now;
 }
