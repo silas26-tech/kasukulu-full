@@ -22,6 +22,7 @@ import { loadGce, saveGce, type GceDetails } from "../utils/gce";
 import { PWAInstallButton } from "./PWAInstallButton";
 import { LegalModal, type LegalTab } from "./LegalModal";
 import { ECZ_DISCLAIMER_SHORT } from "../data/legal";
+import { A_LEVEL_PATHWAYS } from "../data/alevelGuidelines";
 import heroStudyImg from "../assets/images/hero_kasukulu_study_1794757601720.jpg";
 import appLogoImg from "../assets/images/app_logo_kasukulu_1794875593858.jpg";
 
@@ -89,6 +90,9 @@ export function WelcomeOnboarding({
     initialProfile.grade === "A-Level" ? "kaluba" : "chanda"
   );
   const [gce, setGce] = useState<GceDetails>(() => loadGce());
+  const [aLevelPathwayId, setALevelPathwayId] = useState(A_LEVEL_PATHWAYS[0].id);
+  const [aLevelSubjects, setALevelSubjects] = useState<string[]>([]);
+  const selectedALevelPathway = A_LEVEL_PATHWAYS.find((p) => p.id === aLevelPathwayId) ?? A_LEVEL_PATHWAYS[0];
   const [nameError, setNameError] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -123,8 +127,20 @@ export function WelcomeOnboarding({
       setAgreeError(true);
       return;
     }
+    if (grade === "A-Level" && aLevelSubjects.length !== 4) {
+      setNameError("Please select exactly four subjects for your A-Level pathway.");
+      return;
+    }
     setNameError(null);
     saveGce({ ...gce, enabled: gce.enabled && grade === "Grade 12" });
+    if (grade === "A-Level") {
+      localStorage.setItem("kasukulu_alevel_subject_selection_v1", JSON.stringify({
+        pathwayId: selectedALevelPathway.id,
+        pathway: selectedALevelPathway.title,
+        subjects: aLevelSubjects,
+        intake: "February 2027",
+      }));
+    }
     onComplete(
       {
         name: cleanName,
@@ -612,6 +628,51 @@ export function WelcomeOnboarding({
                   </select>
                 </label>
               </div>
+
+              {grade === "A-Level" && (
+                <section className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">A-Level pathway and subject choices</h2>
+                    <p className="text-xs text-slate-700 mt-1">The first national A-Level intake starts in February 2027. Select your specialisation, then choose four subjects from its subject list.</p>
+                  </div>
+                  <label className="block">
+                    <span className="block text-xs font-semibold text-slate-800 mb-1">Choose one of the 12 Ministry-announced pathways</span>
+                    <select
+                      value={aLevelPathwayId}
+                      onChange={(e) => {
+                        setALevelPathwayId(e.target.value);
+                        setALevelSubjects([]);
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    >
+                      {A_LEVEL_PATHWAYS.map((pathway) => <option key={pathway.id} value={pathway.id}>{pathway.title}</option>)}
+                    </select>
+                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-800">Choose exactly four subjects</span>
+                    <span className="text-xs font-bold tabular-nums text-emerald-800">{aLevelSubjects.length}/4 selected</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {selectedALevelPathway.subjectOptions.map((subject) => {
+                      const checked = aLevelSubjects.includes(subject);
+                      const disabled = !checked && aLevelSubjects.length >= 4;
+                      return (
+                        <label key={subject} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${checked ? "border-emerald-700 bg-emerald-50" : "border-slate-200 bg-white"} ${disabled ? "opacity-50" : "cursor-pointer"}`}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={disabled}
+                            onChange={(e) => setALevelSubjects((current) => e.target.checked ? [...current, subject] : current.filter((item) => item !== subject))}
+                            className="accent-emerald-700"
+                          />
+                          <span>{subject}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-amber-950">Important: the Ministry framework allows 3–4 subjects and says combinations will be guided by pathway. Kasukulu asks you to select four as requested. This list is a pathway-based selection guide, not a confirmation that every possible four-subject combination has been formally approved.</p>
+                </section>
+              )}
 
               <div>
                 <span className="block text-sm font-medium text-slate-700 mb-2">
