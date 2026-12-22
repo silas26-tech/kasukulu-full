@@ -225,17 +225,27 @@ export const METALWORK_TOPICS: FormTopic[] = [
 
 /* ---------- French ---------- */
 export const FRENCH_TOPICS: FormTopic[] = [
-  ...build('fre', 'Form 3', [
-    ['1. Everyday French', 'Greetings and introductions', 'Saying hello, introducing yourself and others.', ['Bonjour and au revoir', 'Je m\'appelle', 'Numbers and the alphabet']],
-    ['1. Everyday French', 'Family, home and school', 'Talking about family, home and school life.', ['La famille', 'La maison', 'L\'école']],
-    ['2. Grammar', 'Nouns, articles and adjectives', 'Masculine and feminine words and how adjectives agree.', ['Le, la, les', 'Un, une, des', 'Adjective agreement']],
-    ['2. Grammar', 'Present tense verbs', 'Regular verbs and être and avoir in the present tense.', ['-er verbs', 'Être and avoir', 'Negatives']],
-  ]),
-  ...build('fre', 'Form 4', [
-    ['3. Communication', 'Food, shopping and travel', 'Ordering food, shopping and getting around.', ['Au marché', 'Au restaurant', 'Asking directions']],
-    ['2. Grammar', 'Past and future tenses', 'Talking about what happened and what will happen.', ['Passé composé', 'Futur proche', 'Time expressions']],
-    ['4. Skills', 'Reading and writing short texts', 'Understanding French passages and writing letters.', ['Comprehension', 'Writing a letter', 'Dictionary skills']],
-  ]),
+  ...build('fre', "Form 1", [["1.1 Phonetics", "French Alphabet, Sounds, Liaison and Spelling Marks", "Develop accurate French pronunciation through the alphabet, vowel and consonant sounds, liaison and accent marks.", ["Recite the French alphabet","Produce vowel, consonant and nasal sounds","Apply liaison and French spelling marks"]]]),
+  ...build('fre', "Form 1", [["1.2 Greetings", "Formal and Informal Greetings", "Greet people appropriately and use basic articles in familiar situations.", ["Use greetings at different times of day","Choose tu or vous appropriately","Use definite and indefinite articles"]]]),
+  ...build('fre', "Form 1", [["1.3 Everyday Communication", "Introductions and Personal Information", "Introduce oneself and others and exchange basic personal information.", ["Give names and personal details","Ask and answer simple questions","Use common expressions in short dialogues"]]]),
+  ...build('fre', "Form 1", [["1.4 Daily Life", "Family, School and Home", "Describe family, school and home using basic French vocabulary.", ["Name family members and household items","Describe school life","Construct simple present-tense sentences"]]]),
+  ...build('fre', "Form 1", [["1.5 Reading and Writing", "Basic Reading and Written Expression", "Read short passages and write simple messages and descriptions in French.", ["Identify main information in short texts","Write simple sentences and messages","Use basic punctuation and spelling"]]]),
+  ...build('fre', "Form 1", [["1.6 Environment and Weather", "Weather and Seasons", "Describe weather, seasons, clothes and activities in French.", ["Name seasons and weather conditions","Describe clothes and seasonal activities","Discuss factors affecting weather in Zambia"]]]),
+  ...build('fre', "Form 2", [["2.1 Permission and Prohibition", "Asking Permission and Interpreting Signs", "Ask for, give or refuse permission and interpret prohibitive and non-prohibitive signs.", ["Use expressions for permission","Interpret signs and instructions","Write simple rules and notices"]]]),
+  ...build('fre', "Form 2", [["2.2 Possibility and Impossibility", "Expressing What Can and Cannot Be Done", "Express possibility and impossibility in everyday situations.", ["Use expressions of possibility","Explain why an action is impossible","Ask and answer practical questions"]]]),
+  ...build('fre', "Form 2", [["2.3 Preferences", "Likes, Dislikes and Conjunctions", "Express preferences and use conjunctions to connect ideas.", ["Express likes and dislikes","Use coordinating conjunctions","Write short connected passages"]]]),
+  ...build('fre', "Form 2", [["2.4 Reading and Writing", "Comprehension and Written Communication", "Develop reading comprehension and written expression using syllabus notions.", ["Read and interpret French passages","Write short descriptions and messages","Use appropriate grammar and vocabulary"]]]),
+  ...build('fre', "Form 3", [["3.1 Shopping", "Prices, Quality, Quantity, Buying and Selling", "Communicate in French when shopping and comparing goods.", ["Ask for and negotiate prices","Describe quality and quantity","Role-play buying and selling"]]]),
+  ...build('fre', "Form 3", [["3.2 Everyday Transactions", "Services and Practical Communication", "Use French to obtain information and communicate in practical everyday contexts.", ["Ask and respond to questions","Use appropriate transactional expressions","Read and write short practical texts"]]]),
+  ...build('fre', "Form 3", [["3.3 Society and Citizenship", "Social Issues and Community Life", "Discuss community and social issues in French using relevant vocabulary.", ["Express opinions and give reasons","Discuss social responsibilities","Write short compositions on familiar issues"]]]),
+  ...build('fre', "Form 3", [["3.4 Language Structures", "Grammar and Extended Expression", "Strengthen grammatical accuracy and the ability to express more complex ideas.", ["Use relevant verb forms and pronouns","Connect ideas in longer sentences","Interpret and produce extended texts"]]]),
+  ...build('fre', "Form 4", [["4.1 Encounter", "Conversations", "Initiate, maintain and end conversations using appropriate French expressions.", ["Use expressions for opening and closing conversations","Role-play everyday conversations","Write simple dialogues"]]]),
+  ...build('fre', "Form 4", [["4.2 Tourism", "Tourist Attractions, Wildlife and Travel", "Give information in French about tourist attractions, wildlife and travel in Zambia and Francophone countries.", ["Describe Zambian tourist attractions and their benefits","Explain the importance of wildlife","Identify Francophone countries and discuss travel"]]]),
+  ...build('fre', "Form 4", [["4.3 Music", "Musical Instruments and Zambian-French Music", "Describe musical instruments and compare Zambian and French music.", ["Name and describe musical instruments","Compare Zambian and French music","Discuss music in spoken and written French"]]]),
+  ...build('fre', "Form 4", [["4.4 Narrative Communication", "Past Events and Short Stories", "Narrate past events, use direct and indirect speech and analyse short stories.", ["Narrate events in the past","Convert direct and indirect speech","Analyse and write short stories"]]]),
+  ...build('fre', "Form 4", [["4.5 Future", "Future Plans and Wishes", "Discuss ambitions, plans and wishes using appropriate French expressions.", ["Describe future plans","Express wishes and preferences","Give and ask for advice"]]]),
+  ...build('fre', "Form 4", [["4.6 Employment", "Careers and Job Applications", "Discuss careers and respond to job advertisements in French.", ["Describe different careers","Interpret job advertisements","Write an application letter"]]]),
+  ...build('fre', "Form 4", [["4.7–4.10 Society and Environment", "Democracy, Education, Health and Environment", "Discuss civic, educational, health and environmental issues in French.", ["Explain characteristics of democracy","Compare education systems","Discuss health, disease prevention and climate change"]]]),
 ];
 
 /* ---------- Chinese ---------- */
