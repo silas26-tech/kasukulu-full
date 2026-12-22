@@ -200,6 +200,26 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
   return (
     <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-amber-300 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-5 sm:p-7 text-white shadow-lg space-y-5">
       <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
+      {setupOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gce-edit-title">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-200 bg-slate-950 p-5 text-white shadow-2xl sm:p-6">
+            <div className="mb-4"><h3 id="gce-edit-title" className="text-lg font-black">Edit your GCE study profile</h3><p className="mt-1 text-xs text-slate-300">Update the subjects and registration details for your GCE preparation.</p></div>
+            <fieldset className="space-y-2"><legend className="text-xs font-bold uppercase tracking-wide text-amber-200">Subjects ({draftSubjects.length})</legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {availableSubjects.map((subject) => {
+                  const checked = draftSubjects.includes(subject);
+                  return <label key={subject} className={checked ? "flex cursor-pointer items-center gap-2 rounded-xl border border-amber-300 bg-amber-300/15 px-3 py-2.5 text-sm" : "flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm"}><input type="checkbox" checked={checked} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject) : [...prev, subject])} className="h-4 w-4 accent-amber-400" />{subject}</label>;
+                })}
+              </div>
+            </fieldset>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="space-y-1.5 text-xs font-semibold text-slate-200">Attempt<select value={draftAttempt} onChange={(e) => setDraftAttempt(e.target.value as "first" | "resit")} className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white"><option value="first">First attempt</option><option value="resit">Rewriting / resit</option></select></label>
+              <label className="space-y-1.5 text-xs font-semibold text-slate-200">ECZ registration<select value={draftRegistered} onChange={(e) => setDraftRegistered(e.target.value as "yes" | "not-yet" | "")} className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white"><option value="">Not sure / not answered</option><option value="yes">Registered</option><option value="not-yet">Not yet</option></select></label>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2"><button type="button" disabled={draftSubjects.length === 0} onClick={saveSetup} className="rounded-xl bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-40">Save changes</button><button type="button" onClick={() => setSetupOpen(false)} className="rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white">Cancel</button></div>
+          </div>
+        </div>
+      )}
       <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="space-y-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
