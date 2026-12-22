@@ -1,6 +1,8 @@
 import type { PaperQuestion } from "../data/realPaperQuestions";
 
-function DiagramSvg({ description }: { description: string }) {\n  const triangleMatch = description.match(/triangle\\s+([A-Z])([A-Z])([A-Z])/i);\n  const triangleLabels = triangleMatch ? triangleMatch.slice(1, 4).map((v) => v.toUpperCase()) : null;
+function DiagramSvg({ description }: { description: string }) {
+  const triangleMatch = description.match(/triangle\s+([A-Z])([A-Z])([A-Z])/i);
+  const triangleLabels = triangleMatch ? triangleMatch.slice(1, 4).map((v) => v.toUpperCase()) : null;
   const d = description.toLowerCase();
   const base = { fill: "none", stroke: "#334155", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   const label = { fill: "#0f172a", fontSize: 13, fontWeight: 600 as const };
@@ -10,7 +12,7 @@ function DiagramSvg({ description }: { description: string }) {\n  const triangl
       <rect x="20" y="12" width="380" height="224" rx="7" {...base}/>
       <g clipPath="url(#venn-q)" mask="url(#venn-out-p)"><circle cx="210" cy="157" r="68" fill="#5eead4" fillOpacity=".8" stroke="#0f766e" strokeWidth="2"/></g>
       <circle cx="160" cy="96" r="76" {...base}/><circle cx="260" cy="96" r="76" {...base}/><circle cx="210" cy="157" r="68" {...base}/>
-      <g {...label}>{/\\bP\\b/.test(description) ? <><text x="102" y="30">P</text><text x="294" y="30">Q</text><text x="211" y="232" textAnchor="middle">R</text></> : <><text x="102" y="30">A</text><text x="294" y="30">B</text><text x="211" y="232" textAnchor="middle">C</text></>}<text x="28" y="29">Universal set</text></g>
+      <g {...label}>{/\bP\b/.test(description) ? <><text x="102" y="30">P</text><text x="294" y="30">Q</text><text x="211" y="232" textAnchor="middle">R</text></> : <><text x="102" y="30">A</text><text x="294" y="30">B</text><text x="211" y="232" textAnchor="middle">C</text></>}<text x="28" y="29">Universal set</text></g>
     </svg>
   );
   if (/bearing|north line|north arrow/.test(d)) return (
@@ -51,7 +53,12 @@ function DiagramSvg({ description }: { description: string }) {\n  const triangl
       <g {...label}><text x="198" y="14">N</text><text x="198" y="268">S</text><text x="315" y="91">Latitude</text><text x="315" y="188">Latitude</text><text x="320" y="138">Longitude</text></g>
     </svg>
   );
-  if (/square pyramid|pyramid/.test(d)) return (\n    <svg viewBox="0 0 420 270" role="img" aria-label="Square pyramid reconstruction" className="mx-auto h-auto w-full max-h-72">\n      <path d="M210 28 L90 175 L210 232 L330 175 Z M210 28 L210 232 M90 175 L330 175 M210 28 L330 175 M210 28 L90 175" {...base}/><path d="M210 232 L210 175" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><g {...label}><text x="196" y="20">E</text><text x="75" y="187">A</text><text x="334" y="187">B</text><text x="198" y="250">C / D base</text></g>\n    </svg>\n  );\n  if (/frustum|cone/.test(d)) return (
+  if (/square pyramid|pyramid/.test(d)) return (
+    <svg viewBox="0 0 420 270" role="img" aria-label="Square pyramid reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <path d="M210 28 L90 175 L210 232 L330 175 Z M210 28 L210 232 M90 175 L330 175 M210 28 L330 175 M210 28 L90 175" {...base}/><path d="M210 232 L210 175" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><g {...label}><text x="196" y="20">E</text><text x="75" y="187">A</text><text x="334" y="187">B</text><text x="198" y="250">C / D base</text></g>
+    </svg>
+  );
+  if (/frustum|cone/.test(d)) return (
     <svg viewBox="0 0 420 260" role="img" aria-label="Cone or frustum reconstruction" className="mx-auto h-auto w-full max-h-72">
       <ellipse cx="210" cy="65" rx="52" ry="17" {...base}/><path d="M158 65 L105 205 M262 65 L315 205" {...base}/><ellipse cx="210" cy="205" rx="105" ry="30" {...base}/><path d="M210 65 V205" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><path d="M210 65 H262 M210 205 H315" stroke="#0f766e" strokeWidth="2" fill="none"/>
       <g {...label}><text x="274" y="61">Top radius</text><text x="322" y="207">Base radius</text><text x="220" y="139">Height</text></g>
