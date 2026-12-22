@@ -66,5 +66,6 @@ export const GCE_SUBJECTS: GceSubject[] = [
 ];
 
 export function getGceSubjectTopicCount(subject: string, topics: SyllabusTopic[]): number {
-  return topics.filter((topic) => topic.grade === "Grade 12" && topic.subject === subject).length;
+  const topicSubject = GCE_SUBJECTS.find((item) => item.name === subject)?.topicSubject ?? subject;
+  return topics.filter((topic) => topic.grade === "Grade 12" && topic.subject === topicSubject).length;
 }
