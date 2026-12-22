@@ -68,7 +68,7 @@ export const CBC_GRADE_TO_FORM: Record<string, CbcForm | undefined> = {
 export const CBC_PATHWAYS: CbcPathwayDefinition[] = [
   { id: "Natural Sciences", description: "Science, technology, engineering and mathematics foundations.", subjectGroups: ["Natural Sciences", "Technology", "Common"] as CbcSubjectGroup[] },
   { id: "Agriculture", description: "Crop and animal production, sustainable agriculture and agribusiness.", subjectGroups: ["Agriculture", "Natural Sciences"] },
-  { id: "Technology", description: "Computing, digital literacy, design and applied technology.", subjectGroups: ["Technology", "Mathematics", "Natural Sciences"] },
+  { id: "Technology", description: "Computing, digital literacy, design and applied technology.", subjectGroups: ["Technology", "Common", "Natural Sciences"] },
   { id: "Home Economics and Hospitality", description: "Food, nutrition, clothing, hospitality and tourism.", subjectGroups: ["Home Economics and Hospitality", "Business and Finance"] },
   { id: "Social Sciences", description: "People, places, history, society, citizenship and beliefs.", subjectGroups: ["Social Sciences", "Languages"] },
   { id: "Business and Finance", description: "Enterprise, commerce, financial literacy and accounting.", subjectGroups: ["Business and Finance", "Common"] },
@@ -78,7 +78,7 @@ export const CBC_PATHWAYS: CbcPathwayDefinition[] = [
 
 export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "english-language", name: "English Language", group: "Common", common: true, syllabusKey: "englishFormSyllabus" },
-  { id: "mathematics", name: "Mathematics", group: "Common", common: true, syllabusKey: "mathematicsFormSyllabus" },
+  { id: "mathematics", name: "Common", group: "Common", common: true, syllabusKey: "mathematicsFormSyllabus" },
   { id: "civic-education", name: "Civic Education", group: "Common", common: true, syllabusKey: "civicEducationFormSyllabus" },
   { id: "ict", name: "Information and Communication Technology (ICT)", group: "Technology", condition: "Compulsory unless Computer Science is selected.", syllabusKey: "ictFormSyllabus" },
   { id: "agricultural-science", name: "Agricultural Science", group: "Agriculture", syllabusKey: "agriculturalScienceFormSyllabus" },
