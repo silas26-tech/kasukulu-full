@@ -2030,8 +2030,11 @@ async function startServer() {
                   score: { type: Type.INTEGER },
                   feedback: { type: Type.STRING },
                   modelAnswer: { type: Type.STRING },
+                   matchedPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+                   missingPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+                   keyTerms: { type: Type.ARRAY, items: { type: Type.STRING } },
                 },
-                required: ["id", "score", "feedback", "modelAnswer"],
+                required: ["id", "score", "feedback", "modelAnswer", "matchedPoints", "missingPoints", "keyTerms"],
               },
             },
           },
@@ -2053,6 +2056,9 @@ async function startServer() {
             feedback: String(r?.feedback ?? "").trim().slice(0, 1200) ||
               "Marked, but no feedback was returned for this answer.",
             modelAnswer: String(r?.modelAnswer ?? "").trim().slice(0, 1200),
+             matchedPoints: (Array.isArray(r?.matchedPoints) ? r.matchedPoints : []).map((v: unknown) => cleanLine(v, 240)).filter(Boolean).slice(0, 6),
+             missingPoints: (Array.isArray(r?.missingPoints) ? r.missingPoints : []).map((v: unknown) => cleanLine(v, 240)).filter(Boolean).slice(0, 6),
+             keyTerms: (Array.isArray(r?.keyTerms) ? r.keyTerms : []).map((v: unknown) => cleanLine(v, 100)).filter(Boolean).slice(0, 8),
           });
         }
       }
