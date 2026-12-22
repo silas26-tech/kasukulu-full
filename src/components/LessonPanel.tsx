@@ -90,6 +90,8 @@ interface SavedProgress {
   writtenAnswers: Record<number, string>;
 }
 
+interface BoardInteraction { action: string; detail: string; at: number; }
+
 interface SavedLesson {
   lesson: Lesson;
   savedAt: number;
@@ -98,6 +100,7 @@ interface SavedLesson {
   submittedWritten?: Record<number, string>;
   writtenResults?: WrittenResult[] | null;
   completedAt?: number;
+  boardInteractions?: BoardInteraction[];
 }
 
 interface LessonPanelProps {
@@ -289,7 +292,10 @@ export function LessonPanel({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedLesson | null>(null);
-  const [boardInteractions, setBoardInteractions] = useState<string[]>([]);
+  const [boardInteractions, setBoardInteractions] = useState<BoardInteraction[]>([]);
+  const recordBoardInteraction = (action: string, detail: string) => {
+    setBoardInteractions((current) => [...current, { action, detail: detail.slice(0, 240), at: Date.now() }].slice(-100));
+  };
   // Taught one part at a time. The learner confirms they understood before moving on.
   const [sectionIndex, setSectionIndex] = useState(0);
   const [showCheckAnswer, setShowCheckAnswer] = useState(false);
@@ -383,6 +389,7 @@ export function LessonPanel({
       submittedWritten: phase === "results" ? submittedWritten : undefined,
       writtenResults: phase === "results" ? writtenResults : undefined,
       completedAt: phase === "results" ? Date.now() : undefined,
+      boardInteractions,
     });
     // Remember where the learner is in this topic, so "Continue" can bring them back.
     if (
@@ -400,7 +407,7 @@ export function LessonPanel({
         sections: lesson.sections.length,
       });
     }
-  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults]);
+  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions]);
 
   const clearAnswers = () => {
     setSectionIndex(0);
@@ -417,6 +424,7 @@ export function LessonPanel({
     setLesson(entry.lesson);
     setLessonKey(key);
     setActivePart(entry.lesson.part ?? "");
+    setBoardInteractions(entry.boardInteractions ?? []);
     setSubmittedMcq(entry.submittedMcq ?? {});
     setSubmittedWritten(entry.submittedWritten ?? {});
     setWrittenResults(entry.writtenResults ?? null);
@@ -847,6 +855,7 @@ export function LessonPanel({
     const totalParts = lesson.sections.length;
     const finished = sectionIndex >= totalParts;
     const goToPart = (next: number) => {
+      recordBoardInteraction("section-opened", lesson.sections[next]?.heading ?? "Lesson summary");
       setSectionIndex(next);
       setShowCheckAnswer(false);
       window.setTimeout(() => {
@@ -1071,7 +1080,10 @@ export function LessonPanel({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setShowCheckAnswer(true)}
+                    onClick={() => {
+                      recordBoardInteraction("quick-check-answer-revealed", sec.heading);
+                      setShowCheckAnswer(true);
+                    }}
                     className="px-4 py-2 rounded-lg bg-white border border-sky-300 text-sky-900 text-xs font-semibold hover:bg-sky-100 min-h-[40px] cursor-pointer"
                   >
                     Think first, then show the answer
@@ -1286,6 +1298,7 @@ export function LessonPanel({
                         checked={selected}
                         onChange={() => {
                           setMcqAnswers((prev) => ({ ...prev, [qi]: oi }));
+                          recordBoardInteraction("multiple-choice-selected", `Question A${qi + 1}`);
                           setConfirmBlank(false);
                         }}
                         className="mt-1 accent-emerald-700 shrink-0"
@@ -1332,6 +1345,7 @@ export function LessonPanel({
                 value={writtenAnswers[wi] ?? ""}
                 onChange={(e) => {
                   setWrittenAnswers((prev) => ({ ...prev, [wi]: e.target.value }));
+                  recordBoardInteraction("written-answer-edited", `Question B${wi + 1}`);
                   setConfirmBlank(false);
                 }}
                 maxLength={1500}
