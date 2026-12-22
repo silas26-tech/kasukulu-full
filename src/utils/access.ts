@@ -9,9 +9,10 @@ export interface Wallet {
   access: Record<string, number>; // "all" | "lessons" | "papers" -> expiry in ms
   subjects: Record<string, number>; // paid subject name -> expiry in ms
   subjectCycles: Record<string, number>; // first verified package date per subject
+  subjectGrades: Record<string, string>; // grade covered by each selected subject
 }
 
-const EMPTY: Wallet = { minutes: 0, access: {}, subjects: {}, subjectCycles: {} };
+const EMPTY: Wallet = { minutes: 0, access: {}, subjects: {}, subjectCycles: {}, subjectGrades: {} };
 
 /** Subjects the learner has paid for and that are still active. */
 export function activeSubjects(w: Wallet | null, now = Date.now()): string[] {
@@ -36,6 +37,7 @@ export async function fetchWallet(): Promise<Wallet | null> {
       access: toExpiryMap(data.access),
       subjects: toExpiryMap(data.subjects),
       subjectCycles: toExpiryMap(data.subjectCycles),
+      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},
     };
   } catch {
     return null; // verification unavailable: paid features remain locked
