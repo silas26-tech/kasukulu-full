@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase";
 import { PAYWALL, type Feature } from "../data/payments";
 import { getDeviceId } from "./deviceId";
 
@@ -23,29 +21,28 @@ export function activeSubjects(w: Wallet | null, now = Date.now()): string[] {
 
 export async function fetchWallet(): Promise<Wallet | null> {
   try {
-    const snap = await getDoc(doc(db, "token_wallets", getDeviceId()));
-    if (!snap.exists()) return { ...EMPTY };
-    const d = snap.data();
-    const access: Record<string, number> = {};
-    for (const k of ["all", "lessons", "papers"]) {
-      const v = Number(d.access?.[k]);
-      if (Number.isFinite(v) && v > 0) access[k] = v;
-    }
-    const subjects: Record<string, number> = {};
-    const sa = d.subjectAccess ?? {};
-    for (const k of Object.keys(sa)) {
-      const v = Number(sa[k]);
-      if (Number.isFinite(v) && v > 0) subjects[k] = v;
-    }
-    return { minutes: Math.max(0, Number(d.minutes) || 0), access, subjects };
+    const response = await fetch("/api/me/wallet", { cache: "no-store" });
+    if (!response.ok) return null;
+    const data = await response.json() as Partial<Wallet>;
+    const toExpiryMap = (value: unknown): Record<string, number> => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      return Object.fromEntries(Object.entries(value as Record<string, unknown>)
+        .map(([key, raw]) => [key, Number(raw)])
+        .filter(([, expiry]) => Number.isFinite(expiry) && Number(expiry) > 0));
+    };
+    return {
+      minutes: Math.max(0, Number(data.minutes) || 0),
+      access: toExpiryMap(data.access),
+      subjects: toExpiryMap(data.subjects),
+    };
   } catch {
-    return null; // could not check: do not lock people out because of a network problem
+    return null; // verification unavailable: paid features remain locked
   }
 }
 
 export function hasAccess(w: Wallet | null, feature: Feature, now = Date.now()): boolean {
   if (!PAYWALL[feature]) return true;
-  if (w === null) return true;
+  if (w === null) return false;
   return (w.access.all ?? 0) > now || (w.access[feature] ?? 0) > now;
 }
 
