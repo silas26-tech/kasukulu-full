@@ -78,7 +78,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Mathematics",
     subjectOptions: ["Biology", "Chemistry", "Physics", "Mathematics", "Agricultural Science", "Geography"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Entry is subject to the Ministry's published eligibility and approved combinations.",
-    tutorIds: ["kangwa", "tembo", "sibanda", "kaluba"],
+    tutorIds: ["kangwa"],
   },
   {
     id: "agricultural-science",
@@ -88,7 +88,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Mathematics",
     subjectOptions: ["Agricultural Science", "Biology", "Chemistry", "Mathematics", "Geography", "Business Studies"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["sakala", "kangwa", "tembo", "kaluba"],
+    tutorIds: ["kangwa"],
   },
   {
     id: "computer-science",
@@ -98,7 +98,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Design and Technology",
     subjectOptions: ["Computer Science", "Mathematics", "Physics", "Design and Technology", "English Language", "Business Studies"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["chisanga", "kaluba", "sibanda"],
+    tutorIds: ["chisanga"],
   },
   {
     id: "design-technology",
@@ -108,7 +108,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Computer Science",
     subjectOptions: ["Design and Technology", "Mathematics", "Physics", "Computer Science", "Art and Design", "Business Studies"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["chisanga", "kaluba", "sibanda", "mumba"],
+    tutorIds: ["chisanga"],
   },
   {
     id: "business-studies",
@@ -118,7 +118,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Mathematics",
     subjectOptions: ["Business Studies", "Accounting", "Economics", "Mathematics", "Geography", "English Language"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["zimba", "mulenga", "kaluba"],
+    tutorIds: ["kaluba"],
   },
   {
     id: "social-sciences-languages",
@@ -128,7 +128,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Civic Education or a language",
     subjectOptions: ["Geography", "Civic Education", "History", "Religious Studies", "English Language", "Literature in English", "Zambian Language", "French", "Chinese", "Portuguese", "Swahili"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["ngandu", "zulu", "banda", "mumba", "mwila"],
+    tutorIds: ["chisanga"],
   },
   {
     id: "performing-creative-arts",
@@ -138,7 +138,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "English Language",
     subjectOptions: ["Art and Design", "Music", "Literature in English", "English Language", "History", "Zambian Language"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["mumba", "banda", "zulu"],
+    tutorIds: ["chisanga"],
   },
   {
     id: "physical-education-sports",
@@ -148,7 +148,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Geography or Mathematics",
     subjectOptions: ["Physical Education", "Biology", "Chemistry", "Physics", "Geography", "Mathematics"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["kangwa", "sibanda", "kaluba", "ngandu"],
+    tutorIds: ["kangwa"],
   },
   {
     id: "hospitality-management",
@@ -158,7 +158,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "English Language",
     subjectOptions: ["Hospitality Management", "Food and Nutrition", "Business Studies", "English Language", "Mathematics", "Travel and Tourism", "Chemistry"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["zimba", "mulenga", "banda", "tembo"],
+    tutorIds: ["kangwa"],
   },
   {
     id: "travel-tourism",
@@ -168,7 +168,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Hospitality Management",
     subjectOptions: ["Travel and Tourism", "Geography", "English Language", "Hospitality Management", "Business Studies", "History", "French"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["ngandu", "banda", "zimba"],
+    tutorIds: ["chisanga"],
   },
   {
     id: "textile-design-technology",
@@ -178,7 +178,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Business Studies",
     subjectOptions: ["Fashion and Fabrics", "Art and Design", "Design and Technology", "Business Studies", "Mathematics", "English Language"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["mumba", "zimba", "chisanga"],
+    tutorIds: ["chisanga"],
   },
   {
     id: "nutrition-food-technology",
@@ -188,7 +188,7 @@ export const A_LEVEL_PATHWAYS: ALevelPathway[] = [
     recommendedFourth: "Agricultural Science",
     subjectOptions: ["Food and Nutrition", "Biology", "Chemistry", "Agricultural Science", "Mathematics", "Business Studies"],
     minimumEntry: "Choose four subjects from this pathway's listed options. Final combinations remain subject to Ministry approval.",
-    tutorIds: ["kangwa", "tembo", "sakala", "kaluba"],
+    tutorIds: ["kangwa"],
   },
 ];
 
