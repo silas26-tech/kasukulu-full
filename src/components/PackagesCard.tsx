@@ -135,10 +135,10 @@ export function PackagesCard({ name: _name, grade: _grade }: { name: string; gra
 
 function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: string; name: string; grade: string; initialProduct?: string | null; onClose: () => void }) {
   const { wallet: w } = useWallet();
+  const initialTrack: Product["track"] = loadGce().enabled ? "gce" : grade === "A-Level" ? "alevel" : /^Grade [1-7]$/.test(grade) ? "primary" : "secondary";
   const [pick, setPick] = useState<Product | null>(() => {
-    const gceTrack = loadGce().enabled;
     const want = PRODUCTS.find((p) => p.id === initialProduct);
-    return want && want.track === (gceTrack ? "gce" : "school") ? want : null;
+    return want && want.track === initialTrack ? want : null;
   });
   const [chosen, setChosen] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
