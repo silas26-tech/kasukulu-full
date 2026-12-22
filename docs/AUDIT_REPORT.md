@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The repository has a working automated frontend build and curriculum structure check. The latest verified pre-audit commit was `9963fa627f3b4e3ff2632a2fdb78a71e571dc2f3`; its GitHub Actions run passed TypeScript, curriculum audit and production build.
+The repository's latest audit verification is commit `5aa05776f37d7ab7c0bc412bb2fd253e058999f8`. Its GitHub Actions run passed TypeScript, curriculum audit, monthly-access regression checks and production build.
 
 This audit found server-side monthly-access gaps and misleading admin dashboard figures. The code changes in this audit address those issues and add regression checks. Production deployment, Firebase rules publication, real mobile-money receipt and end-to-end learner journeys still require live environment access and testing.
 
@@ -25,7 +25,7 @@ This audit found server-side monthly-access gaps and misleading admin dashboard 
 
 Mock papers now draw only from topics released for the learner's current paid stage, and the cache key includes the released topic set so an older full-syllabus cached paper cannot bypass a later stage restriction.
 
-The existing lesson, blackboard, marking and live-session checks remain in place. Guided past-paper help retains its active-subject-package check.
+The existing lesson, blackboard, marking and live-session checks remain in place. Guided past-paper help now checks both active subject-package access and the grade attached to that package.
 
 ### 2. Admin dashboard accuracy
 
@@ -87,9 +87,9 @@ Added `scripts/audit-monthly-access.ts` and the `audit:access` npm script. CI no
 
 | Check | Status |
 |---|---|
-| TypeScript and frontend build | Previously passed on commit `9963fa6`; rerun after audit commits |
-| Curriculum structure audit | Previously passed; rerun after audit commits |
-| Monthly access regression audit | Added; pending CI result |
+| TypeScript and frontend build | PASS on `5aa0577` |
+| Curriculum structure audit | PASS on `5aa0577` |
+| Monthly access regression audit | PASS on `5aa0577` |
 | Server endpoint integration tests | Not yet implemented |
 | Firebase rules deployed to production | Not verified |
 | Vercel deployment for audited commit | Not verified |
