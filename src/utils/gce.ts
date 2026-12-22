@@ -23,7 +23,7 @@ export function loadGce(): GceDetails {
     return {
       enabled: Boolean(p.enabled),
       attempt: p.attempt === "resit" ? "resit" : "first",
-      subjects: Array.isArray(p.subjects) ? p.subjects.map(String).slice(0, 12) : [],
+      subjects: Array.isArray(p.subjects) ? p.subjects.map(String).slice(0, 50) : [],
       examDate: typeof p.examDate === "string" ? p.examDate.slice(0, 10) : "",
       registered: p.registered === "yes" || p.registered === "not-yet" ? p.registered : "",
       done: Array.isArray(p.done) ? p.done.map(String).slice(0, 30) : [],
