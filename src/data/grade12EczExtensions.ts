@@ -713,7 +713,7 @@ const ROWS: Row[] = [
       "community",
       "social responsibility"
     ]
-  }
+  },
   {
     id: "g12-math-trigonometry",
     subject: "Mathematics",
