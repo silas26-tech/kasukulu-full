@@ -226,17 +226,6 @@ export const BIOLOGY_FORM_1_TO_4_TOPICS: BiologyFormTopic[] = [
     id: 'bio-f1-1-6-3',
     form: 'Form 1',
     unit: '1.6.0 Ecological Relationships and Evolution',
-    title: '1.6.3 Waste Management',
-    summary: 'Managing wet and dry waste in schools and communities using the 3Rs, safe disposal, and clean-zone projects.',
-    keyPoints: [
-      'Sort wet and dry waste and identify common sources',
-      'Apply reduce, reuse, recycle (3Rs) and proper waste disposal',
-    ],
-  },
-  {
-    id: 'bio-f1-1-6-3',
-    form: 'Form 1',
-    unit: '1.6.0 Ecological Relationships and Evolution',
     title: '1.6.3 The Soil – Composition and Fertility',
     summary: 'Soil components, clay vs. sandy vs. loamy soil properties, causes of fertility loss, and improving soil fertility.',
     keyPoints: [
