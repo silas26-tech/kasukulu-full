@@ -2,8 +2,9 @@
  * 2023 Zambia Education Curriculum Framework — Ordinary Level CBC catalogue.
  *
  * This file is the authoritative Kasukulu metadata layer for Forms 1–4.
- * Topic-level syllabus content remains in the subject files and must be checked
- * against the matching CDC subject syllabus before being labelled "verified".
+ * The Curriculum Development Centre (CDC) is the Ministry directorate that publishes
+ * syllabuses; CBC is the curriculum itself. Topic-level content must be checked against
+ * the matching final Ministry Form 1–4 syllabus before being labelled "verified".
  */
 export type CbcForm = "Form 1" | "Form 2" | "Form 3" | "Form 4";
 
@@ -130,9 +131,62 @@ export const CBC_ASSESSMENT_METHODS = [
   "National School Certificate examination at the end of Form 4",
 ] as const;
 
+export interface CbcOfficialSyllabusSource {
+  subject: string;
+  formRange: "Form 1–4";
+  documentYear: number;
+  url: string;
+  /** Publication is verified; Kasukulu's topic-by-topic coverage still needs comparison. */
+  kasukuluTopicAudit: "pending";
+}
+
+/**
+ * Official Ministry-hosted syllabus documents confirmed during the CBC migration.
+ * These are primary sources, not third-party summaries. A listed PDF is not a claim
+ * that every Kasukulu topic has already been checked against every page of that PDF.
+ */
+export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
+  {
+    subject: "Biology",
+    formRange: "Form 1–4",
+    documentYear: 2025,
+    url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/BIOLOGY-SYLABUS-O-LEVEL-FORM-1-4.pdf",
+    kasukuluTopicAudit: "pending",
+  },
+  {
+    subject: "Physics",
+    formRange: "Form 1–4",
+    documentYear: 2025,
+    url: "https://www.edu.gov.zm/wp-content/uploads/2025/02/PHYSICS-SYLLABUS-O-LEVEL-FORM-1-4-CAMERA-READY.pdf",
+    kasukuluTopicAudit: "pending",
+  },
+  {
+    subject: "History",
+    formRange: "Form 1–4",
+    documentYear: 2025,
+    url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/HISTORY-SYLLABUS-FORMS-1-4.pdf",
+    kasukuluTopicAudit: "pending",
+  },
+  {
+    subject: "Art and Design",
+    formRange: "Form 1–4",
+    documentYear: 2025,
+    url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ART-AND-DESIGN-SYLLABUS-FINAL.pdf",
+    kasukuluTopicAudit: "pending",
+  },
+  {
+    subject: "Civic Education",
+    formRange: "Form 1–4",
+    documentYear: 2025,
+    url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/CIVIC-EDUCATION-SYLLABUS-SCIENCE-O-LEVEL-SYLLABUS-FORM-1-4.pdf",
+    kasukuluTopicAudit: "pending",
+  },
+];
+
 export const CBC_SOURCE = {
   title: "2023 Zambia Education Curriculum Framework",
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
-  status: "Framework-level catalogue; subject topic maps require syllabus-by-syllabus verification.",
+  officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
+  status: "CBC framework and official Form 1–4 syllabus sources recorded; topic-level audits are tracked separately.",
 } as const;
