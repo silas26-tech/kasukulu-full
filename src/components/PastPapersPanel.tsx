@@ -272,7 +272,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            All Verified Past Papers
+            Back to Past Papers
           </button>
 
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -492,7 +492,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
                   <div className="rounded-lg bg-slate-900 text-slate-50 p-3.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-medium text-emerald-300">
-                        Verified Marking Guide
+                        Kasukulu Suggested Guide
                       </span>
                       <button
                         type="button"
