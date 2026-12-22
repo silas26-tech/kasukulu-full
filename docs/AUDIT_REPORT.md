@@ -45,6 +45,12 @@ Browser-local study progress is still browser-local; it must not be interpreted 
 
 Added `scripts/audit-monthly-access.ts` and the `audit:access` npm script. CI now checks nine-stage ordering, topic allocation, small/empty subjects, exact payment-boundary unlocks, and the presence/order of server-side gates on the critical tutor routes.
 
+### 5. Runtime compatibility
+
+**Finding:** CI and deployment guidance specified Node 22, while the currently resolved Firebase client packages declare Node.js 24.12 or newer.
+
+**Change:** Updated the package engine requirement, CI runtime, environment example and deployment documentation to Node.js 24.12 or newer. Production hosts must be updated to the same supported runtime before deployment.
+
 ## Outstanding risks and required work
 
 ### High priority — authentication and identity
