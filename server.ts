@@ -31,6 +31,7 @@ import {
 import { speakableMath, tidyDeep, tidyMath } from "./src/utils/mathText.ts";
 import { SUPPORT_GUIDE } from "./src/data/supportGuide.ts";
 import { REAL_PAPER_QUESTIONS } from "./src/data/realPaperQuestions.ts";
+import { ECZ_SCHOOL_PAST_PAPERS, A_LEVEL_PAST_PAPERS } from "./src/data/eczPastPapers.ts";
 
 // Hidden worked solutions for the real past papers (server only, never sent to learners).
 const PAPER_SOLUTIONS: Record<
@@ -409,6 +410,31 @@ async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
   if (paidCache.size > 5000) paidCache.clear();
   paidCache.set(id, { at: now, subjects: count });
   return count;
+}
+
+/** Checks that this device has an active package for the subject containing this guided paper. */
+async function hasPaidPaperAccess(req: http.IncomingMessage, paperId: string): Promise<boolean> {
+  const paper = [...ECZ_SCHOOL_PAST_PAPERS, ...A_LEVEL_PAST_PAPERS].find((item) => item.id === paperId);
+  const id = deviceIdFrom(req);
+  if (!paper || !id || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) return false;
+  try {
+    const base = getFirestoreBase();
+    if (!base) return false;
+    const response = await fetch(`${base}/token_wallets/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return false;
+    type FsValue = { integerValue?: string; doubleValue?: number };
+    type FsMap = { mapValue?: { fields?: Record<string, FsValue> } };
+    const doc = await response.json() as { fields?: { subjectAccess?: FsMap; access?: FsMap } };
+    const now = Date.now();
+    const subjectUntil = Number(doc.fields?.subjectAccess?.mapValue?.fields?.[paper.subject]?.integerValue ??
+      doc.fields?.subjectAccess?.mapValue?.fields?.[paper.subject]?.doubleValue ?? 0);
+    const access = doc.fields?.access?.mapValue?.fields ?? {};
+    const allUntil = Number(access.all?.integerValue ?? access.all?.doubleValue ?? 0);
+    const papersUntil = Number(access.papers?.integerValue ?? access.papers?.doubleValue ?? 0);
+    return subjectUntil > now || allUntil > now || papersUntil > now;
+  } catch {
+    return false;
+  }
 }
 
 function deviceOrAccountKey(req: http.IncomingMessage): string | null {
@@ -1198,6 +1224,10 @@ async function startServer() {
         message?: string;
       };
       const paperId = String(body.paperId ?? "");
+      if (!(await hasPaidPaperAccess(req, paperId))) {
+        res.status(403).json({ error: "Tutor-guided past-paper help is for learners with an active package for this subject. Open Packages to unlock it." });
+        return;
+      }
       const number = String(body.number ?? "");
       const questions = REAL_PAPER_QUESTIONS[paperId];
       const q = questions?.find((x) => x.number === number);
