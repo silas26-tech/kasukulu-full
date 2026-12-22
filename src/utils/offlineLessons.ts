@@ -118,7 +118,8 @@ function shuffleMcq(q: any): any {
 export async function downloadLessonForOffline(
   profile: LearnerProfile,
   topic: SyllabusTopic,
-  part = ""
+  part = "",
+  expiresAt = 0
 ): Promise<void> {
   const key = lessonStorageKey(profile, topic, part);
   const res = await fetch("/api/tutor/lesson", {
@@ -139,7 +140,8 @@ export async function downloadLessonForOffline(
   const lesson = { ...data, mcq: (data.mcq as unknown[]).map(shuffleMcq) };
   if (!validLesson(lesson)) throw new Error("The lesson came back incomplete. Please try again.");
   try {
-    if (!(expiresAt > Date.now())) throw new Error("Your package has expired. Renew to download this lesson.");\n    writeDownloaded(key, lesson, expiresAt);
+    if (!(expiresAt > Date.now())) throw new Error("Your package has expired. Renew to download this lesson.");
+    writeDownloaded(key, lesson, expiresAt);
   } catch {
     throw new Error("Your phone storage is full, so the lesson could not be saved.");
   }
