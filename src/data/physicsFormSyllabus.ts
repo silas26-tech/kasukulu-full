@@ -619,9 +619,8 @@ export function normalizePhysicsForm(gradeOrForm?: string): PhysicsOLevelForm {
   const value = (gradeOrForm || '').trim().toLowerCase();
   if (value.includes('1') || value.includes('grade 8')) return 'Form 1';
   if (value.includes('2') || value.includes('grade 9')) return 'Form 2';
-  if (value.includes('3') || value.includes('grade 10') || value.includes('grade 11')) {
-    return 'Form 3';
-  }
+  if (value.includes('4') || value.includes('grade 11')) return 'Form 4';
+  if (value.includes('3') || value.includes('grade 10')) return 'Form 3';
   return 'Form 4';
 }
 
