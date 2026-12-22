@@ -1,13 +1,15 @@
 // Turns the detailed Form 1 to Form 4 syllabi into normal syllabus topics, so each grade
 // shows them in Subjects, lessons and quizzes.
 //
-// Form to grade: Form 1 = Grade 8, Form 2 = Grade 9, Form 3 = Grade 10, Form 4 = Grade 11. Grade 12 follows the 2013 CDC syllabus;
-// where Kasukulu has no separate 2013 list for a subject, Grade 12 uses the Form 4 topics.
+// CBC Ordinary Level mapping: Form 1 = Grade 8, Form 2 = Grade 9,
+// Form 3 = Grade 10 and Form 4 = Grade 11. Form 5 and Form 6 are Advanced Level;
+// do not duplicate Form 4 CBC topics into legacy Grade 12 records.
 // Grades 8 and 9 study joint subjects (Integrated Science, Social Studies, Business Studies,
 // English Language, Creative & Technology Studies), so single-subject topics are listed there
 // with the subject name in front of the title, for example "Chemistry: Acids and bases".
 //
-// NOTE: the lists from Mathematics onward were drafted for Kasukulu and need a teacher's review.
+// CBC migration note: topic arrays are not automatically considered verified merely because
+// they are grouped by Form. Each subject must be checked against its final Ministry syllabus.
 import type { SyllabusTopic, GradeLevel } from "./curriculum.ts";
 import { PHYSICS_FORM_1_TO_4_TOPICS } from "./physicsFormSyllabus.ts";
 import { BIOLOGY_FORM_1_TO_4_TOPICS } from "./biologyFormSyllabus.ts";
@@ -40,7 +42,7 @@ const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
   "Form 1": ["Grade 8"],
   "Form 2": ["Grade 9"],
   "Form 3": ["Grade 10"],
-  "Form 4": ["Grade 11", "Grade 12"],
+  "Form 4": ["Grade 11"],
 };
 
 interface RawFormTopic {
@@ -61,7 +63,7 @@ interface Spec {
   jointSubject?: string;
   /** Only use topics from these forms (for example the old Religious Education list stays for Forms 1 and 2). */
   onlyForms?: string[];
-  /** Do not use this list for these grades (Biology has its own Grade 12 list from the 2013 syllabus). */
+  /** Explicitly exclude grades where this subject's independent syllabus is used. */
   skipGrades?: string[];
 }
 
@@ -109,8 +111,8 @@ function convert(spec: Spec): SyllabusTopic[] {
     if (spec.onlyForms && !spec.onlyForms.includes(t.form)) continue;
     for (const grade of grades) {
       if (spec.skipGrades?.includes(grade)) continue;
-      // Label topics with the Form that matches the grade (Grade 8 = Form 1 ... Grade 11 = Form 4); Grade 12 stays Grade 12.
-      const formName = grade === "Grade 12" ? "Grade 12" : `Form ${Number(grade.replace("Grade ", "")) - 7}`;
+      // CBC Ordinary Level topics map only to Grades 8–11 (Forms 1–4).
+      const formName = `Form ${Number(grade.replace("Grade ", "")) - 7}`;
       const joint = (grade === "Grade 8" || grade === "Grade 9") && spec.jointSubject;
       out.push({
         id: `${t.id}-g${grade.replace("Grade ", "")}`,
