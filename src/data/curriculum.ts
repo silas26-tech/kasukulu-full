@@ -2,6 +2,7 @@ import { buildFormSyllabusTopics } from "./formSyllabusTopics.ts";
 import { GRADE7_TOPICS } from "./grade7Syllabus.ts";
 import { PRIMARY_TOPICS } from "./primarySyllabus.ts";
 import { BIOLOGY_GRADE12_TOPICS } from "./biologyGrade12.ts";
+import { GRADE12_ECZ_EXTENSION_TOPICS } from "./grade12EczExtensions.ts";
 import { ALEVEL_MATH_TOPICS } from "./alevelMathSyllabus.ts";
 import { ALEVEL_SCIENCE_TOPICS } from "./alevelSciencesSyllabus.ts";
 import { ALEVEL_OTHER_TOPICS } from "./alevelOtherSyllabus.ts";
@@ -913,7 +914,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
     id: "g10-ict-hardware",
     tutorId: "chisanga",
     grade: "Grade 10",
-    subject: "Computer Studies / ICT",
+    subject: "Computer Studies",
     title: "Computer Hardware, Software & Data Representation",
     summary:
       "CPU architecture, input/output devices, primary vs secondary storage, binary number systems, and ASCII.",
@@ -1205,13 +1206,13 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
     id: "g12-combsci-energy",
     tutorId: "phiri",
     grade: "Grade 12",
-    subject: "Combined Science",
+    subject: "Science",
     title: "Energy, Chemical Reactions & Human Nutrition",
     summary:
       "Integrated Science Paper 1 & 2 essentials: work & power, rates of reaction, metals & rusting, and balanced human diet.",
     keyTerms: ["Work = Fd", "Rate of Reaction", "Galvanising", "Balanced Diet"],
     starterPrompt:
-      "Help me review the key formulas and tests tested in Grade 12 Combined Science.",
+      "Help me review the key formulas and tests tested in ECZ Grade 12 Science.",
   },
   {
     id: "g12-eng-summary",
@@ -1325,7 +1326,7 @@ const BASE_ECZ_TOPICS: SyllabusTopic[] = [
     id: "g12-re-ethics",
     tutorId: "banda",
     grade: "Grade 12",
-    subject: "Religious Education",
+    subject: "Religious Education 2044",
     title: "Moral Choices, Marriage, Work & Social Justice",
     summary:
       "Christian, Islamic, and Zambian traditional perspectives on family life, honesty at work, HIV/AIDS care, and peace-building.",
@@ -1901,14 +1902,14 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   ...GRADE7_TOPICS,
   ...PRIMARY_TOPICS,
   ...BIOLOGY_GRADE12_TOPICS,
+  ...GRADE12_ECZ_EXTENSION_TOPICS,
   ...ALEVEL_MATH_TOPICS,
   ...ALEVEL_SCIENCE_TOPICS,
   ...ALEVEL_OTHER_TOPICS,
 ]
-  // Grades 10 to 12 study Religious Education as 2044 or 2046, so the old combined list is hidden there.
+  // Grade 12 Religious Education is retained as the distinct ECZ 2044 and 2046 papers.
   // Grade 12 Biology now comes from the 2013 syllabus list, so the two older combined topics are dropped.
   .filter((t) => t.id !== "g12-bio-genetics" && t.id !== "g12-bio-ecology")
-  .filter((t) => !(t.subject === "Religious Education" && ["Grade 10", "Grade 11", "Grade 12"].includes(t.grade)))
   .map(assignSubjectTutor);
 
 export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
