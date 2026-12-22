@@ -98,7 +98,7 @@ import {
   type StudyCalendarState,
   type StudyTimetableSlot,
 } from "./data/studyCalendar";
-import appLogoImg from "./assets/images/app_logo_kasukulu_1794875593858.jpg";
+const appLogoImg = "/pwa-512x512.png";
 import type { User } from "firebase/auth";
 import { accountLabel, signOutLearner, subscribeToAuth } from "./firebase";
 import { SignInModal, requestSignIn } from "./components/SignInModal";
