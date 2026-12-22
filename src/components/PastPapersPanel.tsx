@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { PaperGuidedTutor, hasGuidedQuestions } from "./PaperGuidedTutor";
+import { useWallet } from "../utils/access";
 import type { LearnerProfile } from "../data/curriculum";
 import {
   AlertCircle,
@@ -158,6 +159,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
   const [flaggedWeaknessKeys, setFlaggedWeaknessKeys] = useState<
     Record<string, boolean>
   >({});
+  const { wallet, loading: walletLoading } = useWallet();
 
   const allPapers =
     wingMode === "alevel" ? A_LEVEL_PAST_PAPERS : ECZ_SCHOOL_PAST_PAPERS;
@@ -410,12 +412,27 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
         )}
 
         {hasGuidedQuestions(activePaper.id) && (
-          <PaperGuidedTutor
-            paperId={activePaper.id}
-            profile={profile}
-            tutorId={tutorId}
-            tutorName={tutorName}
-          />
+          walletLoading ? (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">Checking your subject package…</div>
+          ) : wallet && (
+            (wallet.subjects[activePaper.subject] ?? 0) > Date.now() ||
+            (wallet.access?.all ?? 0) > Date.now() ||
+            (wallet.access?.papers ?? 0) > Date.now()
+          ) ? (
+            <PaperGuidedTutor
+              paperId={activePaper.id}
+              profile={profile}
+              tutorId={tutorId}
+              tutorName={tutorName}
+            />
+          ) : (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-2">
+              <div className="flex items-center gap-2 text-amber-900 font-bold"><ShieldCheck className="w-5 h-5" /> Tutor-guided practice is a paid feature</div>
+              <p className="text-sm text-amber-950">Work through each question step by step with {tutorName}. An active package for <strong>{activePaper.subject}</strong> unlocks the tutor and guided explanations.</p>
+              <button type="button" onClick={() => window.dispatchEvent(new Event("kasukulu:open-store"))} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">View packages</button>
+              {!wallet && <p className="text-xs text-amber-900">We couldn't verify your package. Check your connection and refresh your packages.</p>}
+            </div>
+          )
         )}
 
         <div className="space-y-4">
