@@ -16,26 +16,20 @@ import { BIOLOGY_FORM_1_TO_4_TOPICS } from "./biologyFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "./ictFormSyllabus.ts";
 import { ENGLISH_FORM_1_TO_4_TOPICS } from "./englishFormSyllabus.ts";
 import { MATHEMATICS_FORM_TOPICS } from "./mathematicsFormSyllabus.ts";
-import { ADDITIONAL_MATHEMATICS_FORM_TOPICS } from "./additionalMathematicsFormSyllabus.ts";
 import { CHEMISTRY_FORM_TOPICS } from "./chemistryFormSyllabus.ts";
-import { COMBINED_SCIENCE_FORM_TOPICS } from "./combinedScienceFormSyllabus.ts";
 import { GEOGRAPHY_FORM_TOPICS } from "./geographyFormSyllabus.ts";
 import { AGRICULTURAL_SCIENCE_FORM_TOPICS } from "./agriculturalScienceFormSyllabus.ts";
 import { HISTORY_FORM_TOPICS } from "./historyFormSyllabus.ts";
 import { CIVIC_EDUCATION_FORM_TOPICS } from "./civicEducationFormSyllabus.ts";
 import { RELIGIOUS_EDUCATION_FORM_TOPICS } from "./religiousEducationFormSyllabus.ts";
-import { SOCIAL_STUDIES_FORM_TOPICS } from "./socialStudiesFormSyllabus.ts";
 import { PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS } from "./principlesOfAccountsFormSyllabus.ts";
 import { COMMERCE_FORM_TOPICS } from "./commerceFormSyllabus.ts";
-import { BUSINESS_STUDIES_FORM_TOPICS } from "./businessStudiesFormSyllabus.ts";
 import { LITERATURE_FORM_TOPICS } from "./literatureFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "./zambianLanguagesFormSyllabus.ts";
 import { ART_AND_DESIGN_FORM_TOPICS } from "./artAndDesignFormSyllabus.ts";
 import { CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS } from "./creativeTechnologyStudiesFormSyllabus.ts";
 import {
-  RE_2044_TOPICS, RE_2046_TOPICS, GMD_TOPICS, HOME_ECONOMICS_TOPICS, FASHION_TOPICS,
-  DESIGN_TECH_TOPICS, PE_TOPICS, MUSIC_TOPICS, WOODWORK_TOPICS, METALWORK_TOPICS,
-  FRENCH_TOPICS, CHINESE_TOPICS,
+  FASHION_TOPICS, DESIGN_TECH_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS,
 } from "./moreSubjectsSyllabus.ts";
 
 const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
@@ -68,39 +62,31 @@ interface Spec {
 }
 
 const SPECS: Spec[] = [
-  { raw: PHYSICS_FORM_1_TO_4_TOPICS, subject: "Physics", tutorId: "phiri", jointSubject: "Integrated Science" },
-  { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa", jointSubject: "Integrated Science", skipGrades: ["Grade 12"] },
-  { raw: CHEMISTRY_FORM_TOPICS, subject: "Chemistry", tutorId: "lungu", jointSubject: "Integrated Science" },
-  { raw: ICT_FORM_1_TO_4_TOPICS, subject: "Computer Studies / ICT", tutorId: "chisanga" },
+  // Official 2023 CBC Form 1–4 subject names only.
+  // A subject is included here only where Kasukulu has a corresponding topic file.
+  // This is a catalogue mapping, not a claim that every topic file has passed syllabus audit.
+  { raw: PHYSICS_FORM_1_TO_4_TOPICS, subject: "Physics", tutorId: "phiri" },
+  { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa" },
+  { raw: CHEMISTRY_FORM_TOPICS, subject: "Chemistry", tutorId: "lungu" },
+  { raw: ICT_FORM_1_TO_4_TOPICS, subject: "ICT", tutorId: "chisanga" },
   { raw: ENGLISH_FORM_1_TO_4_TOPICS, subject: "English Language", tutorId: "banda" },
-  { raw: LITERATURE_FORM_TOPICS, subject: "Literature in English", tutorId: "mumba", jointSubject: "English Language" },
-  { raw: MATHEMATICS_FORM_TOPICS, subject: "Mathematics", tutorId: "chanda" },
-  { raw: ADDITIONAL_MATHEMATICS_FORM_TOPICS, subject: "Additional Mathematics", tutorId: "daka" },
-  { raw: COMBINED_SCIENCE_FORM_TOPICS, subject: "Combined Science", tutorId: "phiri" },
-  { raw: GEOGRAPHY_FORM_TOPICS, subject: "Geography", tutorId: "ngandu", jointSubject: "Social Studies" },
-  { raw: HISTORY_FORM_TOPICS, subject: "History", tutorId: "zulu", jointSubject: "Social Studies" },
-  { raw: RELIGIOUS_EDUCATION_FORM_TOPICS, subject: "Religious Education", tutorId: "mwila", jointSubject: "Social Studies", onlyForms: ["Form 1", "Form 2"] },
-  { raw: RE_2044_TOPICS, subject: "Religious Education 2044", tutorId: "mwila" },
-  { raw: RE_2046_TOPICS, subject: "Religious Education 2046", tutorId: "mwila" },
-  { raw: GMD_TOPICS, subject: "Geometrical and Mechanical Drawing", tutorId: "njovu" },
-  { raw: HOME_ECONOMICS_TOPICS, subject: "Home Economics", tutorId: "njovu" },
-  { raw: FASHION_TOPICS, subject: "Fashion and Fabrics", tutorId: "njovu" },
-  { raw: DESIGN_TECH_TOPICS, subject: "Design and Technology", tutorId: "njovu" },
-  { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
-  { raw: MUSIC_TOPICS, subject: "Music", tutorId: "janety" },
-  { raw: WOODWORK_TOPICS, subject: "Woodwork", tutorId: "njovu" },
-  { raw: METALWORK_TOPICS, subject: "Metalwork", tutorId: "njovu" },
-  { raw: FRENCH_TOPICS, subject: "French", tutorId: "banda" },
-  { raw: CHINESE_TOPICS, subject: "Chinese", tutorId: "banda" },
-  { raw: SOCIAL_STUDIES_FORM_TOPICS, subject: "Social Studies", tutorId: "makungu" },
+  { raw: LITERATURE_FORM_TOPICS, subject: "Literature in English", tutorId: "mumba" },
+  { raw: MATHEMATICS_FORM_TOPICS, subject: "Mathematics I", tutorId: "chanda" },
+  { raw: GEOGRAPHY_FORM_TOPICS, subject: "Geography", tutorId: "ngandu" },
+  { raw: HISTORY_FORM_TOPICS, subject: "History", tutorId: "zulu" },
+  { raw: RELIGIOUS_EDUCATION_FORM_TOPICS, subject: "Religious Education", tutorId: "mwila" },
   { raw: CIVIC_EDUCATION_FORM_TOPICS, subject: "Civic Education", tutorId: "janety" },
   { raw: AGRICULTURAL_SCIENCE_FORM_TOPICS, subject: "Agricultural Science", tutorId: "sakala" },
-  { raw: PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS, subject: "Principles of Accounts", tutorId: "mulenga", jointSubject: "Business Studies" },
-  { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba", jointSubject: "Business Studies" },
-  { raw: BUSINESS_STUDIES_FORM_TOPICS, subject: "Business Studies", tutorId: "zimba" },
+  { raw: PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS, subject: "Principles of Accounts", tutorId: "mulenga" },
+  { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba" },
+  { raw: LITERATURE_FORM_TOPICS, subject: "Literature in English", tutorId: "mumba" },
   { raw: ZAMBIAN_LANGUAGES_FORM_TOPICS, subject: "Zambian Languages", tutorId: "bwalya" },
-  { raw: ART_AND_DESIGN_FORM_TOPICS, subject: "Art and Design", tutorId: "njovu", jointSubject: "Creative & Technology Studies" },
-  { raw: CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS, subject: "Creative & Technology Studies", tutorId: "njovu" },
+  { raw: ART_AND_DESIGN_FORM_TOPICS, subject: "Art and Design", tutorId: "njovu" },
+  { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
+  { raw: MUSIC_TOPICS, subject: "Music Arts", tutorId: "janety" },
+  { raw: FASHION_TOPICS, subject: "Fashion and Fabrics", tutorId: "njovu" },
+  { raw: DESIGN_TECH_TOPICS, subject: "Design and Technology Studies", tutorId: "njovu" },
+  { raw: FRENCH_TOPICS, subject: "French", tutorId: "banda" },
 ];
 
 function convert(spec: Spec): SyllabusTopic[] {
