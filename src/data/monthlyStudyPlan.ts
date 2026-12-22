@@ -46,3 +46,10 @@ export function getUnlockedTopicIds<T extends PlannedTopic>(topics: T[], started
   const plan = buildMonthlyStudyPlan(topics);
   return plan.slice(0, getCurrentStageIndex(startedAt, now) + 1).flatMap((stage) => stage.topicIds);
 }
+
+/** Return every topic released through the learner's most recently paid stage. */
+export function getUnlockedTopicIdsThroughStage<T extends PlannedTopic>(topics: T[], stageIndex: number): string[] {
+  return buildMonthlyStudyPlan(topics)
+    .slice(0, Math.max(0, Math.min(STAGES_PER_YEAR - 1, Math.floor(stageIndex))) + 1)
+    .flatMap((stage) => stage.topicIds);
+}
