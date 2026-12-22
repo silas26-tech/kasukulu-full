@@ -4,6 +4,7 @@ import type { LearnerProfile } from "../data/curriculum";
 import { REAL_PAPER_QUESTIONS, type PaperQuestion } from "../data/realPaperQuestions";
 import { readJsonLoose } from "../utils/readJson";
 import { SymbolBar } from "./SymbolBar";
+import { PaperDiagram } from "./PaperDiagram";
 
 interface Props {
   paperId: string;
@@ -162,12 +163,7 @@ export function PaperGuidedTutor({ paperId, profile, tutorId, tutorName }: Props
               </label>
             )}
             {q.stem && <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">{q.stem}</p>}
-            {q.diagram && (
-              <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 leading-relaxed">
-                <strong className="font-semibold">Diagram, in words: </strong>
-                {q.diagram}
-              </p>
-            )}
+            <PaperDiagram question={q} />
             <ul className="space-y-1.5">
               {q.parts.map((p, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-800">
@@ -313,12 +309,7 @@ function GuidedSession({
           {part ? ` ${part}` : ""}
         </div>
         {question.stem && <p className="text-sm text-slate-800 whitespace-pre-line">{question.stem}</p>}
-        {question.diagram && (
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <strong className="font-semibold">Diagram, in words: </strong>
-            {question.diagram}
-          </p>
-        )}
+        <PaperDiagram question={question} />
         {shownParts.map((p, i) => (
           <p key={i} className="text-sm text-slate-800">
             <span className="font-semibold text-slate-600">{p.label} </span>
