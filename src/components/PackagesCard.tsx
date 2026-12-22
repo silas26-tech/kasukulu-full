@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, Package, X } from "lucide-react";
+import { CheckCircle2, Clock, Package, Sparkles, X } from "lucide-react";
 import { getDeviceId } from "../utils/deviceId";
 import { COMING_SOON, PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
 import { ECZ_TOPICS } from "../data/curriculum";
@@ -86,15 +86,15 @@ export function PackagesCard({ name: _name, grade: _grade }: { name: string; gra
   const waiting = orders.filter((o) => o.status === "pending").length;
 
   return (
-    <section aria-label="Packages" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
+    <section aria-label="Packages" className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-slate-900 inline-flex items-center gap-2">
-            <Package className="w-4 h-4 text-violet-600" /> Packages
+            <Package className="w-4 h-4 text-emerald-600" /> Packages
           </h2>
           <p className="text-xs text-slate-600">Monthly packages. Choose your subjects and pay by mobile money.</p>
         </div>
-        <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_STORE_EVENT))} className="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+        <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_STORE_EVENT))} className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
           See packages
         </button>
       </div>
@@ -148,22 +148,24 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
   const [done, setDone] = useState(false);
 
   const isALevel = grade === "A-Level";
-  const isGce = loadGce().enabled; // GCE candidates get their own packages later
+  const isGce = loadGce().enabled;
+  const packageTrack: Product["track"] = isGce ? "gce" : isALevel ? "alevel" : /^Grade [1-7]$/.test(grade) ? "primary" : "secondary";
   const subjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === grade).map((t) => t.subject))).sort();
   const owned = new Set(activeSubjects(w));
-  const takesAll = !!pick && pick.subjects === 0;
-  const needed = takesAll ? subjects.length : (pick?.subjects ?? 0);
+  const takesAll = !!pick && pick.subjects === 0 && pick.track !== "alevel";
+  const needed = !pick ? 0 : pick.subjects === 0 ? (pick.track === "alevel" ? 4 : subjects.length) : pick.subjects;
   const finalChosen = takesAll ? subjects : chosen;
-  const ready = !!pick && !isALevel && (pick.track === (isGce ? "gce" : "school")) && (takesAll ? subjects.length > 0 : chosen.length === needed);
+  const ready = !!pick && pick.track === packageTrack && (takesAll ? subjects.length > 0 : chosen.length === needed);
 
   const choosePack = (p: Product) => {
     setPick(p);
-    setChosen((c) => c.slice(0, p.subjects));
+    const required = p.subjects === 0 ? (p.track === "alevel" ? 4 : subjects.length) : p.subjects;
+    setChosen((c) => c.slice(0, required));
     setError(null);
   };
   const toggle = (s: string) => {
     if (!pick || owned.has(s)) return;
-    setChosen((c) => (c.includes(s) ? c.filter((x) => x !== s) : c.length >= pick.subjects ? c : [...c, s]));
+    setChosen((c) => (c.includes(s) ? c.filter((x) => x !== s) : c.length >= needed ? c : [...c, s]));
   };
 
   const submit = async () => {
@@ -207,9 +209,9 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
   return (
     <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center" role="dialog" aria-label="Kasukulu packages">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-slate-900/50" />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div className="relative w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[94vh] overflow-y-auto p-5 sm:p-7 space-y-5">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-900">Kasukulu packages</h3>
+          <div><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700">Learn it. Practise it. Own it.</p><h3 className="text-xl font-extrabold text-slate-950">Choose your Kasukulu package</h3><p className="mt-1 text-xs text-slate-500">Simple monthly access, made for your learning level.</p></div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
@@ -226,14 +228,14 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
           </div>
         ) : (
           <>
-            {isALevel ? (
+            {false ? (
               <p className="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3">
                 A-Level packages are coming soon. Message us on WhatsApp and we will tell you when they are ready.
               </p>
             ) : (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 1: choose a package</p>
-                {PRODUCTS.filter((p) => p.track === (isGce ? "gce" : "school")).map((p) => (
+                {PRODUCTS.filter((p) => p.track === packageTrack).map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -252,14 +254,14 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
                 ))}
               </div>
             )}
-            {COMING_SOON.map((c) => (
+            {[].map((c) => (
               <div key={c.id} className="w-full flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 px-4 py-3 opacity-70">
                 <span className="font-semibold text-slate-800 text-sm">{c.title}</span>
                 <span className="text-xs font-semibold text-slate-500 shrink-0">Coming soon</span>
               </div>
             ))}
 
-            {pick && !isALevel && !takesAll && (
+            {pick && !takesAll && (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Step 2: choose your {needed === 1 ? "subject" : `${needed} subjects`} ({chosen.length} of {needed})
@@ -306,7 +308,7 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={20} placeholder="Phone number you paid from" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900" />
                 <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={40} placeholder="Transaction ID (optional, helps us find it faster)" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900" />
                 {error && <p className="text-xs text-red-700">{error}</p>}
-                <button type="button" disabled={busy} onClick={() => void submit()} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer">
+                <button type="button" disabled={busy} onClick={() => void submit()} className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer">
                   {busy ? "Sending…" : `I have paid K${pick.amount}. Send.`}
                 </button>
                 <p className="text-[11px] text-slate-500">Only send money to the number shown here. Kasukulu will never ask for your PIN.</p>
