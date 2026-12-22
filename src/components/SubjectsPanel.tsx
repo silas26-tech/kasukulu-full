@@ -239,7 +239,6 @@ export function SubjectsPanel({
   const gradeMatchesPackage = !scheduleSubject || !wallet?.subjectGrades?.[scheduleSubject] || wallet.subjectGrades[scheduleSubject] === scheduleGrade;
   const hasSubjectPackage = packageExpiry > Date.now() && gradeMatchesPackage;
   const monthlyStages = useMemo(() => buildMonthlyStudyPlan(scheduleTopics), [scheduleTopics]);
-  const unlockedTopicIds = new Set(hasSubjectPackage ? getUnlockedTopicIdsThroughStage(scheduleTopics, currentStageIndex) : []);
   const totalVisibleTopics = useMemo(
     () => subjectEntries.reduce((sum, entry) => sum + entry.topics.length, 0),
     [subjectEntries]
@@ -268,6 +267,7 @@ export function SubjectsPanel({
       return "A-Level";
     }
     if (subjectGradeSubFilter !== "All") return subjectGradeSubFilter;
+    if (activeSubjectEntry?.grades.includes(defaultGrade)) return defaultGrade;
     return activeSubjectEntry?.grades[0] ?? defaultGrade;
   };
 
