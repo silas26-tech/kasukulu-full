@@ -67,7 +67,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
   const main: { id: BottomNavTarget; label: string; icon: typeof Home }[] = isALevel
     ? [
         { id: "home", label: "Home", icon: Home },
-        { id: "subjects", label: "My Class", icon: BookOpen },
+        { id: "subjects", label: "Classroom", icon: BookOpen },
         { id: "papers", label: "Papers", icon: FileText },
         { id: "calendar", label: "Calendar", icon: CalendarDays },
       ]
