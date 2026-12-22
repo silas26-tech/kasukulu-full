@@ -57,5 +57,9 @@ assert.ok(quizRoute.includes("requireMonthlyTopicAccess"), "Topic quizzes must e
 assert.ok(mockRoute.includes("getMonthlyTopicAccess") && mockRoute.includes("unlockedTopics"), "Mock papers must use only currently released topics.");
 assert.ok(mockRoute.includes('"mock-v2"') && mockRoute.includes("unlockedTopics.map"), "Mock-paper cache keys must include the released topic set.");
 assert.ok(practiceRoute.includes("requireMonthlyTopicAccess"), "Weak-spot practice must enforce monthly topic access.");
+const paperAccessStart = serverSource.indexOf("async function hasPaidPaperAccess");
+const paperAccessEnd = serverSource.indexOf("function deviceOrAccountKey", paperAccessStart);
+const paperAccessHelper = serverSource.slice(paperAccessStart, paperAccessEnd);
+assert.ok(paperAccessHelper.includes("storedGrade === paper.grade"), "Guided past-paper access must match the purchased grade.");
 
 console.log("Monthly access audit: nine-stage order, balanced allocation, empty/small subjects, payment boundaries, and tutor-route enforcement passed.");
