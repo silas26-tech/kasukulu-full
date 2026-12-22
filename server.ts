@@ -1053,11 +1053,17 @@ async function startServer() {
   // Returns only the signed-in browser's device wallet, read server-side with Admin SDK.
   // The Firestore client has no direct read/write permission to token_wallets.
   // Package orders and wallet changes are server-owned. Firestore client rules remain deny-all.
-  const serverPackages: Record<string, { amount: number; days: number; subjects: number; track: "school" | "gce"; grants: string[] }> = {
-    subj1: { amount: 75, days: 30, subjects: 1, track: "school", grants: [] },
-    subj3: { amount: 150, days: 30, subjects: 3, track: "school", grants: [] },
-    subj5: { amount: 250, days: 30, subjects: 5, track: "school", grants: [] },
-    subj_all: { amount: 350, days: 30, subjects: 0, track: "school", grants: [] },
+  const serverPackages: Record<string, { amount: number; days: number; subjects: number; track: "primary" | "secondary" | "alevel" | "gce"; grants: string[] }> = {
+    primary1: { amount: 50, days: 30, subjects: 1, track: "primary", grants: [] },
+    primary3: { amount: 85, days: 30, subjects: 3, track: "primary", grants: [] },
+    primary_all: { amount: 120, days: 30, subjects: 0, track: "primary", grants: [] },
+    subj1: { amount: 75, days: 30, subjects: 1, track: "secondary", grants: [] },
+    subj3: { amount: 150, days: 30, subjects: 3, track: "secondary", grants: [] },
+    subj_all: { amount: 265, days: 30, subjects: 0, track: "secondary", grants: [] },
+    alevel1: { amount: 85, days: 30, subjects: 1, track: "alevel", grants: [] },
+    alevel_all: { amount: 300, days: 30, subjects: 0, track: "alevel", grants: [] },
+    // Legacy pending orders and private GCE candidates.
+    subj5: { amount: 250, days: 30, subjects: 5, track: "secondary", grants: [] },
     gce1: { amount: 85, days: 30, subjects: 1, track: "gce", grants: [] },
     gce3: { amount: 200, days: 30, subjects: 3, track: "gce", grants: [] },
     gce5: { amount: 300, days: 30, subjects: 5, track: "gce", grants: [] },
