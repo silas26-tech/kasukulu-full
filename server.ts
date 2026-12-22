@@ -2338,7 +2338,9 @@ async function startServer() {
       const body = req.body ?? {};
       const markProfile = body.profile as LearnerProfile;
       const markTutorId = cleanLine(body.tutorId, 80);
-      const markTopic = body.topicId\n        ? ECZ_TOPICS.find((item) => item.id === String(body.topicId))\n        : ECZ_TOPICS.find((item) => item.grade === markProfile?.grade && item.tutorId === markTutorId);
+      const markTopic = body.topicId
+        ? ECZ_TOPICS.find((item) => item.id === String(body.topicId))
+        : ECZ_TOPICS.find((item) => item.grade === markProfile?.grade && item.tutorId === markTutorId);
       if (!markTopic) {
         res.status(403).json({ error: "Choose a subject syllabus topic before marking answers.", code: "SUBJECT_REQUIRED" });
         return;
