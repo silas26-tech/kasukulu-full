@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   buildMonthlyStudyPlan,
   getPaidStageIndex,
@@ -38,4 +39,23 @@ assert.equal(getPaidStageIndex(unlocks, start + MONTHLY_STAGE_DAYS * day - 1), 0
 assert.equal(getPaidStageIndex(unlocks, start + MONTHLY_STAGE_DAYS * day), 1, "The next stage unlocks at the exact renewal timestamp.");
 assert.equal(getPaidStageIndex(unlocks, start + 8 * MONTHLY_STAGE_DAYS * day), 8, "The ninth payment unlocks the final stage.");
 
-console.log("Monthly access audit: nine-stage order, balanced allocation, empty/small subjects, and payment-boundary unlocks passed.");
+const serverSource = readFileSync(new URL("../server.ts", import.meta.url), "utf8");
+function routeSource(start: string, end: string): string {
+  const from = serverSource.indexOf(start);
+  const to = serverSource.indexOf(end, from + start.length);
+  assert.ok(from >= 0 && to > from, `Route boundary missing: ${start}`);
+  return serverSource.slice(from, to);
+}
+const topicDrillRoute = routeSource('app.post("/api/tutor/topic-drill"', 'app.post("/api/tutor/blackboard"');
+const partsRoute = routeSource('app.post("/api/tutor/lesson-parts"', 'app.post("/api/tutor/lesson"');
+const quizRoute = routeSource('app.post("/api/tutor/quiz"', 'app.post("/api/tutor/mock"');
+const mockRoute = routeSource('app.post("/api/tutor/mock"', 'app.post("/api/tutor/practice"');
+const practiceRoute = routeSource('app.post("/api/tutor/practice"', 'app.post("/api/tutor/speak"');
+assert.ok(topicDrillRoute.includes("requireMonthlyTopicAccess"), "Topic drills must enforce monthly topic access.");
+assert.ok(partsRoute.indexOf("requireMonthlyTopicAccess") < partsRoute.indexOf("readJsonFromDisk"), "Lesson-part access must be checked before serving cached content.");
+assert.ok(quizRoute.includes("requireMonthlyTopicAccess"), "Topic quizzes must enforce monthly topic access.");
+assert.ok(mockRoute.includes("getMonthlyTopicAccess") && mockRoute.includes("unlockedTopics"), "Mock papers must use only currently released topics.");
+assert.ok(mockRoute.includes('"mock-v2"') && mockRoute.includes("unlockedTopics.map"), "Mock-paper cache keys must include the released topic set.");
+assert.ok(practiceRoute.includes("requireMonthlyTopicAccess"), "Weak-spot practice must enforce monthly topic access.");
+
+console.log("Monthly access audit: nine-stage order, balanced allocation, empty/small subjects, payment boundaries, and tutor-route enforcement passed.");
