@@ -18,6 +18,8 @@ export interface GceSubject {
   group: "Languages" | "Humanities" | "Mathematics" | "Sciences" | "Business" | "Creative & Practical";
   syllabusStatus: GceSyllabusStatus;
   note?: string;
+  /** Grade 12 topic subject label when it differs from the learner-facing catalogue name. */
+  topicSubject?: string;
 }
 export const GCE_MAX_EXAM_SUBJECTS = 9;
 export const GCE_CATALOGUE_BASELINE_YEAR = 2026;
@@ -47,8 +49,8 @@ export const GCE_SUBJECTS: GceSubject[] = [
   { id: "civic-education", name: "Civic Education", code: "2030", paperCodes: ["2030/1"], group: "Humanities", syllabusStatus: "partial" },
   { id: "history", name: "History", code: "2167", paperCodes: ["2167/1", "2167/2"], group: "Humanities", syllabusStatus: "partial" },
   { id: "geography", name: "Geography", code: "2218", paperCodes: ["2218/1", "2218/2"], group: "Humanities", syllabusStatus: "partial" },
-  { id: "religious-education-2044", name: "Religious Education (2044)", code: "2044", paperCodes: ["2044/1"], group: "Humanities", syllabusStatus: "partial" },
-  { id: "religious-education-2046", name: "Religious Education (2046)", code: "2046", paperCodes: ["2046/1"], group: "Humanities", syllabusStatus: "partial" },
+  { id: "religious-education-2044", name: "Religious Education (2044)", topicSubject: "Religious Education 2044", code: "2044", paperCodes: ["2044/1"], group: "Humanities", syllabusStatus: "partial" },
+  { id: "religious-education-2046", name: "Religious Education (2046)", topicSubject: "Religious Education 2046", code: "2046", paperCodes: ["2046/1"], group: "Humanities", syllabusStatus: "partial" },
 
   { id: "commerce", name: "Commerce", code: "7100", paperCodes: ["7100/1"], group: "Business", syllabusStatus: "partial" },
   { id: "principles-of-accounts", name: "Principles of Accounts", code: "7110", paperCodes: ["7110/1", "7110/2"], group: "Business", syllabusStatus: "partial" },
