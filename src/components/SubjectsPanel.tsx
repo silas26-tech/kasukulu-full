@@ -475,8 +475,7 @@ export function SubjectsPanel({
             My Classroom
           </h2>
           <p className="mt-1 text-xs text-slate-600">
-            Pick a subject to view all syllabus topics inside it, then select
-            any topic you want to study.
+            Explore your subjects, find syllabus topics and continue learning at your own pace.
           </p>
         </div>
 
