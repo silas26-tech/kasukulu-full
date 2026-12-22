@@ -90,6 +90,13 @@ const ROWS: Row[] = [
   ["gce-pe-07","Physical Education","Sports leadership, coaching and event management","Plan safe activities, organise teams and events, communicate instructions and apply fair officiating procedures.","janety",["6080","leadership","event management"]],
   ["gce-pe-08","Physical Education","Health, nutrition, recovery and injury prevention","Explain the role of nutrition, hydration, rest, recovery and safe training in maintaining health and reducing injury risk.","janety",["6080","nutrition","recovery","injury prevention"]],
 
+
+  // Combined Science (5124): keep this distinct from separate Physics and Chemistry entries.
+  ["gce-sci-05","Science","Physical science: motion, forces and energy","Apply core ideas about motion, forces, work, energy and power to familiar situations, showing formula choice, substitution and units.","phiri",["5124","motion","forces","energy"]],
+  ["gce-sci-06","Science","Physical science: heat, waves and electricity","Explain selected thermal, wave and electrical phenomena using appropriate scientific terms, simple relationships and diagrams.","phiri",["5124","heat","waves","electricity"]],
+  ["gce-sci-07","Science","Chemical science: reactions, acids and salts","Describe common chemical reactions, use word and symbol equations where appropriate, and explain acids, bases, indicators and salts.","mwansa",["5124","reactions","acids","salts"]],
+  ["gce-sci-08","Science","Chemical science: materials, separation and practical work","Relate properties of substances to their uses, select suitable separation methods and interpret observations from simple investigations.","mwansa",["5124","materials","separation","practical"]],
+
   // Humanities, business and technical subjects with short existing pathways.
   ["gce-lit-07","Literature in English","Poetry: voice, imagery and structure","Analyse the speaker, imagery, sound, form and structure of a poem and connect these choices to its central meanings.","mumba",["2011","poetry","imagery"]],
   ["gce-lit-08","Literature in English","Drama: conflict, character and stagecraft","Explain how dialogue, conflict, characterisation and dramatic techniques shape meaning and audience response.","mumba",["2011","drama","stagecraft"]],
