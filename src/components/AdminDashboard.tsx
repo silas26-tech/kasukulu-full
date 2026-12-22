@@ -40,7 +40,8 @@ import {
   subscribeToAuth,
 } from "../firebase";
 import { isUserAdmin, setAdminSession, PRIMARY_ADMIN_EMAIL } from "../utils/adminAuth";
-import type { CompetitionLeaderboardEntry } from "../data/competitions";\nimport type { LearnerDirectoryEntry } from "../firebase";
+import type { CompetitionLeaderboardEntry } from "../data/competitions";
+import type { LearnerDirectoryEntry } from "../firebase";
 import { GCE_SUBJECTS, getGceSubjectTopicCount } from "../data/gceSubjects";
 import { TutorPortrait } from "./TutorPortrait";
 
