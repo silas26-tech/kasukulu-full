@@ -145,6 +145,8 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
   const [paperFilter, setPaperFilter] = useState<"All" | PastPaperNumber>(
     "All"
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sourceFilter, setSourceFilter] = useState<"All" | "Practice" | "Listings">("All");
   const [selectedPaperId, setSelectedPaperId] = useState<string | null>(null);
   const [showPdfViewer, setShowPdfViewer] = useState<boolean>(() => !isSmallScreen());
   const [offlineStates, setOfflineStates] = useState<Record<string, OfflineState>>({});
@@ -177,6 +179,13 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
     if (!matchesSubjectGroup(paper.subject, subjectFilter)) return false;
     if (yearFilter !== "All" && paper.year !== yearFilter) return false;
     if (paperFilter !== "All" && paper.paperNumber !== paperFilter) return false;
+    if (sourceFilter === "Practice" && paper.questions.length === 0) return false;
+    if (sourceFilter === "Listings" && paper.questions.length > 0) return false;
+    const query = searchQuery.trim().toLowerCase();
+    if (query) {
+      const searchable = [paper.title, paper.subject, paper.paperCode, paper.grade, paper.year.toString(), paper.paperNumber].join(" ").toLowerCase();
+      if (!searchable.includes(query)) return false;
+    }
     return true;
   })
     .slice()
@@ -257,6 +266,8 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
     setSubjectFilter("All");
     setYearFilter("All");
     setPaperFilter("All");
+    setSearchQuery("");
+    setSourceFilter("All");
   };
 
   if (activePaper) {
@@ -584,8 +595,36 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 shrink-0">
           <ShieldCheck className="w-4 h-4" />
           {filteredPapers.length}{" "}
-          {filteredPapers.length === 1 ? "paper" : "papers"}
+          {filteredPapers.length === 1 ? "result" : "results"}
         </span>
+      </div>
+
+      {/* Search and source filters */}
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-2">
+        <label className="relative block">
+          <span className="sr-only">Search past papers</span>
+          <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search subject, year, paper code or title…"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600"
+          />
+        </label>
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1" aria-label="Paper source filter">
+          {([["All", "All"], ["Practice", "Practice"], ["Listings", "Unverified listings"]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setSourceFilter(value)}
+              aria-pressed={sourceFilter === value}
+              className={`rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${sourceFilter === value ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:bg-white/70"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Filters: Grade, Subject, Year, Paper */}
@@ -701,7 +740,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
             No paper here yet
           </h3>
           <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-            No paper matches this exact Grade, Subject, Year and Paper yet.
+            No paper matches your search and selected filters. Try a different keyword or reset the filters.
           </p>
           <button
             type="button"
