@@ -25,8 +25,10 @@ import {
 import {
   A_LEVEL_TOPICS,
   A_LEVEL_TUTORS,
+  CBC_FORM_TOPICS,
   ECZ_SCHOOL_TOPICS,
   ECZ_SCHOOL_TUTORS,
+  GRADE12_ECZ_TOPICS,
   type LearnerProfile,
   type StudyProgress,
 } from "../data/curriculum";
@@ -39,6 +41,7 @@ import {
 } from "../firebase";
 import { isUserAdmin, setAdminSession, PRIMARY_ADMIN_EMAIL } from "../utils/adminAuth";
 import type { CompetitionLeaderboardEntry } from "../data/competitions";
+import { GCE_SUBJECTS, getGceSubjectTopicCount } from "../data/gceSubjects";
 import { TutorPortrait } from "./TutorPortrait";
 
 interface AdminDashboardProps {
@@ -50,7 +53,7 @@ interface AdminDashboardProps {
   onAdminSignOut: () => void;
 }
 
-type AdminTab = "overview" | "learners" | "tutors" | "competitions" | "curriculum" | "usage" | "payments" | "messages" | "testers" | "security";
+type AdminTab = "overview" | "wings" | "learners" | "tutors" | "competitions" | "curriculum" | "usage" | "payments" | "messages" | "testers" | "security";
 
 export function AdminDashboard({
   profile,
@@ -155,6 +158,20 @@ export function AdminDashboard({
 
   const allTutors = [...ECZ_SCHOOL_TUTORS, ...A_LEVEL_TUTORS];
   const allTopics = [...ECZ_SCHOOL_TOPICS, ...A_LEVEL_TOPICS];
+  const grade7Topics = ECZ_SCHOOL_TOPICS.filter((topic) => topic.grade === "Grade 7");
+  const juniorSecondaryTopics = CBC_FORM_TOPICS.filter((topic) => topic.grade === "Grade 8" || topic.grade === "Grade 9");
+  const seniorSecondaryTopics = CBC_FORM_TOPICS.filter((topic) => topic.grade === "Grade 10" || topic.grade === "Grade 11");
+  const gceTopicCounts = GCE_SUBJECTS.map((subject) => ({
+    ...subject,
+    topicCount: getGceSubjectTopicCount(subject.name, GRADE12_ECZ_TOPICS),
+  }));
+  const wingCards = [
+    { id: "primary", title: "Primary Foundation", grades: "Grade 7 records", subjects: new Set(grade7Topics.map((topic) => topic.subject)).size, topics: grade7Topics.length, note: "Primary content currently represented in the catalogue. Check the grade filter for exact coverage." },
+    { id: "junior", title: "Junior Secondary", grades: "Grades 8–9 · Forms 1–2", subjects: new Set(juniorSecondaryTopics.map((topic) => topic.subject)).size, topics: juniorSecondaryTopics.length, note: "CBC topic records mapped to the junior secondary levels." },
+    { id: "senior", title: "Senior Secondary", grades: "Grades 10–11 · Forms 3–4", subjects: new Set(seniorSecondaryTopics.map((topic) => topic.subject)).size, topics: seniorSecondaryTopics.length, note: "CBC topic records mapped to the senior secondary levels." },
+    { id: "gce", title: "GCE Examination Wing", grades: "Grade 12 · ECZ GCE", subjects: GCE_SUBJECTS.length, topics: GRADE12_ECZ_TOPICS.length, note: "Separate GCE catalogue with per-subject topic counts and syllabus status." },
+    { id: "alevel", title: "A-Level Wing", grades: "AS & A2 pathway", subjects: new Set(A_LEVEL_TOPICS.map((topic) => topic.subject)).size, topics: A_LEVEL_TOPICS.length, note: "Advanced Level content is kept separate from ECZ Grade 12 GCE." },
+  ] as const;
 
   if (!isAdmin) {
     return (
@@ -296,6 +313,7 @@ export function AdminDashboard({
         {(
           [
             { id: "overview", label: "Overview & KPI", icon: Activity },
+            { id: "wings", label: "All Learning Wings", icon: Layers },
             { id: "learners", label: "Learner Directory", icon: Users },
             { id: "tutors", label: "AI Tutors & Voices", icon: Volume2 },
             { id: "competitions", label: "Competition Entries", icon: Award },
@@ -464,6 +482,105 @@ export function AdminDashboard({
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB: ALL LEARNING WINGS */}
+      {adminTab === "wings" && (
+        <section className="space-y-5" aria-label="All learning wings monitor">
+          <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-amber-50 p-5 sm:p-6">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-800">Platform content monitor</div>
+                <h2 className="mt-1 text-xl font-bold text-slate-950">All Kasukulu Learning Wings</h2>
+                <p className="mt-1 max-w-3xl text-sm text-slate-600">Check the curriculum footprint of each wing in one place. Counts are read directly from the curriculum data connected to the app.</p>
+              </div>
+              <button type="button" onClick={() => setAdminTab("curriculum")} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">
+                <BookOpen className="h-4 w-4 text-amber-300" /> Open full topic register
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+            {wingCards.map((wing) => (
+              <div key={wing.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-slate-900">{wing.title}</h3>
+                    <p className="mt-1 text-[11px] text-slate-500">{wing.grades}</p>
+                  </div>
+                  <span className="rounded-lg bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-800">TRACKED</span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-slate-50 p-3">
+                    <div className="text-2xl font-bold tabular-nums text-slate-950">{wing.subjects}</div>
+                    <div className="text-[10px] font-medium text-slate-500">Subjects</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-3">
+                    <div className="text-2xl font-bold tabular-nums text-slate-950">{wing.topics}</div>
+                    <div className="text-[10px] font-medium text-slate-500">Topic records</div>
+                  </div>
+                </div>
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-600">{wing.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="text-xs font-semibold text-slate-500">Total curriculum records</div>
+              <div className="mt-1 text-3xl font-bold tabular-nums text-slate-950">{allTopics.length}</div>
+              <p className="mt-1 text-[11px] text-slate-500">Across the ECZ school and A-Level collections.</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="text-xs font-semibold text-slate-500">GCE subject catalogue</div>
+              <div className="mt-1 text-3xl font-bold tabular-nums text-slate-950">{GCE_SUBJECTS.length}</div>
+              <p className="mt-1 text-[11px] text-slate-500">Separate Grade 12 examination subject entries.</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="text-xs font-semibold text-slate-500">Tutor profiles</div>
+              <div className="mt-1 text-3xl font-bold tabular-nums text-slate-950">{allTutors.length}</div>
+              <p className="mt-1 text-[11px] text-slate-500">ECZ school and A-Level tutor profiles.</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-slate-950">GCE subject-by-subject monitor</h3>
+                <p className="mt-1 text-xs text-slate-600">Spot subjects whose topic records need more work. “Partial” is intentionally not shown as syllabus-complete.</p>
+              </div>
+              <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-[10px] font-bold text-amber-800">Syllabus verification: in progress</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] text-left text-xs">
+                <thead><tr className="border-b border-slate-200 text-[10px] uppercase tracking-wide text-slate-500">
+                  <th className="py-3 pr-3">Subject</th><th className="py-3 pr-3">Code</th><th className="py-3 pr-3">Group</th><th className="py-3 pr-3 text-right">Topic records</th><th className="py-3 text-right">Syllabus status</th>
+                </tr></thead>
+                <tbody className="divide-y divide-slate-100">
+                  {gceTopicCounts.map((subject) => (
+                    <tr key={subject.id}>
+                      <td className="py-3 pr-3 font-semibold text-slate-900">{subject.name}</td>
+                      <td className="py-3 pr-3 font-mono text-slate-600">{subject.code}</td>
+                      <td className="py-3 pr-3 text-slate-600">{subject.group}</td>
+                      <td className="py-3 pr-3 text-right font-bold tabular-nums text-slate-900">{subject.topicCount}</td>
+                      <td className="py-3 text-right"><span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800">{subject.syllabusStatus}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <h3 className="text-base font-bold text-slate-950">What these numbers mean</h3>
+            <ul className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs leading-relaxed text-slate-600">
+              <li className="rounded-xl bg-slate-50 p-3">Topic counts are records in the connected curriculum data, not learner enrolment or proof of full syllabus coverage.</li>
+              <li className="rounded-xl bg-slate-50 p-3">Primary Foundation currently reports Grade 7 records; this panel does not imply Grades 1–6 are fully populated.</li>
+              <li className="rounded-xl bg-slate-50 p-3">Junior and Senior Secondary are split by Grades 8–9 and 10–11, matching Forms 1–2 and 3–4.</li>
+              <li className="rounded-xl bg-slate-50 p-3">GCE Grade 12 and A-Level are separate pathways and should not be merged when reviewing syllabus updates.</li>
+            </ul>
+          </div>
+        </section>
       )}
 
       {/* TAB 2: LEARNER DIRECTORY */}
