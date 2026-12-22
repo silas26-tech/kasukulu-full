@@ -2097,7 +2097,7 @@ export default function App() {
                     : "text-emerald-700"
                 }`}
               />
-              <span>Subjects</span>
+              <span>My Classroom</span>
             </button>
             <button
               type="button"
