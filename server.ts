@@ -1050,6 +1050,209 @@ async function startServer() {
 
   // Returns only the signed-in browser's device wallet, read server-side with Admin SDK.
   // The Firestore client has no direct read/write permission to token_wallets.
+  // Package orders and wallet changes are server-owned. Firestore client rules remain deny-all.
+  const serverPackages: Record<string, { amount: number; days: number; subjects: number; track: "school" | "gce"; grants: string[] }> = {
+    subj1: { amount: 75, days: 30, subjects: 1, track: "school", grants: [] },
+    subj3: { amount: 150, days: 30, subjects: 3, track: "school", grants: [] },
+    subj5: { amount: 250, days: 30, subjects: 5, track: "school", grants: [] },
+    subj_all: { amount: 350, days: 30, subjects: 0, track: "school", grants: [] },
+    gce1: { amount: 85, days: 30, subjects: 1, track: "gce", grants: [] },
+    gce3: { amount: 200, days: 30, subjects: 3, track: "gce", grants: [] },
+    gce5: { amount: 300, days: 30, subjects: 5, track: "gce", grants: [] },
+    gce_all: { amount: 400, days: 30, subjects: 0, track: "gce", grants: [] },
+  };
+  const getRequestToken = (req: express.Request) => {
+    const raw = req.headers["x-kasukulu-auth"];
+    return String(Array.isArray(raw) ? raw[0] : raw ?? "").trim();
+  };
+  const verifyAdminRequest = async (req: express.Request) => {
+    const admin = await getAdmin();
+    if (!admin) return { admin: null, decoded: null };
+    const token = getRequestToken(req);
+    if (!token || token.length > 4000) return { admin, decoded: null };
+    try {
+      const decoded = await admin.verifyIdToken(token);
+      const allowed = new Set(
+        ["razeensilas@gmail.com", ...(process.env.ADMIN_EMAILS || "").split(",")]
+          .map((email) => email.trim().toLowerCase()).filter(Boolean)
+      );
+      if (!decoded.email_verified || !decoded.email || !allowed.has(decoded.email.toLowerCase())) {
+        return { admin, decoded: null };
+      }
+      return { admin, decoded };
+    } catch {
+      return { admin, decoded: null };
+    }
+  };
+
+  app.post("/api/orders", async (req, res) => {
+    try {
+      const admin = await getAdmin();
+      const wallet = deviceIdFrom(req);
+      if (!admin || !wallet) {
+        res.status(admin ? 400 : 503).json({ error: "Payment submission is temporarily unavailable." });
+        return;
+      }
+      const productId = cleanLine(req.body?.product, 30);
+      const product = serverPackages[productId];
+      const name = cleanLine(req.body?.name, 60);
+      const grade = cleanLine(req.body?.grade, 20);
+      const phone = cleanLine(req.body?.phone, 20);
+      const reference = cleanLine(req.body?.reference || "no-id", 40);
+      const submittedSubjects = Array.isArray(req.body?.subjects)
+        ? req.body.subjects.map((s: unknown) => cleanLine(s, 100)).filter(Boolean)
+        : [];
+      const validSubjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === grade).map((t) => t.subject)));
+      if (!product || !name || !grade || phone.replace(/\\D/g, "").length < 9) {
+        res.status(400).json({ error: "Check the package, learner details and phone number." });
+        return;
+      }
+      const subjects = product.subjects === 0 ? validSubjects : submittedSubjects;
+      if (!subjects.length || subjects.length !== (product.subjects === 0 ? validSubjects.length : product.subjects) ||
+          subjects.some((s: string) => !validSubjects.includes(s))) {
+        res.status(400).json({ error: "Choose the correct number of subjects for your grade." });
+        return;
+      }
+      const now = Date.now();
+      const existing = await admin.db.collection("token_orders")
+        .where("wallet", "==", wallet).where("status", "==", "pending").limit(5).get();
+      if (existing.size >= 3) {
+        res.status(429).json({ error: "You already have several payments waiting for review." });
+        return;
+      }
+      const ref = admin.db.collection("token_orders").doc();
+      await ref.create({
+        wallet, name, grade, phone, product: productId, minutes: 0,
+        days: product.days, amount: product.amount, subjects,
+        reference, status: "pending", createdAt: new Date(now),
+      });
+      res.set("Cache-Control", "no-store");
+      res.status(201).json({ id: ref.id, status: "pending", createdAt: now });
+    } catch (err) {
+      console.error("Payment order submission failed:", err);
+      res.status(500).json({ error: "Could not send payment details. Please try again." });
+    }
+  });
+
+  app.get("/api/me/orders", async (req, res) => {
+    const admin = await getAdmin();
+    const wallet = deviceIdFrom(req);
+    if (!admin || !wallet) {
+      res.status(admin ? 400 : 503).json({ error: "Payment status is temporarily unavailable." });
+      return;
+    }
+    try {
+      const snap = await admin.db.collection("token_orders").where("wallet", "==", wallet).limit(30).get();
+      const orders = snap.docs.map((doc: any) => {
+        const d = doc.data();
+        return { id: doc.id, status: String(d.status || "pending"), createdAt: d.createdAt?.toMillis?.() ?? 0 };
+      }).sort((a: any, b: any) => b.createdAt - a.createdAt);
+      res.set("Cache-Control", "no-store");
+      res.json({ orders });
+    } catch {
+      res.status(503).json({ error: "Could not check payment status." });
+    }
+  });
+
+  app.get("/api/admin/orders", async (req, res) => {
+    const { admin, decoded } = await verifyAdminRequest(req);
+    if (!admin || !decoded) {
+      res.status(admin ? 403 : 503).json({ error: admin ? "Admin access is required." : "Admin service is unavailable." });
+      return;
+    }
+    try {
+      const snap = await admin.db.collection("token_orders").orderBy("createdAt", "desc").limit(200).get();
+      const orders = snap.docs.map((doc: any) => {
+        const d = doc.data();
+        return {
+          id: doc.id, wallet: String(d.wallet || ""), name: String(d.name || ""),
+          grade: String(d.grade || ""), phone: String(d.phone || ""),
+          product: String(d.product || ""), minutes: Number(d.minutes) || 0,
+          days: Number(d.days) || 0, amount: Number(d.amount) || 0,
+          reference: String(d.reference || ""), subjects: Array.isArray(d.subjects) ? d.subjects : [],
+          status: String(d.status || "pending"), at: d.createdAt?.toDate?.()?.toISOString?.() ?? null,
+        };
+      });
+      res.set("Cache-Control", "no-store");
+      res.json({ orders });
+    } catch {
+      res.status(503).json({ error: "Could not load package orders." });
+    }
+  });
+
+  app.post("/api/admin/orders/:id/decision", async (req, res) => {
+    const { admin, decoded } = await verifyAdminRequest(req);
+    if (!admin || !decoded) {
+      res.status(admin ? 403 : 503).json({ error: admin ? "Admin access is required." : "Admin service is unavailable." });
+      return;
+    }
+    const id = cleanLine(req.params.id, 128);
+    const decision = req.body?.decision;
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id) || !["approved", "rejected"].includes(decision)) {
+      res.status(400).json({ error: "Invalid order decision." });
+      return;
+    }
+    try {
+      const orderRef = admin.db.collection("token_orders").doc(id);
+      await admin.db.runTransaction(async (tx: any) => {
+        const orderSnap = await tx.get(orderRef);
+        if (!orderSnap.exists) throw new Error("ORDER_NOT_FOUND");
+        const order = orderSnap.data() || {};
+        if (order.status !== "pending") throw new Error("ORDER_ALREADY_DECIDED");
+        if (decision === "approved") {
+          const product = serverPackages[String(order.product || "")];
+          const walletId = String(order.wallet || "");
+          if (!product || !/^[a-f0-9]{32}$/i.test(walletId) ||
+              Number(order.amount) !== product.amount || Number(order.days) !== product.days) {
+            throw new Error("ORDER_INVALID");
+          }
+          const chosen = Array.isArray(order.subjects) ? order.subjects.map(String) : [];
+          const validSubjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === String(order.grade || "")).map((t) => t.subject)));
+          if (!chosen.length || chosen.some((s: string) => !validSubjects.includes(s)) ||
+              (product.subjects > 0 && chosen.length !== product.subjects) ||
+              (product.subjects === 0 && chosen.length !== validSubjects.length)) throw new Error("ORDER_INVALID");
+          const walletRef = admin.db.collection("token_wallets").doc(walletId);
+          const walletSnap = await tx.get(walletRef);
+          const current = walletSnap.exists ? walletSnap.data() || {} : {};
+          const access = { ...(current.access || {}) };
+          const subjectAccess = { ...(current.subjectAccess || {}) };
+          const now = Date.now();
+          for (const grant of product.grants) access[grant] = Math.max(now, Number(access[grant]) || 0) + product.days * 86400000;
+          for (const subject of chosen) subjectAccess[subject] = Math.max(now, Number(subjectAccess[subject]) || 0) + product.days * 86400000;
+          tx.set(walletRef, { minutes: Math.max(0, Number(current.minutes) || 0), access, subjectAccess, updatedAt: admin.serverTimestamp() }, { merge: true });
+        }
+        tx.update(orderRef, { status: decision, decidedAt: admin.serverTimestamp(), decidedBy: decoded.email || decoded.uid });
+      });
+      res.json({ success: true, status: decision });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      const status = message === "ORDER_NOT_FOUND" ? 404 : message === "ORDER_ALREADY_DECIDED" ? 409 : message === "ORDER_INVALID" ? 400 : 500;
+      res.status(status).json({ error: status === 409 ? "This order has already been decided." : status === 404 ? "Order not found." : status === 400 ? "Order details failed validation." : "Could not update this order." });
+    }
+  });
+
+  app.post("/api/admin/wallet/gift", async (req, res) => {
+    const { admin, decoded } = await verifyAdminRequest(req);
+    if (!admin || !decoded) {
+      res.status(admin ? 403 : 503).json({ error: admin ? "Admin access is required." : "Admin service is unavailable." });
+      return;
+    }
+    const walletId = cleanLine(req.body?.wallet, 32);
+    const minutes = Math.floor(Number(req.body?.minutes));
+    if (!/^[a-f0-9]{32}$/i.test(walletId) || !(minutes > 0 && minutes <= 600)) {
+      res.status(400).json({ error: "Enter a valid wallet ID and 1–600 minutes." });
+      return;
+    }
+    try {
+      const ref = admin.db.collection("token_wallets").doc(walletId);
+      await ref.set({ minutes: admin.db.FieldValue ? minutes : minutes, updatedAt: admin.serverTimestamp() }, { merge: true });
+      await admin.db.collection("admin_wallet_audit").add({ wallet: walletId, minutes, action: "gift_minutes", admin: decoded.email || decoded.uid, createdAt: admin.serverTimestamp() });
+      res.json({ success: true });
+    } catch {
+      res.status(500).json({ error: "Could not add minutes." });
+    }
+  });
+
   app.get("/api/me/wallet", async (req, res) => {
     const id = deviceIdFrom(req);
     if (!id) {
