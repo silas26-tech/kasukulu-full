@@ -2,7 +2,7 @@
 
 ## Before a production release
 
-1. Pull the latest `main` branch and run `npm install`, `npm run audit:curriculum`, `npm run lint`, and `npm run build`.
+1. Pull the latest `main` branch and run `npm install`, `npm run audit:curriculum`, `npm run audit:access`, `npm run lint`, and `npm run build` with Node.js 24.12 or newer.
 2. Confirm the GitHub Actions workflow is green for the exact commit being released.
 3. Configure required server environment variables in the hosting provider. Never commit service-account JSON, API keys, or admin secrets.
 4. Confirm Firebase Admin SDK credentials are configured. Payment approval, private wallet reads, and verified competition score publishing require the server Admin SDK.
