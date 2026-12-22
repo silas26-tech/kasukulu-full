@@ -404,8 +404,9 @@ export function SubjectsPanel({
                 const current = hasSubjectPackage && index === currentStageIndex;
                 return <div key={stage.stage} className={`rounded-xl border p-2.5 ${current ? "border-emerald-600 bg-white" : opened ? "border-emerald-200 bg-emerald-100/70" : "border-slate-200 bg-white/70"}`}>
                   <div className="text-[10px] font-bold text-slate-700">Term {stage.term} · Month {stage.month}</div>
-                  <div className="mt-1 text-xs font-semibold text-slate-900">{stage.topicIds.length} topics</div>
-                  <div className="text-[10px] text-slate-500">{opened ? "Available" : "Opens with renewal"}</div>
+                  <div className="mt-1 text-xs font-semibold text-slate-900">{stage.topicIds.length ? `${stage.topicIds.length} topics` : "Revision & practice"}</div>
+                  <div className="mt-1 text-[10px] leading-snug text-slate-600">{stage.topicTitles.length ? stage.topicTitles.slice(0, 2).join(" · ") + (stage.topicTitles.length > 2 ? ` +${stage.topicTitles.length - 2} more` : "") : "Review earlier topics and practise."}</div>
+                  <div className="mt-1 text-[10px] text-slate-500">{opened ? "Available" : "Opens with renewal"}</div>
                 </div>;
               })}
             </div>
