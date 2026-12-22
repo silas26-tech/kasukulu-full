@@ -691,17 +691,6 @@ export const BIOLOGY_FORM_1_TO_4_TOPICS: BiologyFormTopic[] = [
     ],
   },
   {
-    id: 'bio-f4-4-4-2',
-    form: 'Form 4',
-    unit: '4.4.0 Continuity of Life',
-    title: '4.4.2 Variation in Plants and Animals',
-    summary: 'Continuous vs. discontinuous variation in plants and animals, genetic and environmental causes, and selective breeding.',
-    keyPoints: [
-      'Distinguish continuous variation (range, e.g., height) from discontinuous variation (clear groups, e.g., blood group)',
-      'Explain how genes and environment cause variation',
-    ],
-  },
-  {
     id: 'bio-f4-4-5-1',
     form: 'Form 4',
     unit: '4.5.0 Coordination and Response',
