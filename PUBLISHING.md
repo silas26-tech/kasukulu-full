@@ -4,7 +4,7 @@ Kasukulu is a full-stack application. The React/Vite frontend, Express API/WebSo
 
 ## 1. Local verification
 
-Use Node.js 22.
+Use Node.js 24.12 or newer for the frontend build and backend service.
 
 ```bash
 npm install
