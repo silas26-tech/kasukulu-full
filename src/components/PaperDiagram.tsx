@@ -1,6 +1,8 @@
+import { useId } from "react";
 import type { PaperQuestion } from "../data/realPaperQuestions";
 
 function DiagramSvg({ description }: { description: string }) {
+  const diagramId = useId().replace(/:/g, "");
   const triangleMatch = description.match(/triangle\s+([A-Z])([A-Z])([A-Z])/i);
   const triangleLabels = triangleMatch ? triangleMatch.slice(1, 4).map((v) => v.toUpperCase()) : null;
   const d = description.toLowerCase();
@@ -8,9 +10,9 @@ function DiagramSvg({ description }: { description: string }) {
   const label = { fill: "#0f172a", fontSize: 13, fontWeight: 600 as const };
   if (/venn|overlapping circles/.test(d)) return (
     <svg viewBox="0 0 420 250" role="img" aria-label="Three-set Venn diagram reconstruction" className="mx-auto h-auto w-full max-h-72">
-      <defs><clipPath id="venn-q"><circle cx="260" cy="96" r="76"/></clipPath><clipPath id="venn-r"><circle cx="210" cy="157" r="68"/></clipPath><mask id="venn-out-p"><rect width="420" height="250" fill="white"/><circle cx="160" cy="96" r="76" fill="black"/></mask></defs>
+      <defs><clipPath id={`${diagramId}-venn-q`}><circle cx="260" cy="96" r="76"/></clipPath><clipPath id={`${diagramId}-venn-r`}><circle cx="210" cy="157" r="68"/></clipPath><mask id={`${diagramId}-venn-out-p`}><rect width="420" height="250" fill="white"/><circle cx="160" cy="96" r="76" fill="black"/></mask></defs>
       <rect x="20" y="12" width="380" height="224" rx="7" {...base}/>
-      <g clipPath="url(#venn-q)" mask="url(#venn-out-p)"><circle cx="210" cy="157" r="68" fill="#5eead4" fillOpacity=".8" stroke="#0f766e" strokeWidth="2"/></g>
+      <g clipPath={`url(#${diagramId}-venn-q)`} mask={`url(#${diagramId}-venn-out-p)`}><circle cx="210" cy="157" r="68" fill="#5eead4" fillOpacity=".8" stroke="#0f766e" strokeWidth="2"/></g>
       <circle cx="160" cy="96" r="76" {...base}/><circle cx="260" cy="96" r="76" {...base}/><circle cx="210" cy="157" r="68" {...base}/>
       <g {...label}>{/\bP\b/.test(description) ? <><text x="102" y="30">P</text><text x="294" y="30">Q</text><text x="211" y="232" textAnchor="middle">R</text></> : <><text x="102" y="30">A</text><text x="294" y="30">B</text><text x="211" y="232" textAnchor="middle">C</text></>}<text x="28" y="29">Universal set</text></g>
     </svg>
@@ -55,13 +57,13 @@ function DiagramSvg({ description }: { description: string }) {
   );
   if (/square pyramid|pyramid/.test(d)) return (
     <svg viewBox="0 0 420 270" role="img" aria-label="Square pyramid reconstruction" className="mx-auto h-auto w-full max-h-72">
-      <path d="M210 28 L90 175 L210 232 L330 175 Z M210 28 L210 232 M90 175 L330 175 M210 28 L330 175 M210 28 L90 175" {...base}/><path d="M210 232 L210 175" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><g {...label}><text x="196" y="20">E</text><text x="75" y="187">A</text><text x="334" y="187">B</text><text x="198" y="250">C / D base</text></g>
+      <path d="M210 28 L90 175 L210 232 L330 175 L210 118 Z M210 28 L210 232 M90 175 L330 175 M210 28 L210 175" {...base}/><path d="M150 203 L210 28" stroke="#0f766e" strokeWidth="3" fill="none"/><circle cx="150" cy="203" r="3" fill="#0f766e"/><g {...label}><text x="196" y="20">E</text><text x="75" y="187">A</text><text x="334" y="187">B</text><text x="198" y="250">C</text><text x="213" y="116">D</text><text x="132" y="218">F</text><text x="120" y="160">EF = 5 cm</text><text x="245" y="210">Base = 6 cm</text></g>
     </svg>
   );
   if (/frustum|cone/.test(d)) return (
     <svg viewBox="0 0 420 260" role="img" aria-label="Cone or frustum reconstruction" className="mx-auto h-auto w-full max-h-72">
       <ellipse cx="210" cy="65" rx="52" ry="17" {...base}/><path d="M158 65 L105 205 M262 65 L315 205" {...base}/><ellipse cx="210" cy="205" rx="105" ry="30" {...base}/><path d="M210 65 V205" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><path d="M210 65 H262 M210 205 H315" stroke="#0f766e" strokeWidth="2" fill="none"/>
-      <g {...label}><text x="274" y="61">Top radius</text><text x="322" y="207">Base radius</text><text x="220" y="139">Height</text></g>
+      <g {...label}><text x="274" y="61">{description.match(/radius\s+(\d+(?:\.\d+)?)\s*cm/i)?.[1] ? `Top radius ${description.match(/radius\s+(\d+(?:\.\d+)?)\s*cm/i)?.[1]} cm` : "Top radius"}</text><text x="322" y="207">{description.match(/radius\s+(\d+(?:\.\d+)?)\s*cm/gi)?.[1] ? `Base radius ${description.match(/radius\s+(\d+(?:\.\d+)?)\s*cm/gi)?.[1].match(/\d+(?:\.\d+)?/)?.[0]} cm` : "Base radius"}</text><text x="220" y="139">{description.match(/height\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*cm/i)?.[1] ? `Height ${description.match(/height\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*cm/i)?.[1]} cm` : "Height"}</text></g>
     </svg>
   );
   if (/table with|table \(/.test(d)) {
@@ -81,7 +83,7 @@ function DiagramSvg({ description }: { description: string }) {
   );
   if (/right.?angled triangle/.test(d)) return (
     <svg viewBox="0 0 420 240" role="img" aria-label="Right-angled triangle reconstruction" className="mx-auto h-auto w-full max-h-64">
-      <path d="M105 35 V190 H330 Z" {...base}/><path d="M105 170 H125 V190" stroke="#0f766e" strokeWidth="2" fill="none"/><path d="M105 190 L330 190 L105 35" stroke="#0f766e" strokeWidth="3" fill="none"/><g {...label}><text x="88" y="30">P</text><text x="335" y="204">Q</text><text x="87" y="207">R</text><text x="270" y="175">x°</text><text x="190" y="98">Hypotenuse</text></g>
+      <path d="M105 35 V190 H330 Z" {...base}/><path d="M105 170 H125 V190" stroke="#0f766e" strokeWidth="2" fill="none"/><path d="M105 190 L330 190 L105 35" stroke="#0f766e" strokeWidth="3" fill="none"/><g {...label}><text x="88" y="30">P</text><text x="335" y="204">Q</text><text x="87" y="207">R</text><text x="270" y="175">x°</text><text x="190" y="98">{description.match(/PQ\s*=\s*([\d.]+\s*cm)/i)?.[1] || "PQ"}</text></g>
     </svg>
   );
   if (/triangle/.test(d)) return (
