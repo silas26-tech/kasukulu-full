@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { gradeLabel } from "../data/curriculum";
 import { ParentReportCard } from "./ParentReportCard";
 import { ReminderCard } from "./ReminderCard";
@@ -87,6 +87,13 @@ export function HomeHub({
   onContinueTopic,
 }: HomeHubProps) {
   const [bannerImgFailed, setBannerImgFailed] = useState(false);
+  const [gceEnabled, setGceEnabled] = useState(() => loadGce().enabled);
+
+  useEffect(() => {
+    const syncGce = () => setGceEnabled(loadGce().enabled);
+    window.addEventListener("kasukulu:gce-changed", syncGce);
+    return () => window.removeEventListener("kasukulu:gce-changed", syncGce);
+  }, []);
 
   const nextExamInfo = getNextUpcomingExam(calendar.exams);
   const nextStudySession = findNextStudySession(calendar.timetable);
@@ -105,7 +112,7 @@ export function HomeHub({
       // ignore
     }
   };
-  const showGce = profile.grade === "Grade 12" && loadGce().enabled;
+  const showGce = profile.grade === "Grade 12" && gceEnabled;
 
   const tiles: Array<{
     id: string;
