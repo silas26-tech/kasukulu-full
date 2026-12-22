@@ -1105,7 +1105,7 @@ async function startServer() {
         ? req.body.subjects.map((s: unknown) => cleanLine(s, 100)).filter(Boolean)
         : [];
       const validSubjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === grade).map((t) => t.subject)));
-      if (!product || !name || !grade || phone.replace(/\\D/g, "").length < 9) {
+      if (!product || !name || !grade || phone.replace(/\D/g, "").length < 9) {
         res.status(400).json({ error: "Check the package, learner details and phone number." });
         return;
       }
