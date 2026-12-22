@@ -64,7 +64,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2020 paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
@@ -79,7 +79,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2021 internal paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
@@ -94,7 +94,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2021 GCE paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
@@ -109,7 +109,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2025 paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
@@ -124,7 +124,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2025 GCE paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
@@ -139,7 +139,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2026 GCE paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
   {
@@ -154,7 +154,7 @@ export const ECZ_PAST_PAPERS: EczPastPaper[] = [
     totalMarks: 0,
     tutorId: "chanda",
     sourceLabel: "Real 2026 GCE paper. Guided by your tutor; the hidden hints come from a third-party copy, not the official ECZ marking scheme.",
-    verified: true,
+    verified: false,
     questions: [],
   },
 
