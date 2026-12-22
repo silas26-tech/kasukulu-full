@@ -2300,6 +2300,25 @@ async function startServer() {
   app.post("/api/tutor/lesson/mark", async (req, res) => {
     try {
       const body = req.body ?? {};
+      const markProfile = body.profile as LearnerProfile;
+      const markTutorId = cleanLine(body.tutorId, 80);
+      const markTopic = ECZ_TOPICS.find((item) => item.grade === markProfile?.grade && item.tutorId === markTutorId);
+      if (!markTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before marking answers.", code: "SUBJECT_REQUIRED" });
+        return;
+      }
+      const access = await getMonthlyTopicAccess(req, markTopic.id);
+      if (!access.allowed) {
+        res.status(access.reason === "ACCESS_CHECK_UNAVAILABLE" ? 503 : 403).json({
+          error: access.reason === "MONTH_NOT_UNLOCKED"
+            ? `This subject is on Term ${access.term}, Month ${access.month}. Renew your package to continue.`
+            : access.reason === "SUBSCRIPTION_REQUIRED"
+              ? "An active package for this subject and grade is required."
+              : "We could not verify your package. Please try again.",
+          code: access.reason,
+        });
+        return;
+      }
       const lessonTitle = cleanLine(body.lessonTitle, 160);
       const takeaways: string[] = (Array.isArray(body.takeaways) ? body.takeaways : [])
         .map((k: unknown) => cleanLine(k, 300))
