@@ -1603,6 +1603,12 @@ export function LessonPanel({
         })}
       </section>
 
+      {!strong && !writtenPending && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          Review the feedback and try again. The next topic unlocks when you score at least 70%, so you move on with the key ideas understood.
+        </div>
+      )}
+
       {onScanQuestion && <ScanQuestionCard onScan={onScanQuestion} tutorName={tutor.name} />}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -1645,7 +1651,7 @@ export function LessonPanel({
           <RefreshCw className="w-4 h-4" />
           Try the exercise again
         </button>
-        {nextPartTitle ? (
+        {strong && nextPartTitle ? (
           <button
             type="button"
             onClick={() => {
@@ -1658,18 +1664,16 @@ export function LessonPanel({
             <ArrowRight className="w-4 h-4" />
           </button>
         ) : null}
-        <button
-          type="button"
-          onClick={onChooseAnotherTopic}
-          className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] cursor-pointer ${
-            nextPartTitle
-              ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-              : "bg-emerald-700 hover:bg-emerald-800 text-white"
-          }`}
-        >
-          {nextPartTitle ? "Choose another topic" : "Next topic"}
-          {!nextPartTitle && <ArrowRight className="w-4 h-4" />}
-        </button>
+        {strong && (
+          <button
+            type="button"
+            onClick={onChooseAnotherTopic}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold min-h-[44px] cursor-pointer"
+          >
+            {nextPartTitle ? "Choose another topic" : "Proceed to the next topic"}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </div>
   );
