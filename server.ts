@@ -2623,7 +2623,7 @@ async function startServer() {
       }
       const unlockedTopics = subjectTopics.filter((_, index) => topicAccess[index].allowed);
       if (!unlockedTopics.length) {
-        if (!(await requireMonthlyTopicAccess(req, subjectTopics[0].id))) return;
+        if (!(await requireMonthlyTopicAccess(req, res, subjectTopics[0].id))) return;
       }
       const v = Math.max(0, Math.min(2, Math.floor(Number(variant) || 0)));
       const cacheKey = ["mock-v2", grade, cleanSubject, unlockedTopics.map((t) => t.id).join(","), String(v)].join("|");
