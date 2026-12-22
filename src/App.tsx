@@ -220,7 +220,7 @@ function nowTimeLabel(): string {
 }
 
 export default function App() {
-  const { wallet: learnerWallet } = useWallet();
+  const { wallet: learnerWallet, refresh: refreshLearnerWallet } = useWallet();
   const [hasOnboarded, setHasOnboarded] = useState<boolean>(() => {
     try {
       return localStorage.getItem(ONBOARDED_STORAGE_KEY) === "true";
@@ -239,6 +239,17 @@ export default function App() {
       return expiry > Date.now() && gradeMatches;
     }),
   }), [progress, learnerWallet]);
+  const nextPackageExpiry = Math.min(
+    ...Object.values(learnerWallet?.subjects ?? {}).filter((expiry) => expiry > Date.now()),
+    ...Object.values(learnerWallet?.access ?? {}).filter((expiry) => expiry > Date.now()),
+    Number.POSITIVE_INFINITY
+  );
+  useEffect(() => {
+    if (!Number.isFinite(nextPackageExpiry)) return;
+    const timer = window.setTimeout(() => refreshLearnerWallet(), Math.max(0, nextPackageExpiry - Date.now() + 100));
+    return () => window.clearTimeout(timer);
+  }, [nextPackageExpiry, refreshLearnerWallet]);
+
   useDailyReminder(progress);
   const [profileOpen, setProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
