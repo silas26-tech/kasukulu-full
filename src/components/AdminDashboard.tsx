@@ -35,6 +35,7 @@ import {
 import {
   deleteCompetitionEntry,
   listenToCompetitionLeaderboard,
+  listenToLearnerDirectory,
   signInWithGoogle,
   signOutLearner,
   subscribeToAuth,
