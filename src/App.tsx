@@ -2307,7 +2307,7 @@ export default function App() {
         ) : appView === "alevel" ? (
           <ALevelWing
             profile={effectiveProfile}
-            progress={progress}
+            progress={progressForCurrentPackage}
             activeTutor={activeTutor}
             onSelectALevelTutor={handleSelectTutor}
             activeTopic={activeTopic}
@@ -2996,8 +2996,14 @@ export default function App() {
               onClearAllWeaknesses={handleClearAllWeaknesses}
               onSpeakText={(text, id) => void handleSpeakText(text, id)}
               speakingId={speakingId}
-              progress={progress}
+              progress={progressForCurrentPackage}
               onLoadSavedNote={(note) => {
+                const expiry = Math.max(learnerWallet?.subjects?.[note.subject] ?? 0, learnerWallet?.access?.all ?? 0);
+                const gradeMatches = !learnerWallet?.subjectGrades?.[note.subject] || learnerWallet.subjectGrades[note.subject] === note.grade;
+                if (expiry <= Date.now() || !gradeMatches) {
+                  setCallError("Your package for this subject has expired. Renew to reopen saved notes.");
+                  return;
+                }
                 setBlackboard(note);
                 setRightTab("blackboard");
               }}
