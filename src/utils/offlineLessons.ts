@@ -62,12 +62,16 @@ export function listSavedLessons(): OfflineLessonItem[] {
       const raw = localStorage.getItem(STORE_PREFIX + key);
       if (!raw) continue;
       const parsed = JSON.parse(raw);
-      if (!validLesson(parsed?.lesson) || Number(parsed.expiresAt) <= Date.now()) {\n        localStorage.removeItem(STORE_PREFIX + key);\n        continue;\n      }
+      if (!validLesson(parsed?.lesson) || Number(parsed.expiresAt) <= Date.now()) {
+        localStorage.removeItem(STORE_PREFIX + key);
+        continue;
+      }
       items.push({
         key,
         title: parsed.lesson.title,
         savedAt: typeof parsed.savedAt === "number" ? parsed.savedAt : 0,
-        inProgress: !!parsed.progress,\n        expiresAt: Number(parsed.expiresAt),
+        inProgress: !!parsed.progress,
+        expiresAt: Number(parsed.expiresAt),
       });
     } catch {
       // skip broken entries
