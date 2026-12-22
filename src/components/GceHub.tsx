@@ -180,7 +180,9 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
 
   const studied = new Set(progress.topicsStudied ?? []);
   const rows = gce.subjects.map((sub) => {
-    const topics = ECZ_TOPICS.filter((t) => t.grade === "Grade 12" && t.subject === sub);
+    const catalogueSubject = GCE_SUBJECTS.find((subject) => subject.name === sub);
+    const topicSubject = catalogueSubject?.topicSubject ?? sub;
+    const topics = ECZ_TOPICS.filter((t) => t.grade === "Grade 12" && t.subject === topicSubject);
     const done = topics.filter((t) => studied.has(t.title) || studied.has(t.id)).length;
     return { sub, total: topics.length, done };
   });
