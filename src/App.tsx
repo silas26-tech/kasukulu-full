@@ -2115,7 +2115,7 @@ export default function App() {
                     : "text-emerald-700"
                 }`}
               />
-              <span>Voice Studio</span>
+              <span>Live Voice Class</span>
             </button>
             <button
               type="button"
@@ -2484,7 +2484,7 @@ export default function App() {
                 Back to Home
               </button>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 text-balance">
-                Zambian AI Voice Study Studio
+                Live Voice Class
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
                 <span className="font-medium text-slate-900">
