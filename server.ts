@@ -1409,11 +1409,9 @@ async function startServer() {
 
       const accessTopic = topicId
         ? ECZ_TOPICS.find((item) => item.id === topicId)
-        : customTopic?.trim()
-          ? ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId)
-          : null;
-      if (customTopic?.trim() && !accessTopic) {
-        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a custom lesson.", code: "SUBJECT_REQUIRED" });
+        : ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId);
+      if (!accessTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a tutor lesson.", code: "SUBJECT_REQUIRED" });
         return;
       }
       if (accessTopic) {
@@ -1820,11 +1818,9 @@ async function startServer() {
 
       const accessTopic = topicId
         ? ECZ_TOPICS.find((item) => item.id === topicId)
-        : customTopic?.trim()
-          ? ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId)
-          : null;
-      if (customTopic?.trim() && !accessTopic) {
-        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a custom note.", code: "SUBJECT_REQUIRED" });
+        : ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId);
+      if (!accessTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a tutor note.", code: "SUBJECT_REQUIRED" });
         return;
       }
       if (accessTopic) {
@@ -2014,11 +2010,9 @@ async function startServer() {
       const safePart = topicId && !safeCustom ? cleanLine(part, 120) : "";
       const accessTopic = topicId
         ? ECZ_TOPICS.find((item) => item.id === topicId)
-        : safeCustom
-          ? ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId)
-          : null;
-      if (safeCustom && !accessTopic) {
-        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a custom lesson.", code: "SUBJECT_REQUIRED" });
+        : ECZ_TOPICS.find((item) => item.grade === profile?.grade && item.tutorId === tutorId);
+      if (!accessTopic) {
+        res.status(403).json({ error: "Choose a subject syllabus topic before requesting a tutor lesson.", code: "SUBJECT_REQUIRED" });
         return;
       }
       if (accessTopic) {
@@ -3356,11 +3350,11 @@ async function startServer() {
           };
           const topic =
             ECZ_TOPICS.find((t) => t.id === msg.topicId) ?? null;
-          const accessTopic = topic || (msg.customTopic
-            ? ECZ_TOPICS.find((item) => item.grade === profile.grade && item.tutorId === String(msg.tutorId || "chanda"))
-            : null);
-          if (msg.customTopic && !accessTopic) {
-            sendToClient({ type: "error", message: "Choose a subject syllabus topic before starting a custom live lesson." });
+          const accessTopic = topic || ECZ_TOPICS.find((item) =>
+            item.grade === profile.grade && item.tutorId === String(msg.tutorId || "chanda")
+          );
+          if (!accessTopic) {
+            sendToClient({ type: "error", message: "Choose a subject syllabus topic before starting a live tutor session." });
             return;
           }
           if (accessTopic) {
