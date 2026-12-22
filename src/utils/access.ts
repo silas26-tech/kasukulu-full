@@ -28,7 +28,7 @@ export async function fetchWallet(): Promise<Wallet | null> {
       if (!value || typeof value !== "object" || Array.isArray(value)) return {};
       return Object.fromEntries(Object.entries(value as Record<string, unknown>)
         .map(([key, raw]) => [key, Number(raw)])
-        .filter(([, expiry]) => Number.isFinite(expiry) && Number(expiry) > 0));
+        .filter(([, expiry]) => Number.isFinite(Number(expiry)) && Number(expiry) > 0));
     };
     return {
       minutes: Math.max(0, Number(data.minutes) || 0),
