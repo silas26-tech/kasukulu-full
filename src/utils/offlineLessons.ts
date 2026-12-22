@@ -1,6 +1,7 @@
 import type { LearnerProfile, SyllabusTopic } from "../data/curriculum";
 import { readJsonLoose } from "./readJson";
 import { lessonKeyFor } from "./lessonParts";
+import { getDeviceId } from "./deviceId";
 
 // Same storage the Lesson tab uses, so a downloaded lesson opens exactly like a saved one.
 export const STORE_PREFIX = "kasukulu_lesson_v2:";
@@ -116,7 +117,7 @@ export async function downloadLessonForOffline(
   const key = lessonStorageKey(profile, topic, part);
   const res = await fetch("/api/tutor/lesson", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
     body: JSON.stringify({
       tutorId: topic.tutorId,
       profile,
