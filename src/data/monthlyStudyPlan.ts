@@ -53,3 +53,13 @@ export function getUnlockedTopicIdsThroughStage<T extends PlannedTopic>(topics: 
     .slice(0, Math.max(0, Math.min(STAGES_PER_YEAR - 1, Math.floor(stageIndex))) + 1)
     .flatMap((stage) => stage.topicIds);
 }
+
+/** The highest monthly stage whose approved payment period has started. */
+export function getPaidStageIndex(unlockDates: number[], now = Date.now()): number {
+  let stage = 0;
+  for (let index = 0; index < Math.min(STAGES_PER_YEAR, unlockDates.length); index++) {
+    if (Number(unlockDates[index]) <= now) stage = index;
+    else break;
+  }
+  return stage;
+}
