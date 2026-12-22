@@ -34,8 +34,8 @@ function DiagramSvg({ description }: { description: string }) {
   );
   if (/parabola|quadratic/.test(d)) return (
     <svg viewBox="0 0 420 250" role="img" aria-label="Downward-opening parabola reconstruction" className="mx-auto h-auto w-full max-h-72">
-      <path d="M28 190 H395 M205 15 V230" {...base}/><path d="M65 190 Q205 -125 350 190" fill="none" stroke="#0f766e" strokeWidth="3.5"/>
-      <circle cx="205" cy="27" r="3.5" fill="#0f766e"/><g {...label}><text x="398" y="194">x</text><text x="213" y="18">y</text><text x="211" y="207">O</text><text x="55" y="208">A</text><text x="348" y="208">B</text><text x="218" y="35">C</text></g>
+      <path d="M28 190 H395 M205 15 V230" {...base}/><path d={/opening upwards|opens upward|minimum/i.test(description) ? "M65 35 Q205 350 350 35" : "M65 190 Q205 -125 350 190"} fill="none" stroke="#0f766e" strokeWidth="3.5"/>
+      <g {...label}><text x="398" y="194">x</text><text x="213" y="18">y</text><text x="211" y="207">O</text>{/\bA\b/i.test(description) && <text x="55" y="208">A</text>}{/\bB\b/i.test(description) && <text x="348" y="208">B</text>}{/(?:maximum|minimum|turning point)[^.]*\bC\b/i.test(description) && <text x="218" y="35">C</text>}</g>
     </svg>
   );
   if (/flow ?chart/.test(d)) return (
