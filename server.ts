@@ -1115,8 +1115,9 @@ async function startServer() {
         res.status(400).json({ error: "Check the package, learner details and phone number." });
         return;
       }
-      const subjects = product.subjects === 0 ? validSubjects : submittedSubjects;
-      if (!subjects.length || subjects.length !== (product.subjects === 0 ? validSubjects.length : product.subjects) ||
+      const subjects = product.subjects === 0 && product.track !== "alevel" ? validSubjects : submittedSubjects;
+      const expectedCount = product.track === "alevel" && product.subjects === 0 ? 4 : product.subjects === 0 ? validSubjects.length : product.subjects;
+      if (!subjects.length || subjects.length !== expectedCount ||
           subjects.some((s: string) => !validSubjects.includes(s))) {
         res.status(400).json({ error: "Choose the correct number of subjects for your grade." });
         return;
@@ -1218,7 +1219,8 @@ async function startServer() {
           const validSubjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === String(order.grade || "")).map((t) => t.subject)));
           if (!chosen.length || chosen.some((s: string) => !validSubjects.includes(s)) ||
               (product.subjects > 0 && chosen.length !== product.subjects) ||
-              (product.subjects === 0 && chosen.length !== validSubjects.length)) throw new Error("ORDER_INVALID");
+              (product.subjects === 0 && product.track !== "alevel" && chosen.length !== validSubjects.length) ||
+              (product.track === "alevel" && product.subjects === 0 && chosen.length !== 4)) throw new Error("ORDER_INVALID");
           const walletRef = admin.db.collection("token_wallets").doc(walletId);
           const walletSnap = await tx.get(walletRef);
           const current = walletSnap.exists ? walletSnap.data() || {} : {};
