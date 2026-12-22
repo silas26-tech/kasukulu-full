@@ -382,31 +382,41 @@ function getFirestoreBase(): string | null {
   return firestoreBase;
 }
 
+/** Read the wallet through the trusted Admin SDK; never expose Firestore wallet reads to clients. */
+async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number> } | null> {
+  if (!/^[a-f0-9]{32}$/i.test(id)) return null;
+  const admin = await getAdmin();
+  if (!admin) return null;
+  try {
+    const snap = await admin.db.collection("token_wallets").doc(id).get();
+    if (!snap.exists) return { minutes: 0, access: {}, subjects: {} };
+    const data = snap.data() ?? {};
+    const numericMap = (value: unknown): Record<string, number> => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      return Object.fromEntries(Object.entries(value as Record<string, unknown>)
+        .map(([key, raw]) => [key, Number(raw)])
+        .filter(([, value]) => Number.isFinite(value) && Number(value) > 0));
+    };
+    return {
+      minutes: Math.max(0, Number(data.minutes) || 0),
+      access: numericMap(data.access),
+      subjects: numericMap(data.subjectAccess),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** How many subjects this device has paid for (still active). Cached for a few minutes. */
 async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
   const id = deviceIdFrom(req);
-  if (!id || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) return 0;
+  if (!id || !/^[a-f0-9]{32}$/i.test(id)) return 0;
   const hit = paidCache.get(id);
   const now = Date.now();
   if (hit && now - hit.at < (hit.subjects > 0 ? 5 * 60_000 : 60_000)) return hit.subjects;
-  let count = hit?.subjects ?? 0;
-  try {
-    const base = getFirestoreBase();
-    if (base) {
-      const r = await fetch(`${base}/token_wallets/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(3000) });
-      if (r.status === 404) {
-        count = 0;
-      } else if (r.ok) {
-        type FsNum = { integerValue?: string; doubleValue?: number };
-        const doc = (await r.json()) as { fields?: { subjectAccess?: { mapValue?: { fields?: Record<string, FsNum> } } } };
-        const map = doc.fields?.subjectAccess?.mapValue?.fields ?? {};
-        count = Object.values(map).filter((f) => Number(f.integerValue ?? f.doubleValue ?? 0) > now).length;
-      }
-    }
-  } catch {
-    // keep the last known answer
-  }
-  count = Math.min(count, 5); // "Complete" counts the same as five subjects
+  const wallet = await readWalletForDevice(id);
+  if (!wallet) return 0; // fail closed when trusted wallet verification is unavailable
+  const count = Math.min(Object.values(wallet.subjects).filter((until) => until > now).length, 5);
   if (paidCache.size > 5000) paidCache.clear();
   paidCache.set(id, { at: now, subjects: count });
   return count;
@@ -416,25 +426,13 @@ async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
 async function hasPaidPaperAccess(req: http.IncomingMessage, paperId: string): Promise<boolean> {
   const paper = [...ECZ_SCHOOL_PAST_PAPERS, ...A_LEVEL_PAST_PAPERS].find((item) => item.id === paperId);
   const id = deviceIdFrom(req);
-  if (!paper || !id || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) return false;
-  try {
-    const base = getFirestoreBase();
-    if (!base) return false;
-    const response = await fetch(`${base}/token_wallets/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(3000) });
-    if (!response.ok) return false;
-    type FsValue = { integerValue?: string; doubleValue?: number };
-    type FsMap = { mapValue?: { fields?: Record<string, FsValue> } };
-    const doc = await response.json() as { fields?: { subjectAccess?: FsMap; access?: FsMap } };
-    const now = Date.now();
-    const subjectUntil = Number(doc.fields?.subjectAccess?.mapValue?.fields?.[paper.subject]?.integerValue ??
-      doc.fields?.subjectAccess?.mapValue?.fields?.[paper.subject]?.doubleValue ?? 0);
-    const access = doc.fields?.access?.mapValue?.fields ?? {};
-    const allUntil = Number(access.all?.integerValue ?? access.all?.doubleValue ?? 0);
-    const papersUntil = Number(access.papers?.integerValue ?? access.papers?.doubleValue ?? 0);
-    return subjectUntil > now || allUntil > now || papersUntil > now;
-  } catch {
-    return false;
-  }
+  if (!paper || !id) return false;
+  const wallet = await readWalletForDevice(id);
+  if (!wallet) return false;
+  const now = Date.now();
+  return (wallet.subjects[paper.subject] ?? 0) > now ||
+    (wallet.access.all ?? 0) > now ||
+    (wallet.access.papers ?? 0) > now;
 }
 
 function deviceOrAccountKey(req: http.IncomingMessage): string | null {
@@ -1062,6 +1060,23 @@ async function startServer() {
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
+  });
+
+  // Returns only the signed-in browser's device wallet, read server-side with Admin SDK.
+  // The Firestore client has no direct read/write permission to token_wallets.
+  app.get("/api/me/wallet", async (req, res) => {
+    const id = deviceIdFrom(req);
+    if (!id) {
+      res.status(400).json({ error: "Device identity is missing." });
+      return;
+    }
+    const wallet = await readWalletForDevice(id);
+    if (!wallet) {
+      res.status(503).json({ error: "Wallet verification is temporarily unavailable." });
+      return;
+    }
+    res.set("Cache-Control", "no-store");
+    res.json(wallet);
   });
 
   // How much free tutor time this learner has left today (not charged).
