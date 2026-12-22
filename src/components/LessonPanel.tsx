@@ -583,6 +583,7 @@ export function LessonPanel({
         body: JSON.stringify({
           tutorId: tutor.id,
           profile,
+          topicId: activeTopic?.id ?? null,
           lessonTitle: forLesson.title,
           takeaways: forLesson.summary,
           items: forLesson.written.map((w, i) => ({
