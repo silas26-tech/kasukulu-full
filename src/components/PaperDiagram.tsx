@@ -12,7 +12,7 @@ function DiagramSvg({ description }: { description: string }) {
     <svg viewBox="0 0 420 250" role="img" aria-label="Three-set Venn diagram reconstruction" className="mx-auto h-auto w-full max-h-72">
       <defs><clipPath id={`${diagramId}-venn-q`}><circle cx="260" cy="96" r="76"/></clipPath><clipPath id={`${diagramId}-venn-r`}><circle cx="210" cy="157" r="68"/></clipPath><mask id={`${diagramId}-venn-out-p`}><rect width="420" height="250" fill="white"/><circle cx="160" cy="96" r="76" fill="black"/></mask></defs>
       <rect x="20" y="12" width="380" height="224" rx="7" {...base}/>
-      {/lens where lower circle R overlaps circle Q, lying outside circle P/i.test(description) && <g clipPath={`url(#${diagramId}-venn-q)`} mask={`url(#${diagramId}-venn-out-p)`}><circle cx="210" cy="157" r="68" fill="#5eead4" fillOpacity=".8" stroke="#0f766e" strokeWidth="2"/></g>}
+      {/lens where the lower circle R overlaps circle Q, lying outside circle P/i.test(description) && <g clipPath={`url(#${diagramId}-venn-q)`} mask={`url(#${diagramId}-venn-out-p)`}><circle cx="210" cy="157" r="68" fill="#5eead4" fillOpacity=".8" stroke="#0f766e" strokeWidth="2"/></g>}
       <circle cx="160" cy="96" r="76" {...base}/><circle cx="260" cy="96" r="76" {...base}/><circle cx="210" cy="157" r="68" {...base}/>
       <g {...label}>{/\bP\b/.test(description) ? <><text x="102" y="30">P</text><text x="294" y="30">Q</text><text x="211" y="232" textAnchor="middle">R</text></> : <><text x="102" y="30">A</text><text x="294" y="30">B</text><text x="211" y="232" textAnchor="middle">C</text></>}<text x="28" y="29">Universal set</text></g>
     </svg>
@@ -69,8 +69,8 @@ function DiagramSvg({ description }: { description: string }) {
   }
   if (/circle|sector|tangent|circumference/.test(d)) return (
     <svg viewBox="0 0 420 260" role="img" aria-label="Circle geometry reconstruction" className="mx-auto h-auto w-full max-h-72">
-      <circle cx="205" cy="130" r="96" {...base}/><path d="M205 130 L205 34 M205 130 L287 180 M205 130 L112 168 M112 168 L205 34 M112 168 L287 180" {...base}/>
-      <circle cx="205" cy="130" r="3.5" fill="#0f766e"/><g {...label}><text x="215" y="127">Centre</text></g>
+      <circle cx="205" cy="130" r="96" {...base}/>
+      {/centre O/i.test(description) && <><circle cx="205" cy="130" r="3.5" fill="#0f766e"/><g {...label}><text x="215" y="127">O</text></g></>}
     </svg>
   );
   if (/rectangle/.test(d)) return (
@@ -85,12 +85,12 @@ function DiagramSvg({ description }: { description: string }) {
   );
   if (/triangle/.test(d)) return (
     <svg viewBox="0 0 420 240" role="img" aria-label="Triangle geometry reconstruction" className="mx-auto h-auto w-full max-h-64">
-      <path d="M70 190 L180 35 L345 190 Z" {...base}/><path d="M180 35 V190" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/>{triangleLabels && <g {...label}><text x="55" y="205">{triangleLabels[0]}</text><text x="174" y="25">{triangleLabels[1]}</text><text x="350" y="205">{triangleLabels[2]}</text></g>}
+      <path d="M70 190 L180 35 L345 190 Z" {...base}/>{triangleLabels && <g {...label}><text x="55" y="205">{triangleLabels[0]}</text><text x="174" y="25">{triangleLabels[1]}</text><text x="350" y="205">{triangleLabels[2]}</text></g>}
     </svg>
   );
   if (/x-y axes|coordinate|graph paper|grid|unshaded region|inequalit|curve/.test(d)) return (
     <svg viewBox="0 0 420 250" role="img" aria-label="Coordinate graph reconstruction" className="mx-auto h-auto w-full max-h-72">
-      <defs><pattern id={`${diagramId}-coord-grid`} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#e2e8f0" strokeWidth="1"/></pattern></defs><rect x="40" y="12" width="350" height="220" fill={`url(#${diagramId}-coord-grid)`}/><path d="M40 122 H395 M210 12 V232" {...base}/><path d="M90 200 L330 45" stroke="#0f766e" strokeWidth="3" fill="none"/><g {...label}><text x="398" y="126">x</text><text x="218" y="15">y</text><text x="216" y="139">O</text></g>
+      <defs><pattern id={`${diagramId}-coord-grid`} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#e2e8f0" strokeWidth="1"/></pattern></defs><rect x="40" y="12" width="350" height="220" fill={`url(#${diagramId}-coord-grid)`}/><path d="M40 122 H395 M210 12 V232" {...base}/><g {...label}><text x="398" y="126">x</text><text x="218" y="15">y</text><text x="216" y="139">O</text></g>
     </svg>
   );
   if (/bearing|north/.test(d)) return <svg viewBox="0 0 420 220" role="img" aria-label="Direction diagram reconstruction" className="mx-auto h-auto w-full max-h-64"><path d="M90 190 V20 M82 35 L90 18 L98 35 M90 190 L260 75" {...base}/><g {...label}><text x="105" y="25">N</text><text x="75" y="207">O</text><text x="265" y="75">A</text></g></svg>;
