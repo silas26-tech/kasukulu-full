@@ -368,20 +368,6 @@ function rememberDevice(deviceId: string, uid: string) {
 // A learner's package lives in Firestore at token_wallets/{deviceId} (the rules let anyone read
 // one wallet by its id). We read it here with the plain REST API, so no extra setup is needed.
 const paidCache = new Map<string, { subjects: number; at: number }>();
-let firestoreBase: string | null | undefined;
-
-function getFirestoreBase(): string | null {
-  if (firestoreBase !== undefined) return firestoreBase;
-  try {
-    const cfg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "firebase-applet-config.json"), "utf8"));
-    const dbId = cfg.firestoreDatabaseId || "(default)";
-    firestoreBase = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/${encodeURIComponent(dbId)}/documents`;
-  } catch {
-    firestoreBase = null;
-  }
-  return firestoreBase;
-}
-
 /** Read the wallet through the trusted Admin SDK; never expose Firestore wallet reads to clients. */
 async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number> } | null> {
   if (!/^[a-f0-9]{32}$/i.test(id)) return null;
