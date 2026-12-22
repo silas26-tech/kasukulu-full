@@ -409,7 +409,7 @@ export function LessonPanel({
         sections: lesson.sections.length,
       });
     }
-  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions]);
+  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions, exerciseIndex]);
 
   const clearAnswers = () => {
     setSectionIndex(0);
@@ -1262,8 +1262,12 @@ export function LessonPanel({
             </ol>
             <p className="text-[11px] text-emerald-900">These are general exam techniques. Follow any specific instruction in the question.</p>
           </div>
-          <div className="text-xs font-semibold text-emerald-800 tabular-nums pt-1">
-            Answered {answeredCount} of {totalQuestions}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-emerald-800 tabular-nums pt-1">
+            <span>Question {Math.min(exerciseIndex + 1, totalQuestions)} of {totalQuestions}</span>
+            <span>Answered {answeredCount} of {totalQuestions}</span>
+          </div>
+          <div className="h-2 rounded-full bg-emerald-100 overflow-hidden" aria-hidden="true">
+            <div className="h-full bg-emerald-600 transition-all" style={{ width: `${totalQuestions ? ((exerciseIndex + 1) / totalQuestions) * 100 : 0}%` }} />
           </div>
         </div>
 
