@@ -224,13 +224,20 @@ export function SubjectsPanel({
   }, [activeSubjectEntry, subjectGradeSubFilter]);
 
   const scheduleTopics = useMemo(() => {
-    const first = visibleSubjectTopics[0];
+    const targetGrade = subjectGradeSubFilter !== "All"
+      ? subjectGradeSubFilter
+      : activeSubjectEntry?.grades.includes(defaultGrade)
+        ? defaultGrade
+        : visibleSubjectTopics[0]?.grade;
+    const first = visibleSubjectTopics.find((topic) => topic.grade === targetGrade) ?? visibleSubjectTopics[0];
     return first ? ECZ_TOPICS.filter((topic) => topic.grade === first.grade && topic.subject === first.subject) : [];
-  }, [visibleSubjectTopics]);
+  }, [visibleSubjectTopics, subjectGradeSubFilter, activeSubjectEntry, defaultGrade]);
   const scheduleSubject = scheduleTopics[0]?.subject ?? "";
+  const scheduleGrade = scheduleTopics[0]?.grade;
   const cycleStart = scheduleSubject ? wallet?.subjectCycles?.[scheduleSubject] ?? 0 : 0;
   const packageExpiry = scheduleSubject ? Math.max(wallet?.subjects?.[scheduleSubject] ?? 0, wallet?.access?.all ?? 0) : 0;
-  const hasSubjectPackage = packageExpiry > Date.now();
+  const gradeMatchesPackage = !scheduleSubject || !wallet?.subjectGrades?.[scheduleSubject] || wallet.subjectGrades[scheduleSubject] === scheduleGrade;
+  const hasSubjectPackage = packageExpiry > Date.now() && gradeMatchesPackage;
   const planStart = cycleStart || Date.now();
   const monthlyStages = useMemo(() => buildMonthlyStudyPlan(scheduleTopics), [scheduleTopics]);
   const currentStageIndex = getCurrentStageIndex(planStart);
@@ -410,7 +417,7 @@ export function SubjectsPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {visibleSubjectTopics.map((topic) => {
             const isActive = topic.id === activeTopicId;
-            const isLocked = !hasSubjectPackage || !unlockedTopicIds.has(topic.id);
+            const topicPlan = ECZ_TOPICS.filter((item) => item.grade === topic.grade && item.subject === topic.subject);\n            const topicCycle = wallet?.subjectCycles?.[topic.subject] || Date.now();\n            const topicExpiry = Math.max(wallet?.subjects?.[topic.subject] ?? 0, wallet?.access?.all ?? 0);\n            const topicGradeMatches = !wallet?.subjectGrades?.[topic.subject] || wallet.subjectGrades[topic.subject] === topic.grade;\n            const topicUnlocked = getUnlockedTopicIds(topicPlan, topicCycle).includes(topic.id);\n            const isLocked = topicExpiry <= Date.now() || !topicGradeMatches || !topicUnlocked;
             const resume = getResume(topic.id);
             const topicDiagrams = diagramsFor(
               topic.title,
