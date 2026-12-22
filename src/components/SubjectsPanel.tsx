@@ -233,6 +233,7 @@ export function SubjectsPanel({
 
   const handleGradeFilterChange = (nextGrade: "All" | GradeLevel) => {
     setGradeFilter(nextGrade);
+    setLevelTab(levelOfGrade(nextGrade));
     setSelectedSubject(null);
     setSubjectGradeSubFilter("All");
   };
@@ -468,29 +469,36 @@ export function SubjectsPanel({
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            My Classroom
-          </h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Explore your subjects, find syllabus topics and continue learning at your own pace.
-          </p>
+    <div className="space-y-6">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 p-5 sm:p-7 text-white shadow-lg">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-amber-300/15 blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-1/3 h-36 w-36 rounded-full bg-teal-300/15 blur-2xl" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-50">
+              <BookOpen className="h-3.5 w-3.5 text-amber-300" /> Your learning space
+            </div>
+            <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white">My Classroom</h2>
+            <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-emerald-50/90">
+              Choose your learning level, explore a subject and open any topic to study with Kasukulu.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:min-w-[220px]">
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-3 py-3 backdrop-blur-sm">
+              <div className="text-2xl font-black tabular-nums text-white">{subjectEntries.length}</div>
+              <div className="text-[11px] font-semibold text-emerald-100">Subjects</div>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-3 py-3 backdrop-blur-sm">
+              <div className="text-2xl font-black tabular-nums text-white">{totalVisibleTopics}</div>
+              <div className="text-[11px] font-semibold text-emerald-100">Topics</div>
+            </div>
+          </div>
         </div>
-
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 shrink-0 tabular-nums">
-          <BookOpen className="w-4 h-4" />
-          {subjectEntries.length}{" "}
-          {subjectEntries.length === 1 ? "subject" : "subjects"}
-          <span aria-hidden="true">·</span>
-          {totalVisibleTopics} {totalVisibleTopics === 1 ? "topic" : "topics"}
-        </span>
-      </div>
+      </section>
 
       {/* Grade Filter & Search */}
-      <div className="space-y-2.5">
-        <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div className="grid grid-cols-4 gap-1.5 p-1.5 bg-slate-100 border border-slate-200/80 rounded-xl">
           {LEVEL_OPTIONS.map((lv) => {
             const active = levelTab === lv;
             return (
@@ -553,7 +561,8 @@ export function SubjectsPanel({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search any subject or topic (e.g. Mathematics, Stoichiometry, Circle Theorems, Python)..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+            aria-label="Search subjects and topics"
+            className="w-full min-h-11 rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
           />
         </div>
       </div>
@@ -571,7 +580,7 @@ export function SubjectsPanel({
             type="button"
             onClick={() => {
               setSearchQuery("");
-              setGradeFilter("All");
+              handleGradeFilterChange("All");
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-medium hover:bg-slate-100 transition-colors whitespace-nowrap cursor-pointer"
           >
@@ -580,7 +589,7 @@ export function SubjectsPanel({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {subjectEntries.map((entry) => {
+          {subjectEntries.map((entry, index) => {
             const previewTitles = entry.topics
               .slice(0, 3)
               .map((t) => t.title)
@@ -590,9 +599,24 @@ export function SubjectsPanel({
                 key={entry.name}
                 type="button"
                 onClick={() => handleSelectSubject(entry.name)}
-                className="group text-left rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-700 hover:shadow-xs transition-all duration-150 flex flex-col justify-between gap-3 cursor-pointer"
+                className="group text-left rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-950/5 hover:-translate-y-0.5 transition-all duration-200 flex min-h-[190px] flex-col justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
-                <div className="space-y-1.5">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-sm ${[
+                      "bg-emerald-100 text-emerald-800",
+                      "bg-amber-100 text-amber-800",
+                      "bg-sky-100 text-sky-800",
+                      "bg-violet-100 text-violet-800",
+                      "bg-rose-100 text-rose-800",
+                      "bg-teal-100 text-teal-800",
+                    ][index % 6]}`}>
+                      <BookOpen className="h-5 w-5" />
+                    </span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                      {entry.topics.length} {entry.topics.length === 1 ? "topic" : "topics"}
+                    </span>
+                  </div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                     <span>
                       {gradeFilter === "All"
@@ -617,7 +641,7 @@ export function SubjectsPanel({
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:text-emerald-900">
+                <div className="pt-3 border-t border-slate-100 inline-flex items-center justify-between gap-2 text-xs font-semibold text-emerald-700 group-hover:text-emerald-900">
                   <span>Explore Subject</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </div>
