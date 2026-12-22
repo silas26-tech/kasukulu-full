@@ -154,41 +154,41 @@ export const FOOD_AND_NUTRITION_FORM_TOPICS: FormTopic[] = [
 ];
 
 export const HOSPITALITY_MANAGEMENT_FORM_TOPICS: FormTopic[] = [
-
+  // Topic headings and form placement follow the Ministry of Education's 2024 syllabus contents.
   ...build('hm', 'Form 1', [
-    ['Historical overview', 'Historical overview of hospitality', 'Explain the historical background and development of the hospitality industry.', ['Origins and development', 'Growth of hospitality services', 'Historical influences']],
-    ['Traditional and modern hospitality practices in Zambia', 'Traditional and modern hospitality practices in Zambia', 'Apply traditional and modern hospitality practices in Zambian settings.', ['Traditional hospitality customs', 'Modern hospitality services', 'Cultural sensitivity']],
-    ['Benefits of the hospitality industry', 'Benefits of the hospitality industry', 'Explore the benefits of hospitality to individuals, communities and the national economy.', ['Employment', 'Tourism and local enterprise', 'Economic and social benefits']],
-    ['Departments of the hospitality facility', 'Departments of a hospitality facility', 'Analyse the departments that work together in a hospitality facility.', ['Front office', 'Housekeeping', 'Food and beverage']],
-    ['Front office operations', 'Front office operations', 'Perform basic roles and tasks in front office operations.', ['Reception duties', 'Guest enquiries', 'Reservations and records']],
-    ['Front office equipment', 'Front office equipment', 'Identify and use equipment found in front office operations.', ['Communication equipment', 'Reservation and record systems', 'Equipment care']],
+    ['1.1 Introduction to hospitality', 'Introduction to hospitality', 'Explore the history, sectors, practices, benefits and departments of the hospitality industry in Zambia.', ['Historical development of hospitality', 'Traditional and modern hospitality practices in Zambia', 'Benefits and departments of hospitality facilities']],
+    ['1.2 Front office operations', 'Front office operations', 'Develop basic front-office skills and use relevant equipment to support guest services.', ['Front-office roles and personnel', 'Guest reservations, reception and registration', 'Front-office equipment and records']],
+    ['1.3 Food and beverages operations', 'Food and beverage operations', 'Understand food and beverage service and apply safe, appropriate food preparation practices.', ['Food and beverage roles and operations', 'Hygiene, safety and nutrition in cookery', 'Cookery equipment, methods and basic skills']],
+    ['1.4 Housekeeping operations', 'Housekeeping operations', 'Maintain hospitality facilities through safe cleaning, housekeeping and laundry practices.', ['Housekeeping organisation and routines', 'Cleaning, hygiene, waste and pest control', 'Decoration, laundry and care of facilities']],
+    ['1.5 Cosmetology', 'Cosmetology', 'Explore personal care and basic cosmetology practices relevant to hospitality services.', ['Personal grooming and hygiene', 'Basic cosmetology services', 'Safe handling of products and equipment']],
+    ['1.6 Entrepreneurship', 'Entrepreneurship', 'Identify and develop simple business opportunities in the hospitality industry.', ['Hospitality business opportunities', 'Basic planning and costing', 'Customer needs and promotion']],
   ]),
   ...build('hm', 'Form 2', [
-    ['Economic effect in hospitality industry', 'Economic effects of hospitality', 'Evaluate the economic effects of the hospitality industry.', ['Employment and income', 'Local supply chains', 'Contribution to national development']],
-    ['Front office operations', 'Front office operations', 'Apply skills to deliver effective front office services.', ['Guest reception', 'Guest services', 'Front office procedures']],
-    ['Record keeping', 'Housekeeping record keeping', 'Use records to support housekeeping operations.', ['Housekeeping records', 'Stock and inventory', 'Reporting']],
-    ['Cleaning areas and processes', 'Cleaning areas and processes', 'Apply correct cleaning processes in hospitality facilities.', ['Cleaning agents and equipment', 'Cleaning procedures', 'Hygiene standards']],
-    ['Laundry in hospitality facility', 'Laundry operations', 'Perform laundry procedures in a hospitality facility.', ['Sorting and handling linen', 'Washing and finishing', 'Laundry safety']],
-    ['Maintenance', 'Routine housekeeping maintenance', 'Conduct routine maintenance in hospitality facilities.', ['Maintenance schedules', 'Reporting faults', 'Care of facilities']],
+    ['2.1 Introduction to hospitality', 'Introduction to hospitality', 'Extend understanding of hospitality industry sectors, services and career opportunities.', ['Hospitality sectors and services', 'Industry roles and career pathways', 'Economic and community contribution']],
+    ['2.2 Front office', 'Front office', 'Apply front-office procedures and maintain effective guest-service records.', ['Guest reception and service', 'Front-office procedures and equipment', 'Communication and record keeping']],
+    ['2.3 Housekeeping', 'Housekeeping', 'Manage housekeeping activities and maintain clean, safe guest environments.', ['Housekeeping procedures and records', 'Cleaning and maintenance', 'Laundry and linen care']],
+    ['2.4 Food and beverage services', 'Food and beverage services', 'Provide food and beverage services using appropriate service procedures.', ['Food and beverage service operations', 'Table setting and service', 'Customer care and hygiene']],
+    ['2.5 Cosmetology', 'Cosmetology', 'Develop practical cosmetology and personal-care skills while observing safety and hygiene.', ['Personal care services', 'Cosmetology tools and products', 'Hygiene and safe practice']],
+    ['2.6 Entrepreneurship', 'Entrepreneurship', 'Apply enterprise skills to hospitality products and services.', ['Business opportunities', 'Planning and costing', 'Marketing and customer relations']],
   ]),
   ...build('hm', 'Form 3', [
-    ['Health hazards in the workplace', 'Health hazards in hospitality workplaces', 'Identify workplace health hazards and apply appropriate safety protocols.', ['Common workplace hazards', 'Risk assessment', 'Safety procedures']],
-    ['Health and safety control', 'Health and safety control', 'Comply with relevant health and safety regulations and procedures.', ['Safety laws and regulations', 'Control measures', 'Emergency procedures']],
-    ['Food safety', 'Food safety', 'Implement a food safety plan in food preparation and service.', ['Food hygiene', 'Contamination prevention', 'Safe food handling']],
-    ['Food spoilage', 'Food spoilage prevention', 'Prevent food spoilage through appropriate handling and storage.', ['Causes of spoilage', 'Temperature control', 'Storage practices']],
-    ['Customers in hospitality facility', 'Customers in hospitality facilities', 'Deliver exceptional customer service in hospitality settings.', ['Customer needs', 'Communication', 'Service standards']],
-    ['Benefits of good customer care to the hospitality facility', 'Benefits of good customer care', 'Apply customer care practices and explain their benefits to a hospitality facility.', ['Customer satisfaction', 'Repeat business', 'Reputation and service quality']],
+    ['3.1 Health and Safety', 'Health and safety', 'Identify workplace hazards and apply health and safety measures in hospitality settings.', ['Workplace hazards and risk assessment', 'Safety controls and regulations', 'Emergency procedures']],
+    ['3.2 Food safety', 'Food safety', 'Apply food-safety principles throughout food handling, preparation and service.', ['Food hygiene and contamination', 'Safe handling and storage', 'Food spoilage and prevention']],
+    ['3.3 Customer care', 'Customer care', 'Provide effective customer care and respond appropriately to guest needs.', ['Customer needs and expectations', 'Communication and service standards', 'Customer satisfaction']],
+    ['3.4 Cosmetology', 'Cosmetology', 'Apply cosmetology knowledge and practical skills in hospitality-related personal-care services.', ['Anatomy and physiology relevant to cosmetology', 'Cosmetology treatments and techniques', 'Safe and professional practice']],
+    ['3.5 Professional conduct', 'Professional conduct', 'Demonstrate professional behaviour and ethical conduct in hospitality workplaces.', ['Professional appearance and attitude', 'Workplace ethics and responsibility', 'Teamwork and service standards']],
+    ['3.6 Communication', 'Communication', 'Use effective communication methods in hospitality operations.', ['Verbal and non-verbal communication', 'Guest and workplace communication', 'Communication tools and records']],
+    ['3.7 Security in hospitality', 'Security in hospitality', 'Apply security procedures to protect guests, staff, property and information.', ['Security risks and prevention', 'Access control and reporting', 'Guest and property protection']],
+    ['3.8 Entrepreneurship', 'Entrepreneurship', 'Develop and evaluate hospitality enterprise ideas using basic business skills.', ['Business opportunities and planning', 'Marketing and sales strategies', 'Costing and financial management']],
   ]),
   ...build('hm', 'Form 4', [
-    ['Relationships between subdivisions in hospitality facility', 'Relationships between hospitality subdivisions', 'Establish effective working relationships between departments in a hospitality facility.', ['Departmental roles', 'Communication and coordination', 'Service workflow']],
-    ['Food Preparation', 'Food preparation', 'Demonstrate appropriate food preparation methods and cooking techniques.', ['Preparation methods', 'Cooking methods', 'Kitchen organisation']],
-    ['Culinary Techniques and Methods', 'Culinary techniques and methods', 'Present culinary styles and techniques used in different cuisines.', ['Culinary styles', 'Preparation techniques', 'Presentation']],
-    ['Sous-vide cooking Technique (vacuum packaging)', 'Sous-vide cooking technique', 'Apply sous-vide techniques using vacuum packaging and controlled cooking.', ['Vacuum packaging', 'Temperature and time control', 'Food safety']],
-    ['Food and Culture', 'Food and culture', 'Use cultural uniqueness and local cuisines in hospitality practice.', ['Food traditions', 'Cultural identity', 'Local cuisines']],
-    ['Gastronomy and Innovation', 'Gastronomy and innovation', 'Reinvent indigenous dishes through creative culinary innovation.', ['Indigenous dishes', 'Innovation and adaptation', 'Presentation']],
+    ['4.1 Components of hospitality industry', 'Components of the hospitality industry', 'Analyse the major components of the hospitality industry and how they work together.', ['Hospitality sectors and facilities', 'Industry relationships and operations', 'Career and enterprise opportunities']],
+    ['4.2 Principles of food preparation', 'Principles of food preparation', 'Apply scientific and practical principles to prepare food safely and effectively.', ['Food preparation principles', 'Culinary techniques and methods', 'Food safety and quality']],
+    ['4.3 Gastronomy', 'Gastronomy', 'Explore food culture, indigenous cuisine and innovation in food preparation and presentation.', ['Food and culture', 'Indigenous and international cuisines', 'Gastronomy and culinary innovation']],
+    ['4.4 Management', 'Management', 'Apply management principles to hospitality facilities and service operations.', ['Planning and organising operations', 'Managing people and resources', 'Monitoring service quality']],
+    ['4.5 Entrepreneurship', 'Entrepreneurship', 'Plan and present a viable hospitality business venture.', ['Business planning and feasibility', 'Financial planning and costing', 'Marketing and enterprise development']],
   ]),
 ];
-
 export const TRAVEL_AND_TOURISM_FORM_TOPICS: FormTopic[] = [
 
   ...build('tt', 'Form 1', [
