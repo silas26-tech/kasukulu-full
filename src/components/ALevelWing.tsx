@@ -586,7 +586,7 @@ export function ALevelWing({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {A_LEVEL_PATHWAYS.map((pathway) => (
                 <div
                   key={pathway.id}
@@ -602,15 +602,15 @@ export function ALevelWing({
                     <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
                       <div className="text-slate-700">
                         <span className="font-semibold text-slate-900">
-                          Core Subjects:
+                          Suggested subject focus:
                         </span>{" "}
                         {pathway.coreSubjects.join(" · ")}
                       </div>
                       <div className="text-slate-700">
                         <span className="font-semibold text-slate-900">
-                          Optional 4th:
+                          Other pathway choices:
                         </span>{" "}
-                        {pathway.recommendedFourth}
+                        {pathway.subjectOptions.filter((s) => !pathway.coreSubjects.includes(s)).join(" · ")}
                       </div>
                       <div className="text-emerald-800 font-medium">
                         {pathway.minimumEntry}
