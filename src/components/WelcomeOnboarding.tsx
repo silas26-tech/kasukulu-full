@@ -519,6 +519,11 @@ export function WelcomeOnboarding({
                   </div>
                     </>
                   )}
+                  {grade === "Grade 12" && (
+                    <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+                      Grade 12 continues on the existing ECZ Grade 12 syllabus track. It is not Form 6. The new national A-Level programme is a separate Forms 5–6 route beginning in February 2027.
+                    </p>
+                  )}
                   {grade !== "A-Level" && !PRIMARY_GRADES.includes(grade) && (
                     <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-3">
                       <label className="flex items-start gap-2.5 cursor-pointer">
