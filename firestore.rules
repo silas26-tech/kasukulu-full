@@ -123,7 +123,8 @@ service cloud.firestore {
 
     // Each learner's own saved profile (name, grade, level). Only that learner can read or change it.
     match /learners/{uid} {
-      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();\n      allow delete: if isSignedIn() && request.auth.uid == uid;
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow delete: if isSignedIn() && request.auth.uid == uid;
       allow create, update: if isSignedIn()
         && request.auth.uid == uid
         && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
