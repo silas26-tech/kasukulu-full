@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import {
+  buildMonthlyStudyPlan,
+  getPaidStageIndex,
+  getUnlockedTopicIdsThroughStage,
+  MONTHLY_STAGE_DAYS,
+} from "../src/data/monthlyStudyPlan.ts";
+
+const makeTopics = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `topic-${index + 1}`,
+    grade: "Grade 9",
+    subject: "Mathematics",
+    title: `Topic ${index + 1}`,
+  }));
+
+const day = 86_400_000;
+const start = 1_800_000_000_000;
+const nine = buildMonthlyStudyPlan(makeTopics(9));
+assert.equal(nine.length, 9, "The plan must always contain nine stages.");
+assert.deepEqual(nine.map((stage) => [stage.term, stage.month]), [
+  [1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3],
+]);
+assert.deepEqual(nine.map((stage) => stage.topicIds[0]), makeTopics(9).map((topic) => topic.id));
+assert.equal(nine.flatMap((stage) => stage.topicIds).length, 9, "Every topic must appear once.");
+assert.deepEqual(getUnlockedTopicIdsThroughStage(makeTopics(9), 0), ["topic-1"]);
+assert.deepEqual(getUnlockedTopicIdsThroughStage(makeTopics(9), 8), makeTopics(9).map((topic) => topic.id));
+
+const eighteen = buildMonthlyStudyPlan(makeTopics(18));
+assert.ok(eighteen.every((stage) => stage.topicIds.length === 2), "Eighteen topics should distribute evenly.");
+assert.equal(buildMonthlyStudyPlan(makeTopics(1))[0].topicIds[0], "topic-1");
+assert.ok(buildMonthlyStudyPlan([]).every((stage) => stage.topicIds.length === 0));
+
+const unlocks = Array.from({ length: 9 }, (_, index) => start + index * MONTHLY_STAGE_DAYS * day);
+assert.equal(getPaidStageIndex(unlocks, start - 1), 0, "Before the first payment unlock, the safe default is stage one index.");
+assert.equal(getPaidStageIndex(unlocks, start), 0, "First payment unlocks stage one immediately.");
+assert.equal(getPaidStageIndex(unlocks, start + MONTHLY_STAGE_DAYS * day - 1), 0, "The next stage stays locked before its date.");
+assert.equal(getPaidStageIndex(unlocks, start + MONTHLY_STAGE_DAYS * day), 1, "The next stage unlocks at the exact renewal timestamp.");
+assert.equal(getPaidStageIndex(unlocks, start + 8 * MONTHLY_STAGE_DAYS * day), 8, "The ninth payment unlocks the final stage.");
+
+console.log("Monthly access audit: nine-stage order, balanced allocation, empty/small subjects, and payment-boundary unlocks passed.");
