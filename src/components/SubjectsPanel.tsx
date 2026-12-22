@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { describeResume, getResume } from "../utils/resume";
 import { ZAMBIAN_LANGS, getZLang, setZLang } from "../utils/zlang";
@@ -275,10 +276,10 @@ export function SubjectsPanel({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                 <span>
                   {gradeFilter === "All"
-                    ? activeSubjectEntry.grades.join(" · ")
+                    ? activeSubjectEntry.grades.map(gradeLabel).join(" · ")
                     : activeSubjectEntry.hasExactGradeMatch
-                    ? gradeFilter
-                    : `${gradeFilter} · Related ${activeSubjectEntry.grades.join(", ")} topics`}
+                    ? gradeLabel(gradeFilter)
+                    : `${gradeLabel(gradeFilter)} · Related ${activeSubjectEntry.grades.map(gradeLabel).join(", ")} topics`}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums font-medium text-emerald-700">
@@ -359,7 +360,7 @@ export function SubjectsPanel({
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  {g}
+                  {gradeLabel(g)}
                 </button>
               ))}
             </div>
@@ -387,7 +388,7 @@ export function SubjectsPanel({
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                     <span className="font-medium text-slate-700">
-                      {topic.grade}
+                      {gradeLabel(topic.grade)}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{topic.keyTerms.slice(0, 3).join(" · ")}</span>
@@ -539,10 +540,7 @@ export function SubjectsPanel({
                       : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
                   }`}
                 >
-                  {levelTab === "Primary" ? grade.replace("Grade ", "Gr ") : grade}
-                  {formForGrade(grade) && (
-                    <span className="ml-1 text-[10px] font-normal opacity-70">({formForGrade(grade)})</span>
-                  )}
+                  {levelTab === "Primary" ? grade.replace("Grade ", "Gr ") : gradeLabel(grade)}
                 </button>
               );
             })}
@@ -600,9 +598,9 @@ export function SubjectsPanel({
                     <span>
                       {gradeFilter === "All"
                         ? entry.grades.length > 2
-                          ? `${entry.grades[0]} – ${entry.grades[entry.grades.length - 1]}`
-                          : entry.grades.join(" · ")
-                        : gradeFilter}
+                          ? `${gradeLabel(entry.grades[0])} – ${gradeLabel(entry.grades[entry.grades.length - 1])}`
+                          : entry.grades.map(gradeLabel).join(" · ")
+                        : gradeLabel(gradeFilter)}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="font-medium text-emerald-700 tabular-nums">

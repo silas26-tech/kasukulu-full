@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { gradeLabel } from "./data/curriculum";
 import { zlangNote } from "./utils/zlang";
 import {
   BookOpen,
@@ -2496,7 +2497,7 @@ export default function App() {
                   </>
                 )}
                 <span aria-hidden="true">·</span>
-                <span>{effectiveProfile.grade}</span>
+                <span>{gradeLabel(effectiveProfile.grade)}</span>
                 <span aria-hidden="true">·</span>
                 <span>{effectiveProfile.languageAid}</span>
                 <span aria-hidden="true">·</span>

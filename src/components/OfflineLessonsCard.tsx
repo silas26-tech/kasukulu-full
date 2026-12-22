@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import { CheckCircle2, Download, Loader2, Trash2, WifiOff } from "lucide-react";
 import { ECZ_TOPICS } from "../data/curriculum";
 import type { SyllabusTopic } from "../data/curriculum";
@@ -140,7 +141,7 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
           {nextTopics.length === 0
-            ? `All ${profile.grade} ${tutor.name} lessons saved`
+            ? `All ${gradeLabel(profile.grade)} ${tutor.name} lessons saved`
             : `Download next ${BATCH} lessons`}
         </button>
         {items.length > 0 && (

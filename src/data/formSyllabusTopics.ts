@@ -1,7 +1,8 @@
 // Turns the detailed Form 1 to Form 4 syllabi into normal syllabus topics, so each grade
 // shows them in Subjects, lessons and quizzes.
 //
-// Form to grade: Form 1 = Grade 8, Form 2 = Grade 9, Form 3 = Grade 10 and 11, Form 4 = Grade 12.
+// Form to grade: Form 1 = Grade 8, Form 2 = Grade 9, Form 3 = Grade 10, Form 4 = Grade 11. Grade 12 follows the 2013 CDC syllabus;
+// where Kasukulu has no separate 2013 list for a subject, Grade 12 uses the Form 4 topics.
 // Grades 8 and 9 study joint subjects (Integrated Science, Social Studies, Business Studies,
 // English Language, Creative & Technology Studies), so single-subject topics are listed there
 // with the subject name in front of the title, for example "Chemistry: Acids and bases".
@@ -38,8 +39,8 @@ import {
 const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
   "Form 1": ["Grade 8"],
   "Form 2": ["Grade 9"],
-  "Form 3": ["Grade 10", "Grade 11"],
-  "Form 4": ["Grade 12"],
+  "Form 3": ["Grade 10"],
+  "Form 4": ["Grade 11", "Grade 12"],
 };
 
 interface RawFormTopic {
@@ -60,11 +61,13 @@ interface Spec {
   jointSubject?: string;
   /** Only use topics from these forms (for example the old Religious Education list stays for Forms 1 and 2). */
   onlyForms?: string[];
+  /** Do not use this list for these grades (Biology has its own Grade 12 list from the 2013 syllabus). */
+  skipGrades?: string[];
 }
 
 const SPECS: Spec[] = [
   { raw: PHYSICS_FORM_1_TO_4_TOPICS, subject: "Physics", tutorId: "phiri", jointSubject: "Integrated Science" },
-  { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa", jointSubject: "Integrated Science" },
+  { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa", jointSubject: "Integrated Science", skipGrades: ["Grade 12"] },
   { raw: CHEMISTRY_FORM_TOPICS, subject: "Chemistry", tutorId: "lungu", jointSubject: "Integrated Science" },
   { raw: ICT_FORM_1_TO_4_TOPICS, subject: "Computer Studies / ICT", tutorId: "chisanga" },
   { raw: ENGLISH_FORM_1_TO_4_TOPICS, subject: "English Language", tutorId: "banda" },
@@ -105,8 +108,9 @@ function convert(spec: Spec): SyllabusTopic[] {
     if (!grades || !t.title || !t.summary) continue;
     if (spec.onlyForms && !spec.onlyForms.includes(t.form)) continue;
     for (const grade of grades) {
-      // Label topics with the Form that matches the grade (Grade 8 = Form 1 ... Grade 12 = Form 5).
-      const formName = `Form ${Number(grade.replace("Grade ", "")) - 7}`;
+      if (spec.skipGrades?.includes(grade)) continue;
+      // Label topics with the Form that matches the grade (Grade 8 = Form 1 ... Grade 11 = Form 4); Grade 12 stays Grade 12.
+      const formName = grade === "Grade 12" ? "Grade 12" : `Form ${Number(grade.replace("Grade ", "")) - 7}`;
       const joint = (grade === "Grade 8" || grade === "Grade 9") && spec.jointSubject;
       out.push({
         id: `${t.id}-g${grade.replace("Grade ", "")}`,

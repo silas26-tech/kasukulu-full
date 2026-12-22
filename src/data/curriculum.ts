@@ -1,6 +1,7 @@
 import { buildFormSyllabusTopics } from "./formSyllabusTopics.ts";
 import { GRADE7_TOPICS } from "./grade7Syllabus.ts";
 import { PRIMARY_TOPICS } from "./primarySyllabus.ts";
+import { BIOLOGY_GRADE12_TOPICS } from "./biologyGrade12.ts";
 import { ALEVEL_MATH_TOPICS } from "./alevelMathSyllabus.ts";
 import { ALEVEL_SCIENCE_TOPICS } from "./alevelSciencesSyllabus.ts";
 import { ALEVEL_OTHER_TOPICS } from "./alevelOtherSyllabus.ts";
@@ -19,12 +20,21 @@ export type GradeLevel =
   | "Grade 12"
   | "A-Level";
 
-/** Zambian secondary "Form" name: Grade 8 is Form 1 ... Grade 12 is Form 5. */
+/**
+ * Zambian secondary "Form" name. Forms 1 to 4 follow the new competence-based curriculum:
+ * Grade 8 = Form 1, Grade 9 = Form 2, Grade 10 = Form 3, Grade 11 = Form 4.
+ * Grade 12 stays Grade 12 (it follows the 2013 CDC syllabus), so it has no Form name.
+ */
 export function formForGrade(grade: string): string | null {
   const m = /^Grade (\d+)$/.exec(grade);
   if (!m) return null;
   const n = Number(m[1]) - 7;
-  return n >= 1 && n <= 5 ? `Form ${n}` : null;
+  return n >= 1 && n <= 4 ? `Form ${n}` : null;
+}
+
+/** The name learners see: Form 1 to Form 4, otherwise the grade itself (Grade 1 to 7, Grade 12, A-Level). */
+export function gradeLabel(grade: string): string {
+  return formForGrade(grade) ?? grade;
 }
 
 export type LanguageAid =
@@ -1890,11 +1900,14 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   ...buildFormSyllabusTopics(),
   ...GRADE7_TOPICS,
   ...PRIMARY_TOPICS,
+  ...BIOLOGY_GRADE12_TOPICS,
   ...ALEVEL_MATH_TOPICS,
   ...ALEVEL_SCIENCE_TOPICS,
   ...ALEVEL_OTHER_TOPICS,
 ]
   // Grades 10 to 12 study Religious Education as 2044 or 2046, so the old combined list is hidden there.
+  // Grade 12 Biology now comes from the 2013 syllabus list, so the two older combined topics are dropped.
+  .filter((t) => t.id !== "g12-bio-genetics" && t.id !== "g12-bio-ecology")
   .filter((t) => !(t.subject === "Religious Education" && ["Grade 10", "Grade 11", "Grade 12"].includes(t.grade)))
   .map(assignSubjectTutor);
 

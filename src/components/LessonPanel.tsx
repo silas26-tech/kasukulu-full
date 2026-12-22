@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import { readJsonLoose } from "../utils/readJson";
 import {
   isPartDone,
@@ -581,7 +582,7 @@ export function LessonPanel({
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
-                {profile.grade} · with {tutor.name}
+                {gradeLabel(profile.grade)} · with {tutor.name}
               </div>
               <h3 className="text-base font-bold text-slate-900 mt-0.5 break-words">
                 {topicTitle}
@@ -832,7 +833,7 @@ export function LessonPanel({
 
         <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50/60 p-5 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
-            <span>{profile.grade}</span>
+            <span>{gradeLabel(profile.grade)}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
               <Clock className="w-3 h-3" />

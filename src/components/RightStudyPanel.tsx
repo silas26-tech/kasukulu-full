@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import {
   AlertCircle,
   BarChart3,
@@ -423,7 +424,7 @@ export function RightStudyPanel({
               {!blackboard && !blackboardLoading && (
                 <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 space-y-3">
                   <div className="text-sm font-semibold text-slate-900">
-                    Blackboard ready for {profile.grade}
+                    Blackboard ready for {gradeLabel(profile.grade)}
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     As {tutor.name} speaks with you, formulas and worked steps
@@ -552,7 +553,7 @@ export function RightStudyPanel({
                       <PenTool className="w-3.5 h-3.5 text-emerald-700" />
                     )}
                     <span>
-                      {profile.grade}
+                      {gradeLabel(profile.grade)}
                       <span aria-hidden="true"> · </span>
                       {activeTopic?.subject ??
                         blackboard?.subject ??
@@ -799,7 +800,7 @@ export function RightStudyPanel({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-slate-500">
-                        {topic.grade}
+                        {gradeLabel(topic.grade)}
                         <span aria-hidden="true"> · </span>
                         {topic.subject}
                       </span>
@@ -842,7 +843,7 @@ export function RightStudyPanel({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs text-slate-500">
-                  {profile.grade}
+                  {gradeLabel(profile.grade)}
                   <span aria-hidden="true"> · </span>
                   {activeTopic?.subject ?? tutor.subjectFocus}
                 </div>
@@ -1013,7 +1014,7 @@ export function RightStudyPanel({
                 <p className="mt-1 text-xs text-slate-600">
                   Saved on this device for {profile.name || "Learner"}
                   <span aria-hidden="true"> · </span>
-                  {profile.grade}
+                  {gradeLabel(profile.grade)}
                 </p>
               </div>
               <button

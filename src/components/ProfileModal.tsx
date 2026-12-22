@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import { X } from "lucide-react";
 import { LegalModal, type LegalTab } from "./LegalModal";
 import { deleteMyData } from "../utils/deleteMyData";
@@ -227,8 +228,8 @@ export function ProfileModal({
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    <span className="block leading-tight">{grade}</span>
-                    {formForGrade(grade) && (
+                    <span className="block leading-tight">{gradeLabel(grade)}</span>
+                    {false && (
                       <span className="block text-[10px] font-normal opacity-70 leading-tight">{formForGrade(grade)}</span>
                     )}
                   </button>
@@ -244,7 +245,7 @@ export function ProfileModal({
 
           <div>
             <span className="block text-sm font-medium text-slate-700 mb-2">
-              All Zambian Subjects Available ({profile.grade})
+              All Zambian Subjects Available ({gradeLabel(profile.grade)})
             </span>
             <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2.5 rounded-xl bg-slate-50 border border-slate-200">
               {ZAMBIAN_SUBJECTS_BY_GRADE[profile.grade]?.map((subject) => (

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import {
   ArrowRight,
   CalendarDays,
@@ -516,7 +517,7 @@ export function StudyCalendarView({
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
             Lock in your best daily hours to study and track every day left
-            until your {profile.grade} exams.
+            until your {gradeLabel(profile.grade)} exams.
           </p>
         </div>
 

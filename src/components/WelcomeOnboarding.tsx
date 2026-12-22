@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { gradeLabel } from "../data/curriculum";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import type { User } from "firebase/auth";
@@ -180,7 +181,7 @@ export function WelcomeOnboarding({
               <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
                   <span className="rounded-full bg-orange-500 text-white px-3 py-1">Primary · Grade 1 to 7</span>
-                  <span className="rounded-full bg-emerald-700 text-white px-3 py-1">Secondary · Grade 8 to 12</span>
+                  <span className="rounded-full bg-emerald-700 text-white px-3 py-1">Secondary · Form 1 to 4 & Grade 12</span>
                   <span className="rounded-full bg-slate-900 text-amber-300 px-3 py-1">A-Level</span>
                 </div>
                 <div className="text-xs font-medium text-emerald-800">English, Bemba, Nyanja, Tonga & Lozi</div>
@@ -263,7 +264,7 @@ export function WelcomeOnboarding({
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 text-white space-y-1.5">
                     <div className="text-xs font-medium text-emerald-300">
-                      Built for Zambia · Grade 1 to Form 5 & A-Level
+                      Built for Zambia · Grade 1 to 7, Form 1 to 4, Grade 12 & A-Level
                     </div>
                     <p className="text-sm font-medium leading-snug text-slate-100">
                       Listen, write out your steps on the study pad, and revise
@@ -427,7 +428,7 @@ export function WelcomeOnboarding({
                   <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl mb-3">
                     {([
                       { label: "Primary", sub: "Grade 1 to 7", key: "primary" },
-                      { label: "Secondary", sub: "Grade 8 to 12", key: "secondary" },
+                      { label: "Secondary", sub: "Form 1 to 4, Grade 12", key: "secondary" },
                       { label: "A-Level", sub: "Sixth form", key: "alevel" },
                     ] as const).map((o) => {
                       const cur =
@@ -492,8 +493,8 @@ export function WelcomeOnboarding({
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          <span className="block leading-tight">{g}</span>
-                          {formForGrade(g) && (
+                          <span className="block leading-tight">{gradeLabel(g)}</span>
+                          {false && (
                             <span className="block text-[10px] font-normal opacity-70 leading-tight">{formForGrade(g)}</span>
                           )}
                         </button>
