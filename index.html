@@ -136,11 +136,11 @@
 
         window.setTimeout(function () {
           if (!window.__KASUKULU_MOUNTED__) {
-            triggerStartupRecovery(
-              "Startup timed out after 5 seconds. Offline cache has been reset."
+            renderRecoveryUI(
+              "Kasukulu is taking longer than expected to load. This may be due to a slow connection. Your saved app files have not been cleared. Check your connection, then tap Reload App if needed."
             );
           }
-        }, 5000);
+        }, 20000);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
