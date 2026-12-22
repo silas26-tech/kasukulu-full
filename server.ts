@@ -32,7 +32,7 @@ import { speakableMath, tidyDeep, tidyMath } from "./src/utils/mathText.ts";
 import { SUPPORT_GUIDE } from "./src/data/supportGuide.ts";
 import { REAL_PAPER_QUESTIONS } from "./src/data/realPaperQuestions.ts";
 import { ECZ_SCHOOL_PAST_PAPERS, A_LEVEL_PAST_PAPERS } from "./src/data/eczPastPapers.ts";
-import { buildMonthlyStudyPlan, getCurrentStageIndex, getUnlockedTopicIds, MONTHLY_STAGE_DAYS } from "./src/data/monthlyStudyPlan.ts";
+import { buildMonthlyStudyPlan, getUnlockedTopicIdsThroughStage } from "./src/data/monthlyStudyPlan.ts";
 
 // Hidden worked solutions for the real past papers (server only, never sent to learners).
 const PAPER_SOLUTIONS: Record<
@@ -369,13 +369,13 @@ function rememberDevice(deviceId: string, uid: string) {
 // Learner package wallets are private. The server reads token_wallets/{deviceId} with Firebase Admin SDK; browser clients cannot read wallet documents.
 const paidCache = new Map<string, { subjects: number; at: number }>();
 /** Read the wallet through the trusted Admin SDK; never expose Firestore wallet reads to clients. */
-async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number>; subjectCycles: Record<string, number>; subjectGrades: Record<string, string> } | null> {
+async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number>; subjectCycles: Record<string, number>; subjectGrades: Record<string, string>; subjectStages: Record<string, number> } | null> {
   if (!/^[a-f0-9]{32}$/i.test(id)) return null;
   const admin = await getAdmin();
   if (!admin) return null;
   try {
     const snap = await admin.db.collection("token_wallets").doc(id).get();
-    if (!snap.exists) return { minutes: 0, access: {}, subjects: {}, subjectCycles: {}, subjectGrades: {} };
+    if (!snap.exists) return { minutes: 0, access: {}, subjects: {}, subjectCycles: {}, subjectGrades: {}, subjectStages: {} };
     const data = snap.data() ?? {};
     const numericMap = (value: unknown): Record<string, number> => {
       if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -388,7 +388,7 @@ async function readWalletForDevice(id: string): Promise<{ minutes: number; acces
       access: numericMap(data.access),
       subjects: numericMap(data.subjectAccess),
       subjectCycles: numericMap(data.subjectCycles),
-      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},
+      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},\n      subjectStages: numericMap(data.subjectStages),
     };
   } catch {
     return null;
@@ -416,7 +416,7 @@ async function getMonthlyTopicAccess(req: http.IncomingMessage, topicId: string)
     allowed: unlockedIds.has(topic.id),
     reason: unlockedIds.has(topic.id) ? "OK" as const : "MONTH_NOT_UNLOCKED" as const,
     subject: topic.subject, term: stage.term, month: stage.month, stage: stage.stage,
-    nextUnlockAt: startedAt + (Math.floor((now - startedAt) / (MONTHLY_STAGE_DAYS * 86400000)) + 1) * MONTHLY_STAGE_DAYS * 86400000,
+    nextUnlockAt: expiry,
     allocation: "recommended" as const,
   };
 }
@@ -1262,7 +1262,7 @@ async function startServer() {
           const now = Date.now();
           for (const grant of product.grants) access[grant] = Math.max(now, Number(access[grant]) || 0) + product.days * 86400000;
           const subjectCycles = { ...(current.subjectCycles || {}) };
-          const subjectGrades = { ...(current.subjectGrades || {}) };
+          const subjectGrades = { ...(current.subjectGrades || {}) };\n          const subjectStages = { ...(current.subjectStages || {}) };
           for (const subject of chosen) {
             const previousExpiry = Number(subjectAccess[subject]) || 0;
             const previousStart = Number(subjectCycles[subject]) || 0;
@@ -1270,7 +1270,7 @@ async function startServer() {
             if (!previousStart || previousExpiry <= now) subjectCycles[subject] = now;
             subjectGrades[subject] = String(order.grade || "");
           }
-          tx.set(walletRef, { minutes: Math.max(0, Number(current.minutes) || 0), access, subjectAccess, subjectCycles, subjectGrades, updatedAt: admin.serverTimestamp() }, { merge: true });
+          tx.set(walletRef, { minutes: Math.max(0, Number(current.minutes) || 0), access, subjectAccess, subjectCycles, subjectGrades, subjectStages, updatedAt: admin.serverTimestamp() }, { merge: true });
         }
         tx.update(orderRef, { status: decision, decidedAt: admin.serverTimestamp(), decidedBy: decoded.email || decoded.uid });
       });
@@ -1323,11 +1323,11 @@ async function startServer() {
         const subjectTopics = ECZ_TOPICS.filter((topic) => topic.subject === subject && (!grade || topic.grade === grade));
         const startedAt = wallet.subjectCycles[subject] || Date.now();
         const stages = buildMonthlyStudyPlan(subjectTopics);
-        const stageIndex = getCurrentStageIndex(startedAt);
+        const stageIndex = Math.min(8, Math.max(0, Math.floor(wallet.subjectStages[subject] ?? 0)));
         return {
           subject, grade: grade || null, expiry, startedAt, term: stages[stageIndex].term,
           month: stages[stageIndex].month, stage: stages[stageIndex].stage,
-          stages, unlockedTopicIds: getUnlockedTopicIds(subjectTopics, startedAt),
+          stages, unlockedTopicIds: getUnlockedTopicIdsThroughStage(subjectTopics, stageIndex),
           allocation: "recommended" as const,
         };
       });
