@@ -33,7 +33,7 @@ The frontend, API server and proxy/routing layer are separate deployment concern
 
 ## Run locally
 
-**Requirements:** Node.js 22 and npm.
+**Requirements:** Node.js 24.12 or newer and npm.
 
 ```bash
 npm install
