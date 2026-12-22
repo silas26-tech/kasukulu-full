@@ -1913,12 +1913,36 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   .filter((t) => !(t.subject === "Religious Education" && ["Grade 10", "Grade 11"].includes(t.grade)))
   .map(assignSubjectTutor);
 
-export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
-  (t) => t.grade !== "A-Level"
+/**
+ * Explicit curriculum collections for consumers that need to display one pathway only.
+ *
+ * CBC Forms 1–4 are stored as Grades 8–11:
+ *   Form 1 = Grade 8, Form 2 = Grade 9, Form 3 = Grade 10, Form 4 = Grade 11.
+ *
+ * Grade 12 is the separate ECZ School Certificate level. It is NOT Form 5,
+ * Form 4, or part of the CBC Forms 1–4 catalogue.
+ *
+ * A-Level is a separate advanced pathway and is not included in either collection.
+ */
+export const CBC_FORM_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
+  (t) => ["Grade 8", "Grade 9", "Grade 10", "Grade 11"].includes(t.grade)
+);
+
+export const GRADE12_ECZ_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
+  (t) => t.grade === "Grade 12"
 );
 
 export const A_LEVEL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
   (t) => t.grade === "A-Level"
+);
+
+/**
+ * Backwards-compatible school-topic collection.
+ * Prefer CBC_FORM_TOPICS or GRADE12_ECZ_TOPICS when a screen must show
+ * only one curriculum level. This legacy collection intentionally excludes A-Level.
+ */
+export const ECZ_SCHOOL_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
+  (t) => t.grade !== "A-Level"
 );
 
 /** Writing rules every AI answer must follow (kept in one place). */
