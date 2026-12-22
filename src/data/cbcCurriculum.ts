@@ -78,7 +78,7 @@ export const CBC_PATHWAYS: CbcPathwayDefinition[] = [
 
 export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "english-language", name: "English Language", group: "Common", common: true, syllabusKey: "englishFormSyllabus" },
-  { id: "mathematics", name: "Common", group: "Common", common: true, syllabusKey: "mathematicsFormSyllabus" },
+  { id: "mathematics", name: "Mathematics", group: "Common", common: true, syllabusKey: "mathematicsFormSyllabus" },
   { id: "civic-education", name: "Civic Education", group: "Common", common: true, syllabusKey: "civicEducationFormSyllabus" },
   { id: "ict", name: "Information and Communication Technology (ICT)", group: "Technology", condition: "Compulsory unless Computer Science is selected.", syllabusKey: "ictFormSyllabus" },
   { id: "agricultural-science", name: "Agricultural Science", group: "Agriculture", syllabusKey: "agriculturalScienceFormSyllabus" },
