@@ -357,14 +357,11 @@ export function AdminDashboard({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Active Learners</span>
+                <span>Live Learner Count</span>
                 <Users className="w-4 h-4 text-emerald-700" />
               </div>
-              <div className="text-3xl font-bold text-slate-900 tabular-nums">1,482</div>
-              <div className="text-xs text-emerald-800 font-medium flex items-center gap-1">
-                <span>+18% this week</span>
-                <span className="text-slate-400">· Grade 7–12 & A-Level</span>
-              </div>
+              <div className="text-xl font-bold text-slate-700">Not connected</div>
+              <div className="text-xs text-slate-600">Live learner analytics are not yet connected.</div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
@@ -373,10 +370,10 @@ export function AdminDashboard({
                 <Volume2 className="w-4 h-4 text-amber-600" />
               </div>
               <div className="text-3xl font-bold text-slate-900 tabular-nums">
-                {progress.sessionsCompleted + 3420}
+                {progress.sessionsCompleted}
               </div>
               <div className="text-xs text-slate-600">
-                Live audio & turn-based chats
+                Sessions recorded in this browser
               </div>
             </div>
 
@@ -388,10 +385,10 @@ export function AdminDashboard({
               <div className="text-3xl font-bold text-slate-900 tabular-nums">
                 {progress.quizAnswered > 0
                   ? `${Math.round((progress.quizCorrect / progress.quizAnswered) * 100)}%`
-                  : "84.5%"}
+                  : "—"}
               </div>
               <div className="text-xs text-slate-600">
-                Across ECZ & A-Level tests
+                Based on this browser’s recorded answers
               </div>
             </div>
 
@@ -592,11 +589,11 @@ export function AdminDashboard({
                 Active Learner Profile & Session Records
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
-                Current active session profile and sample registered scholar records.
+                This is the current browser profile only. A live learner directory is not connected yet.
               </p>
             </div>
             <span className="text-xs text-slate-500 font-mono">
-              Total Recorded: 1,482 Scholars
+              Live total: not connected
             </span>
           </div>
 
@@ -621,53 +618,8 @@ export function AdminDashboard({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 font-semibold">
-                  <th className="py-2.5 pr-4">Scholar Name</th>
-                  <th className="py-2.5 pr-4">Grade / Wing</th>
-                  <th className="py-2.5 pr-4">Province</th>
-                  <th className="py-2.5 pr-4">Language Aid</th>
-                  <th className="py-2.5 pr-4">Sessions</th>
-                  <th className="py-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                <tr>
-                  <td className="py-3 pr-4 font-semibold text-slate-900">Mutale Kasanda</td>
-                  <td className="py-3 pr-4">Grade 12</td>
-                  <td className="py-3 pr-4">Lusaka</td>
-                  <td className="py-3 pr-4">English + Bemba</td>
-                  <td className="py-3 pr-4 font-mono">{progress.sessionsCompleted + 14}</td>
-                  <td className="py-3 text-emerald-700 font-medium">Active</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-semibold text-slate-900">Chipo Mwansa</td>
-                  <td className="py-3 pr-4">A-Level</td>
-                  <td className="py-3 pr-4">Copperbelt</td>
-                  <td className="py-3 pr-4">English Only</td>
-                  <td className="py-3 pr-4 font-mono">42</td>
-                  <td className="py-3 text-emerald-700 font-medium">Active</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-semibold text-slate-900">Kunda Phiri</td>
-                  <td className="py-3 pr-4">Grade 9</td>
-                  <td className="py-3 pr-4">Southern</td>
-                  <td className="py-3 pr-4">English + Tonga</td>
-                  <td className="py-3 pr-4 font-mono">19</td>
-                  <td className="py-3 text-slate-500">Offline</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-semibold text-slate-900">Mulenga Banda</td>
-                  <td className="py-3 pr-4">Grade 7</td>
-                  <td className="py-3 pr-4">Eastern</td>
-                  <td className="py-3 pr-4">English + Nyanja</td>
-                  <td className="py-3 pr-4 font-mono">8</td>
-                  <td className="py-3 text-emerald-700 font-medium">Active</td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
+            Live learner records, registration totals and online status are not connected to this dashboard yet. The profile above is only the current browser session; no sample learners or invented totals are displayed.
           </div>
         </div>
       )}
@@ -680,7 +632,7 @@ export function AdminDashboard({
               AI Specialist Tutors & Voice Engine Status
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              All 8 specialist AI tutors configured across ECZ School and A-Level wings.
+              Configured tutor profiles across ECZ School and A-Level wings. Runtime availability is not monitored here.
             </p>
           </div>
 
@@ -713,7 +665,7 @@ export function AdminDashboard({
                   <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-medium">
                     {tutor.isALevelSpecialist ? "A-Level Wing" : "ECZ Wing"}
                   </span>
-                  <span className="font-mono text-emerald-700 font-semibold">Active</span>
+                  <span className="font-mono text-slate-600 font-semibold">Configured</span>
                 </div>
               </div>
             ))}
@@ -873,24 +825,20 @@ export function AdminDashboard({
               Firebase Security & Firestore Configuration
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              Active database rules and project credentials protecting scholar data.
+              Repository security configuration and deployment verification notes.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-slate-200 p-4 space-y-2 bg-slate-50">
-              <div className="text-xs font-semibold text-slate-900">Project Credentials</div>
-              <div className="space-y-1 text-xs text-slate-600 font-mono">
-                <div>Project ID: gen-lang-client-0141966922</div>
-                <div>Database ID: ai-studio-kasukulu-c21f868a-cf0b-4ca8-aaf6-e1cb0f0f6b69</div>
-                <div>Auth Domain: gen-lang-client-0141966922.firebaseapp.com</div>
-              </div>
+              <div className="text-xs font-semibold text-slate-900">Client configuration</div>
+              <p className="text-xs text-slate-600 leading-relaxed">Firebase client settings are public identifiers, not administrator credentials. Server-side service credentials must remain in hosting environment variables.</p>
             </div>
 
             <div className="rounded-xl border border-slate-200 p-4 space-y-2 bg-slate-50">
               <div className="text-xs font-semibold text-slate-900">Security Rules Status</div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Firestore security rules are deployed enforcing authentication on competition submissions, payload validation, and strict PII isolation.
+                The repository rules file denies direct client creation of official competition scores. Deployment to Firebase must be confirmed separately; this dashboard cannot verify the live ruleset.
               </p>
             </div>
           </div>
