@@ -872,6 +872,26 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: "15mb" }));
 
+  // Enforce payment-anchored monthly syllabus release on every endpoint that
+  // returns topic-specific teaching content. Run this before reading any cache.
+  const requireMonthlyTopicAccess = async (
+    req: express.Request,
+    res: express.Response,
+    topicId: string
+  ): Promise<boolean> => {
+    const access = await getMonthlyTopicAccess(req, topicId);
+    if (access.allowed) return true;
+    refundAllowance(req);
+    const status = access.reason === "ACCESS_CHECK_UNAVAILABLE" ? 503 : 403;
+    const message = access.reason === "MONTH_NOT_UNLOCKED" && "term" in access
+      ? `This topic is scheduled for Term ${access.term}, Month ${access.month}. Renew your monthly package to continue.`
+      : access.reason === "SUBSCRIPTION_REQUIRED"
+        ? "An active package for this subject and grade is required."
+        : "We could not verify your package. Please try again.";
+    res.status(status).json({ error: message, code: access.reason });
+    return false;
+  };
+
   // Every route that calls Gemini goes through the limiter.
   app.use(
     ["/api/tutor", "/api/competitions/mark"],
@@ -1662,11 +1682,12 @@ async function startServer() {
         answer?: string;
       };
       const topic = ECZ_TOPICS.find((t) => t.id === String(body.topicId ?? ""));
-      if (!topic || !body.profile) {
+      if (!topic || !body.profile || body.profile.grade !== topic.grade) {
         refundAllowance(req);
-        res.status(400).json({ error: "Please choose a topic first." });
+        res.status(400).json({ error: "Please choose a topic for your selected grade." });
         return;
       }
+      if (!(await requireMonthlyTopicAccess(req, res, topic.id))) return;
       const ai = getAiClient();
       const tutor = getTutorById(topic.tutorId);
       const profile = body.profile;
@@ -1918,6 +1939,7 @@ async function startServer() {
         res.status(400).json({ error: "Unknown topic." });
         return;
       }
+      if (!(await requireMonthlyTopicAccess(req, res, topic.id))) return;
       const cacheKey = `parts2|${topic.id}`;
       const cached = readJsonFromDisk(cacheKey);
       if (cached && Array.isArray(cached.parts)) {
@@ -2510,9 +2532,18 @@ async function startServer() {
         customTopic?: string;
       } = req.body;
 
-      const ai = getAiClient();
       const tutor = getTutorById(tutorId);
       const topic = ECZ_TOPICS.find((t) => t.id === topicId) ?? null;
+      const accessTopic = topic ?? ECZ_TOPICS.find((item) =>
+        item.grade === profile?.grade && item.tutorId === String(tutorId || "")
+      );
+      if (!profile || !accessTopic || accessTopic.grade !== profile.grade) {
+        refundAllowance(req);
+        res.status(400).json({ error: "Choose a syllabus topic for your selected grade." });
+        return;
+      }
+      if (!(await requireMonthlyTopicAccess(req, res, accessTopic.id))) return;
+      const ai = getAiClient();
       const baseInstruction = buildTutorSystemInstruction(tutor, profile, topic);
       const focusTitle = customTopic?.trim() || topic?.title || tutor.subjectFocus;
 
@@ -2570,8 +2601,28 @@ async function startServer() {
         res.status(400).json({ error: "Please choose a subject for your grade." });
         return;
       }
+      const subjectTopics = ECZ_TOPICS.filter((t) => t.grade === grade && t.subject === cleanSubject);
+      if (!subjectTopics.length) {
+        refundAllowance(req);
+        res.status(400).json({ error: "No syllabus topics are available for this subject and grade." });
+        return;
+      }
+      const firstAccess = await getMonthlyTopicAccess(req, subjectTopics[0].id);
+      if (!firstAccess.allowed && firstAccess.reason !== "MONTH_NOT_UNLOCKED") {
+        if (!(await requireMonthlyTopicAccess(req, res, subjectTopics[0].id))) return;
+      }
+      const topicAccess = await Promise.all(subjectTopics.map((t) => getMonthlyTopicAccess(req, t.id)));
+      if (topicAccess.some((item) => item.reason === "ACCESS_CHECK_UNAVAILABLE")) {
+        refundAllowance(req);
+        res.status(503).json({ error: "We could not verify your monthly package. Please try again." });
+        return;
+      }
+      const unlockedTopics = subjectTopics.filter((_, index) => topicAccess[index].allowed);
+      if (!unlockedTopics.length) {
+        if (!(await requireMonthlyTopicAccess(req, subjectTopics[0].id))) return;
+      }
       const v = Math.max(0, Math.min(2, Math.floor(Number(variant) || 0)));
-      const cacheKey = ["mock-v1", grade, cleanSubject, String(v)].join("|");
+      const cacheKey = ["mock-v2", grade, cleanSubject, unlockedTopics.map((t) => t.id).join(","), String(v)].join("|");
       const payload = (questions: ExamQuestion[]) => ({
         questions,
         subject: cleanSubject,
@@ -2587,11 +2638,7 @@ async function startServer() {
       }
 
       const ai = getAiClient();
-      const topicTitles = ECZ_TOPICS.filter(
-        (t) => t.grade === grade && t.subject === cleanSubject
-      )
-        .map((t) => t.title)
-        .slice(0, 30);
+      const topicTitles = unlockedTopics.map((t) => t.title).slice(0, 30);
       const isALevel = grade === "A-Level";
       let questions: ExamQuestion[] = [];
       for (let attempt = 1; attempt <= 3 && questions.length < 12; attempt++) {
@@ -2661,6 +2708,17 @@ async function startServer() {
         refundAllowance(req);
         res.status(400).json({ error: "There are no weak spots to practise yet." });
         return;
+      }
+      const practiceTopics = weak.map((item) => ECZ_TOPICS.find((topic) =>
+        topic.grade === grade && topic.title.trim().toLowerCase() === item.title.trim().toLowerCase()
+      ));
+      if (practiceTopics.some((topic) => !topic)) {
+        refundAllowance(req);
+        res.status(403).json({ error: "Practice is only available for released syllabus topics. Open a topic in My Classroom first." });
+        return;
+      }
+      for (const topic of [...new Map(practiceTopics.filter(Boolean).map((topic) => [topic!.id, topic!])).values()]) {
+        if (!(await requireMonthlyTopicAccess(req, res, topic.id))) return;
       }
       const ai = getAiClient();
       let questions: ExamQuestion[] = [];
