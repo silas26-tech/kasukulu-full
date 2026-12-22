@@ -66,12 +66,12 @@ export const CBC_GRADE_TO_FORM: Record<string, CbcForm | undefined> = {
 };
 
 export const CBC_PATHWAYS: CbcPathwayDefinition[] = [
-  { id: "Natural Sciences", description: "Science, technology, engineering and mathematics foundations.", subjectGroups: ["Natural Sciences", "Technology", "Mathematics"] as CbcSubjectGroup[] },
+  { id: "Natural Sciences", description: "Science, technology, engineering and mathematics foundations.", subjectGroups: ["Natural Sciences", "Technology", "Common"] as CbcSubjectGroup[] },
   { id: "Agriculture", description: "Crop and animal production, sustainable agriculture and agribusiness.", subjectGroups: ["Agriculture", "Natural Sciences"] },
   { id: "Technology", description: "Computing, digital literacy, design and applied technology.", subjectGroups: ["Technology", "Mathematics", "Natural Sciences"] },
   { id: "Home Economics and Hospitality", description: "Food, nutrition, clothing, hospitality and tourism.", subjectGroups: ["Home Economics and Hospitality", "Business and Finance"] },
   { id: "Social Sciences", description: "People, places, history, society, citizenship and beliefs.", subjectGroups: ["Social Sciences", "Languages"] },
-  { id: "Business and Finance", description: "Enterprise, commerce, financial literacy and accounting.", subjectGroups: ["Business and Finance", "Mathematics"] },
+  { id: "Business and Finance", description: "Enterprise, commerce, financial literacy and accounting.", subjectGroups: ["Business and Finance", "Common"] },
   { id: "Performing and Creative Arts", description: "Visual arts, music, literature and creative expression.", subjectGroups: ["Performing and Creative Arts", "Languages"] },
   { id: "Physical Education and Sports", description: "Physical development, health, movement and sport.", subjectGroups: ["Physical Education and Sports", "Natural Sciences"] },
 ];
