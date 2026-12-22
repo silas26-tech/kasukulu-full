@@ -49,7 +49,8 @@ function validLesson(l: any): boolean {
 export function isLessonSaved(key: string): boolean {
   try {
     const raw = localStorage.getItem(STORE_PREFIX + key);
-    return !!raw && validLesson(JSON.parse(raw)?.lesson);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return !!parsed && Number(parsed.expiresAt) > Date.now() && validLesson(parsed.lesson);
   } catch {
     return false;
   }
