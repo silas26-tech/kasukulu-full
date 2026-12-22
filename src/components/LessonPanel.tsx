@@ -296,6 +296,25 @@ export function LessonPanel({
   }, [phase]);
   useEffect(() => () => onActiveChange?.(false), []);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  useEffect(() => {
+    if (!lesson || !activeTopic || walletLoading) return;
+    const expiry = Math.max(wallet?.subjects?.[activeTopic.subject] ?? 0, wallet?.access?.all ?? 0);
+    if (expiry <= Date.now()) {
+      setLesson(null);
+      setSaved(null);
+      setPhase("idle");
+      setError("Your package has expired. Renew to continue this lesson.");
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setLesson(null);
+      setSaved(null);
+      setPhase("idle");
+      setError("Your package has expired. Renew to continue this lesson.");
+    }, Math.max(0, expiry - Date.now() + 50));
+    return () => window.clearTimeout(timer);
+  }, [lesson, activeTopic, wallet, walletLoading]);
+
   // The storage key the current lesson belongs to (so a topic switch can never save it under the wrong topic).
   const [lessonKey, setLessonKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
