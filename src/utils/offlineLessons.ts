@@ -13,6 +13,7 @@ export interface OfflineLessonItem {
   title: string;
   savedAt: number;
   inProgress: boolean;
+  expiresAt: number;
 }
 
 export function lessonStorageKey(
@@ -61,12 +62,12 @@ export function listSavedLessons(): OfflineLessonItem[] {
       const raw = localStorage.getItem(STORE_PREFIX + key);
       if (!raw) continue;
       const parsed = JSON.parse(raw);
-      if (!validLesson(parsed?.lesson)) continue;
+      if (!validLesson(parsed?.lesson) || Number(parsed.expiresAt) <= Date.now()) {\n        localStorage.removeItem(STORE_PREFIX + key);\n        continue;\n      }
       items.push({
         key,
         title: parsed.lesson.title,
         savedAt: typeof parsed.savedAt === "number" ? parsed.savedAt : 0,
-        inProgress: !!parsed.progress,
+        inProgress: !!parsed.progress,\n        expiresAt: Number(parsed.expiresAt),
       });
     } catch {
       // skip broken entries
@@ -84,10 +85,10 @@ export function deleteSavedLesson(key: string): void {
   }
 }
 
-function writeDownloaded(key: string, lesson: unknown): void {
+function writeDownloaded(key: string, lesson: unknown, expiresAt: number): void {
   localStorage.setItem(
     STORE_PREFIX + key,
-    JSON.stringify({ lesson, savedAt: Date.now(), progress: null })
+    JSON.stringify({ lesson, savedAt: Date.now(), progress: null, expiresAt })
   );
   const next = [key, ...readIndex().filter((k) => k !== key)];
   for (const old of next.slice(MAX_SAVED_LESSONS)) localStorage.removeItem(STORE_PREFIX + old);
@@ -133,7 +134,7 @@ export async function downloadLessonForOffline(
   const lesson = { ...data, mcq: (data.mcq as unknown[]).map(shuffleMcq) };
   if (!validLesson(lesson)) throw new Error("The lesson came back incomplete. Please try again.");
   try {
-    writeDownloaded(key, lesson);
+    if (!(expiresAt > Date.now())) throw new Error("Your package has expired. Renew to download this lesson.");\n    writeDownloaded(key, lesson, expiresAt);
   } catch {
     throw new Error("Your phone storage is full, so the lesson could not be saved.");
   }
