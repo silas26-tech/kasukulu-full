@@ -301,6 +301,65 @@ export async function deleteMyCompetitionEntries(uid: string): Promise<number> {
   }
 }
 
+
+export interface LearnerDirectoryEntry {
+  id: string;
+  name: string;
+  school: string;
+  grade: string;
+  province: string;
+  updatedAtMillis: number | null;
+}
+
+/**
+ * Streams real learner profile documents to the administrator directory.
+ * Firestore rules restrict this collection-wide read to the verified admin.
+ */
+export function listenToLearnerDirectory(
+  onLearners: (learners: LearnerDirectoryEntry[]) => void,
+  onError: (err: Error) => void
+): () => void {
+  const path = "learners";
+  const q = query(collection(db, path), limit(500));
+  const unsubscribe = onSnapshot(
+    q,
+    (snapshot) => {
+      const learners = snapshot.docs
+        .map((docSnap): LearnerDirectoryEntry | null => {
+          const data = docSnap.data();
+          const profile =
+            data.profile && typeof data.profile === "object"
+              ? (data.profile as Record<string, unknown>)
+              : null;
+          if (!profile) return null;
+          const updatedAt = data.updatedAt as Timestamp | undefined;
+          return {
+            id: docSnap.id,
+            name: typeof profile.name === "string" ? profile.name : "Unnamed learner",
+            school: typeof profile.school === "string" ? profile.school : "",
+            grade: typeof profile.grade === "string" ? profile.grade : "Not set",
+            province: typeof profile.province === "string" ? profile.province : "Not set",
+            updatedAtMillis:
+              updatedAt && typeof updatedAt.toMillis === "function"
+                ? updatedAt.toMillis()
+                : null,
+          };
+        })
+        .filter((learner): learner is LearnerDirectoryEntry => learner !== null)
+        .sort((a, b) => (b.updatedAtMillis ?? 0) - (a.updatedAtMillis ?? 0));
+      onLearners(learners);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+  return unsubscribe;
+}
+
 export function listenToCompetitionLeaderboard(
   onEntries: (entries: CompetitionLeaderboardEntry[]) => void,
   onError: (err: Error) => void
