@@ -76,6 +76,9 @@ interface WrittenResult {
   maxMarks: number;
   feedback: string;
   modelAnswer: string;
+  matchedPoints?: string[];
+  missingPoints?: string[];
+  keyTerms?: string[];
 }
 
 type Phase = "idle" | "loading" | "reading" | "exercise" | "marking" | "results";
@@ -1207,9 +1210,18 @@ export function LessonPanel({
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed">
             Answer every question on your own. You will see which answers are
-            right, with your marks and feedback, after you submit. Your answers
-            are saved on this phone as you go.
+            After submission, review your marks, the ideas you included and the important points you missed. Your answers are saved on this phone as you go.
           </p>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-1.5">
+            <div className="text-xs font-bold text-emerald-950">ECZ answer method</div>
+            <ol className="list-decimal pl-4 space-y-1 text-xs text-emerald-950 leading-relaxed">
+              <li>Identify the command word and what the question is asking.</li>
+              <li>Check the marks. Give enough distinct points or working steps where appropriate.</li>
+              <li>Use accurate subject vocabulary and answer directly.</li>
+              <li>For calculations, show the formula, substitution, working, units and final answer.</li>
+            </ol>
+            <p className="text-[11px] text-emerald-900">These are general exam techniques. Follow any specific instruction in the question.</p>
+          </div>
           <div className="text-xs font-semibold text-emerald-800 tabular-nums pt-1">
             Answered {answeredCount} of {totalQuestions}
           </div>
