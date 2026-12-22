@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { addDoc, collection, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { CheckCircle2, Clock, Package, X } from "lucide-react";
-import { db } from "../firebase";
 import { getDeviceId } from "../utils/deviceId";
 import { COMING_SOON, PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
 import { ECZ_TOPICS } from "../data/curriculum";
@@ -64,18 +62,15 @@ export function PackagesCard({ name: _name, grade: _grade }: { name: string; gra
   const [orders, setOrders] = useState<(OrderRef & { status: string })[]>([]);
 
   const loadStatuses = async () => {
-    const mine = loadOrders();
-    const withStatus = await Promise.all(
-      mine.map(async (o) => {
-        try {
-          const s = await getDoc(doc(db, "token_orders", o.id));
-          return { ...o, status: s.exists() ? String(s.data().status) : "pending" };
-        } catch {
-          return { ...o, status: "pending" };
-        }
-      })
-    );
-    setOrders(withStatus.reverse());
+    try {
+      const response = await fetch("/api/me/orders", { cache: "no-store" });
+      if (!response.ok) throw new Error("status unavailable");
+      const body = await response.json();
+      const statuses = new Map<string, string>((body.orders ?? []).map((o: { id: string; status: string }) => [o.id, o.status]));
+      setOrders(loadOrders().map((o) => ({ ...o, status: statuses.get(o.id) ?? "pending" })).reverse());
+    } catch {
+      setOrders(loadOrders().map((o) => ({ ...o, status: "status unavailable" })).reverse());
+    }
   };
 
   useEffect(() => {
@@ -180,30 +175,30 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
     setBusy(true);
     setError(null);
     try {
-      const created = await addDoc(collection(db, "token_orders"), {
-        wallet,
-        name: name.slice(0, 60),
-        grade: String(grade).slice(0, 20),
-        phone: ph.slice(0, 20),
-        product: pick.id,
-        minutes: 0,
-        days: pick.days,
-        amount: pick.amount,
-        subjects: finalChosen,
-        reference: ref.slice(0, 40),
-        status: "pending",
-        createdAt: serverTimestamp(),
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.slice(0, 60),
+          grade: String(grade).slice(0, 20),
+          phone: ph.slice(0, 20),
+          product: pick.id,
+          subjects: finalChosen,
+          reference: ref.slice(0, 40),
+        }),
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.id) throw new Error(result.error || "Could not submit order.");
       try {
         const prev = loadOrders();
-        prev.push({ id: created.id, pack: pick.title, amount: pick.amount, at: new Date().toISOString() });
+        prev.push({ id: result.id, pack: pick.title, amount: pick.amount, at: new Date().toISOString() });
         localStorage.setItem(ORDERS_KEY, JSON.stringify(prev.slice(-10)));
       } catch {
         // ignore
       }
       setDone(true);
-    } catch {
-      setError("Could not send. Check your internet and try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send. Check your internet and try again.");
     } finally {
       setBusy(false);
     }
