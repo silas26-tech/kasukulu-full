@@ -9,6 +9,7 @@ import {
   type LessonPart,
 } from "../utils/lessonParts";
 import { saveResume } from "../utils/resume";
+import { getDeviceId } from "../utils/deviceId";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
 import { SymbolBar } from "./SymbolBar";
 import { LessonDiagrams } from "./LessonDiagrams";
@@ -486,7 +487,7 @@ export function LessonPanel({
       const res = await fetch("/api/tutor/lesson", {
         method: "POST",
         signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
         body: JSON.stringify({
           tutorId: tutor.id,
           profile,
