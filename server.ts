@@ -649,7 +649,7 @@ async function getAdmin(): Promise<AdminHandles | null> {
     };
   } catch (err) {
     console.warn(
-      "Verified leaderboard saving is not set up (firebase-admin missing or no credentials). The app will use the older browser-side save.",
+      "Verified leaderboard saving is unavailable (firebase-admin missing or no credentials). Score publishing remains disabled until server credentials are configured.",
       err instanceof Error ? err.message : err
     );
     adminHandles = null;
