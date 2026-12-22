@@ -138,7 +138,8 @@ service cloud.firestore {
     match /competition_entries/{entryId} {
       allow get: if isSignedIn() && (existing().status == 'official' || existing().uid == request.auth.uid);
       allow list: if isSignedIn() && existing().status == 'official';
-      allow create: if isVerifiedUser() && isValidId(entryId) && isValidCompetitionEntry(incoming());
+      // Official competition scores are created only by the trusted server after receipt verification.
+      allow create: if false;
       allow update: if false;
       allow delete: if isVerifiedUser() && isValidId(entryId) && (existing().uid == request.auth.uid || isAdmin());
     }
