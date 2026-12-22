@@ -25,24 +25,24 @@ export interface Product {
 // Prices are enforced again by the server in server.ts.
 export const PRODUCTS: Product[] = [
   // Primary: Grades 1–7
-  { id: "primary1", track: "primary", title: "Basic", tagline: "1 subject", desc: "Build a strong foundation in one subject.", amount: 50, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
-  { id: "primary3", track: "primary", title: "Smart", tagline: "3 subjects", desc: "Make steady progress across three subjects.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
-  { id: "primary_all", track: "primary", title: "Complete", tagline: "All subjects", desc: "Explore every subject in your grade.", amount: 120, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+  { id: "primary1", track: "primary", title: "Basic Package", tagline: "1 subject", desc: "Build a strong foundation in one subject.", amount: 50, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "primary3", track: "primary", title: "Smart Package", tagline: "3 subjects", desc: "Make steady progress across three subjects.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
+  { id: "primary_all", track: "primary", title: "Complete Package", tagline: "All subjects", desc: "Explore every subject in your grade.", amount: 120, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
 
   // Secondary: Grades 8–12
-  { id: "subj1", track: "secondary", title: "Basic", tagline: "1 subject", desc: "Give one subject your full attention.", amount: 75, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
-  { id: "subj3", track: "secondary", title: "Smart", tagline: "3 major subjects", desc: "Choose three major subjects and prepare with purpose.", amount: 150, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
-  { id: "subj_all", track: "secondary", title: "Complete", tagline: "All subjects", desc: "Unlock every subject in your grade.", amount: 265, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+  { id: "subj1", track: "secondary", title: "Basic Package", tagline: "1 subject", desc: "Give one subject your full attention.", amount: 75, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "subj3", track: "secondary", title: "Smart Package", tagline: "3 major subjects", desc: "Choose three major subjects and prepare with purpose.", amount: 150, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
+  { id: "subj_all", track: "secondary", title: "Complete Package", tagline: "All subjects", desc: "Unlock every subject in your grade.", amount: 265, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
 
   // A-Level: one subject or the full four-subject pathway
-  { id: "alevel1", track: "alevel", title: "Basic", tagline: "1 subject", desc: "Build confidence in one A-Level subject.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
-  { id: "alevel_all", track: "alevel", title: "Complete", tagline: "All 4 subjects", desc: "Get access to your full four-subject pathway.", amount: 300, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+  { id: "alevel1", track: "alevel", title: "Basic Package", tagline: "1 subject", desc: "Build confidence in one A-Level subject.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "alevel_all", track: "alevel", title: "Complete Package", tagline: "All 4 subjects", desc: "Get access to your full four-subject pathway.", amount: 300, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
 
   // ECZ GCE private candidates keep a separate package range.
-  { id: "gce1", track: "gce", title: "Basic", tagline: "1 subject", desc: "Pick one GCE subject and go deep.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
-  { id: "gce3", track: "gce", title: "Smart", tagline: "3 subjects", desc: "Pick three GCE subjects.", amount: 200, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
-  { id: "gce5", track: "gce", title: "Advance", tagline: "5 subjects", desc: "Pick five GCE subjects.", amount: 300, minutes: 0, days: PACK_DAYS, subjects: 5, grants: [] },
-  { id: "gce_all", track: "gce", title: "Complete", tagline: "All subjects", desc: "Every GCE subject. Nothing to choose.", amount: 400, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
+  { id: "gce1", track: "gce", title: "Basic Package", tagline: "1 subject", desc: "Pick one GCE subject and go deep.", amount: 85, minutes: 0, days: PACK_DAYS, subjects: 1, grants: [] },
+  { id: "gce3", track: "gce", title: "Smart Package", tagline: "3 subjects", desc: "Pick three GCE subjects.", amount: 200, minutes: 0, days: PACK_DAYS, subjects: 3, grants: [] },
+  { id: "gce5", track: "gce", title: "Advance Package", tagline: "5 subjects", desc: "Pick five GCE subjects.", amount: 300, minutes: 0, days: PACK_DAYS, subjects: 5, grants: [] },
+  { id: "gce_all", track: "gce", title: "Complete Package", tagline: "All subjects", desc: "Every GCE subject. Nothing to choose.", amount: 400, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
 ];
 
 // No package tiers are marked as coming soon.
