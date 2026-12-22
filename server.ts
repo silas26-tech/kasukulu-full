@@ -1977,6 +1977,9 @@ async function startServer() {
         maxMarks: number;
         feedback: string;
         modelAnswer: string;
+        matchedPoints: string[];
+        missingPoints: string[];
+        keyTerms: string[];
       }> = [];
 
       // Blank answers earn 0 without spending an AI request.
@@ -1989,6 +1992,9 @@ async function startServer() {
           maxMarks: it.maxMarks,
           feedback: "No answer was written for this question.",
           modelAnswer: "",
+           matchedPoints: [],
+           missingPoints: [],
+           keyTerms: [],
         });
       }
 
