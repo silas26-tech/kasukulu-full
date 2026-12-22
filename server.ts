@@ -1270,7 +1270,7 @@ async function startServer() {
             const previousExpiry = Number(subjectAccess[subject]) || 0;
             const previousStart = Number(subjectCycles[subject]) || 0;
             const priorGrade = String(subjectGrades[subject] || "");
-            if (priorGrade && priorGrade !== String(order.grade || "")) subjectStageUnlocks[subject] = [];
+            if (priorGrade && priorGrade !== String(order.grade || "")) {\n              subjectStageUnlocks[subject] = [];\n              subjectCycles[subject] = now;\n            }
             subjectAccess[subject] = Math.max(now, previousExpiry) + product.days * 86400000;
             if (!previousStart) subjectCycles[subject] = now;
             subjectGrades[subject] = String(order.grade || "");
