@@ -388,7 +388,9 @@ async function readWalletForDevice(id: string): Promise<{ minutes: number; acces
       access: numericMap(data.access),
       subjects: numericMap(data.subjectAccess),
       subjectCycles: numericMap(data.subjectCycles),
-      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},\n      subjectStages: numericMap(data.subjectStages),\n      subjectStageUnlocks: data.subjectStageUnlocks && typeof data.subjectStageUnlocks === "object" ? data.subjectStageUnlocks as Record<string, number[]> : {},
+      subjectGrades: data.subjectGrades && typeof data.subjectGrades === "object" ? data.subjectGrades as Record<string, string> : {},
+      subjectStages: numericMap(data.subjectStages),
+      subjectStageUnlocks: data.subjectStageUnlocks && typeof data.subjectStageUnlocks === "object" ? data.subjectStageUnlocks as Record<string, number[]> : {},
     };
   } catch {
     return null;
@@ -1262,13 +1264,26 @@ async function startServer() {
           const now = Date.now();
           for (const grant of product.grants) access[grant] = Math.max(now, Number(access[grant]) || 0) + product.days * 86400000;
           const subjectCycles = { ...(current.subjectCycles || {}) };
-          const subjectGrades = { ...(current.subjectGrades || {}) };\n          const subjectStages = { ...(current.subjectStages || {}) };\n          const subjectStageUnlocks = { ...(current.subjectStageUnlocks || {}) };
+          const subjectGrades = { ...(current.subjectGrades || {}) };
+          const subjectStages = { ...(current.subjectStages || {}) };
+          const subjectStageUnlocks = { ...(current.subjectStageUnlocks || {}) };
           for (const subject of chosen) {
             const previousExpiry = Number(subjectAccess[subject]) || 0;
             const previousStart = Number(subjectCycles[subject]) || 0;
             subjectAccess[subject] = Math.max(now, previousExpiry) + product.days * 86400000;
-            if (!previousStart || previousExpiry <= now) subjectCycles[subject] = now;
+            if (!previousStart) subjectCycles[subject] = now;
             subjectGrades[subject] = String(order.grade || "");
+            const previousUnlocks = Array.isArray(subjectStageUnlocks[subject])
+              ? subjectStageUnlocks[subject].map(Number).filter(Number.isFinite)
+              : [];
+            if (previousUnlocks.length === 0) {
+              previousUnlocks.push(now);
+              if (previousExpiry > now) previousUnlocks.push(previousExpiry);
+            } else if (previousUnlocks.length < 9) {
+              previousUnlocks.push(Math.max(now, previousExpiry));
+            }
+            subjectStageUnlocks[subject] = previousUnlocks;
+            subjectStages[subject] = getPaidStageIndex(previousUnlocks, now);
           }
           tx.set(walletRef, { minutes: Math.max(0, Number(current.minutes) || 0), access, subjectAccess, subjectCycles, subjectGrades, subjectStages, subjectStageUnlocks, updatedAt: admin.serverTimestamp() }, { merge: true });
         }
