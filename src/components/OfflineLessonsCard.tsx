@@ -60,9 +60,9 @@ export function OfflineLessonsCard({ tutor, profile, onChanged }: Props) {
   const packageSubject = tutorTopics[0]?.subject ?? "";
   const packageExpiry = Math.max(wallet?.subjects?.[packageSubject] ?? 0, wallet?.access?.all ?? 0);
   const packageGradeMatches = !wallet?.subjectGrades?.[packageSubject] || wallet.subjectGrades[packageSubject] === profile.grade;
-  const cycleStart = wallet?.subjectCycles?.[packageSubject] || Date.now();
+  const paidStage = wallet?.subjectStages?.[packageSubject] ?? 0;
   const unlockedIds = new Set(packageExpiry > Date.now() && packageGradeMatches
-    ? getUnlockedTopicIds(tutorTopics, cycleStart)
+    ? getUnlockedTopicIdsThroughStage(tutorTopics, paidStage)
     : []);
   const nextTopics = useMemo(
     () => tutorTopics.filter((topic) => unlockedIds.has(topic.id)).filter((topic) => {
