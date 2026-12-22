@@ -3,6 +3,7 @@ import { GRADE7_TOPICS } from "./grade7Syllabus.ts";
 import { PRIMARY_TOPICS } from "./primarySyllabus.ts";
 import { BIOLOGY_GRADE12_TOPICS } from "./biologyGrade12.ts";
 import { GRADE12_ECZ_EXTENSION_TOPICS } from "./grade12EczExtensions.ts";
+import { GCE_FULL_COVERAGE_TOPICS } from "./gceFullCoverage.ts";
 import { ALEVEL_MATH_TOPICS } from "./alevelMathSyllabus.ts";
 import { ALEVEL_SCIENCE_TOPICS } from "./alevelSciencesSyllabus.ts";
 import { ALEVEL_OTHER_TOPICS } from "./alevelOtherSyllabus.ts";
@@ -1903,6 +1904,7 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   ...PRIMARY_TOPICS,
   ...BIOLOGY_GRADE12_TOPICS,
   ...GRADE12_ECZ_EXTENSION_TOPICS,
+  ...GCE_FULL_COVERAGE_TOPICS,
   ...ALEVEL_MATH_TOPICS,
   ...ALEVEL_SCIENCE_TOPICS,
   ...ALEVEL_OTHER_TOPICS,
