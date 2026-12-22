@@ -100,6 +100,24 @@ function DiagramSvg({ description }: { description: string }) {
   return <svg viewBox="0 0 420 180" role="img" aria-label="Schematic figure; see exact paper description" className="mx-auto h-auto w-full max-h-52"><rect x="15" y="12" width="390" height="156" rx="8" stroke="#cbd5e1" fill="#f8fafc" strokeWidth="2"/><path d="M70 140 L150 35 L240 140 Z M250 140 L300 45 L360 140" stroke="#0f766e" strokeWidth="3" fill="none"/></svg>;
 }
 
+function getDiagramTeachingNote(description: string) {
+  const d = description.toLowerCase();
+  if (/venn|overlapping circles/.test(d)) return "Read the labels on each circle first. A shaded overlap belongs to every set whose circles cover that region; check which circle areas are excluded before writing set notation.";
+  if (/bearing|north line|north arrow/.test(d)) return "A bearing is measured clockwise from the north line at the starting point and written as a three-digit angle. Follow the direction of travel before reading the angle.";
+  if (/speed.?time/.test(d)) return "On a speed-time graph, the gradient represents acceleration and the area under the graph represents distance travelled. Read the time intervals and speed values carefully.";
+  if (/parabola|quadratic/.test(d)) return "Identify the axes, x-intercepts and turning point. For a downward-opening parabola, the turning point is the maximum; use the labels shown in the source question.";
+  if (/flow ?chart/.test(d)) return "Follow the arrows from Start to Stop. A decision diamond branches according to its Yes/No condition; rectangles show processing and parallelograms commonly show input or output.";
+  if (/globe|latitude|longitude|meridian/.test(d)) return "Latitude measures north or south of the Equator. Longitude measures east or west of the Greenwich Meridian. Check the hemisphere and direction before calculating.";
+  if (/frustum|cone|pyramid/.test(d)) return "Separate the solid into its faces, edges, radii and perpendicular height. Do not confuse a slant height with a vertical height; use the exact dimensions in the paper.";
+  if (/right.?angled triangle/.test(d)) return "Locate the right angle first. The hypotenuse is opposite it. For cosine, use adjacent ÷ hypotenuse, then substitute the values printed in the question.";
+  if (/circle|sector|tangent|circumference/.test(d)) return "Locate the centre, radii, chords and any tangent. Apply the relevant circle theorem only after identifying which points and angles the question names.";
+  if (/coordinate|x-y axes|graph paper|inequalit|unshaded region/.test(d)) return "Read the scale on both axes before plotting or interpreting points. For inequalities, use the boundary lines and the shading to decide which region satisfies all conditions.";
+  if (/rectangle/.test(d)) return "Use the side labels and the internal division exactly as shown. For similar rectangles, match corresponding sides in the same orientation before forming a ratio.";
+  if (/table/.test(d)) return "Read each row and column heading before using the values. Keep the given entries in their original positions and fill only the quantities requested.";
+  if (/triangle/.test(d)) return "Identify the vertices and the side or angle information first. Use the exact measurements and markings in the source paper; the sketch is not a scale drawing.";
+  return "Start by identifying the labels and given information in the source-paper description. The sketch helps you recognise the figure; use the original paper for exact measurements and positions.";
+}
+
 export function PaperDiagram({ question }: { question: PaperQuestion }) {
   if (!question.diagram?.trim()) return null;
   return (
@@ -112,7 +130,7 @@ export function PaperDiagram({ question }: { question: PaperQuestion }) {
       <div className="px-3 pb-3">
         <p className="text-xs font-semibold text-slate-700">Source-paper description</p>
         <p className="mt-1 text-xs leading-relaxed text-slate-600">{question.diagram}</p>
-        <p className="mt-2 text-[11px] leading-relaxed text-amber-800">This drawing is a teaching aid, not a verified copy of the original ECZ figure. Follow the exact labels, dimensions, angles and positions printed on the paper.</p>
+        <div className="mt-3 rounded-lg bg-teal-50 px-3 py-2"><p className="text-xs font-semibold text-teal-900">How to read this diagram</p><p className="mt-1 text-xs leading-relaxed text-teal-900">{getDiagramTeachingNote(question.diagram)}</p></div><p className="mt-2 text-[11px] leading-relaxed text-amber-800">This is a schematic teaching reconstruction, not a verified copy of the original ECZ figure. Use the source paper for exact labels, dimensions, angles, shading and positions.</p>
       </div>
     </figure>
   );
