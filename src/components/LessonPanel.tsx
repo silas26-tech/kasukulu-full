@@ -428,6 +428,11 @@ export function LessonPanel({
         Math.max(0, Math.min(entry.progress.sectionIndex ?? 0, entry.lesson.sections.length))
       );
       setPhase(entry.progress.phase);
+    } else if (entry.completedAt) {
+      setSubmittedMcq(entry.submittedMcq ?? {});
+      setSubmittedWritten(entry.submittedWritten ?? {});
+      setWrittenResults(entry.writtenResults ?? null);
+      setPhase("results");
     } else {
       setPhase("reading");
     }
