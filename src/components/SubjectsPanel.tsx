@@ -238,10 +238,8 @@ export function SubjectsPanel({
   const packageExpiry = scheduleSubject ? Math.max(wallet?.subjects?.[scheduleSubject] ?? 0, wallet?.access?.all ?? 0) : 0;
   const gradeMatchesPackage = !scheduleSubject || !wallet?.subjectGrades?.[scheduleSubject] || wallet.subjectGrades[scheduleSubject] === scheduleGrade;
   const hasSubjectPackage = packageExpiry > Date.now() && gradeMatchesPackage;
-  const planStart = cycleStart || Date.now();
   const monthlyStages = useMemo(() => buildMonthlyStudyPlan(scheduleTopics), [scheduleTopics]);
-  const currentStageIndex = getCurrentStageIndex(planStart);
-  const unlockedTopicIds = new Set(hasSubjectPackage ? getUnlockedTopicIds(scheduleTopics, planStart) : []);
+  const unlockedTopicIds = new Set(hasSubjectPackage ? getUnlockedTopicIdsThroughStage(scheduleTopics, currentStageIndex) : []);
   const totalVisibleTopics = useMemo(
     () => subjectEntries.reduce((sum, entry) => sum + entry.topics.length, 0),
     [subjectEntries]
