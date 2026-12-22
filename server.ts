@@ -365,8 +365,7 @@ function rememberDevice(deviceId: string, uid: string) {
   deviceToUid.set(deviceId, uid);
 }
 
-// A learner's package lives in Firestore at token_wallets/{deviceId} (the rules let anyone read
-// one wallet by its id). We read it here with the plain REST API, so no extra setup is needed.
+// Learner package wallets are private. The server reads token_wallets/{deviceId} with Firebase Admin SDK; browser clients cannot read wallet documents.
 const paidCache = new Map<string, { subjects: number; at: number }>();
 /** Read the wallet through the trusted Admin SDK; never expose Firestore wallet reads to clients. */
 async function readWalletForDevice(id: string): Promise<{ minutes: number; access: Record<string, number>; subjects: Record<string, number> } | null> {
@@ -399,7 +398,7 @@ async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
   if (!id || !/^[a-f0-9]{32}$/i.test(id)) return 0;
   const hit = paidCache.get(id);
   const now = Date.now();
-  if (hit && now - hit.at < (hit.subjects > 0 ? 5 * 60_000 : 60_000)) return hit.subjects;
+  if (hit && now - hit.at < (hit.subjects > 0 ? 30_000 : 60_000)) return hit.subjects;
   const wallet = await readWalletForDevice(id);
   if (!wallet) return 0; // fail closed when trusted wallet verification is unavailable
   const count = Math.min(Object.values(wallet.subjects).filter((until) => until > now).length, 5);
