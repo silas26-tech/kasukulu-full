@@ -625,7 +625,6 @@ export function SubjectsPanel({
                           : entry.grades.map(gradeLabel).join(" · ")
                         : gradeLabel(gradeFilter)}
                     </span>
-
                   </div>
 
                   <h3 className="text-base font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors">
