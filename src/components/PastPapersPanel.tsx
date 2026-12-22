@@ -141,6 +141,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
       : defaultGrade
   );
   const [subjectFilter, setSubjectFilter] = useState<SubjectGroup>("All");
+  const [exactSubjectFilter, setExactSubjectFilter] = useState("All");
   const [yearFilter, setYearFilter] = useState<"All" | number>("All");
   const [paperFilter, setPaperFilter] = useState<"All" | PastPaperNumber>(
     "All"
@@ -164,6 +165,9 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
   const availableYears = Array.from(
     new Set(allPapers.map((paper) => paper.year))
   ).sort((a, b) => b - a);
+  const availableSubjects = Array.from(
+    new Set(allPapers.map((paper) => paper.subject))
+  ).sort((a, b) => a.localeCompare(b));
 
   // Newest year first; inside a year, Paper 1 comes before Paper 2, real papers before practice ones.
   const paperRank = (n: string) => (n === "Paper 1" ? 1 : n === "Paper 2" ? 2 : 3);
@@ -177,6 +181,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
       return false;
     }
     if (!matchesSubjectGroup(paper.subject, subjectFilter)) return false;
+    if (exactSubjectFilter !== "All" && paper.subject !== exactSubjectFilter) return false;
     if (yearFilter !== "All" && paper.year !== yearFilter) return false;
     if (paperFilter !== "All" && paper.paperNumber !== paperFilter) return false;
     if (sourceFilter === "Practice" && paper.questions.length === 0) return false;
@@ -264,6 +269,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
   const handleResetFilters = () => {
     setGradeFilter(wingMode === "alevel" ? "A-Level" : "All");
     setSubjectFilter("All");
+    setExactSubjectFilter("All");
     setYearFilter("All");
     setPaperFilter("All");
     setSearchQuery("");
@@ -677,6 +683,20 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label className="block">
+            <span className="sr-only">Filter by exact subject</span>
+            <select
+              value={exactSubjectFilter}
+              onChange={(event) => setExactSubjectFilter(event.target.value)}
+              aria-label="Filter by exact subject"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600"
+            >
+              <option value="All">All exact subjects</option>
+              {availableSubjects.map((subject) => (
+                <option key={subject} value={subject}>{subject}</option>
+              ))}
+            </select>
+          </label>
           <div className="flex items-center gap-1 p-1 bg-slate-100 border border-slate-200/80 rounded-xl overflow-x-auto no-scrollbar">
             <button
               type="button"
