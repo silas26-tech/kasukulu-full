@@ -40,7 +40,7 @@ import {
   subscribeToAuth,
 } from "../firebase";
 import { isUserAdmin, setAdminSession, PRIMARY_ADMIN_EMAIL } from "../utils/adminAuth";
-import type { CompetitionLeaderboardEntry } from "../data/competitions";
+import type { CompetitionLeaderboardEntry } from "../data/competitions";\nimport type { LearnerDirectoryEntry } from "../firebase";
 import { GCE_SUBJECTS, getGceSubjectTopicCount } from "../data/gceSubjects";
 import { TutorPortrait } from "./TutorPortrait";
 
@@ -72,6 +72,11 @@ export function AdminDashboard({
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [learnerEntries, setLearnerEntries] = useState<LearnerDirectoryEntry[]>([]);
+  const [loadingLearners, setLoadingLearners] = useState(false);
+  const [learnerDirectoryError, setLearnerDirectoryError] = useState<string | null>(null);
+  const [learnerSearch, setLearnerSearch] = useState("");
+
 
   const [deniedEmail, setDeniedEmail] = useState<string | null>(null);
 
@@ -104,6 +109,28 @@ export function AdminDashboard({
       (err) => {
         setLeaderboardError(err.message);
         setLoadingEntries(false);
+      }
+    );
+    return () => unsubscribe();
+  }, [authReady, firebaseUser, isAdmin]);
+
+  useEffect(() => {
+    if (!authReady || !firebaseUser || !isAdmin) {
+      setLearnerEntries([]);
+      setLoadingLearners(false);
+      setLearnerDirectoryError(null);
+      return;
+    }
+    setLoadingLearners(true);
+    setLearnerDirectoryError(null);
+    const unsubscribe = listenToLearnerDirectory(
+      (entries) => {
+        setLearnerEntries(entries);
+        setLoadingLearners(false);
+      },
+      (error) => {
+        setLearnerDirectoryError(error.message);
+        setLoadingLearners(false);
       }
     );
     return () => unsubscribe();
@@ -582,46 +609,109 @@ export function AdminDashboard({
 
       {/* TAB 2: LEARNER DIRECTORY */}
       {adminTab === "learners" && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Active Learner Profile & Session Records
-              </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                This is the current browser profile only. A live learner directory is not connected yet.
+              <h2 className="text-base font-semibold text-slate-900">Live Learner Directory</h2>
+              <p className="text-xs text-slate-600 mt-1">
+                Live Firestore profiles from learners who have signed in and saved their Kasukulu profile.
+                Updates appear automatically.
               </p>
             </div>
-            <span className="text-xs text-slate-500 font-mono">
-              Live total: not connected
-            </span>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm">
-                  {profile.name.charAt(0)}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-slate-900">
-                    {profile.name} (Current Active Session)
-                  </div>
-                  <div className="text-xs text-slate-600">
-                    {profile.grade} · {profile.province} Province · {profile.languageAid} · Pace: {profile.pace}
-                  </div>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
-                Local preview
-              </span>
+            <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2">
+              <div className="text-[10px] uppercase tracking-wide font-semibold text-emerald-800">Registered profiles</div>
+              <div className="text-2xl font-bold tabular-nums text-emerald-950">{learnerEntries.length}</div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
-            Live learner records, registration totals and online status are not connected to this dashboard yet. The profile above is only the current browser session; no sample learners or invented totals are displayed.
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="search"
+              value={learnerSearch}
+              onChange={(event) => setLearnerSearch(event.target.value)}
+              placeholder="Search name, grade, school or province..."
+              aria-label="Search learner directory"
+              className="w-full sm:max-w-md rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+            <div className="text-xs text-slate-500 self-center">
+              {loadingLearners ? "Syncing live records…" : "Live updates enabled"}
+            </div>
           </div>
-        </div>
+
+          {!firebaseUser ? (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-3">
+              <p className="text-xs text-slate-600">Sign in with the authorized administrator Google account to view learner records.</p>
+              <button
+                type="button"
+                onClick={() => void handleAdminSignIn()}
+                disabled={authBusy}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-60"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                {authBusy ? "Signing in…" : "Sign in with Google"}
+              </button>
+            </div>
+          ) : loadingLearners ? (
+            <div className="py-10 text-center text-sm text-slate-500">Loading learner profiles from Firebase…</div>
+          ) : learnerDirectoryError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800 space-y-2">
+              <div className="font-semibold">Could not load the learner directory.</div>
+              <p>{learnerDirectoryError}</p>
+              <p>Check that the updated Firestore security rules have been deployed to the Kasukulu database.</p>
+            </div>
+          ) : learnerEntries.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center space-y-2">
+              <Users className="w-8 h-8 mx-auto text-slate-400" />
+              <p className="text-sm font-semibold text-slate-800">No saved learner profiles found yet.</p>
+              <p className="text-xs text-slate-500 max-w-lg mx-auto">
+                Only learners who sign in and save their profile are included. Existing local-only or anonymous profiles are not stored in this directory.
+              </p>
+            </div>
+          ) : (
+            (() => {
+              const term = learnerSearch.trim().toLowerCase();
+              const filtered = learnerEntries.filter((learner) =>
+                [learner.name, learner.school, learner.grade, learner.province, learner.id]
+                  .some((value) => value.toLowerCase().includes(term))
+              );
+              return filtered.length === 0 ? (
+                <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">No learners match that search.</div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full min-w-[680px] text-left text-xs">
+                    <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3">Learner</th>
+                        <th className="px-4 py-3">School</th>
+                        <th className="px-4 py-3">Grade / Level</th>
+                        <th className="px-4 py-3">Province</th>
+                        <th className="px-4 py-3">Last profile update</th>
+                        <th className="px-4 py-3">Account ID</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                      {filtered.map((learner) => (
+                        <tr key={learner.id} className="hover:bg-slate-50">
+                          <td className="px-4 py-3 font-semibold text-slate-900">{learner.name}</td>
+                          <td className="px-4 py-3">{learner.school || "Not provided"}</td>
+                          <td className="px-4 py-3">{learner.grade}</td>
+                          <td className="px-4 py-3">{learner.province}</td>
+                          <td className="px-4 py-3 text-slate-500">
+                            {learner.updatedAtMillis ? new Date(learner.updatedAtMillis).toLocaleString() : "Not recorded"}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-slate-400">{learner.id.slice(0, 8)}…</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="px-4 py-3 border-t border-slate-100 text-[11px] text-slate-500">
+                    Showing {filtered.length} of {learnerEntries.length} saved profiles. Directory reads up to 500 records per live subscription.
+                  </div>
+                </div>
+              );
+            })()
+          )}
+        </section>
       )}
 
       {/* TAB 3: AI TUTORS & VOICES */}
