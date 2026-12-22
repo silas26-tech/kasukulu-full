@@ -67,7 +67,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
   const main: { id: BottomNavTarget; label: string; icon: typeof Home }[] = isALevel
     ? [
         { id: "home", label: "Home", icon: Home },
-        { id: "subjects", label: "Subjects", icon: BookOpen },
+        { id: "subjects", label: "My Class", icon: BookOpen },
         { id: "papers", label: "Papers", icon: FileText },
         { id: "calendar", label: "Calendar", icon: CalendarDays },
       ]
@@ -82,7 +82,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
     ...(isALevel
       ? []
       : [
-          { id: "subjects" as const, label: "Subjects", hint: "All topics", icon: BookOpen },
+          { id: "subjects" as const, label: "My Classroom", hint: "Subjects & topics", icon: BookOpen },
           { id: "calendar" as const, label: "Calendar", hint: "Study plan", icon: CalendarDays },
         ]),
     { id: "competitions", label: "Competitions", hint: "Win prizes", icon: Trophy },
