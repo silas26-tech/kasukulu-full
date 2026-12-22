@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Package, Sparkles, X } from "lucide-react";
 import { getDeviceId } from "../utils/deviceId";
-import { COMING_SOON, PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
+import { PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
 import { ECZ_TOPICS } from "../data/curriculum";
 import { loadGce } from "../utils/gce";
 import { WALLET_EVENT, activeSubjects, useWallet } from "../utils/access";
@@ -228,40 +228,25 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
           </div>
         ) : (
           <>
-            {false ? (
-              <p className="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3">
-                A-Level packages are coming soon. Message us on WhatsApp and we will tell you when they are ready.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 1: choose a package</p>
-                {PRODUCTS.filter((p) => p.track === packageTrack).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={pick?.id === p.id}
-                    onClick={() => choosePack(p)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left cursor-pointer ${pick?.id === p.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200"}`}
-                  >
-                    <span>
-                      <span className="block font-bold text-slate-900 text-sm">
-                        {p.title} <span className="font-medium text-slate-600">· {p.tagline}</span>
-                      </span>
-                      <span className="block text-xs text-slate-600">{p.desc} Lasts one month.</span>
-                    </span>
-                    <span className="font-bold text-slate-900 shrink-0">K{p.amount}</span>
-                  </button>
-                ))}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 1 · choose your package</p><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">30-day access</span></div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {PRODUCTS.filter((p) => p.track === packageTrack).map((p) => {
+                  const selected = pick?.id === p.id;
+                  const featured = p.subjects === 0;
+                  return (
+                    <button key={p.id} type="button" aria-pressed={selected} onClick={() => choosePack(p)} className={`group relative min-h-[132px] rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${selected ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600/15 shadow-sm" : featured ? "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white hover:border-emerald-400" : "border-slate-200 bg-white hover:border-emerald-300"}`}>
+                      {featured && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-white"><Sparkles className="h-3 w-3" /> Full access</span>}
+                      <span className="block pr-20 text-sm font-extrabold text-slate-900">{p.title}</span>
+                      <span className="mt-0.5 block text-[11px] font-semibold text-emerald-800">{p.tagline}</span>
+                      <span className="mt-2 block text-xs leading-relaxed text-slate-600">{p.desc}</span>
+                      <span className="mt-3 flex items-baseline gap-1"><strong className="text-2xl font-extrabold tracking-tight text-slate-950">K{p.amount}</strong><span className="text-[10px] font-medium text-slate-500">/ month</span></span>
+                      {selected && <CheckCircle2 className="absolute bottom-4 right-4 h-5 w-5 text-emerald-700" />}
+                    </button>
+                  );
+                })}
               </div>
-            )}
-            {[].map((c) => (
-              <div key={c.id} className="w-full flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 px-4 py-3 opacity-70">
-                <span className="font-semibold text-slate-800 text-sm">{c.title}</span>
-                <span className="text-xs font-semibold text-slate-500 shrink-0">Coming soon</span>
-              </div>
-            ))}
-
-            {pick && !takesAll && (
+            </div>            {pick && !takesAll && (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Step 2: choose your {needed === 1 ? "subject" : `${needed} subjects`} ({chosen.length} of {needed})
