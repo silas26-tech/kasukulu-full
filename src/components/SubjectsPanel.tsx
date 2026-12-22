@@ -5,7 +5,7 @@ import { describeResume, getResume } from "../utils/resume";
 import { ZAMBIAN_LANGS, getZLang, setZLang } from "../utils/zlang";
 import { diagramsFor } from "../data/diagramLibrary";
 import { useWallet } from "../utils/access";
-import { buildMonthlyStudyPlan, getCurrentStageIndex, getUnlockedTopicIds } from "../data/monthlyStudyPlan";
+import { buildMonthlyStudyPlan, getUnlockedTopicIdsThroughStage } from "../data/monthlyStudyPlan";
 import {
   ECZ_TOPICS,
   ZAMBIAN_SUBJECTS_BY_GRADE,
@@ -234,7 +234,7 @@ export function SubjectsPanel({
   }, [visibleSubjectTopics, subjectGradeSubFilter, activeSubjectEntry, defaultGrade]);
   const scheduleSubject = scheduleTopics[0]?.subject ?? "";
   const scheduleGrade = scheduleTopics[0]?.grade;
-  const cycleStart = scheduleSubject ? wallet?.subjectCycles?.[scheduleSubject] ?? 0 : 0;
+  const currentStageIndex = scheduleSubject ? wallet?.subjectStages?.[scheduleSubject] ?? 0 : 0;
   const packageExpiry = scheduleSubject ? Math.max(wallet?.subjects?.[scheduleSubject] ?? 0, wallet?.access?.all ?? 0) : 0;
   const gradeMatchesPackage = !scheduleSubject || !wallet?.subjectGrades?.[scheduleSubject] || wallet.subjectGrades[scheduleSubject] === scheduleGrade;
   const hasSubjectPackage = packageExpiry > Date.now() && gradeMatchesPackage;
@@ -418,10 +418,10 @@ export function SubjectsPanel({
           {visibleSubjectTopics.map((topic) => {
             const isActive = topic.id === activeTopicId;
             const topicPlan = ECZ_TOPICS.filter((item) => item.grade === topic.grade && item.subject === topic.subject);
-            const topicCycle = wallet?.subjectCycles?.[topic.subject] || Date.now();
+            const topicStage = wallet?.subjectStages?.[topic.subject] ?? 0;
             const topicExpiry = Math.max(wallet?.subjects?.[topic.subject] ?? 0, wallet?.access?.all ?? 0);
             const topicGradeMatches = !wallet?.subjectGrades?.[topic.subject] || wallet.subjectGrades[topic.subject] === topic.grade;
-            const topicUnlocked = getUnlockedTopicIds(topicPlan, topicCycle).includes(topic.id);
+            const topicUnlocked = getUnlockedTopicIdsThroughStage(topicPlan, topicStage).includes(topic.id);
             const isLocked = topicExpiry <= Date.now() || !topicGradeMatches || !topicUnlocked;
             const resume = getResume(topic.id);
             const topicDiagrams = diagramsFor(
