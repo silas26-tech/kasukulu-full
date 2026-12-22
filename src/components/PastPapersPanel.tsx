@@ -280,7 +280,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  {activePaper.verified ? "Real past paper" : "Practice paper"}
+                  {activePaper.verified ? "ECZ-authenticated copy" : activePaper.questions.length > 0 ? "Kasukulu practice paper" : "Unverified listing"}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">
@@ -564,17 +564,20 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
 
   return (
     <div className="space-y-5">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+        <strong>Copyright & authenticity:</strong> ECZ papers remain the property of their rights holder. Kasukulu does not reproduce third-party scans or claim that an unverified listing is an official ECZ release. Use authorised copies; Kasukulu-written practice questions are clearly labelled.
+      </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">
             {wingMode === "alevel"
-              ? "Verified A-Level Past Papers"
-              : "Verified ECZ Past Papers"}
+              ? "A-Level Past Papers & Practice"
+              : "ECZ Past Papers & Practice"}
           </h2>
           <p className="mt-1 text-xs text-slate-600">
             {wingMode === "alevel"
-              ? "Official AS & A2 past paper PDFs and marking guides. Select any paper to view the original document and check marking schemes."
-              : "Real past papers and Kasukulu practice papers in ECZ style. Real papers are marked as such. Select a paper to open it."}
+              ? "Browse paper listings and Kasukulu practice. Check the source and rights status before relying on or sharing any document."
+              : "Browse past-paper listings and original Kasukulu practice. A listing is not proof of ECZ authentication or permission to reproduce a paper."}
           </p>
         </div>
 
@@ -746,7 +749,7 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
                   {paper.title}
                 </div>
                 <div className="mt-1 text-xs text-slate-500 tabular-nums">
-                  {paper.verified ? "Real past paper" : `${paper.questions.length} practice questions`}
+                  {paper.verified ? "ECZ-authenticated copy" : paper.questions.length > 0 ? `${paper.questions.length} Kasukulu practice questions` : "Unverified listing · no paper file hosted"}
                   <span aria-hidden="true"> · </span>
                   {paper.durationMinutes > 0 ? `${paper.durationMinutes} min paper` : "Open the PDF"}
                   {paper.totalMarks > 0 ? ` · ${paper.totalMarks} marks total` : ""}
