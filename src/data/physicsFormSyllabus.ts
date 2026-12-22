@@ -193,11 +193,22 @@ export const PHYSICS_FORM_1_TO_4_TOPICS: PhysicsFormTopic[] = [
     id: 'phy-f1-1-5-5',
     form: 'Form 1',
     unit: '1.5 Mechanics 1',
-    title: '1.5.5 Moment of a Force & 1.5.6 Equilibrium',
-    summary: 'Turning effect of a force (M = Fd), principle of moments (clockwise moments = anticlockwise moments for equilibrium), levers, and balanced systems.',
+    title: '1.5.5 Moment of a Force',
+    summary: 'Study the turning effect of a force, the principle of moments, levers and applications involving pivots.',
     keyPoints: [
-      'Use perpendicular distance d from the pivot when calculating moments',
-      'Apply sum of clockwise moments = sum of anticlockwise moments in balance problems',
+      'Calculate moments using force multiplied by perpendicular distance from the pivot',
+      'Identify clockwise and anticlockwise moments in practical situations',
+    ],
+  },
+  {
+    id: 'phy-f1-1-5-6',
+    form: 'Form 1',
+    unit: '1.5 Mechanics 1',
+    title: '1.5.6 Equilibrium',
+    summary: 'Explore conditions for equilibrium and apply the principle of moments to balanced bodies and structures.',
+    keyPoints: [
+      'State the conditions required for a body to be in equilibrium',
+      'Solve balance problems using the sum of clockwise and anticlockwise moments',
     ],
   },
 
