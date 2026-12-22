@@ -25,8 +25,8 @@ export const GCE_CATALOGUE_BASELINE_YEAR = 2026;
 export const GCE_SUBJECTS: GceSubject[] = [
   { id: "english-language", name: "English Language", code: "1121", paperCodes: ["1121/1", "1121/2"], group: "Languages", syllabusStatus: "partial" },
   { id: "literature-english", name: "Literature in English", code: "2011", paperCodes: ["2011/1", "2011/2"], group: "Languages", syllabusStatus: "partial" },
-  { id: "french", name: "French", code: "3016", paperCodes: ["3016/1"], group: "Languages", syllabusStatus: "not-built" },
-  { id: "chinese", name: "Chinese", code: "3017", paperCodes: ["3017/1"], group: "Languages", syllabusStatus: "not-built" },
+  { id: "french", name: "French", code: "3016", paperCodes: ["3016/1"], group: "Languages", syllabusStatus: "partial" },
+  { id: "chinese", name: "Chinese", code: "3017", paperCodes: ["3017/1"], group: "Languages", syllabusStatus: "partial" },
   { id: "lunda", name: "Lunda", code: "3147", paperCodes: ["3147/1", "3147/2"], group: "Languages", syllabusStatus: "partial" },
   { id: "luvale", name: "Luvale", code: "3148", paperCodes: ["3148/1", "3148/2"], group: "Languages", syllabusStatus: "partial" },
   { id: "kiikaonde", name: "Kiikaonde", code: "3149", paperCodes: ["3149/1", "3149/2"], group: "Languages", syllabusStatus: "partial" },
@@ -55,12 +55,12 @@ export const GCE_SUBJECTS: GceSubject[] = [
   { id: "computer-studies", name: "Computer Studies", code: "7010", paperCodes: ["7010/1"], group: "Business", syllabusStatus: "partial" },
 
   { id: "art-and-design", name: "Art and Design", code: "6010", paperCodes: ["6010/1"], group: "Creative & Practical", syllabusStatus: "partial" },
-  { id: "musical-arts-education", name: "Musical Arts Education", code: "6020", paperCodes: ["6020/1"], group: "Creative & Practical", syllabusStatus: "not-built" },
-  { id: "design-and-technology", name: "Design and Technology", code: "6045", paperCodes: ["6045/1"], group: "Creative & Practical", syllabusStatus: "not-built" },
-  { id: "fashion-and-fabrics", name: "Fashion and Fabrics", code: "6050", paperCodes: ["6050/1"], group: "Creative & Practical", syllabusStatus: "not-built" },
-  { id: "food-and-nutrition", name: "Food and Nutrition", code: "6065", paperCodes: ["6065/1"], group: "Creative & Practical", syllabusStatus: "not-built" },
-  { id: "home-management", name: "Home Management", code: "6075", paperCodes: ["6075/1"], group: "Creative & Practical", syllabusStatus: "not-built" },
-  { id: "physical-education", name: "Physical Education", code: "6080", paperCodes: ["6080/1"], group: "Creative & Practical", syllabusStatus: "not-built" },
+  { id: "musical-arts-education", name: "Musical Arts Education", code: "6020", paperCodes: ["6020/1"], group: "Creative & Practical", syllabusStatus: "partial" },
+  { id: "design-and-technology", name: "Design and Technology", code: "6045", paperCodes: ["6045/1"], group: "Creative & Practical", syllabusStatus: "partial" },
+  { id: "fashion-and-fabrics", name: "Fashion and Fabrics", code: "6050", paperCodes: ["6050/1"], group: "Creative & Practical", syllabusStatus: "partial" },
+  { id: "food-and-nutrition", name: "Food and Nutrition", code: "6065", paperCodes: ["6065/1"], group: "Creative & Practical", syllabusStatus: "partial" },
+  { id: "home-management", name: "Home Management", code: "6075", paperCodes: ["6075/1"], group: "Creative & Practical", syllabusStatus: "partial" },
+  { id: "physical-education", name: "Physical Education", code: "6080", paperCodes: ["6080/1"], group: "Creative & Practical", syllabusStatus: "partial" },
 ];
 
 export function getGceSubjectTopicCount(subject: string, topics: SyllabusTopic[]): number {
