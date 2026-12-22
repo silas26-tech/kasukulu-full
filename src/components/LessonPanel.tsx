@@ -559,7 +559,7 @@ export function LessonPanel({
     try {
       const res = await fetch("/api/tutor/lesson/mark", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
         body: JSON.stringify({
           tutorId: tutor.id,
           profile,
