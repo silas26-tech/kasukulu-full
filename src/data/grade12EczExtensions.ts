@@ -779,7 +779,7 @@ const ROWS: Row[] = [
     terms: ["comprehension","inference","figurative language","context clues","evidence"],
   },
   {
-    id: "g12-eng-summary",
+    id: "g12-eng-summary-writing",
     subject: "English Language",
     title: "Summary Writing: Selecting, Combining and Condensing Points",
     summary: "Identify relevant points from a passage, avoid repetition, combine related ideas and express them concisely in original wording. Follow the question's focus and stated word limit, then check grammar and accuracy.",
