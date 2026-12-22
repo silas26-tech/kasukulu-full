@@ -617,6 +617,7 @@ interface AdminHandles {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any;
   serverTimestamp: () => unknown;
+  increment: (value: number) => unknown;
 }
 let adminHandles: AdminHandles | null | undefined;
 
@@ -644,6 +645,7 @@ async function getAdmin(): Promise<AdminHandles | null> {
       verifyIdToken: (token) => auth.verifyIdToken(token),
       db: storeMod.getFirestore(app, cfg.firestoreDatabaseId),
       serverTimestamp: () => storeMod.FieldValue.serverTimestamp(),
+      increment: (value) => storeMod.FieldValue.increment(value),
     };
   } catch (err) {
     console.warn(
@@ -1245,7 +1247,7 @@ async function startServer() {
     }
     try {
       const ref = admin.db.collection("token_wallets").doc(walletId);
-      await ref.set({ minutes: admin.db.FieldValue ? minutes : minutes, updatedAt: admin.serverTimestamp() }, { merge: true });
+      await ref.set({ minutes: admin.increment(minutes), updatedAt: admin.serverTimestamp() }, { merge: true });
       await admin.db.collection("admin_wallet_audit").add({ wallet: walletId, minutes, action: "gift_minutes", admin: decoded.email || decoded.uid, createdAt: admin.serverTimestamp() });
       res.json({ success: true });
     } catch {
