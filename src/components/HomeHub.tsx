@@ -114,7 +114,7 @@ export function HomeHub({
     tone: string;
     onClick: () => void;
   }> = [
-    { id: "lessons", label: "Subjects and lessons", icon: BookOpen, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "topics" }) },
+    { id: "lessons", label: "My Classroom", icon: BookOpen, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "topics" }) },
     { id: "papers", label: "Past papers", icon: FileText, tone: "from-amber-400 to-orange-500", onClick: () => onOpenDestination({ tab: "papers" }) },
     { id: "quiz", label: "Quizzes", icon: CheckSquare, tone: "from-sky-400 to-blue-600", onClick: () => onOpenDestination({ tab: "quiz" }) },
     { id: "voice", label: "Voice class", icon: PhoneCall, tone: "from-teal-400 to-emerald-600", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
