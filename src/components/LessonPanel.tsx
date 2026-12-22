@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { gradeLabel } from "../data/curriculum";
+import { ECZ_TOPICS, gradeLabel } from "../data/curriculum";
 import { readJsonLoose } from "../utils/readJson";
 import {
   isPartDone,
@@ -304,8 +304,10 @@ export function LessonPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedLesson | null>(null);
   useEffect(() => {
-    if (!lesson || !activeTopic || walletLoading) return;
-    const expiry = Math.max(wallet?.subjects?.[activeTopic.subject] ?? 0, wallet?.access?.all ?? 0, saved?.expiresAt ?? 0);
+    if (!lesson || walletLoading) return;
+    const subjectTopic = activeTopic ?? ECZ_TOPICS.find((topic) => topic.grade === profile.grade && topic.tutorId === tutor.id);
+    if (!subjectTopic) return;
+    const expiry = Math.max(wallet?.subjects?.[subjectTopic.subject] ?? 0, wallet?.access?.all ?? 0, saved?.expiresAt ?? 0);
     if (expiry <= Date.now()) {
       setLesson(null);
       setSaved(null);
@@ -320,7 +322,7 @@ export function LessonPanel({
       setError("Your package has expired. Renew to continue this lesson.");
     }, Math.max(0, expiry - Date.now() + 50));
     return () => window.clearTimeout(timer);
-  }, [lesson, activeTopic, wallet, walletLoading, saved]);
+  }, [lesson, activeTopic, profile.grade, tutor.id, wallet, walletLoading, saved]);
   const [boardInteractions, setBoardInteractions] = useState<BoardInteraction[]>([]);
   const recordBoardInteraction = (action: string, detail: string) => {
     setBoardInteractions((current) => [...current, { action, detail: detail.slice(0, 240), at: Date.now() }].slice(-100));
@@ -413,8 +415,9 @@ export function LessonPanel({
       phase === "reading" || phase === "exercise"
         ? { phase, sectionIndex, exerciseIndex, mcqAnswers, writtenAnswers }
         : null;
-    const topicExpiry = activeTopic
-      ? Math.max(wallet?.subjects?.[activeTopic.subject] ?? 0, wallet?.access?.all ?? 0)
+    const savedTopic = activeTopic ?? ECZ_TOPICS.find((topic) => topic.grade === profile.grade && topic.tutorId === tutor.id);
+    const topicExpiry = savedTopic
+      ? Math.max(wallet?.subjects?.[savedTopic.subject] ?? 0, wallet?.access?.all ?? 0)
       : 0;
     if (walletLoading || topicExpiry <= Date.now()) return;
     writeSaved(lessonKey, {
@@ -441,7 +444,7 @@ export function LessonPanel({
         sections: lesson.sections.length,
       });
     }
-  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions, exerciseIndex, wallet, walletLoading, activeTopic]);
+  }, [lesson, lessonKey, phase, sectionIndex, mcqAnswers, writtenAnswers, submittedMcq, submittedWritten, writtenResults, boardInteractions, exerciseIndex, wallet, walletLoading, activeTopic, profile.grade, tutor.id]);
 
   const clearAnswers = () => {
     setSectionIndex(0);
