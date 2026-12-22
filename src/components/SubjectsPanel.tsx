@@ -417,7 +417,12 @@ export function SubjectsPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {visibleSubjectTopics.map((topic) => {
             const isActive = topic.id === activeTopicId;
-            const topicPlan = ECZ_TOPICS.filter((item) => item.grade === topic.grade && item.subject === topic.subject);\n            const topicCycle = wallet?.subjectCycles?.[topic.subject] || Date.now();\n            const topicExpiry = Math.max(wallet?.subjects?.[topic.subject] ?? 0, wallet?.access?.all ?? 0);\n            const topicGradeMatches = !wallet?.subjectGrades?.[topic.subject] || wallet.subjectGrades[topic.subject] === topic.grade;\n            const topicUnlocked = getUnlockedTopicIds(topicPlan, topicCycle).includes(topic.id);\n            const isLocked = topicExpiry <= Date.now() || !topicGradeMatches || !topicUnlocked;
+            const topicPlan = ECZ_TOPICS.filter((item) => item.grade === topic.grade && item.subject === topic.subject);
+            const topicCycle = wallet?.subjectCycles?.[topic.subject] || Date.now();
+            const topicExpiry = Math.max(wallet?.subjects?.[topic.subject] ?? 0, wallet?.access?.all ?? 0);
+            const topicGradeMatches = !wallet?.subjectGrades?.[topic.subject] || wallet.subjectGrades[topic.subject] === topic.grade;
+            const topicUnlocked = getUnlockedTopicIds(topicPlan, topicCycle).includes(topic.id);
+            const isLocked = topicExpiry <= Date.now() || !topicGradeMatches || !topicUnlocked;
             const resume = getResume(topic.id);
             const topicDiagrams = diagramsFor(
               topic.title,
