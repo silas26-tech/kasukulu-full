@@ -1111,8 +1111,13 @@ async function startServer() {
         ? req.body.subjects.map((s: unknown) => cleanLine(s, 100)).filter(Boolean)
         : [];
       const validSubjects = Array.from(new Set(ECZ_TOPICS.filter((t) => t.grade === grade).map((t) => t.subject)));
-      if (!product || !name || !grade || phone.replace(/\D/g, "").length < 9) {
+      if (!product || !name || !grade || phone.replace(/\\D/g, "").length < 9) {
         res.status(400).json({ error: "Check the package, learner details and phone number." });
+        return;
+      }
+      const gradeTrack = grade === "A-Level" ? "alevel" : /^Grade [1-7]$/.test(grade) ? "primary" : "secondary";
+      if ((product.track === "gce" && grade !== "Grade 12") || (product.track !== "gce" && product.track !== gradeTrack)) {
+        res.status(400).json({ error: "This package is not available for the selected learning level." });
         return;
       }
       const subjects = product.subjects === 0 && product.track !== "alevel" ? validSubjects : submittedSubjects;
