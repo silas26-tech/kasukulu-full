@@ -86,6 +86,7 @@ type Phase = "idle" | "loading" | "reading" | "exercise" | "marking" | "results"
 interface SavedProgress {
   phase: "reading" | "exercise";
   sectionIndex?: number;
+  exerciseIndex?: number;
   mcqAnswers: Record<number, number>;
   writtenAnswers: Record<number, string>;
 }
@@ -298,6 +299,7 @@ export function LessonPanel({
   };
   // Taught one part at a time. The learner confirms they understood before moving on.
   const [sectionIndex, setSectionIndex] = useState(0);
+  const [exerciseIndex, setExerciseIndex] = useState(0);
   const [showCheckAnswer, setShowCheckAnswer] = useState(false);
   const readingTopRef = useRef<HTMLDivElement | null>(null);
 
@@ -381,7 +383,7 @@ export function LessonPanel({
     if (!lesson || !lessonKey) return;
     const progress: SavedProgress | null =
       phase === "reading" || phase === "exercise"
-        ? { phase, sectionIndex, mcqAnswers, writtenAnswers }
+        ? { phase, sectionIndex, exerciseIndex, mcqAnswers, writtenAnswers }
         : null;
     writeSaved(lessonKey, {
       lesson, savedAt: Date.now(), progress,
@@ -411,6 +413,7 @@ export function LessonPanel({
 
   const clearAnswers = () => {
     setSectionIndex(0);
+    setExerciseIndex(0);
     setShowCheckAnswer(false);
     setMcqAnswers({});
     setWrittenAnswers({});
@@ -435,6 +438,7 @@ export function LessonPanel({
       setSectionIndex(
         Math.max(0, Math.min(entry.progress.sectionIndex ?? 0, entry.lesson.sections.length))
       );
+      setExerciseIndex(Math.max(0, Math.min(entry.progress.exerciseIndex ?? 0, entry.lesson.mcq.length + entry.lesson.written.length - 1)));
       setPhase(entry.progress.phase);
     } else if (entry.completedAt) {
       setSubmittedMcq(entry.submittedMcq ?? {});
@@ -1273,6 +1277,7 @@ export function LessonPanel({
           {lesson.mcq.map((q, qi) => (
             <fieldset
               key={qi}
+              hidden={exerciseIndex !== qi}
               className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
             >
               <legend className="sr-only">Question {qi + 1}</legend>
@@ -1326,6 +1331,7 @@ export function LessonPanel({
           {lesson.written.map((w, wi) => (
             <div
               key={wi}
+              hidden={exerciseIndex !== lesson.mcq.length + wi}
               className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
             >
               <p className="text-sm font-semibold text-slate-900 leading-relaxed">
@@ -1387,22 +1393,36 @@ export function LessonPanel({
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setPhase("reading")}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={exerciseIndex === 0}
+              onClick={() => setExerciseIndex((i) => Math.max(0, i - 1))}
+              className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 min-h-[44px] cursor-pointer disabled:opacity-40"
+            >
+              Previous question
+            </button>
+            <button
+              type="button"
+              onClick={() => setPhase("reading")}
             className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 min-h-[44px] cursor-pointer"
           >
             Back to the lesson
-          </button>
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => {
+              if (exerciseIndex < totalQuestions - 1) {
+                setExerciseIndex((i) => i + 1);
+                return;
+              }
               if (blankCount > 0) setConfirmBlank(true);
               else void submitExercise();
             }}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold min-h-[48px] cursor-pointer"
           >
-            Submit for marking
+            {exerciseIndex < totalQuestions - 1 ? "Save answer & next question" : "Submit for marking"}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
