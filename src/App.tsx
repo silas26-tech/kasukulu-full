@@ -2370,9 +2370,15 @@ export default function App() {
             onRemoveWeakness={handleRemoveWeakness}
             onClearAllWeaknesses={handleClearAllWeaknesses}
             onLoadSavedNote={(note) => {
+              const expiry = Math.max(learnerWallet?.subjects?.[note.subject] ?? 0, learnerWallet?.access?.all ?? 0);
+              const gradeMatches = !learnerWallet?.subjectGrades?.[note.subject] || learnerWallet.subjectGrades[note.subject] === note.grade;
+              if (expiry <= Date.now() || !gradeMatches) {
+                setCallError("Your package for this subject has expired. Renew to reopen saved notes.");
+                return;
+              }
               setBlackboard(note);
               setRightTab("blackboard");
-            }}
+            }}}
             onDeleteSavedNote={(id) => {
               setProgress((prev) => ({
                 ...prev,
