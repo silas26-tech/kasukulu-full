@@ -633,6 +633,45 @@ export function PastPapersPanel({ profile, tutorId, tutorName,
         </div>
       </div>
 
+      {/* Subject directory: each card opens that subject\x27s archive view. */}
+      <section className="space-y-2" aria-labelledby="past-paper-subject-directory">
+        <div className="flex items-center justify-between gap-2">
+          <h3 id="past-paper-subject-directory" className="text-sm font-semibold text-slate-900">Browse by subject</h3>
+          {exactSubjectFilter !== "All" && (
+            <button type="button" onClick={() => setExactSubjectFilter("All")} className="text-xs font-medium text-emerald-800 hover:underline">Show all subjects</button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {availableSubjects.map((subject) => {
+            const subjectPapers = allPapers.filter((paper) => paper.subject === subject);
+            const practiceCount = subjectPapers.filter((paper) => paper.questions.length > 0).length;
+            const listingCount = subjectPapers.filter((paper) => paper.questions.length === 0).length;
+            const selected = exactSubjectFilter === subject;
+            return (
+              <button key={subject} type="button" onClick={() => { setSubjectFilter("All"); setExactSubjectFilter(subject); setSearchQuery(""); setYearFilter("All"); setPaperFilter("All"); setSourceFilter("All"); }} aria-pressed={selected}
+                className={"rounded-xl border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600/30 " + (selected ? "border-emerald-600 bg-emerald-50" : "border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50")}>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900">{subject}</span>
+                  <span className="text-xs font-mono text-slate-500">{subjectPapers.length} papers</span>
+                </span>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  {practiceCount > 0 && <span className="rounded-md bg-emerald-100 px-2 py-1 text-[10px] font-medium text-emerald-800">{practiceCount} practice {practiceCount === 1 ? "paper" : "papers"}</span>}
+                  {listingCount > 0 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-medium text-amber-900">{listingCount} unverified {listingCount === 1 ? "listing" : "listings"}</span>}
+                  {subjectPapers.some((paper) => Boolean(paper.pdfUrl)) && <span className="rounded-md bg-sky-100 px-2 py-1 text-[10px] font-medium text-sky-800">PDF link available</span>}
+                </span>
+                <span className="mt-2 block text-[11px] font-medium text-emerald-800">Open {subject} archive →</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      {exactSubjectFilter !== "All" && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5">
+          <p className="text-xs font-semibold text-emerald-950">{exactSubjectFilter} archive</p>
+          <p className="mt-0.5 text-[11px] text-emerald-900">Showing this subject\x27s papers for the selected grade, year and paper filters. Practice content is written by Kasukulu; unverified listings are metadata only unless an authorised document link is explicitly provided.</p>
+        </div>
+      )}
+
       {/* Filters: Grade, Subject, Year, Paper */}
       <div className="space-y-2">
         {wingMode === "school" && (
