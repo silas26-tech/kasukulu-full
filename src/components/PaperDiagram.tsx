@@ -1,31 +1,109 @@
 import type { PaperQuestion } from "../data/realPaperQuestions";
 
-function DiagramSketch({ description }: { description: string }) {
+function DiagramSvg({ description }: { description: string }) {
   const d = description.toLowerCase();
-  const common = { fill: "none", stroke: "#334155", strokeWidth: 2.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (/venn|overlapping circles/.test(d)) return <svg viewBox="0 0 360 210" role="img" aria-label="Schematic Venn diagram" className="w-full h-auto max-h-56"><rect x="20" y="12" width="320" height="184" rx="8" {...common}/><circle cx="135" cy="82" r="63" {...common}/><circle cx="225" cy="82" r="63" {...common}/><circle cx="180" cy="137" r="55" {...common}/></svg>;
-  if (/speed.?time|speed \(m\/s\)/.test(d)) return <svg viewBox="0 0 360 210" role="img" aria-label="Schematic speed-time graph" className="w-full h-auto max-h-56"><path d="M48 15 V174 H340" {...common}/><path d="M48 174 L104 55 L278 55 L326 174" fill="none" stroke="#0f766e" strokeWidth="4" strokeLinejoin="round"/><g fill="#334155" fontSize="12"><text x="12" y="22">Speed</text><text x="300" y="198">Time</text><text x="34" y="188">0</text></g></svg>;
-  if (/parabola|quadratic/.test(d)) return <svg viewBox="0 0 360 210" role="img" aria-label="Schematic parabola graph" className="w-full h-auto max-h-56"><path d="M25 112 H340 M180 12 V194" {...common}/><path d="M65 30 Q180 235 300 30" fill="none" stroke="#0f766e" strokeWidth="4"/><g fill="#334155" fontSize="12"><text x="345" y="116">x</text><text x="188" y="16">y</text><text x="185" y="128">O</text></g></svg>;
-  if (/flow ?chart|flowchart/.test(d)) return <svg viewBox="0 0 360 230" role="img" aria-label="Schematic flowchart" className="w-full h-auto max-h-56"><g {...common}><rect x="135" y="8" width="90" height="28" rx="14"/><path d="M180 36 V58 M180 92 V112 M180 148 V168 M180 202 V214"/><path d="M180 58 L225 75 L180 92 L135 75 Z"/><rect x="120" y="112" width="120" height="36" rx="3"/><rect x="120" y="168" width="120" height="34" rx="3"/></g><g fill="#0f766e" fontSize="12" textAnchor="middle"><text x="180" y="27">Start</text><text x="180" y="79">Decision</text><text x="180" y="134">Instruction</text><text x="180" y="190">Output</text></g></svg>;
-  if (/circle|sector|tangent|circumference/.test(d)) return <svg viewBox="0 0 360 210" role="img" aria-label="Schematic circle geometry" className="w-full h-auto max-h-56"><circle cx="180" cy="105" r="78" {...common}/><path d="M180 105 L180 27 M180 105 L247 144 M180 105 L102 144" {...common}/><circle cx="180" cy="105" r="3" fill="#0f766e"/></svg>;
-  if (/triangle|pyramid|frustum|cone/.test(d)) return <svg viewBox="0 0 360 210" role="img" aria-label="Schematic geometry figure" className="w-full h-auto max-h-56"><path d="M65 172 L180 24 L300 172 Z" {...common}/><path d="M180 24 V172 M65 172 H300" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/></svg>;
-  if (/x-y axes|coordinate|graph paper|grid|unshaded region|inequalit/.test(d)) return <svg viewBox="0 0 360 210" role="img" aria-label="Schematic coordinate axes" className="w-full h-auto max-h-56"><path d="M28 105 H340 M180 12 V194" {...common}/><path d="M75 164 L290 35" stroke="#0f766e" strokeWidth="3" fill="none"/><g fill="#334155" fontSize="12"><text x="344" y="109">x</text><text x="188" y="16">y</text><text x="187" y="119">O</text></g></svg>;
-  return <svg viewBox="0 0 360 150" role="img" aria-label="Diagram description supplied for this question" className="w-full h-auto max-h-40"><rect x="8" y="8" width="344" height="134" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2"/><path d="M48 112 L110 40 L174 112 Z M195 112 L250 40 L315 112" stroke="#0f766e" strokeWidth="3" fill="none" strokeLinejoin="round"/></svg>;
+  const base = { fill: "none", stroke: "#334155", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const label = { fill: "#0f172a", fontSize: 13, fontWeight: 600 as const };
+  if (/venn|overlapping circles/.test(d)) return (
+    <svg viewBox="0 0 420 250" role="img" aria-label="Three-set Venn diagram reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <defs><clipPath id="venn-q"><circle cx="260" cy="96" r="76"/></clipPath><clipPath id="venn-r"><circle cx="210" cy="157" r="68"/></clipPath><mask id="venn-out-p"><rect width="420" height="250" fill="white"/><circle cx="160" cy="96" r="76" fill="black"/></mask></defs>
+      <rect x="20" y="12" width="380" height="224" rx="7" {...base}/>
+      <g clipPath="url(#venn-q)" mask="url(#venn-out-p)"><circle cx="210" cy="157" r="68" fill="#5eead4" fillOpacity=".8" stroke="#0f766e" strokeWidth="2"/></g>
+      <circle cx="160" cy="96" r="76" {...base}/><circle cx="260" cy="96" r="76" {...base}/><circle cx="210" cy="157" r="68" {...base}/>
+      <g {...label}><text x="102" y="30">P / A</text><text x="294" y="30">Q / B</text><text x="211" y="232" textAnchor="middle">R / C</text><text x="28" y="29">Universal set</text></g>
+    </svg>
+  );
+  if (/bearing|north line|north arrow/.test(d)) return (
+    <svg viewBox="0 0 420 270" role="img" aria-label="Bearing triangle reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <path d="M95 220 L95 28 M87 42 L95 26 L103 42" {...base}/><text x="108" y="34" {...label}>N</text>
+      <path d="M95 220 L190 55 L315 185 Z" {...base}/><path d="M95 220 L315 185" {...base}/>
+      <path d="M95 180 A40 40 0 0 1 115 185" stroke="#0f766e" strokeWidth="2" fill="none"/>
+      <text x="121" y="178" {...label}>030°</text><text x="271" y="165" {...label}>40°</text>
+      <text x="80" y="239" {...label}>O</text><text x="185" y="47" {...label}>A</text><text x="322" y="194" {...label}>B</text>
+      <text x="185" y="225" fill="#0f766e" fontSize="12">OB = AB</text>
+    </svg>
+  );
+  if (/speed.?time|speed \(m\/s\)/.test(d)) return (
+    <svg viewBox="0 0 420 260" role="img" aria-label="Speed-time graph reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <path d="M58 20 V205 H390" {...base}/><path d="M58 55 H390 M58 205 V55" stroke="#cbd5e1" strokeDasharray="4 4" fill="none"/>
+      <path d="M58 205 L112 75 L330 75 L370 165" fill="none" stroke="#0f766e" strokeWidth="4" strokeLinejoin="round"/>
+      <path d="M112 75 V205 M330 75 V205 M58 75 H112" stroke="#94a3b8" strokeDasharray="4 4" fill="none"/>
+      <g {...label}><text x="8" y="24">Speed (m/s)</text><text x="350" y="238">Time (s)</text><text x="42" y="222">0</text><text x="105" y="222">4</text><text x="319" y="222">20</text><text x="359" y="222">25</text><text x="28" y="80">9</text><text x="28" y="164">U</text></g>
+    </svg>
+  );
+  if (/parabola|quadratic/.test(d)) return (
+    <svg viewBox="0 0 420 250" role="img" aria-label="Downward-opening parabola reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <path d="M28 190 H395 M205 15 V230" {...base}/><path d="M65 190 Q205 -125 350 190" fill="none" stroke="#0f766e" strokeWidth="3.5"/>
+      <circle cx="205" cy="27" r="3.5" fill="#0f766e"/><g {...label}><text x="398" y="194">x</text><text x="213" y="18">y</text><text x="211" y="207">O</text><text x="55" y="208">A</text><text x="348" y="208">B</text><text x="218" y="35">C</text></g>
+    </svg>
+  );
+  if (/flow ?chart/.test(d)) return (
+    <svg viewBox="0 0 420 310" role="img" aria-label="Flowchart reconstruction" className="mx-auto h-auto w-full max-h-80">
+      <g {...base}><rect x="160" y="8" width="100" height="30" rx="15"/><path d="M210 38 V58"/><path d="M210 58 L270 83 L210 108 L150 83 Z"/><path d="M210 108 V127"/><rect x="145" y="127" width="130" height="38" rx="3"/><path d="M210 165 V185"/><rect x="145" y="185" width="130" height="38" rx="3"/><path d="M210 223 V245"/><rect x="160" y="245" width="100" height="30" rx="15"/></g>
+      <g {...label} textAnchor="middle"><text x="210" y="28">Start</text><text x="210" y="88">Decision</text><text x="210" y="150">Input / process</text><text x="210" y="208">Output</text><text x="210" y="265">Stop</text></g>
+    </svg>
+  );
+  if (/globe|sphere|earth|latitude|longitude|meridian/.test(d)) return (
+    <svg viewBox="0 0 420 270" role="img" aria-label="Globe with latitude and longitude reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <ellipse cx="210" cy="135" rx="100" ry="116" {...base}/><path d="M210 19 C150 70 150 200 210 251 M210 19 C270 70 270 200 210 251 M110 135 H310" {...base}/>
+      <ellipse cx="210" cy="88" rx="91" ry="25" stroke="#0f766e" strokeWidth="2" fill="none"/><ellipse cx="210" cy="188" rx="91" ry="25" stroke="#0f766e" strokeWidth="2" fill="none"/>
+      <path d="M210 19 V251" stroke="#94a3b8" strokeDasharray="4 4" fill="none"/>
+      <g {...label}><text x="198" y="14">N</text><text x="198" y="268">S</text><text x="315" y="91">Latitude</text><text x="315" y="188">Latitude</text><text x="320" y="138">Longitude</text></g>
+    </svg>
+  );
+  if (/frustum|cone/.test(d)) return (
+    <svg viewBox="0 0 420 260" role="img" aria-label="Cone or frustum reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <ellipse cx="210" cy="65" rx="52" ry="17" {...base}/><path d="M158 65 L105 205 M262 65 L315 205" {...base}/><ellipse cx="210" cy="205" rx="105" ry="30" {...base}/><path d="M210 65 V205" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><path d="M210 65 H262 M210 205 H315" stroke="#0f766e" strokeWidth="2" fill="none"/>
+      <g {...label}><text x="274" y="61">Top radius</text><text x="322" y="207">Base radius</text><text x="220" y="139">Height</text></g>
+    </svg>
+  );
+  if (/table with|table \(/.test(d)) {
+    const values = [...description.matchAll(/(?:x|y|p|q|r)\s*=\s*([^,;.]+)/gi)].map(m=>m[1].trim()).slice(0,8);
+    return <svg viewBox="0 0 420 180" role="img" aria-label="Values table reconstruction" className="mx-auto h-auto w-full max-h-52"><rect x="18" y="22" width="384" height="136" rx="5" {...base}/><path d="M18 90 H402 M210 22 V158" {...base}/><g {...label}><text x="114" y="63" textAnchor="middle">Given values</text><text x="306" y="63" textAnchor="middle">Related values</text><text x="114" y="122" textAnchor="middle">{values.slice(0,3).join("   ") || "Values from question"}</text><text x="306" y="122" textAnchor="middle">{values.slice(3,6).join("   ") || "Complete as asked"}</text></g></svg>;
+  }
+  if (/circle|sector|tangent|circumference/.test(d)) return (
+    <svg viewBox="0 0 420 260" role="img" aria-label="Circle geometry reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <circle cx="205" cy="130" r="96" {...base}/><path d="M205 130 L205 34 M205 130 L287 180 M205 130 L112 168 M112 168 L205 34 M112 168 L287 180" {...base}/>
+      <circle cx="205" cy="130" r="3.5" fill="#0f766e"/><g {...label}><text x="215" y="127">O</text><text x="194" y="26">A</text><text x="293" y="186">B</text><text x="96" y="180">D</text><text x="202" y="246">C</text></g>
+    </svg>
+  );
+  if (/rectangle/.test(d)) return (
+    <svg viewBox="0 0 420 230" role="img" aria-label="Rectangle with internal division reconstruction" className="mx-auto h-auto w-full max-h-64">
+      <rect x="75" y="35" width="270" height="155" {...base}/><path d="M185 35 V190" stroke="#0f766e" strokeWidth="3" fill="none"/><g {...label}><text x="61" y="31">A</text><text x="350" y="31">B</text><text x="350" y="207">C</text><text x="61" y="207">D</text><text x="174" y="27">E</text><text x="174" y="207">F</text></g>
+    </svg>
+  );
+  if (/right.?angled triangle/.test(d)) return (
+    <svg viewBox="0 0 420 240" role="img" aria-label="Right-angled triangle reconstruction" className="mx-auto h-auto w-full max-h-64">
+      <path d="M105 35 V190 H330 Z" {...base}/><path d="M105 170 H125 V190" stroke="#0f766e" strokeWidth="2" fill="none"/><path d="M105 190 L330 190 L105 35" stroke="#0f766e" strokeWidth="3" fill="none"/><g {...label}><text x="88" y="30">P</text><text x="335" y="204">Q</text><text x="87" y="207">R</text><text x="270" y="175">x°</text><text x="190" y="98">Hypotenuse</text></g>
+    </svg>
+  );
+  if (/triangle/.test(d)) return (
+    <svg viewBox="0 0 420 240" role="img" aria-label="Triangle geometry reconstruction" className="mx-auto h-auto w-full max-h-64">
+      <path d="M70 190 L180 35 L345 190 Z" {...base}/><path d="M180 35 V190" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" fill="none"/><g {...label}><text x="55" y="205">A</text><text x="174" y="25">B</text><text x="350" y="205">C</text></g>
+    </svg>
+  );
+  if (/x-y axes|coordinate|graph paper|grid|unshaded region|inequalit|curve/.test(d)) return (
+    <svg viewBox="0 0 420 250" role="img" aria-label="Coordinate graph reconstruction" className="mx-auto h-auto w-full max-h-72">
+      <defs><pattern id="coord-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#e2e8f0" strokeWidth="1"/></pattern></defs><rect x="40" y="12" width="350" height="220" fill="url(#coord-grid)"/><path d="M40 122 H395 M210 12 V232" {...base}/><path d="M90 200 L330 45" stroke="#0f766e" strokeWidth="3" fill="none"/><g {...label}><text x="398" y="126">x</text><text x="218" y="15">y</text><text x="216" y="139">O</text></g>
+    </svg>
+  );
+  if (/bearing|north/.test(d)) return <svg viewBox="0 0 420 220" role="img" aria-label="Direction diagram reconstruction" className="mx-auto h-auto w-full max-h-64"><path d="M90 190 V20 M82 35 L90 18 L98 35 M90 190 L260 75" {...base}/><g {...label}><text x="105" y="25">N</text><text x="75" y="207">O</text><text x="265" y="75">A</text></g></svg>;
+  return <svg viewBox="0 0 420 180" role="img" aria-label="Schematic figure; see exact paper description" className="mx-auto h-auto w-full max-h-52"><rect x="15" y="12" width="390" height="156" rx="8" stroke="#cbd5e1" fill="#f8fafc" strokeWidth="2"/><path d="M70 140 L150 35 L240 140 Z M250 140 L300 45 L360 140" stroke="#0f766e" strokeWidth="3" fill="none"/></svg>;
 }
 
 export function PaperDiagram({ question }: { question: PaperQuestion }) {
   if (!question.diagram?.trim()) return null;
   return (
     <figure className="my-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
-        <figcaption className="text-xs font-bold text-slate-800">Question diagram</figcaption>
-        <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-900">Schematic reconstruction · not to scale</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
+        <figcaption className="text-xs font-bold text-slate-800">ECZ question diagram</figcaption>
+        <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-900">Teaching reconstruction · schematic</span>
       </div>
-      <div className="px-3 pt-3"><DiagramSketch description={question.diagram} /></div>
+      <div className="px-3 pt-3"><DiagramSvg description={question.diagram} /></div>
       <div className="px-3 pb-3">
-        <p className="text-xs font-semibold text-slate-700">What the paper describes</p>
+        <p className="text-xs font-semibold text-slate-700">Source-paper description</p>
         <p className="mt-1 text-xs leading-relaxed text-slate-600">{question.diagram}</p>
-        <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Use the labels, measurements and exact positions printed in the original ECZ paper. This teaching sketch is a visual aid, not a replacement for the source diagram.</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-amber-800">This drawing is a teaching aid, not a verified copy of the original ECZ figure. Follow the exact labels, dimensions, angles and positions printed on the paper.</p>
       </div>
     </figure>
   );
