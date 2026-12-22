@@ -483,6 +483,22 @@ export default function App() {
 
   // Blackboard & Quiz state
   const [blackboard, setBlackboard] = useState<BlackboardNote | null>(null);
+  useEffect(() => {
+    if (!blackboard) return;
+    const expiry = Math.max(
+      learnerWallet?.subjects?.[blackboard.subject] ?? 0,
+      learnerWallet?.access?.all ?? 0
+    );
+    const gradeMatches = !learnerWallet?.subjectGrades?.[blackboard.subject] ||
+      learnerWallet.subjectGrades[blackboard.subject] === blackboard.grade;
+    if (expiry <= Date.now() || !gradeMatches) {
+      setBlackboard(null);
+      return;
+    }
+    const timer = window.setTimeout(() => setBlackboard(null), Math.max(0, expiry - Date.now() + 100));
+    return () => window.clearTimeout(timer);
+  }, [blackboard, learnerWallet]);
+
   const [blackboardLoading, setBlackboardLoading] = useState(false);
   const [blackboardError, setBlackboardError] = useState<string | null>(null);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
