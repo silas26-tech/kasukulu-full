@@ -377,6 +377,11 @@ export function ALevelWing({
         </div>
       </section>
 
+      <section className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <strong>National Zambia A-Level · February 2027 intake</strong>
+        <p className="mt-1 text-xs leading-relaxed">The national programme runs through Forms 5 and 6. The pathway names and subject list here follow the Ministry announcement and 2023 Curriculum Framework. Kasukulu is still verifying the detailed Form 5–6 topic syllabi and official subject combinations; do not treat the older sample A-Level lesson topics or Cambridge-style paper labels as an approved Zambian examination syllabus.</p>
+      </section>
+
       {/* Dedicated A-Level Specialist Tutors Strip (Strictly A-Level Specialists Only) */}
       {!hideTutors && (
       <section aria-label="A-Level Specialist Tutors" className="space-y-3">
