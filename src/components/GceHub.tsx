@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import {
   CalendarClock,
   CheckSquare,
+  BookOpen,
+  ClipboardCheck,
+  FileText,
+  ListChecks,
+  MapPinned,
   ChevronDown,
   GraduationCap,
   Square,
@@ -93,6 +98,10 @@ export function GceHub({ grade, progress }: Props) {
     setGce(next);
     saveGce(next);
     setSetupOpen(false);
+  };
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const update = (patch: Partial<GceDetails>) => {
@@ -238,6 +247,27 @@ export function GceHub({ grade, progress }: Props) {
           You have not registered yet. Confirm this year's dates, fees, entry requirements and deadline directly with ECZ or an authorised examination centre.
         </p>
       )}
+      <section aria-label="GCE quick access" className="space-y-3">
+        <div>
+          <h3 className="text-base font-black text-slate-900">Your GCE study tools</h3>
+          <p className="mt-1 text-xs text-slate-600">Choose a section to jump straight to what you need.</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {[
+            { id: "gce-classroom", label: "My Classroom", Icon: BookOpen, tone: "from-emerald-500 to-emerald-700" },
+            { id: "gce-practicals", label: "My Practicals", Icon: ClipboardCheck, tone: "from-teal-500 to-teal-700" },
+            { id: "gce-registration", label: "Registration", Icon: FileText, tone: "from-sky-500 to-blue-700" },
+            { id: "gce-rules", label: "Exam rules", Icon: MapPinned, tone: "from-rose-500 to-red-700" },
+            { id: "gce-question-guide", label: "Question guide", Icon: GraduationCap, tone: "from-violet-500 to-purple-700" },
+            { id: "gce-checklist", label: "My checklist", Icon: ListChecks, tone: "from-lime-600 to-green-700" },
+          ].map((tile) => (
+            <button key={tile.id} type="button" onClick={() => scrollToSection(tile.id)} className="flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border border-emerald-100 bg-white px-2 py-3 text-center shadow-[0_6px_18px_-12px_rgba(6,95,55,0.35)] transition-all duration-200 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] active:scale-[0.97]">
+              <span className={"flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br " + tile.tone + " text-white shadow-md"}><tile.Icon className="h-5 w-5" /></span>
+              <span className="text-xs font-bold leading-tight text-slate-900">{tile.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="rounded-2xl border border-emerald-100 bg-white p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Subjects</p><p className="mt-1 text-2xl font-black text-emerald-800 tabular-nums">{gce.subjects.length}</p></div>
@@ -255,7 +285,7 @@ export function GceHub({ grade, progress }: Props) {
         {days !== null && days <= 0 && <span className="text-xs text-slate-600">That date has passed. Update your exam date.</span>}
       </div>
 
-      <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
+      <section id="gce-registration" className="scroll-mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
         <div>
           <p className="text-xs font-black uppercase tracking-wide text-emerald-800">ECZ 2027 candidate update</p>
           <p className="mt-1 text-sm font-bold text-slate-900">Registration: 16 November 2026 – 26 February 2027</p>
@@ -281,7 +311,7 @@ export function GceHub({ grade, progress }: Props) {
         <p className="text-[10px] leading-relaxed text-slate-500">Maps results are discovery leads, not ECZ approval. Confirm the centre's current approval directly with ECZ before paying or registering.</p>
       </section>
 
-      <section className="rounded-2xl border border-red-200 bg-red-300/5 p-4 space-y-2">
+      <section id="gce-rules" className="scroll-mt-5 rounded-2xl border border-red-200 bg-red-300/5 p-4 space-y-2">
         <p className="text-xs font-black uppercase tracking-wide text-red-700">ECZ examination room rules</p>
         <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
           <li>Do not take phones, notes, textbooks, unauthorised printed material or programmable calculators into the examination room.</li>
@@ -307,7 +337,7 @@ export function GceHub({ grade, progress }: Props) {
         <a href="https://systems.exams-council.org.zm/" target="_blank" rel="noreferrer" className="text-xs font-bold text-emerald-800 underline">Open ECZ candidate systems ↗</a>
       </section>
 
-      <section className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+      <section id="gce-practicals" className="scroll-mt-5 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
         <div><p className="text-xs font-black uppercase tracking-wide text-emerald-800">Practical preparation · GCE Wing</p><h3 className="mt-1 text-base font-black text-slate-900">Read the guide before each practical</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Guides appear for your selected GCE subjects where Kasukulu has a matching practice activity. They are revision aids, not official ECZ practical tasks or a substitute for centre-based assessment.</p></div>
         <div className="space-y-2">
           {gce.subjects.filter((subject) => GCE_PRACTICAL_GUIDE_KEYS[subject] && (PRACTICAL_GUIDES[GCE_PRACTICAL_GUIDE_KEYS[subject]] ?? []).length > 0).map((subject) => {
@@ -336,7 +366,7 @@ export function GceHub({ grade, progress }: Props) {
         <p className="text-[11px] leading-relaxed text-emerald-800">ECZ's published GCE registration guidance says candidates taking subjects with a practical component should enter through centres with facilities for conducting the practical. Confirm the subject, component and centre directly with ECZ before registration.</p>
       </section>
 
-      <div className="space-y-2">
+      <div id="gce-classroom" className="scroll-mt-5 space-y-2">
         <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Your subject progress</p><span className="text-[11px] text-slate-500">{rows.length} selected</span></div>
         {rows.map((r) => (
           <div key={r.sub} className="rounded-xl border border-emerald-100 bg-white p-3">
@@ -346,14 +376,14 @@ export function GceHub({ grade, progress }: Props) {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-emerald-100 bg-white p-4">
+      <div id="gce-question-guide" className="scroll-mt-5 rounded-2xl border border-emerald-100 bg-white p-4">
         <button type="button" onClick={() => setShowAsks((v) => !v)} aria-expanded={showAsks} className="flex w-full items-center justify-between text-left text-sm font-bold text-slate-900">
           How to approach GCE questions <ChevronDown className={`h-4 w-4 transition-transform ${showAsks ? "rotate-180" : ""}`} />
         </button>
         {showAsks && <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed text-slate-600">{WHAT_GCE_ASKS.map((t) => <li key={t}>{t}</li>)}</ul>}
       </div>
 
-      <div className="rounded-2xl border border-emerald-100 bg-white p-4">
+      <div id="gce-checklist" className="scroll-mt-5 rounded-2xl border border-emerald-100 bg-white p-4">
         <p className="mb-3 text-xs font-bold uppercase tracking-wide text-emerald-800">Your GCE checklist</p>
         <ul className="space-y-2">
           {CHECKLIST.map((item) => {
