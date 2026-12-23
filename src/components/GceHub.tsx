@@ -62,9 +62,10 @@ interface Props {
   isAdmin?: boolean;
   onOpenAdmin?: () => void;
   onExitGce?: () => void;
+  onOpenPractice?: (tab: "quiz" | "exams") => void;
 }
 
-export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGce }: Props) {
+export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGce, onOpenPractice }: Props) {
   const [gce, setGce] = useState<GceDetails>(loadGce);
   const [showAsks, setShowAsks] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
@@ -284,7 +285,7 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
             { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-violet-500 to-purple-700", card: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
             { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-lime-600 to-green-700", card: "border-lime-200 bg-gradient-to-br from-lime-50 to-white" },
           ].map((tile) => (
-            <button key={tile.id} type="button" onClick={() => scrollToSection(tile.id)} className={"flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center shadow-[0_8px_20px_-12px_rgba(6,95,55,0.32)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] active:scale-[0.97] " + tile.card}>
+            <button key={tile.id} type="button" onClick={() => tile.id === "gce-question-guide" ? onOpenPractice?.("quiz") : tile.id === "gce-checklist" ? onOpenPractice?.("exams") : scrollToSection(tile.id)} className={"flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center shadow-[0_8px_20px_-12px_rgba(6,95,55,0.32)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] active:scale-[0.97] " + tile.card}>
               <span className={"flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br " + tile.tone + " text-white shadow-md"}><tile.Icon className="h-5 w-5" /></span>
               <span className="text-xs font-bold leading-tight text-slate-900">{tile.label}</span>
             </button>
