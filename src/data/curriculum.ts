@@ -70,6 +70,7 @@ export interface LearnerProfile {
   languageAid: LanguageAid;
   pace: LearningPace;
   province: string;
+  district?: string;
 }
 
 export interface TutorPersona {
