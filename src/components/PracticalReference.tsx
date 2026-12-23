@@ -62,7 +62,7 @@ const SUBJECT_REFERENCE_DIAGRAMS: Record<string, ReferenceDiagram[]> = {
   ],
   "Physical Education": [
     { title: "First-aid supplies for sport", description: "A real reference photograph for discussing basic first-aid readiness and safe participation in physical activities.", file: "First_Aid_Kit_for_Immediate_Emergency_Response_01.jpg", source: "Wikimedia Commons · ABORISADEADETONA", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
-    { title: "Training and sports equipment", description: "A selection of hand-held equipment to support discussion of equipment choice, inspection and safe storage.", file: "Table_of_hand_tools.jpg", source: "Wikimedia Commons · Jonathan Cutrer", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+    { title: "Football", description: "A real sports-ball reference for discussing equipment checks, ball control, passing and safe storage.", file: "Soccer_ball_on_ground.jpg", source: "Wikimedia Commons · Petey21", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
   ]
 };
 function ReferenceDiagramGallery({ subject }: { subject: string }) {
