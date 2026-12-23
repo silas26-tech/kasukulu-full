@@ -542,10 +542,9 @@ function checkAiAllowance(
 ): { message: string; retryAfterSec: number } | null {
   const now = Date.now();
 
-  const userBlocked = checkUserAllowance(deviceId, cost, dailyLimit);
-  if (userBlocked) return userBlocked;
-
-  const today = new Date(now).toISOString().slice(0, 10);
+  // Check shared limits before charging the learner. A request rejected by the
+  // app-wide budget or IP throttle must not consume the learner's daily allowance.
+  const today = new Date(now + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
   if (today !== budgetDay) {
     budgetDay = today;
     budgetUsed = 0;
@@ -559,16 +558,20 @@ function checkAiAllowance(
   }
 
   const entry = ipHits.get(ip);
+  if (entry && entry.resetAt > now && entry.count + cost > AI_RATE_LIMIT) {
+    return {
+      message:
+        "You're going very fast! Please wait a few minutes and try again.",
+      retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
+    };
+  }
+
+  const userBlocked = checkUserAllowance(deviceId, cost, dailyLimit);
+  if (userBlocked) return userBlocked;
+
   if (!entry || entry.resetAt <= now) {
     ipHits.set(ip, { count: cost, resetAt: now + RATE_WINDOW_MS });
   } else {
-    if (entry.count + cost > AI_RATE_LIMIT) {
-      return {
-        message:
-          "You're going very fast! Please wait a few minutes and try again.",
-        retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
-      };
-    }
     entry.count += cost;
   }
   budgetUsed += cost;
