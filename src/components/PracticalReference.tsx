@@ -117,9 +117,17 @@ Object.entries(EXTRA_APPARATUS).forEach(([subject, item]) => {
   if (SUBJECT_APPARATUS[subject]) SUBJECT_APPARATUS[subject].push(item);
 });
 
-function ApparatusSketch({ kind }: { kind: Apparatus["kind"] }) {
+function ApparatusSketch({ kind, parts }: { kind: Apparatus["kind"]; parts: Apparatus["parts"] }) {
+  const callouts = [
+    { x: 25, y: 22, tx: 82, ty: 38 },
+    { x: 215, y: 22, tx: 158, ty: 42 },
+    { x: 215, y: 118, tx: 155, ty: 96 },
+    { x: 25, y: 118, tx: 82, ty: 96 },
+    { x: 120, y: 12, tx: 120, ty: 48 },
+    { x: 120, y: 128, tx: 120, ty: 102 },
+  ];
   const common = "stroke=\"#075333\" strokeWidth=\"3\" strokeLinecap=\"round\" strokeLinejoin=\"round\"";
-  return <svg viewBox="0 0 240 140" role="img" aria-label={kind + " apparatus illustration"} className="h-48 w-full sm:h-56">
+  return <svg viewBox="0 0 240 140" role="img" aria-label={kind + " apparatus illustration"} className="h-56 w-full sm:h-64">
     <defs><marker id="callout-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#0D9F5B" /></marker></defs><rect x="2" y="2" width="236" height="136" rx="14" fill="#F0FBF5" />
     {kind === "microscope" && <g fill="none" stroke="#087B55" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"><path d="M86 24l24-12 17 30-24 12zM117 54l20 30M90 68q-16 37 20 43h60M72 116h112M145 84h36M153 84v18M96 74l-16 20" /><path d="M117 98h32" stroke="#35D17A"/></g>}
     {kind === "glassware" && <g fill="#B8EDCF" stroke="#087B55" strokeWidth="3"><path d="M78 20h36v10l-5 0v76q0 10-10 10H93q-10 0-10-10V30h-5z"/><path d="M84 75h30v30q0 8-9 8H93q-9 0-9-8z" fill="#45C98F"/><path d="M145 22h42v8h-42zM151 30v75q0 10 15 10t15-10V30" fill="none"/></g>}
@@ -143,7 +151,7 @@ function ApparatusSketch({ kind }: { kind: Apparatus["kind"] }) {
     {kind === "ball" && <g fill="#B8EDCF" stroke="#087B55" strokeWidth="4"><circle cx="120" cy="70" r="48"/><path d="M120 22l-20 27 12 25 28 0 12-25zM72 55l28-6m40 25 28-19M92 112l20-38m28 38-16-38" fill="none"/></g>}
     {kind === "music" && <g fill="none" stroke="#087B55" strokeWidth="4"><rect x="35" y="35" width="170" height="72" rx="8" fill="#B8EDCF"/><path d="M55 35v45h22V35m22 0v45h22V35m22 0v45h22V35m22 0v45h22V35" fill="#fff"/><path d="M69 35v28m44-28v28m44-28v28" strokeWidth="8"/></g>}
     {kind === "sport" && <g fill="#B8EDCF" stroke="#087B55" strokeWidth="4"><circle cx="120" cy="70" r="48"/><path d="M80 40q40 35 80 0M80 100q40-35 80 0M120 22v96" fill="none"/></g>}
-    <g fontSize="12" fontWeight="900" textAnchor="middle"><path d="M29 24L65 40M211 24L176 43M211 116L176 100M29 116L65 98" stroke="#0D9F5B" strokeWidth="1.5" strokeDasharray="none" markerEnd="url(#callout-arrow)"/>{[[29,24,"1"],[211,24,"2"],[211,116,"3"],[29,116,"4"]].map(([x,y,n])=><g key={n}><circle cx={x} cy={y} r="10" fill="#075333" stroke="white" strokeWidth="1.5"/><text x={x} y={Number(y)+3.5} fill="white">{n}</text></g>)}</g>
+    <g fontSize="11" fontWeight="900" textAnchor="middle">{parts.slice(0, callouts.length).map((part, i) => { const p = callouts[i]; return <g key={part.label}><path d={`M${p.x} ${p.y} L${p.tx} ${p.ty}`} fill="none" stroke="#0D9F5B" strokeWidth="1.8" markerEnd="url(#callout-arrow)"/><circle cx={p.x} cy={p.y} r="10" fill="#075333" stroke="white" strokeWidth="1.5"/><text x={p.x} y={p.y+3.5} fill="white">{i+1}</text></g>; })}</g>
   </svg>;
 }
 export function PracticalReference({ subject }: { subject: string }) {
@@ -161,7 +169,7 @@ export function PracticalReference({ subject }: { subject: string }) {
     <section className="space-y-3">
       <div><h3 className="text-base font-black text-slate-900">Apparatus and equipment guide</h3><p className="mt-1 text-sm text-slate-500">Study the illustration, then match each numbered label to its part and function.</p></div>
       {apparatus.map((item)=><article key={item.name} className="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
-        <div className="grid gap-3 p-3 sm:grid-cols-[220px_1fr]"><div className="rounded-xl bg-emerald-50 p-2"><ApparatusSketch kind={item.kind}/><p className="text-center text-base font-black text-emerald-900">{item.name}</p><p className="mt-1 text-center text-sm text-slate-600">Numbered call-outs · simplified study drawing</p><ol className="mt-2 grid grid-cols-2 gap-1">{item.parts.map((part,i)=><li key={part.label} className="rounded-md bg-white px-2 py-1 text-sm font-semibold text-slate-800"><span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-xs font-black text-white">{i+1}</span>{part.label}</li>)}</ol></div>
+        <div className="grid gap-3 p-3 sm:grid-cols-[220px_1fr]"><div className="rounded-xl bg-emerald-50 p-2"><ApparatusSketch kind={item.kind} parts={item.parts}/><p className="text-center text-base font-black text-emerald-900">{item.name}</p><p className="mt-1 text-center text-sm text-slate-600">Numbered call-outs · simplified study drawing</p><ol className="mt-2 grid grid-cols-2 gap-1">{item.parts.map((part,i)=><li key={part.label} className="rounded-md bg-white px-2 py-1 text-sm font-semibold text-slate-800"><span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-xs font-black text-white">{i+1}</span>{part.label}</li>)}</ol></div>
           <div><p className="text-sm font-bold text-emerald-800">What it is used for</p><p className="mt-1 text-sm leading-relaxed text-slate-700">{item.purpose}</p><h4 className="mt-3 text-sm font-black text-slate-900">Labelled parts and functions</h4><ol className="mt-2 grid gap-2 sm:grid-cols-2">{item.parts.map((part,i)=><li key={part.label}><button type="button" onClick={() => setSelectedParts((all) => ({ ...all, [item.name]: i }))} aria-pressed={(selectedParts[item.name] ?? 0) === i} className={"w-full rounded-lg p-2 text-left text-sm " + ((selectedParts[item.name] ?? 0) === i ? "bg-emerald-100 ring-1 ring-emerald-500" : "bg-slate-50")}><span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700 text-sm font-black text-white">{i+1}</span><b>{part.label}</b><p className="mt-1 pl-7 text-slate-600">{part.function}</p></button></li>)}</ol><p className="mt-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900"><b>How to handle:</b> {item.handling}</p></div>
         </div>
       </article>)}
