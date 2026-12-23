@@ -13,7 +13,6 @@ import { ECZ_TOPICS, type StudyProgress } from "../data/curriculum";
 import { GCE_SUBJECTS, GCE_MAX_EXAM_SUBJECTS } from "../data/gceSubjects";
 import { PRACTICAL_GUIDES } from "../data/practicalActivities";
 import { GCE_EVENT, loadGce, saveGce, type GceDetails } from "../utils/gce";
-import type { HomeDestination } from "./HomeHub";
 
 const CHECKLIST: { id: string; text: string }[] = [
   { id: "subjects", text: "Choose the subjects you will write" },
@@ -57,10 +56,9 @@ function daysUntil(date: string): number | null {
 interface Props {
   grade: string;
   progress: StudyProgress;
-  onOpenDestination: (dest: HomeDestination) => void;
 }
 
-export function GceHub({ grade, progress, onOpenDestination }: Props) {
+export function GceHub({ grade, progress }: Props) {
   const [gce, setGce] = useState<GceDetails>(loadGce);
   const [showAsks, setShowAsks] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
@@ -348,12 +346,6 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
             <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${r.total ? Math.round((r.done / r.total) * 100) : 0}%` }} /></div>
           </div>
         ))}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => onOpenDestination({ tab: "papers" })} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-amber-300 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-200"><FileText className="h-4 w-4" /> GCE past papers</button>
-        <button type="button" onClick={() => onOpenDestination({ tab: "exams" })} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10"><ClipboardList className="h-4 w-4" /> Mock exam</button>
-        <button type="button" onClick={() => onOpenDestination({ tab: "topics" })} className="min-h-10 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10">Open My Classroom</button>
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
