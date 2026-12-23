@@ -48,13 +48,13 @@ export function PracticalSubjectResources({ subject, grade }: Props) {
     <section className="space-y-4 rounded-3xl border-2 border-emerald-200 bg-gradient-to-br from-[#F0FBF5] via-white to-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-emerald-800">Complete subject resources</p>
+          <p className="text-sm font-black uppercase tracking-widest text-emerald-800">Complete subject resources</p>
           <h3 className="mt-1 text-xl font-black text-slate-950">{subject} practical learning · {grade}</h3>
-          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-600">
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">
             This section brings the practical learning material into your subject page. Study the reference images and equipment, read the safety guidance, follow the practical methods and use the revision tools. These built-in resources do not generate AI content or consume AI tokens.
           </p>
         </div>
-        <span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold text-emerald-800">{guides.length} guided activities</span>
+        <span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-sm font-bold text-emerald-800">{guides.length} guided activities</span>
       </div>
 
       <PracticalReference subject={subject} />
@@ -63,13 +63,13 @@ export function PracticalSubjectResources({ subject, grade }: Props) {
       <section className="space-y-3 rounded-2xl border border-emerald-200 bg-white p-3 sm:p-4">
         <div>
           <h4 className="text-base font-black text-slate-900">Practical activities · complete study guides</h4>
-          <p className="mt-1 text-xs text-slate-600">Each activity includes its aim, materials, ordered method, evidence to record, questions and safety precautions. Open an activity to study the full guide.</p>
+          <p className="mt-1 text-sm text-slate-600">Each activity includes its aim, materials, ordered method, evidence to record, questions and safety precautions. Open an activity to study the full guide.</p>
         </div>
         <div className="space-y-2">
           {guides.map((guide, index) => (
             <details key={guide.title} open={index === 0} className="rounded-xl border border-slate-200 bg-white p-3">
               <summary className="cursor-pointer text-sm font-bold text-slate-900">{index + 1}. {guide.title}</summary>
-              <div className="mt-3 space-y-3 text-xs leading-relaxed text-slate-700">
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
                 <div className="rounded-xl bg-emerald-50 p-3">
                   <p className="font-black text-emerald-900">Objective</p>
                   <p className="mt-1">{guide.objective}</p>
@@ -83,7 +83,7 @@ export function PracticalSubjectResources({ subject, grade }: Props) {
                   <ol className="mt-2 space-y-2">
                     {guide.steps.map((step, stepIndex) => (
                       <li key={step} className="flex gap-2 rounded-lg bg-white p-2.5">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-black text-white">{stepIndex + 1}</span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-black text-white">{stepIndex + 1}</span>
                         <span>{step}</span>
                       </li>
                     ))}
@@ -97,7 +97,7 @@ export function PracticalSubjectResources({ subject, grade }: Props) {
                       <tbody><tr>{guide.record.map((field) => <td key={field} className="min-w-28 border border-slate-200 px-2 py-2 text-slate-400">Record your actual result</td>)}</tr></tbody>
                     </table>
                   </div>
-                  <p className="mt-1 text-[10px] text-slate-500">Use your practical logbook to record the actual measurements and observations. Never invent results.</p>
+                  <p className="mt-1 text-sm text-slate-500">Use your practical logbook to record the actual measurements and observations. Never invent results.</p>
                 </div>
                 <div>
                   <p className="font-black text-slate-900">Revision and discussion questions</p>
@@ -107,7 +107,7 @@ export function PracticalSubjectResources({ subject, grade }: Props) {
                   <p className="font-black text-amber-950">Safety precautions</p>
                   <ul className="mt-1 list-inside list-disc space-y-1 text-amber-950">{guide.safety.map((rule) => <li key={rule}>{rule}</li>)}</ul>
                 </div>
-                <button type="button" onClick={() => saveToSubjectLogbook(guide.title, [guide.objective, "Materials: " + guide.materials.join(", "), "Method: " + guide.steps.join(" | "), "Questions: " + guide.questions.join(" | "), "Safety: " + guide.safety.join(" | ")].join("\n\n"))} className="min-h-10 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                <button type="button" onClick={() => saveToSubjectLogbook(guide.title, [guide.objective, "Materials: " + guide.materials.join(", "), "Method: " + guide.steps.join(" | "), "Questions: " + guide.questions.join(" | "), "Safety: " + guide.safety.join(" | ")].join("\n\n"))} className="min-h-10 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-800">
                   Save guide to my subject practical logbook
                 </button>
               </div>
@@ -120,7 +120,7 @@ export function PracticalSubjectResources({ subject, grade }: Props) {
       <PracticalGraphPlotter subject={subject} grade={grade} onAddToLogbook={saveToSubjectLogbook} />
       <PracticalClassroomTools subject={subject} grade={grade} guides={guides} onAddToLogbook={saveToSubjectLogbook} />
 
-      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-950">
+      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">
         Grade alignment: these are supplementary practical learning and revision resources selected for the grade/subject mapping in Kasukulu. Your teacher's current syllabus, instructions and approved practical arrangements take priority. They do not replace official ECZ examinations or supervised School-Based Assessment.
       </p>
     </section>
