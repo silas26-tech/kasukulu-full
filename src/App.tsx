@@ -83,6 +83,8 @@ import { SubjectsPanel } from "./components/SubjectsPanel";
 import { CompetitionDashboard } from "./components/CompetitionDashboard";
 import { ALevelWing } from "./components/ALevelWing";
 import { AdminDashboard } from "./components/AdminDashboard";
+import { GceHub } from "./components/GceHub";
+import { GCE_EVENT, loadGce } from "./utils/gce";
 import {
   RightStudyPanel,
   type StudyTab,
@@ -266,8 +268,9 @@ export default function App() {
     | "calendar"
     | "videos"
     | "alevel"
+    | "gce"
     | "admin"
-  >(() => (loadProfile().grade === "A-Level" ? "alevel" : "home"));
+  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : "home"));
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
@@ -280,6 +283,15 @@ export default function App() {
     clearChallengeFromUrl();
   }, []);
   const [isAdmin, setIsAdmin] = useState<boolean>(() => checkAdminSession());
+
+  useEffect(() => {
+    const syncGceWing = () => {
+      if (!hasOnboarded || profile.grade !== "Grade 12") return;
+      setAppView(loadGce().enabled ? "gce" : "home");
+    };
+    window.addEventListener(GCE_EVENT, syncGceWing);
+    return () => window.removeEventListener(GCE_EVENT, syncGceWing);
+  }, [hasOnboarded, profile.grade]);
 
   useEffect(() => {
     const unsub = subscribeToAuth((user) => {
@@ -333,7 +345,7 @@ export default function App() {
           setSelectedTutorId(tutors.find((t) => t.id === cloud.tutorId)?.id ?? tutors[0].id);
           setIsReturningLearner(true);
           setHasOnboarded(true);
-          setAppView(merged.grade === "A-Level" ? "alevel" : "home");
+          setAppView(merged.grade === "A-Level" ? "alevel" : loadGce().enabled && merged.grade === "Grade 12" ? "gce" : "home");
         } else if (latestRef.current.hasOnboarded) {
           // First sign-in for a learner who already set up on this phone: keep their profile.
           void saveCloudAccount(uid, latestRef.current.profile, latestRef.current.tutorId).catch(() => {});
@@ -1214,12 +1226,16 @@ export default function App() {
         | "competitions"
         | "calendar"
         | "alevel"
+        | "gce"
         | "admin"
         | "videos",
       nextTab?: StudyTab,
       tutorIdOverride?: string,
       topicOverride?: SyllabusTopic | null
     ) => {
+      const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
+      if (dedicatedGce && nextView !== "gce") return;
+      if (nextView === "gce" && !(profile.grade === "Grade 12" && loadGce().enabled)) return;
       const crossingWings =
         (appView === "alevel" && nextView !== "alevel") ||
         (appView !== "alevel" && nextView === "alevel");
@@ -1311,6 +1327,10 @@ export default function App() {
       if (examActive) {
         // Stay inside the exam: undo the back step.
         window.history.pushState({ kv: appView, kt: rightTab }, "");
+        return;
+      }
+      if (profile.grade === "Grade 12" && loadGce().enabled) {
+        window.history.pushState({ kv: "gce", kt: rightTab }, "");
         return;
       }
       const s = e.state as { kv?: typeof appView; kt?: StudyTab } | null;
@@ -2031,7 +2051,7 @@ export default function App() {
           }
           setIsReturningLearner(false);
           setHasOnboarded(true);
-          setAppView(newProfile.grade === "A-Level" ? "alevel" : "home");
+          setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : "home");
         }}
       />
     );
@@ -2054,6 +2074,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* GCE candidates use a standalone wing with no school-wing navigation. */}
+      {appView !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
       <header
         className={`sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 ${
@@ -2276,6 +2298,7 @@ export default function App() {
           </div>
         </div>
       </header>
+      </>}
 
       <ConnectionBanner />
       <LimitReachedModal suppress={examActive} />
@@ -2312,7 +2335,9 @@ export default function App() {
         id="studio"
         className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-6 space-y-6"
       >
-        {appView === "admin" ? (
+        {appView === "gce" ? (
+          <GceHub grade={profile.grade} progress={progressForCurrentPackage} />
+        ) : appView === "admin" ? (
           <AdminDashboard
             profile={effectiveProfile}
             progress={progress}
@@ -3125,7 +3150,7 @@ export default function App() {
       />
 
       <SignInModal />
-      {!examActive && (
+      {!examActive && appView !== "gce" && (
       <BottomNav
         isALevel={profile.grade === "A-Level"}
         isAdmin={isAdmin}
