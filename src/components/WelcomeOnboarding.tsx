@@ -115,7 +115,7 @@ export function WelcomeOnboarding({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
-    if (cleanName.split(/\\s+/).filter(Boolean).length < 2) {
+    if (cleanName.split(/\s+/).filter(Boolean).length < 2) {
       setNameError("Please enter your full names (at least first name and surname).");
       return;
     }
