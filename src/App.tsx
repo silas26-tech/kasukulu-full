@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Camera,
   Clapperboard,
+  ClipboardCheck,
   FileText,
   GraduationCap,
   Home,
@@ -2185,7 +2186,7 @@ export default function App() {
                   : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
               }`}
             >
-              <Clapperboard className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-700"}`} />
+              <ClipboardCheck className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-700"}`} />
               <span>My Practicals</span>
             </button>
             <button
