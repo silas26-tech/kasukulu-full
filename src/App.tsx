@@ -1772,7 +1772,9 @@ export default function App() {
         {
           id: replyId,
           role: "tutor",
-          text: data.spokenReply,
+          text: data.capturedQuestion
+            ? `Question captured from your image:\n${data.capturedQuestion}\n\nStep-by-step explanation:\n${data.spokenReply}`
+            : data.spokenReply,
           timestamp: nowTimeLabel(),
           source: "chat",
         },
@@ -1784,7 +1786,7 @@ export default function App() {
         subject: activeTopic?.subject ?? activeTutor.subjectFocus,
         grade: effectiveProfile.grade,
         keyRule: data.keyRule,
-        workedSteps: data.workedSteps ?? [],
+        workedSteps: [ ...(data.workedSteps ?? []), ...(data.finalAnswer ? [`Final answer: ${data.finalAnswer}`] : []) ],
         checkQuestion: data.checkQuestion,
         updatedAt: nowTimeLabel(),
       });
