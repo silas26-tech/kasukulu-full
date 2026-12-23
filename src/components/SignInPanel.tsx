@@ -3,9 +3,11 @@ import { Loader2, LogIn, Phone } from "lucide-react";
 import {
   friendlyAuthError,
   isValidPin,
+  isStrongNewPin,
   normalizeZambianPhone,
   signInWithGoogle,
   signInWithPhonePin,
+  signUpWithPhonePin,
 } from "../firebase";
 
 interface Props {
@@ -34,14 +36,17 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
       setError("Enter a Zambian mobile number, like 0977 123 456.");
       return;
     }
-    if (mode !== "existing" || !isValidPin(pin)) {
-      setError("Enter your 6 to 8 digit PIN.");
+    if (mode === "new" ? !isStrongNewPin(pin) : !isValidPin(pin)) {
+      setError(mode === "new"
+        ? "Choose a strong 8-digit PIN. Avoid repeated or counting numbers."
+        : "Enter your 6 to 8 digit PIN.");
       return;
     }
     setBusy("phone");
     setError(null);
     try {
-      await signInWithPhonePin(phone, pin);
+      if (mode === "new") await signUpWithPhonePin(phone, pin);
+      else await signInWithPhonePin(phone, pin);
       onSignedIn?.();
     } catch (err) {
       setError(friendlyAuthError(err));
@@ -108,14 +113,6 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         ))}
       </div>
 
-      {mode === "new" ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2">
-          <p className="text-sm font-semibold text-emerald-950">Create a protected account with Google</p>
-          <p className="text-xs leading-relaxed text-emerald-900">
-            New accounts use a Google-verified email. This prevents someone from registering a phone number that belongs to another person. Existing phone-and-PIN learners can still sign in using the existing-account tab.
-          </p>
-        </div>
-      ) : (
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -154,13 +151,18 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
         >
           {busy === "phone" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
-          "Sign in"
+          {busy === "phone" ? "Please wait..." : mode === "new" ? "Create account" : "Sign in"}
         </button>
-        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-          We do not send SMS codes. Keep your PIN private; forgotten PINs cannot be reset by text.
-        </p>
+        {mode === "new" ? (
+          <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            No SMS is sent. Use a strong 8-digit PIN and keep it private. Your phone number becomes your unique Kasukulu login.
+          </p>
+        ) : (
+          <p className="text-[11px] text-slate-500">
+            Enter the phone number and PIN you used when registering.
+          </p>
+        )}
       </form>
-      )}
 
       <div className="flex items-center gap-3 text-[11px] text-slate-500">
         <span className="flex-1 h-px bg-slate-200" />
@@ -175,7 +177,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
       >
         {busy === "google" ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-        {mode === "new" ? "Create account with Google" : "Continue with Google"}
+        Continue with Google
       </button>
 
       {error && (
@@ -184,7 +186,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         </p>
       )}
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Phone-and-PIN sign-in is available for existing accounts only. New accounts must use Google sign-in; phone numbers are not verified by SMS.
+        New learners register with a phone number and PIN. Google sign-in remains available for existing Google accounts. Phone numbers are not verified by SMS, so enter a number you control.
       </p>
     </div>
   );
