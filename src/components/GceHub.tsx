@@ -248,6 +248,58 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
         {days !== null && days <= 0 && <span className="text-xs text-slate-300">That date has passed. Update your exam date.</span>}
       </div>
 
+      <section className="rounded-2xl border border-emerald-300/25 bg-emerald-300/10 p-4 space-y-3">
+        <div>
+          <p className="text-xs font-black uppercase tracking-wide text-emerald-200">ECZ 2027 candidate update</p>
+          <p className="mt-1 text-sm font-bold text-white">Registration: 16 November 2026 – 26 February 2027</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-200">The published 2027 ECZ guidelines state that GCE candidates may enter up to 9 subjects, must have an NRC or valid passport, and must be entered through a registered examination centre. Verify your details when ECZ sends the SMS/email link. The published GCE examination fee is K200 per subject.</p>
+          <p className="mt-2 text-[11px] text-amber-100">These are 2027 registration details, not a guarantee that registration is still open after the published deadline. Always check ECZ for later notices.</p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <a href="https://www.exams-council.org.zm/wp-content/uploads/2026/11/2027-GUIDELINES-AND-REGULATIONS-ON-CANDIDATE-REGISTRATION.pdf" target="_blank" rel="noreferrer" className="rounded-lg bg-emerald-300 px-3 py-2 font-bold text-slate-950">Read official 2027 rules ↗</a>
+          <a href="https://www.exams-council.org.zm/gce/" target="_blank" rel="noreferrer" className="rounded-lg border border-white/20 px-3 py-2 font-semibold text-white">ECZ GCE updates ↗</a>
+          <a href="https://www.exams-council.org.zm/approved-centres/" target="_blank" rel="noreferrer" className="rounded-lg border border-white/20 px-3 py-2 font-semibold text-white">ECZ approved centres ↗</a>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div>
+          <p className="text-xs font-black uppercase tracking-wide text-amber-200">Find an examination centre near your community</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">Enter your town, township or district. Kasukulu will open a nearby centre search in Maps. Check the centre against ECZ's approved-centres list and confirm that it is accepting GCE candidates for your subjects, especially practical subjects.</p>
+        </div>
+        <label className="block text-xs font-semibold text-slate-200">Your town / community / district
+          <input value={gce.community ?? ""} onChange={(e) => update({ community: e.target.value })} placeholder="e.g. Chilenje, Lusaka or Chongwe" className="mt-1.5 w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500" />
+        </label>
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ECZ GCE examination centres near ${gce.community || "Lusaka"}, Zambia`)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-xl bg-amber-300 px-4 py-2 text-xs font-extrabold text-slate-950">Search nearby GCE centres in Maps ↗</a>
+        <p className="text-[10px] leading-relaxed text-slate-400">Maps results are discovery leads, not ECZ approval. Confirm the centre's current approval directly with ECZ before paying or registering.</p>
+      </section>
+
+      <section className="rounded-2xl border border-red-300/20 bg-red-300/5 p-4 space-y-2">
+        <p className="text-xs font-black uppercase tracking-wide text-red-200">ECZ examination room rules</p>
+        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-200">
+          <li>Do not take phones, notes, textbooks, unauthorised printed material or programmable calculators into the examination room.</li>
+          <li>Do not start before the invigilator's instruction or continue after the stop instruction.</li>
+          <li>Do not communicate, copy, exchange scripts, impersonate another candidate or receive unauthorised help.</li>
+          <li>Do not remove question papers or answer booklets; submit your script to the invigilator.</li>
+          <li>Write your examination number correctly and follow all instructions on the paper and answer booklet.</li>
+        </ul>
+        <p className="text-[10px] leading-relaxed text-slate-400">ECZ warns that malpractice can lead to cancellation of results and other penalties. Read the official candidate warning before the examination.</p>
+        <a href="https://www.exams-council.org.zm/wp-content/uploads/2024/07/CANDIDATES-BEWARE-2.pdf" target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-200 underline">Open ECZ candidate warning ↗</a>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2">
+        <p className="text-xs font-black uppercase tracking-wide text-amber-200">Registration steps learners should follow</p>
+        <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-200">
+          <li>Contact an ECZ-registered GCE examination centre and confirm it can enter your selected subjects.</li>
+          <li>Prepare your NRC or valid passport details, full names and a clear passport-style portrait.</li>
+          <li>Ask the centre to pre-enter your details and subjects in ECZ's Online Candidate Registration System (OCRS).</li>
+          <li>Check the verification link sent by SMS/email. Correct any mistakes before confirming.</li>
+          <li>Pay only through the official ECZ payment channels after checking your entries; keep the receipt.</li>
+          <li>Confirm that the centre/ECZ has accepted your entry and later check your examination slip and timetable.</li>
+        </ol>
+        <a href="https://systems.exams-council.org.zm/" target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-200 underline">Open ECZ candidate systems ↗</a>
+      </section>
+
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wide text-amber-200">Your subject progress</p><span className="text-[11px] text-slate-400">{rows.length} selected</span></div>
         {rows.map((r) => (
