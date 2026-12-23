@@ -152,7 +152,15 @@ function phoneToEmail(phone: string): string {
 }
 
 export function isValidPin(pin: string): boolean {
-  return /^\d{6}$/.test(pin);
+  return /^\d{6,8}$/.test(pin);
+}
+
+/** New accounts use a stronger 8-digit PIN; legacy 6-digit PINs remain valid for sign-in. */
+export function isStrongNewPin(pin: string): boolean {
+  if (!/^\d{8}$/.test(pin)) return false;
+  if (/^(\d)\1{7}$/.test(pin)) return false;
+  if (pin === "01234567" || pin === "12345678" || pin === "87654321" || pin === "76543210") return false;
+  return true;
 }
 
 export async function signUpWithPhonePin(phone: string, pin: string): Promise<User> {
