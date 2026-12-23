@@ -286,12 +286,16 @@ export default function App() {
 
   useEffect(() => {
     const syncGceWing = () => {
-      if (!hasOnboarded || profile.grade !== "Grade 12") return;
+      if (!hasOnboarded || profile.grade !== "Grade 12" || isAdmin) return;
       setAppView(loadGce().enabled ? "gce" : "home");
     };
     window.addEventListener(GCE_EVENT, syncGceWing);
     return () => window.removeEventListener(GCE_EVENT, syncGceWing);
-  }, [hasOnboarded, profile.grade]);
+  }, [hasOnboarded, profile.grade, isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin && appView === "gce") setAppView("home");
+  }, [isAdmin, appView]);
 
   useEffect(() => {
     const unsub = subscribeToAuth((user) => {
@@ -1234,7 +1238,8 @@ export default function App() {
       topicOverride?: SyllabusTopic | null
     ) => {
       const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
-      if (dedicatedGce && nextView !== "gce") return;
+      // GCE learners stay in their dedicated wing, but verified admins must retain dashboard access.
+      if (dedicatedGce && !isAdmin && nextView !== "gce") return;
       if (nextView === "gce" && !(profile.grade === "Grade 12" && loadGce().enabled)) return;
       const crossingWings =
         (appView === "alevel" && nextView !== "alevel") ||
@@ -2336,7 +2341,17 @@ export default function App() {
         className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-6 space-y-6"
       >
         {appView === "gce" ? (
-          <GceHub grade={profile.grade} progress={progressForCurrentPackage} />
+          <GceHub
+            grade={profile.grade}
+            progress={progressForCurrentPackage}
+            isAdmin={isAdmin}
+            onOpenAdmin={() => navigateAppView("admin")}
+            onExitGce={() => {
+              const current = loadGce();
+              saveGce({ ...current, enabled: false });
+              setAppView("home");
+            }}
+          />
         ) : appView === "admin" ? (
           <AdminDashboard
             profile={effectiveProfile}
