@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Package, Sparkles, X } from "lucide-react";
 import { getDeviceId } from "../utils/deviceId";
-import { PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
+import { KASUKULU_FREE_TRIAL, PAY_NETWORKS, PAY_TO_NAME, PAY_TO_NUMBER, PRODUCTS, type Product } from "../data/payments";
 import { ECZ_TOPICS } from "../data/curriculum";
 import { loadGce } from "../utils/gce";
 import { WALLET_EVENT, activeSubjects, useWallet } from "../utils/access";
@@ -98,6 +98,11 @@ export function PackagesCard({ name: _name, grade: _grade }: { name: string; gra
           See packages
         </button>
       </div>
+      {KASUKULU_FREE_TRIAL && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
+          Kasukulu is currently in its free trial. All learners can use all available features and subjects at no charge. Paid packages will begin when schools reopen; no payment is needed now.
+        </p>
+      )}
       {active.length > 0 && <p className="text-xs font-semibold text-slate-700">Your subjects</p>}
       {active.length > 0 && (
         <ul className="text-xs text-emerald-800 space-y-0.5">
@@ -281,7 +286,13 @@ function StoreModal({ wallet, name, grade, initialProduct, onClose }: { wallet: 
                 {pick.title} opens all {subjects.length} subjects for {grade}: {subjects.join(", ")}.
               </p>
             )}
-            {ready && pick && (
+            {KASUKULU_FREE_TRIAL && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                <p className="font-bold">Everything is free during the Kasukulu trial.</p>
+                <p className="mt-1 text-xs">You do not need to select a paid package or send mobile money. Explore all subjects and features now.</p>
+              </div>
+            )}
+            {!KASUKULU_FREE_TRIAL && ready && pick && (
               <div className="space-y-3 rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{takesAll ? "Step 2: pay" : "Step 3: pay"}</p>
                 <ol className="text-sm text-slate-800 space-y-1.5 list-decimal pl-5">
