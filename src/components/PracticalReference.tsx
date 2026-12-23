@@ -106,6 +106,7 @@ function ApparatusSketch({ kind }: { kind: Apparatus["kind"] }) {
     {kind === "field" && <g fill="none" stroke="#087B55" strokeWidth="4" strokeLinejoin="round"><path d="M45 34l75-18 75 18v78l-75 18-75-18z" fill="#B8EDCF"/><path d="M45 34l75 19 75-19M120 53v77M80 25l80 93M160 25L80 118"/></g>}
     {kind === "music" && <g fill="none" stroke="#087B55" strokeWidth="4"><rect x="35" y="35" width="170" height="72" rx="8" fill="#B8EDCF"/><path d="M55 35v45h22V35m22 0v45h22V35m22 0v45h22V35m22 0v45h22V35" fill="#fff"/><path d="M69 35v28m44-28v28m44-28v28" strokeWidth="8"/></g>}
     {kind === "sport" && <g fill="#B8EDCF" stroke="#087B55" strokeWidth="4"><circle cx="120" cy="70" r="48"/><path d="M80 40q40 35 80 0M80 100q40-35 80 0M120 22v96" fill="none"/></g>}
+    <g fontSize="10" fontWeight="800" textAnchor="middle"><path d="M29 24L65 40M211 24L176 43M211 116L176 100M29 116L65 98" stroke="#0D9F5B" strokeWidth="1.5" strokeDasharray="3 2"/>{[[29,24,"1"],[211,24,"2"],[211,116,"3"],[29,116,"4"]].map(([x,y,n])=><g key={n}><circle cx={x} cy={y} r="10" fill="#075333" stroke="white" strokeWidth="1.5"/><text x={x} y={Number(y)+3.5} fill="white">{n}</text></g>)}</g>
   </svg>;
 }
 export function PracticalReference({ subject }: { subject: string }) {
@@ -121,7 +122,7 @@ export function PracticalReference({ subject }: { subject: string }) {
     <section className="space-y-3">
       <div><h3 className="text-base font-black text-slate-900">Apparatus and equipment guide</h3><p className="mt-1 text-xs text-slate-500">Study the illustration, then match each numbered label to its part and function.</p></div>
       {apparatus.map((item)=><article key={item.name} className="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
-        <div className="grid gap-3 p-3 sm:grid-cols-[220px_1fr]"><div className="rounded-xl bg-emerald-50 p-2"><ApparatusSketch kind={item.kind}/><p className="text-center text-xs font-black text-emerald-900">{item.name}</p><p className="mt-1 text-center text-[10px] text-slate-500">Illustrative diagram · not to scale</p></div>
+        <div className="grid gap-3 p-3 sm:grid-cols-[220px_1fr]"><div className="rounded-xl bg-emerald-50 p-2"><ApparatusSketch kind={item.kind}/><p className="text-center text-xs font-black text-emerald-900">{item.name}</p><p className="mt-1 text-center text-[10px] text-slate-500">Numbered callouts match the parts list · not to scale</p></div>
           <div><p className="text-xs font-bold text-emerald-800">What it is used for</p><p className="mt-1 text-xs leading-relaxed text-slate-700">{item.purpose}</p><h4 className="mt-3 text-xs font-black text-slate-900">Labelled parts and functions</h4><ol className="mt-2 grid gap-2 sm:grid-cols-2">{item.parts.map((part,i)=><li key={part.label} className="rounded-lg bg-slate-50 p-2 text-xs"><span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-black text-white">{i+1}</span><b>{part.label}</b><p className="mt-1 pl-7 text-slate-600">{part.function}</p></li>)}</ol><p className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-900"><b>How to handle:</b> {item.handling}</p></div>
         </div>
       </article>)}
