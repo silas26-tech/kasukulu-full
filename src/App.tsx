@@ -84,7 +84,7 @@ import { CompetitionDashboard } from "./components/CompetitionDashboard";
 import { ALevelWing } from "./components/ALevelWing";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { GceHub } from "./components/GceHub";
-import { GCE_EVENT, loadGce } from "./utils/gce";
+import { GCE_EVENT, loadGce, saveGce } from "./utils/gce";
 import {
   RightStudyPanel,
   type StudyTab,
