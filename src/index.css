@@ -2,17 +2,17 @@
 
 @theme {
   /* Kasukulu signature green: fresh, confident and easy to read. */
-  --color-emerald-50: #f0fbf5;
-  --color-emerald-100: #dcf7e8;
-  --color-emerald-200: #b8edcf;
-  --color-emerald-300: #83ddb0;
-  --color-emerald-400: #45c98f;
-  --color-emerald-500: #19ad75;
-  --color-emerald-600: #0b9565;
-  --color-emerald-700: #087b55;
-  --color-emerald-800: #086345;
-  --color-emerald-900: #074f39;
-  --color-emerald-950: #043b2b;
+  --color-emerald-50: #f0fcf4;
+  --color-emerald-100: #dcf9e5;
+  --color-emerald-200: #b5f0c9;
+  --color-emerald-300: #7be6a5;
+  --color-emerald-400: #35d17a;
+  --color-emerald-500: #16b86a;
+  --color-emerald-600: #0d9f5b;
+  --color-emerald-700: #0a824b;
+  --color-emerald-800: #08683d;
+  --color-emerald-900: #075333;
+  --color-emerald-950: #043d26;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
