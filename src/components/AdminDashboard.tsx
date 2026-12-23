@@ -78,6 +78,7 @@ export function AdminDashboard({
   const [loadingLearners, setLoadingLearners] = useState(false);
   const [learnerDirectoryError, setLearnerDirectoryError] = useState<string | null>(null);
   const [learnerSearch, setLearnerSearch] = useState("");
+  const [selectedWingId, setSelectedWingId] = useState<string | null>(null);
   const learnerGradeCounts = learnerEntries.reduce<Record<string, number>>((counts, learner) => {
     const grade = learner.grade || "Unspecified";
     counts[grade] = (counts[grade] ?? 0) + 1;
@@ -206,6 +207,22 @@ export function AdminDashboard({
     { id: "gce", title: "GCE Examination Wing", grades: "Grade 12 · ECZ GCE", subjects: GCE_SUBJECTS.length, topics: GRADE12_ECZ_TOPICS.length, note: "Separate GCE catalogue with per-subject topic counts and syllabus status." },
     { id: "alevel", title: "A-Level Wing", grades: "AS & A2 pathway", subjects: new Set(A_LEVEL_TOPICS.map((topic) => topic.subject)).size, topics: A_LEVEL_TOPICS.length, note: "Advanced Level content is kept separate from ECZ Grade 12 GCE." },
   ] as const;
+
+  const selectedWing = wingCards.find((wing) => wing.id === selectedWingId) ?? null;
+  const wingSubjects =
+    selectedWingId === "primary" ? Array.from(new Set(grade7Topics.map((topic) => topic.subject))).sort() :
+    selectedWingId === "junior" ? Array.from(new Set(juniorSecondaryTopics.map((topic) => topic.subject))).sort() :
+    selectedWingId === "senior" ? Array.from(new Set(seniorSecondaryTopics.map((topic) => topic.subject))).sort() :
+    selectedWingId === "gce" ? GCE_SUBJECTS.map((subject) => subject.name) :
+    selectedWingId === "alevel" ? Array.from(new Set(A_LEVEL_TOPICS.map((topic) => topic.subject))).sort() : [];
+
+  const wingFeatures: Record<string, string[]> = {
+    primary: ["Grade 7 subject learning and topic catalogue", "AI subject tutors and guided explanations", "Lesson board and learner workpad", "Practice questions and progress tools"],
+    junior: ["Grades 8–9 / Forms 1–2 CBC learning", "Subject topic catalogues and AI tutors", "Guided lessons, workpad and practice", "Revision and learner progress tools"],
+    senior: ["Grades 10–11 / Forms 3–4 CBC learning", "Subject topic catalogues and AI tutors", "Guided lessons, workpad and practice", "Revision, exam preparation and progress tools"],
+    gce: ["Grade 12 ECZ private-candidate pathway", "Candidate subject selection and study profile", "Subject topic progress and weekly study planning", "GCE past papers, mock exams and revision classroom", "Registration guidance, checklist and examination-centre information"],
+    alevel: ["AS and A2 advanced-level pathway", "A-Level subject tutors and syllabus topics", "Advanced study studio and guided workpad", "Past papers, flashcards and monthly tests", "Entry guidance and readiness checklist"],
+  };
 
   if (!isAdmin) {
     return (
@@ -528,9 +545,48 @@ export function AdminDashboard({
                   </div>
                 </div>
                 <p className="mt-3 text-[11px] leading-relaxed text-slate-600">{wing.note}</p>
+                <button type="button" onClick={() => setSelectedWingId(wing.id)} className="mt-3 w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">
+                  View wing features and subjects
+                </button>
               </div>
             ))}
           </div>
+
+          {selectedWing && (
+            <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="wing-preview-title">
+              <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 space-y-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Administrator feature preview</p>
+                    <h3 id="wing-preview-title" className="mt-1 text-xl font-bold text-slate-950">{selectedWing.title}</h3>
+                    <p className="mt-1 text-xs text-slate-600">{selectedWing.grades}</p>
+                  </div>
+                  <button type="button" onClick={() => setSelectedWingId(null)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-2xl font-bold tabular-nums">{selectedWing.subjects}</div><div className="text-[11px] text-slate-500">Subjects counted</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-2xl font-bold tabular-nums">{selectedWing.topics}</div><div className="text-[11px] text-slate-500">Topic records</div></div>
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Features in this wing</h4>
+                  <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(wingFeatures[selectedWing.id] ?? []).map((feature) => <li key={feature} className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700"><span className="mr-2 text-emerald-700">✓</span>{feature}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Subjects currently listed</h4>
+                  {wingSubjects.length ? (
+                    <div className="mt-2 flex flex-wrap gap-2">{wingSubjects.map((subject) => <span key={subject} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-700">{subject}</span>)}</div>
+                  ) : <p className="mt-2 text-xs text-slate-500">No subject records are currently mapped to this wing.</p>}
+                </div>
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+                  <button type="button" onClick={() => { setSelectedWingId(null); setAdminTab("curriculum"); }} className="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800">Open curriculum register</button>
+                  <button type="button" onClick={() => setSelectedWingId(null)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Back to all wings</button>
+                </div>
+                <p className="text-[10px] leading-relaxed text-slate-500">This is a read-only administrator overview of the configured learner features and subject catalogue. It does not sign in as or change a learner account.</p>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
