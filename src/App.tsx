@@ -2446,6 +2446,7 @@ export default function App() {
           />
         ) : appView === "videos" ? (
           <PracticalHub
+            uid={firebaseUser?.uid ?? null}
             grade={effectiveProfile.grade}
             topics={effectiveProfile.grade === "A-Level"
               ? A_LEVEL_TOPICS
