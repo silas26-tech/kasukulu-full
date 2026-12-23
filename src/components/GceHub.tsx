@@ -35,7 +35,7 @@ const GCE_PRACTICAL_GUIDE_KEYS: Record<string, string> = {
   "Computer Studies": "Computer Studies", "Art and Design": "Art and Design",
   "Musical Arts Education": "Musical Arts Education", "Musical Arts": "Musical Arts Education",
   "Design and Technology": "Design and Technology", "Fashion and Fabrics": "Fashion and Fabrics",
-  "Food and Nutrition": "Food and Nutrition", "Home Management": "Home Management",
+  "Food and Nutrition": "Food and Nutrition", "Hospitality Management": "Hospitality Management", "Travel and Tourism": "Travel and Tourism", "Home Management": "Home Management",
   "Physical Education": "Physical Education",
 };
 
