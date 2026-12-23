@@ -181,11 +181,11 @@ export function HomeHub({
         </div>
       </section>
 
-      <section aria-label="ECZ syllabus alignment" className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 sm:p-5 shadow-sm">
+      <section aria-label="ECZ syllabus alignment" className="rounded-2xl border border-[#B8EDCF] bg-gradient-to-r from-[#F0FBF5] via-white to-[#E6F8ED] p-4 sm:p-5 shadow-sm">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-700 text-white shadow-sm"><GraduationCap className="h-5 w-5" /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16B86A] to-[#075333] text-white shadow-sm"><GraduationCap className="h-5 w-5" /></span>
           <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-wide text-sky-800">Learning with the ECZ syllabus in mind</p>
+            <p className="text-xs font-black uppercase tracking-wide text-[#087B55]">Learning with the ECZ syllabus in mind</p>
             <h2 className="mt-1 text-base font-extrabold text-slate-900">Built around Zambia’s ECZ syllabi and examination standards</h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">Kasukulu organises learning, revision and practice around the relevant ECZ subject content and exam skills. Check the official ECZ syllabus and current examination instructions alongside your studies, as syllabus coverage and paper requirements can vary by grade and subject.</p>
           </div>
