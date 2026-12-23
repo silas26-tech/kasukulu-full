@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 @theme {
+  /* Kasukulu signature green: fresh, confident and easy to read. */
+  --color-emerald-50: #f0fbf5;
+  --color-emerald-100: #dcf7e8;
+  --color-emerald-200: #b8edcf;
+  --color-emerald-300: #83ddb0;
+  --color-emerald-400: #45c98f;
+  --color-emerald-500: #19ad75;
+  --color-emerald-600: #0b9565;
+  --color-emerald-700: #087b55;
+  --color-emerald-800: #086345;
+  --color-emerald-900: #074f39;
+  --color-emerald-950: #043b2b;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
@@ -9,8 +21,8 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #F5FAF6;
+    color: #10271D;
   }
 
   h1, h2, h3, .font-display {
