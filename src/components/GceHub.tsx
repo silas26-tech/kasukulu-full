@@ -17,6 +17,7 @@ import { GCE_SUBJECTS, GCE_MAX_EXAM_SUBJECTS } from "../data/gceSubjects";
 import { PRACTICAL_GUIDES } from "../data/practicalActivities";
 import { PracticalReference } from "./PracticalReference";
 import { PracticalClassroomTools } from "./PracticalClassroomTools";
+import { PracticalGraphPlotter } from "./PracticalGraphPlotter";
 import { GCE_EVENT, loadGce, saveGce, type GceDetails } from "../utils/gce";
 
 const CHECKLIST: { id: string; text: string }[] = [
@@ -406,6 +407,7 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
                 <div className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800"><strong>Before you begin:</strong> confirm the exact paper/component with your ECZ syllabus and examination centre; read the objective, materials, safety notes and method; practise recording real results and explaining conclusions. Never carry out hazardous work without qualified supervision.</div>
                 <PracticalReference subject={key} />
                 <PracticalClassroomTools subject={key} grade="GCE" guides={guides} />
+                <PracticalGraphPlotter subject={key} grade="GCE" />
                 {guides.map((guide) => <details key={guide.title} className="rounded-lg border border-emerald-100 bg-white p-3">
                   <summary className="cursor-pointer text-xs font-semibold text-emerald-800">{guide.title}</summary>
                   <div className="mt-2 space-y-2 text-xs leading-relaxed text-slate-700">
