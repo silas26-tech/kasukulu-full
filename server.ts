@@ -1621,7 +1621,7 @@ async function startServer() {
         `- spokenReply: A clear, learner-friendly explanation that introduces what the question asks and guides the learner through the complete solution. Use ${(profile.name || "Learner").trim().split(/\s+/)[0]} naturally. Do not merely say that you have checked the image.`,
         "- blackboardTitle: Clear short title for the classroom blackboard.",
         "- keyRule: The relevant formula, definition or ECZ rule. For calculations, write the formula explicitly.",
-        "- workedSteps: 4 to 8 numbered, specific solution steps in order, including formula, substitution, working and units where relevant. End with the final answer.",
+        "- workedSteps: 5 to 10 numbered, specific solution steps in the exact order needed. For calculations, write the named formula first, define symbols if needed, substitute the captured values, show each arithmetic/algebra step, include units, and check the result. For non-calculations, explain each reasoning step using the question details. End with the final answer. Do not skip intermediate working.",
         "- finalAnswer: The final answer, clearly stated. Do not leave it as a question for the learner.",
         "- checkQuestion: One optional short follow-up question to test understanding after the full solution has been shown.",
       ]
@@ -1672,7 +1672,7 @@ async function startServer() {
             ],
           },
         },
-      }, 1800);
+      }, attachedImage ? 3200 : 1800);
 
       const parsed = tidyDeep(parseModelJson(response.text));
       res.json(parsed);
@@ -2201,7 +2201,7 @@ async function startServer() {
         }
       }
       const cacheKey = [
-        "v13",
+        "v14",
         topicId ? "" : tutorId,
         profile?.grade ?? "",
         profile?.languageAid ?? "",
@@ -2258,7 +2258,7 @@ async function startServer() {
         config: {
           systemInstruction: baseInstruction,
           responseMimeType: "application/json",
-          maxOutputTokens: 4800,
+          maxOutputTokens: 6200,
           responseSchema: {
             type: Type.OBJECT,
             properties: {
