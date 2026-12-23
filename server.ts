@@ -912,7 +912,7 @@ async function startServer() {
       const snap = await admin.db.collection("account_recovery").doc(user.uid).get();
       const data = snap.exists ? snap.data() || {} : {};
       res.set("Cache-Control", "no-store");
-      res.json({ verified: data.verified === true, email: data.verified === true ? String(data.email || "") : "", pending: Boolean(data.pendingEmail) });
+      res.json({ verified: data.verified === true, email: data.verified === true ? String(data.email || "") : "", pending: Boolean(data.pendingEmail), configured: Boolean(recoveryPepper && process.env.RESEND_API_KEY && recoveryEmailFrom) });
     } catch {
       res.status(503).json({ error: "Could not load account security. Please try again." });
     }
