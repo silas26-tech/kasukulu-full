@@ -4,6 +4,7 @@ type Point = { id:number; x:string; y:string; anomaly:boolean };
 export function PracticalGraphPlotter({subject,grade,onAddToLogbook}:{subject:string;grade:string;onAddToLogbook?:(title:string,notes:string)=>void}) {
  const [title,setTitle]=useState("My practical investigation"),[xName,setXName]=useState("Independent variable"),[yName,setYName]=useState("Dependent variable"),[xUnit,setXUnit]=useState(""),[yUnit,setYUnit]=useState(""),[showFit,setShowFit]=useState(true),[join,setJoin]=useState(false),[saved,setSaved]=useState(false);
  const [rows,setRows]=useState<Point[]>([0,1,2,3,4].map(id=>({id,x:"",y:"",anomaly:false})));
+ const [xMin,setXMin]=useState(""),[xMax,setXMax]=useState(""),[yMin,setYMin]=useState(""),[yMax,setYMax]=useState("");
  const [repeatText,setRepeatText]=useState("");
  const [before,setBefore]=useState("");
  const [after,setAfter]=useState("");
