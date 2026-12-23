@@ -3204,12 +3204,14 @@ export default function App() {
         />
       )}
 
-      {hasOnboarded && !tourDone && !examActive && (appView === "home" || appView === "alevel") && (
+      {hasOnboarded && !tourDone && !examActive && (appView === "home" || appView === "alevel" || appView === "gce") && (
         <WelcomeTour
+          name={profile.name}
+          grade={profile.grade}
           onClose={finishTour}
           onStart={() => {
             finishTour();
-            if (profile.grade !== "A-Level") navigateAppView("studio", "lesson");
+            if (appView !== "gce" && profile.grade !== "A-Level") navigateAppView("studio", "lesson");
           }}
         />
       )}
