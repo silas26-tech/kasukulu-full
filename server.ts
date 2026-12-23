@@ -33,6 +33,7 @@ import { SUPPORT_GUIDE } from "./src/data/supportGuide.ts";
 import { REAL_PAPER_QUESTIONS } from "./src/data/realPaperQuestions.ts";
 import { ECZ_SCHOOL_PAST_PAPERS, A_LEVEL_PAST_PAPERS } from "./src/data/eczPastPapers.ts";
 import { buildMonthlyStudyPlan, getPaidStageIndex, getUnlockedTopicIdsThroughStage } from "./src/data/monthlyStudyPlan.ts";
+import { KASUKULU_FREE_TRIAL } from "./src/data/payments.ts";
 
 // Hidden worked solutions for the real past papers (server only, never sent to learners).
 const PAPER_SOLUTIONS: Record<
@@ -400,6 +401,12 @@ async function readWalletForDevice(id: string): Promise<{ minutes: number; acces
 /** Server-authoritative monthly subject/topic gate. */
 async function getMonthlyTopicAccess(req: http.IncomingMessage, topicId: string) {
   const topic = ECZ_TOPICS.find((item) => item.id === topicId);
+  // During the public trial, all syllabus topics are open regardless of wallet or monthly stage.
+  if (KASUKULU_FREE_TRIAL) {
+    return topic
+      ? { allowed: true, reason: "OK" as const, subject: topic.subject, allocation: "free-trial" as const }
+      : { allowed: false, reason: "SUBSCRIPTION_REQUIRED" as const };
+  }
   const deviceId = deviceIdFrom(req);
   if (!topic || !deviceId) return { allowed: false, reason: "SUBSCRIPTION_REQUIRED" as const };
   const wallet = await readWalletForDevice(deviceId);
@@ -439,6 +446,9 @@ async function paidSubjectCount(req: http.IncomingMessage): Promise<number> {
 
 /** Checks that this device has an active package for the subject containing this guided paper. */
 async function hasPaidPaperAccess(req: http.IncomingMessage, paperId: string): Promise<boolean> {
+  if (KASUKULU_FREE_TRIAL) {
+    return [...ECZ_SCHOOL_PAST_PAPERS, ...A_LEVEL_PAST_PAPERS].some((item) => item.id === paperId);
+  }
   const paper = [...ECZ_SCHOOL_PAST_PAPERS, ...A_LEVEL_PAST_PAPERS].find((item) => item.id === paperId);
   const id = deviceIdFrom(req);
   if (!paper || !id) return false;
