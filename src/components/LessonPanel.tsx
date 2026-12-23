@@ -11,6 +11,7 @@ import {
 import { saveResume } from "../utils/resume";
 import { getDeviceId } from "../utils/deviceId";
 import { useWallet } from "../utils/access";
+import { KASUKULU_FREE_TRIAL } from "../data/payments";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
 import { SymbolBar } from "./SymbolBar";
 import { LessonDiagrams } from "./LessonDiagrams";
@@ -304,7 +305,7 @@ export function LessonPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedLesson | null>(null);
   useEffect(() => {
-    if (!lesson || walletLoading) return;
+    if (!lesson || walletLoading || KASUKULU_FREE_TRIAL) return;
     const subjectTopic = activeTopic ?? ECZ_TOPICS.find((topic) => topic.grade === profile.grade && topic.tutorId === tutor.id);
     if (!subjectTopic) return;
     const expiry = Math.max(wallet?.subjects?.[subjectTopic.subject] ?? 0, wallet?.access?.all ?? 0, saved?.expiresAt ?? 0);
