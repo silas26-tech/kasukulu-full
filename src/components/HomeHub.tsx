@@ -115,7 +115,8 @@ export function HomeHub({
     { id: "lessons", label: "My Classroom", icon: BookOpen, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "topics" }) },
     { id: "papers", label: "Past papers", icon: FileText, tone: "from-amber-400 to-orange-500", onClick: () => onOpenDestination({ tab: "papers" }) },
     { id: "videos", label: "My Practicals", icon: ClipboardCheck, tone: "from-emerald-600 to-teal-700", onClick: onOpenVideos },
-    { id: "quiz", label: "Quizzes", icon: CheckSquare, tone: "from-sky-400 to-blue-600", onClick: () => onOpenDestination({ tab: "quiz" }) },
+    { id: "quiz", label: "Exercise tests", icon: CheckSquare, tone: "from-sky-400 to-blue-600", onClick: () => onOpenDestination({ tab: "quiz" }) },
+    { id: "mock-exams", label: "Mock exams", icon: GraduationCap, tone: "from-orange-400 to-rose-600", onClick: () => onOpenDestination({ tab: "exams" }) },
     { id: "voice", label: "Voice class", icon: PhoneCall, tone: "from-teal-400 to-emerald-600", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
     { id: "pad", label: "Study pad", icon: PenTool, tone: "from-violet-400 to-purple-600", onClick: () => onOpenDestination({ tab: "pad" }) },
     { id: "progress", label: "My progress", icon: BarChart3, tone: "from-rose-400 to-pink-600", onClick: () => onOpenDestination({ tab: "progress" }) },
@@ -177,6 +178,17 @@ export function HomeHub({
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/30 via-transparent to-transparent lg:bg-gradient-to-r lg:from-emerald-950/50 lg:via-emerald-950/10" />
+        </div>
+      </section>
+
+      <section aria-label="ECZ syllabus alignment" className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 sm:p-5 shadow-sm">
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-700 text-white shadow-sm"><GraduationCap className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <p className="text-xs font-black uppercase tracking-wide text-sky-800">Learning with the ECZ syllabus in mind</p>
+            <h2 className="mt-1 text-base font-extrabold text-slate-900">Built around Zambia’s ECZ syllabi and examination standards</h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">Kasukulu organises learning, revision and practice around the relevant ECZ subject content and exam skills. Check the official ECZ syllabus and current examination instructions alongside your studies, as syllabus coverage and paper requirements can vary by grade and subject.</p>
+          </div>
         </div>
       </section>
 
