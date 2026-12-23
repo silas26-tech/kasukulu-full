@@ -84,7 +84,7 @@ export function AccountSecurityPanel() {
             </>
           ) : (
             <>
-              <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="Six-digit code" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tracking-[0.3em] outline-none focus:border-emerald-600" />
+              <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Six-digit code" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tracking-[0.3em] outline-none focus:border-emerald-600" />
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" disabled={busy || code.length !== 6} onClick={() => void verifyCode()} className="rounded-xl bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Checking…" : "Verify email"}</button>
                 <button type="button" disabled={busy} onClick={() => { setStep("email"); setCode(""); setError(""); }} className="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700">Change email</button>
