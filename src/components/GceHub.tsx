@@ -362,7 +362,6 @@ export function GceHub({ grade, progress }: Props) {
           })}
         </ul>
       </div>
-      <button type="button" onClick={() => update({ enabled: false })} className="text-[11px] text-slate-400 underline hover:text-white">I am not writing GCE (hide this wing)</button>
     </section>
   );
 }
