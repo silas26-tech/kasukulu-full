@@ -1,5 +1,3 @@
-import React from "react";
-
 type Apparatus = { name: string; kind: "glassware" | "microscope" | "balance" | "heat" | "measuring" | "computer" | "tool" | "food" | "sport" | "field" | "camera" | "music"; purpose: string; parts: { label: string; function: string }[]; handling: string };
 export const LAB_RULES = [
   "Enter only when a teacher or authorised supervisor is present; follow the local laboratory rules.",
@@ -122,7 +120,7 @@ export function PracticalReference({ subject }: { subject: string }) {
     </section>
     <section className="space-y-3">
       <div><h3 className="text-base font-black text-slate-900">Apparatus and equipment guide</h3><p className="mt-1 text-xs text-slate-500">Study the illustration, then match each numbered label to its part and function.</p></div>
-      {apparatus.map((item,index)=><article key={item.name} className="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
+      {apparatus.map((item)=><article key={item.name} className="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
         <div className="grid gap-3 p-3 sm:grid-cols-[220px_1fr]"><div className="rounded-xl bg-emerald-50 p-2"><ApparatusSketch kind={item.kind}/><p className="text-center text-xs font-black text-emerald-900">{item.name}</p><p className="mt-1 text-center text-[10px] text-slate-500">Illustrative diagram · not to scale</p></div>
           <div><p className="text-xs font-bold text-emerald-800">What it is used for</p><p className="mt-1 text-xs leading-relaxed text-slate-700">{item.purpose}</p><h4 className="mt-3 text-xs font-black text-slate-900">Labelled parts and functions</h4><ol className="mt-2 grid gap-2 sm:grid-cols-2">{item.parts.map((part,i)=><li key={part.label} className="rounded-lg bg-slate-50 p-2 text-xs"><span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-black text-white">{i+1}</span><b>{part.label}</b><p className="mt-1 pl-7 text-slate-600">{part.function}</p></li>)}</ol><p className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-900"><b>How to handle:</b> {item.handling}</p></div>
         </div>
