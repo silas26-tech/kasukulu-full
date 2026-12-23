@@ -17,7 +17,7 @@ export type PracticalGradeInfo = {
 const CBC_PRACTICAL_SUBJECTS = [
   "Biology", "Chemistry", "Physics", "Agricultural Science",
   "Art and Design", "Musical Arts Education", "Design and Technology",
-  "Fashion and Fabrics", "Food and Nutrition", "Physical Education",
+  "Fashion and Fabrics", "Food and Nutrition", "Hospitality Management", "Travel and Tourism", "Physical Education",
 ];
 
 export function getPracticalGradeInfo(grade: GradeLevel): PracticalGradeInfo {
