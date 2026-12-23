@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { gradeLabel } from "../data/curriculum";
 import { ParentReportCard } from "./ParentReportCard";
 import { ReminderCard } from "./ReminderCard";
-import { GceHub } from "./GceHub";
 import { SchoolTimetableCard } from "./SchoolTimetableCard";
 import { PackagesCard } from "./PackagesCard";
 import { WhatsAppShareCard } from "./WhatsAppShareCard";
@@ -26,7 +25,6 @@ import {
   Trophy,
 } from "lucide-react";
 import { OPEN_STORE_EVENT } from "./PaywallGate";
-import { loadGce } from "../utils/gce";
 import {
   calculateStudyStreak,
   getDailyStudyQuote,
@@ -90,14 +88,6 @@ export function HomeHub({
   onContinueTopic,
 }: HomeHubProps) {
   const [bannerImgFailed, setBannerImgFailed] = useState(false);
-  const [gceEnabled, setGceEnabled] = useState(() => loadGce().enabled);
-
-  useEffect(() => {
-    const syncGce = () => setGceEnabled(loadGce().enabled);
-    window.addEventListener("kasukulu:gce-changed", syncGce);
-    return () => window.removeEventListener("kasukulu:gce-changed", syncGce);
-  }, []);
-
   const nextExamInfo = getNextUpcomingExam(calendar.exams);
   const nextStudySession = findNextStudySession(calendar.timetable);
   const studyStreak = calculateStudyStreak(progress.dailyActivity);
@@ -115,8 +105,6 @@ export function HomeHub({
       // ignore
     }
   };
-  const showGce = profile.grade === "Grade 12" && gceEnabled;
-
   const tiles: Array<{
     id: string;
     label: string;
@@ -133,9 +121,6 @@ export function HomeHub({
     { id: "progress", label: "My progress", icon: BarChart3, tone: "from-rose-400 to-pink-600", onClick: () => onOpenDestination({ tab: "progress" }) },
     { id: "timetable", label: "School timetable", icon: Clock, tone: "from-slate-500 to-slate-700", onClick: () => scrollToId("school-timetable") },
     { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "from-cyan-400 to-teal-600", onClick: onOpenCalendar },
-    ...(showGce
-      ? [{ id: "gce", label: "GCE corner", icon: GraduationCap, tone: "from-amber-400 to-yellow-600", onClick: () => scrollToId("gce-corner") }]
-      : []),
     { id: "competition", label: "Competition", icon: Trophy, tone: "from-yellow-400 to-amber-600", onClick: onOpenCompetitions },
     { id: "packages", label: "Packages", icon: ShoppingBag, tone: "from-lime-500 to-green-700", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
     { id: "help", label: "Help", icon: LifeBuoy, tone: "from-emerald-400 to-green-600", onClick: () => window.dispatchEvent(new Event("kasukulu:open-help")) },
@@ -271,10 +256,6 @@ export function HomeHub({
         </div>
       </section>
 
-
-      <div id="gce-corner" className="scroll-mt-4">
-        <GceHub grade={profile.grade} progress={progress} onOpenDestination={onOpenDestination} />
-      </div>
 
       <div id="school-timetable" className="scroll-mt-4">
         <SchoolTimetableCard grade={profile.grade} onOpenDestination={onOpenDestination} />
