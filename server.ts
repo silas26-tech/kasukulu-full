@@ -338,8 +338,65 @@ function clientIp(req: http.IncomingMessage): string {
   return req.socket.remoteAddress ?? "unknown";
 }
 
-const userUsage = new Map<string, number>();
-let userUsageDay = "";
+// Persistent per-learner usage. Each account/device and Zambia day has its own
+// hashed document ID; clients cannot read or write this collection (Admin SDK only).
+const fallbackUserUsage = new Map<string, number>();
+let fallbackUserUsageDay = "";
+function zambiaDay(now = Date.now()): string {
+  return new Date(now + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+function dailyUsageDocumentId(accountKey: string, day: string): string {
+  return crypto.createHash("sha256").update(accountKey + ":" + day).digest("hex");
+}
+async function readPersistentUsage(accountKey: string, day: string): Promise<number> {
+  const admin = await getAdmin();
+  if (!admin) {
+    if (day !== fallbackUserUsageDay) {
+      fallbackUserUsageDay = day;
+      fallbackUserUsage.clear();
+    }
+    return fallbackUserUsage.get(accountKey) ?? 0;
+  }
+  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey, day));
+  const snap = await ref.get();
+  return Math.max(0, Number(snap.exists ? snap.data()?.used : 0) || 0);
+}
+async function reservePersistentUsage(accountKey: string, day: string, cost: number, limit: number): Promise<{ used: number; blocked: boolean }> {
+  const admin = await getAdmin();
+  if (!admin) {
+    if (day !== fallbackUserUsageDay) {
+      fallbackUserUsageDay = day;
+      fallbackUserUsage.clear();
+    }
+    const used = fallbackUserUsage.get(accountKey) ?? 0;
+    if (used + cost > limit) return { used, blocked: true };
+    fallbackUserUsage.set(accountKey, used + cost);
+    return { used: used + cost, blocked: false };
+  }
+  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey, day));
+  return admin.db.runTransaction(async (tx: any) => {
+    const snap = await tx.get(ref);
+    const used = Math.max(0, Number(snap.exists ? snap.data()?.used : 0) || 0);
+    if (used + cost > limit) return { used, blocked: true };
+    tx.set(ref, { day, used: used + cost, updatedAt: new Date() }, { merge: true });
+    return { used: used + cost, blocked: false };
+  });
+}
+async function refundPersistentUsage(accountKey: string, day: string, cost: number): Promise<void> {
+  const admin = await getAdmin();
+  if (!admin) {
+    const used = fallbackUserUsage.get(accountKey);
+    if (used !== undefined) fallbackUserUsage.set(accountKey, Math.max(0, used - cost));
+    return;
+  }
+  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey, day));
+  await admin.db.runTransaction(async (tx: any) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return;
+    const used = Math.max(0, Number(snap.data()?.used) || 0);
+    tx.set(ref, { used: Math.max(0, used - cost), updatedAt: new Date() }, { merge: true });
+  });
+}
 
 function deviceIdFrom(req: http.IncomingMessage): string | null {
   const header = req.headers["x-kasukulu-device"];
@@ -498,48 +555,42 @@ async function accountKeyFor(req: http.IncomingMessage): Promise<string | null> 
       if (deviceId) rememberDevice(deviceId, hit.uid);
       return `u:${hit.uid}`;
     }
+    return null;
   }
   return deviceOrAccountKey(req);
 }
 
-/** Per-learner daily allowance. Days roll over at midnight Zambia time (UTC+2). */
-function checkUserAllowance(
-  deviceId: string | null,
+/** Atomic daily allowance reservation, shared across devices and server instances. */
+async function checkUserAllowance(
+  accountKey: string | null,
   cost: number,
   dailyLimit: number = AI_USER_DAILY
-): { message: string; retryAfterSec: number } | null {
-  if (!deviceId) return null; // the per-IP limit still applies
+): Promise<{ message: string; retryAfterSec: number } | null> {
+  if (!accountKey) return null; // IP throttle remains as a last-resort fallback.
   const now = Date.now();
+  const day = zambiaDay(now);
+  const result = await reservePersistentUsage(accountKey, day, cost, dailyLimit);
+  if (!result.blocked) return null;
   const zambiaNow = new Date(now + 2 * 60 * 60 * 1000);
-  const day = zambiaNow.toISOString().slice(0, 10);
-  if (day !== userUsageDay) {
-    userUsageDay = day;
-    userUsage.clear();
-  }
-  const used = userUsage.get(deviceId) ?? 0;
-  if (used + cost > dailyLimit) {
-    const msLeft =
-      Date.UTC(zambiaNow.getUTCFullYear(), zambiaNow.getUTCMonth(), zambiaNow.getUTCDate() + 1) -
-      zambiaNow.getTime();
-    return {
-      message:
-        dailyLimit > AI_USER_DAILY
-          ? "You've used all your tutor time for today. Great effort! It starts again tomorrow."
-          : "You've used your 10 free AI requests for today. Your allowance resets at midnight (Zambia time). Please come back tomorrow.",
-      retryAfterSec: Math.max(60, Math.ceil(msLeft / 1000)),
-    };
-  }
-  userUsage.set(deviceId, used + cost);
-  return null;
+  const msLeft =
+    Date.UTC(zambiaNow.getUTCFullYear(), zambiaNow.getUTCMonth(), zambiaNow.getUTCDate() + 1) -
+    zambiaNow.getTime();
+  return {
+    message:
+      dailyLimit > AI_USER_DAILY
+        ? "You've used all your tutor time for today. Great effort! It starts again tomorrow."
+        : "You've used your 10 free AI requests for today. Your allowance resets at midnight (Zambia time). Please come back tomorrow.",
+    retryAfterSec: Math.max(60, Math.ceil(msLeft / 1000)),
+  };
 }
 
 /** Returns null if allowed, otherwise a friendly reason and retry delay. */
-function checkAiAllowance(
+async function checkAiAllowance(
   ip: string,
   cost = 1,
-  deviceId: string | null = null,
+  accountKey: string | null = null,
   dailyLimit: number = AI_USER_DAILY
-): { message: string; retryAfterSec: number } | null {
+): Promise<{ message: string; retryAfterSec: number } | null> {
   const now = Date.now();
 
   // Check shared limits before charging the learner. A request rejected by the
@@ -566,7 +617,7 @@ function checkAiAllowance(
     };
   }
 
-  const userBlocked = checkUserAllowance(deviceId, cost, dailyLimit);
+  const userBlocked = await checkUserAllowance(accountKey, cost, dailyLimit);
   if (userBlocked) return userBlocked;
 
   if (!entry || entry.resetAt <= now) {
@@ -761,16 +812,16 @@ function writeLessonToDisk(key: string, lesson: Record<string, unknown>): void {
 }
 
 /** Gives back the allowance that the limiter charged for this request. */
-function refundAllowance(req: express.Request): void {
-  const charge = (req as unknown as { aiCharge?: { ip: string; deviceId: string | null; cost: number } }).aiCharge;
+async function refundAllowance(req: express.Request): Promise<void> {
+  const charge = (req as unknown as { aiCharge?: { ip: string; accountKey: string | null; cost: number; day: string } }).aiCharge;
   if (!charge) return;
   (req as unknown as { aiCharge?: unknown }).aiCharge = undefined;
   const entry = ipHits.get(charge.ip);
   if (entry) entry.count = Math.max(0, entry.count - charge.cost);
   budgetUsed = Math.max(0, budgetUsed - charge.cost);
-  if (charge.deviceId) {
-    const used = userUsage.get(charge.deviceId);
-    if (used !== undefined) userUsage.set(charge.deviceId, Math.max(0, used - charge.cost));
+  if (charge.accountKey) {
+    try { await refundPersistentUsage(charge.accountKey, charge.day, charge.cost); }
+    catch (err) { console.warn("Could not refund persistent AI allowance:", err); }
   }
 }
 
@@ -1037,11 +1088,23 @@ async function startServer() {
     ["/api/tutor", "/api/competitions/mark"],
     async (req: express.Request, res: express.Response, next: express.NextFunction) => {
       const ip = clientIp(req);
-      const deviceId = await accountKeyFor(req);
+      const suppliedToken = String(req.headers["x-kasukulu-auth"] || "");
+      const accountKey = await accountKeyFor(req);
+      if (suppliedToken && !accountKey) {
+        res.status(401).json({ error: "Your sign-in session could not be verified. Please sign in again." });
+        return;
+      }
       const paidSubjects = await paidSubjectCount(req);
-      const blocked = checkAiAllowance(ip, 1, deviceId, AI_USER_DAILY + paidSubjects * AI_PER_SUBJECT);
+      let blocked: { message: string; retryAfterSec: number } | null;
+      try {
+        blocked = await checkAiAllowance(ip, 1, accountKey, AI_USER_DAILY + paidSubjects * AI_PER_SUBJECT);
+      } catch (err) {
+        console.error("Persistent AI allowance check failed:", err);
+        res.status(503).json({ error: "We could not verify your daily allowance safely. Please try again shortly." });
+        return;
+      }
       if (!blocked) {
-        (req as unknown as { aiCharge: unknown }).aiCharge = { ip, deviceId, cost: 1 };
+        (req as unknown as { aiCharge: unknown }).aiCharge = { ip, accountKey, day: zambiaDay(), cost: 1 };
       }
       if (blocked) {
         res.set("Retry-After", String(blocked.retryAfterSec));
@@ -1049,7 +1112,7 @@ async function startServer() {
         return;
       }
       // Everything the AI costs during this request is counted against this learner.
-      usageContext.run({ deviceId, route: req.originalUrl.split("?")[0] }, () => next());
+      usageContext.run({ deviceId: accountKey, route: req.originalUrl.split("?")[0] }, () => next());
     }
   );
 
@@ -1519,9 +1582,8 @@ async function startServer() {
   app.get("/api/me/allowance", async (req, res) => {
     try {
       const key = await accountKeyFor(req);
-      const zambiaNow = new Date(Date.now() + 2 * 60 * 60 * 1000);
-      const day = zambiaNow.toISOString().slice(0, 10);
-      const used = key && day === userUsageDay ? userUsage.get(key) ?? 0 : 0;
+      const day = zambiaDay();
+      const used = key ? await readPersistentUsage(key, day) : 0;
       const paidSubjects = await paidSubjectCount(req);
       const limit = AI_USER_DAILY + paidSubjects * AI_PER_SUBJECT;
       const left = Math.max(0, limit - used);
@@ -3469,23 +3531,32 @@ async function startServer() {
         }
         const ip = clientIp(req);
         const openNow = liveSessionsByIp.get(ip) ?? 0;
-        const blocked =
-          openNow >= LIVE_MAX_PER_IP
-            ? { message: "Too many live sessions open on this connection." }
-            : checkAiAllowance(ip, LIVE_START_COST, deviceOrAccountKey(req));
-        if (blocked) {
+        if (openNow >= LIVE_MAX_PER_IP) {
           socket.write("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
           socket.destroy();
           return;
         }
-        liveSessionsByIp.set(ip, openNow + 1);
-        wss.handleUpgrade(req, socket, head, (clientWs) => {
+        void (async () => {
+          const accountKey = await accountKeyFor(req);
+          const blocked = await checkAiAllowance(ip, LIVE_START_COST, accountKey);
+          if (blocked) {
+            socket.write("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
+            socket.destroy();
+            return;
+          }
+          liveSessionsByIp.set(ip, openNow + 1);
+          wss.handleUpgrade(req, socket, head, (clientWs) => {
           clientWs.on("close", () => {
             const left = (liveSessionsByIp.get(ip) ?? 1) - 1;
             if (left > 0) liveSessionsByIp.set(ip, left);
             else liveSessionsByIp.delete(ip);
           });
           wss.emit("connection", clientWs, req);
+          });
+        })().catch((err) => {
+          console.warn("Live allowance check failed:", err);
+          socket.write("HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n");
+          socket.destroy();
         });
       }
     } catch (err) {
