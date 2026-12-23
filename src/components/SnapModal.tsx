@@ -33,7 +33,7 @@ interface SnapModalProps {
 }
 
 const EXAM_PROMPT =
-  "This is an exam question I scanned. Read the question from the photo and tell me in simple words what it is asking. Then guide me step by step: ask me to try each step first, give a small hint if I am stuck, and do not give the full answer until I have tried. Show the working the way ECZ marking expects.";
+  "This is an exam question I scanned. First reproduce the complete question exactly as captured, preserving its wording, numbers, symbols, units, numbering and subparts. Do not paraphrase it. Then explain and solve it fully in simple language, step by step, until the final answer. Show the formula, substitution, calculations, units and ECZ-style working where relevant. If any part is unreadable, identify that exact part instead of guessing.";
 
 type TabMode = "camera" | "screen" | "upload";
 
