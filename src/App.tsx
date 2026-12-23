@@ -106,7 +106,7 @@ import {
 } from "./data/studyCalendar";
 const appLogoImg = "/pwa-512x512.png";
 import type { User } from "firebase/auth";
-import { accountLabel, signOutLearner, subscribeToAuth } from "./firebase";
+import { accountLabel, signOutLearner, subscribeToAuth, getKasukuluAuthHeaders } from "./firebase";
 import { SignInModal, requestSignIn } from "./components/SignInModal";
 import { loadCloudAccount, saveCloudAccount } from "./utils/cloudProfile";
 import { pullAndMerge, shouldReloadAfterSync, startAutoSync } from "./utils/cloudSync";
@@ -1388,7 +1388,7 @@ export default function App() {
       try {
         const res = await fetch("/api/tutor/blackboard", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+          headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
           body: JSON.stringify({
             tutorId: targetTutor.id,
             profile: targetProfile,
@@ -1547,7 +1547,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
         body: JSON.stringify({
           tutorId: targetTutor.id,
           profile: effectiveProfile,
@@ -1651,7 +1651,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
         body: JSON.stringify({
           tutorId: activeTutor.id,
           profile: effectiveProfile,
@@ -1747,7 +1747,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
         body: JSON.stringify({
           tutorId: activeTutor.id,
           profile: effectiveProfile,
@@ -1888,7 +1888,7 @@ export default function App() {
     try {
       const res = await fetch("/api/tutor/quiz", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
         body: JSON.stringify({
           tutorId: activeTutor.id,
           profile: effectiveProfile,
