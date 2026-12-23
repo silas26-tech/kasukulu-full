@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { describeResume, getResume } from "../utils/resume";
 import { ZAMBIAN_LANGS, getZLang, setZLang } from "../utils/zlang";
 import { diagramsFor } from "../data/diagramLibrary";
+import { getPracticalGradeInfo } from "../data/practicalCurriculumMap";
+import { PracticalSubjectResources } from "./PracticalSubjectResources";
 import { useWallet } from "../utils/access";
 import { buildMonthlyStudyPlan, getUnlockedTopicIdsThroughStage } from "../data/monthlyStudyPlan";
 import {
@@ -413,6 +415,9 @@ export function SubjectsPanel({
             </div>
             <p className="text-[10px] text-slate-500">Pacing is a Kasukulu recommendation where the official syllabus does not prescribe term/month allocations or period counts. Schools may follow a different calendar.</p>
           </section>
+        )}
+        {scheduleGrade && getPracticalGradeInfo(scheduleGrade).subjects.includes(activeSubjectEntry.name) && (
+          <PracticalSubjectResources subject={activeSubjectEntry.name} grade={scheduleGrade} />
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {visibleSubjectTopics.map((topic) => {
