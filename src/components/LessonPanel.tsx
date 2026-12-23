@@ -156,6 +156,7 @@ function ScanQuestionCard({ onScan, tutorName }: { onScan: () => void; tutorName
 // ---------- On-device storage (so lessons work offline and can be resumed) ----------
 const STORE_PREFIX = "kasukulu_lesson_v2:";
 const STORE_INDEX = "kasukulu_lesson_index_v2";
+const STORE_LAST_PREFIX = "kasukulu_last_lesson_v2:";
 const MAX_SAVED_LESSONS = 40;
 
 function isValidLesson(v: unknown): v is Lesson {
@@ -176,7 +177,7 @@ function readSaved(key: string): SavedLesson | null {
     const raw = localStorage.getItem(STORE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedLesson;
-    if (!(Number(parsed.expiresAt) > Date.now())) {
+    if (!KASUKULU_FREE_TRIAL && !(Number(parsed.expiresAt) > Date.now())) {
       localStorage.removeItem(STORE_PREFIX + key);
       return null;
     }
@@ -358,14 +359,40 @@ export function LessonPanel({
   const [activePart, setActivePart] = useState("");
   const [partsTick, setPartsTick] = useState(0); // refresh "done / saved" marks
 
-  // A different topic means the old lesson no longer applies.
+  // Restore the most recent lesson for this topic if the lesson panel was unmounted
+  // when the learner switched tabs. During the free trial, lessons have no package expiry.
   useEffect(() => {
     setPhase("idle");
     setLesson(null);
+    setLessonKey(null);
     setError(null);
     setNotice(null);
     setActivePart("");
-    setSaved(readSaved(storageKey));
+    let lastKey = storageKey;
+    try {
+      lastKey = localStorage.getItem(STORE_LAST_PREFIX + storageKey) || storageKey;
+    } catch {
+      // Continue with the base topic key if local storage is unavailable.
+    }
+    const cached = readSaved(lastKey);
+    setSaved(cached);
+    if (KASUKULU_FREE_TRIAL && cached) {
+      setLesson(cached.lesson);
+      setLessonKey(lastKey);
+      setActivePart(cached.lesson.part ?? "");
+      setBoardInteractions(cached.boardInteractions ?? []);
+      setSubmittedMcq(cached.submittedMcq ?? {});
+      setSubmittedWritten(cached.submittedWritten ?? {});
+      setWrittenResults(cached.writtenResults ?? null);
+      setMcqAnswers(cached.progress?.mcqAnswers ?? {});
+      setWrittenAnswers(cached.progress?.writtenAnswers ?? {});
+      setSectionIndex(cached.progress?.sectionIndex ?? 0);
+      setExerciseIndex(cached.progress?.exerciseIndex ?? 0);
+      setPhase(
+        cached.progress?.phase ??
+          (cached.completedAt ? "results" : "reading")
+      );
+    }
   }, [storageKey]);
 
   // Split the topic into small parts (remembered on the phone after the first time).
@@ -420,15 +447,21 @@ export function LessonPanel({
     const topicExpiry = savedTopic
       ? Math.max(wallet?.subjects?.[savedTopic.subject] ?? 0, wallet?.access?.all ?? 0)
       : 0;
-    if (walletLoading || topicExpiry <= Date.now()) return;
+    if (walletLoading || (!KASUKULU_FREE_TRIAL && topicExpiry <= Date.now())) return;
     writeSaved(lessonKey, {
-      lesson, savedAt: Date.now(), progress, expiresAt: topicExpiry,
+      lesson, savedAt: Date.now(), progress,
+      expiresAt: KASUKULU_FREE_TRIAL ? undefined : topicExpiry,
       submittedMcq: phase === "results" ? submittedMcq : undefined,
       submittedWritten: phase === "results" ? submittedWritten : undefined,
       writtenResults: phase === "results" ? writtenResults : undefined,
       completedAt: phase === "results" ? Date.now() : undefined,
       boardInteractions,
     });
+    try {
+      localStorage.setItem(STORE_LAST_PREFIX + storageKey, lessonKey);
+    } catch {
+      // The lesson remains available in memory if storage is unavailable.
+    }
     // Remember where the learner is in this topic, so "Continue" can bring them back.
     if (
       activeTopic &&
