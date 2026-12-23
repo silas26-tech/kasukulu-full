@@ -135,6 +135,26 @@ service cloud.firestore {
         && incoming().tutorId is string && incoming().tutorId.size() <= 40;
     }
 
+
+    // Private practical logbooks. Learners can access only their own records;
+    // the verified administrator can read records for support and progress review.
+    match /practical_logbooks/{uid}/subjects/{subjectId} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && subjectId in [
+          'biology', 'chemistry', 'physics', 'agricultural_science', 'geography',
+          'computer_studies', 'art_and_design', 'musical_arts_education',
+          'design_and_technology', 'fashion_and_fabrics', 'food_and_nutrition',
+          'home_management', 'physical_education'
+        ]
+        && request.resource.data.keys().hasOnly(['entries', 'updatedAt'])
+        && request.resource.data.entries is list
+        && request.resource.data.entries.size() <= 200
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
     // Nationwide competition leaderboard entries (no PII stored; official scores are immutable)
     match /competition_entries/{entryId} {
       allow get: if isSignedIn() && (existing().status == 'official' || existing().uid == request.auth.uid);
