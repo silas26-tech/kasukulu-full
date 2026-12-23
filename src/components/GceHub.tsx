@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ECZ_TOPICS, type StudyProgress } from "../data/curriculum";
 import { GCE_SUBJECTS, GCE_MAX_EXAM_SUBJECTS } from "../data/gceSubjects";
+import { PRACTICAL_GUIDES } from "../data/practicalActivities";
 import { GCE_EVENT, loadGce, saveGce, type GceDetails } from "../utils/gce";
 import type { HomeDestination } from "./HomeHub";
 
@@ -24,6 +25,16 @@ const CHECKLIST: { id: string; text: string }[] = [
   { id: "papers", text: "Complete at least three practice papers for each subject" },
   { id: "mock", text: "Sit a timed mock examination" },
 ];
+
+const GCE_PRACTICAL_GUIDE_KEYS: Record<string, string> = {
+  "Biology": "Biology", "Chemistry": "Chemistry", "Physics": "Physics",
+  "Agricultural Science": "Agricultural Science", "Geography": "Geography",
+  "Computer Studies": "Computer Studies", "Art and Design": "Art and Design",
+  "Musical Arts Education": "Musical Arts Education", "Musical Arts": "Musical Arts Education",
+  "Design and Technology": "Design and Technology", "Fashion and Fabrics": "Fashion and Fabrics",
+  "Food and Nutrition": "Food and Nutrition", "Home Management": "Home Management",
+  "Physical Education": "Physical Education",
+};
 
 const WHAT_GCE_ASKS: string[] = [
   "GCE is the ECZ examination route for private candidates. The Grade 12 learning catalogue in Kasukulu is used as the starting point for revision.",
@@ -298,6 +309,35 @@ export function GceHub({ grade, progress, onOpenDestination }: Props) {
           <li>Confirm that the centre/ECZ has accepted your entry and later check your examination slip and timetable.</li>
         </ol>
         <a href="https://systems.exams-council.org.zm/" target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-200 underline">Open ECZ candidate systems ↗</a>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-amber-300/30 bg-amber-300/5 p-4">
+        <div><p className="text-xs font-black uppercase tracking-wide text-amber-200">Practical preparation · GCE Wing</p><h3 className="mt-1 text-base font-black text-white">Read the guide before each practical</h3><p className="mt-1 text-xs leading-relaxed text-slate-300">Guides appear for your selected GCE subjects where Kasukulu has a matching practice activity. They are revision aids, not official ECZ practical tasks or a substitute for centre-based assessment.</p></div>
+        <div className="space-y-2">
+          {gce.subjects.filter((subject) => GCE_PRACTICAL_GUIDE_KEYS[subject] && (PRACTICAL_GUIDES[GCE_PRACTICAL_GUIDE_KEYS[subject]] ?? []).length > 0).map((subject) => {
+            const key = GCE_PRACTICAL_GUIDE_KEYS[subject];
+            const guides = PRACTICAL_GUIDES[key] ?? [];
+            return <details key={subject} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+              <summary className="cursor-pointer text-sm font-bold text-white">{subject} · {guides.length} practice guides</summary>
+              <div className="mt-3 space-y-3">
+                <div className="rounded-lg bg-amber-300/10 p-3 text-xs text-amber-100"><strong>Before you begin:</strong> confirm the exact paper/component with your ECZ syllabus and examination centre; read the objective, materials, safety notes and method; practise recording real results and explaining conclusions. Never carry out hazardous work without qualified supervision.</div>
+                {guides.map((guide) => <details key={guide.title} className="rounded-lg border border-white/10 bg-white/5 p-3">
+                  <summary className="cursor-pointer text-xs font-semibold text-amber-100">{guide.title}</summary>
+                  <div className="mt-2 space-y-2 text-xs leading-relaxed text-slate-200">
+                    <p><strong className="text-white">Aim:</strong> {guide.objective}</p>
+                    <div><strong className="text-white">Materials:</strong><ul className="list-disc pl-5">{guide.materials.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                    <div><strong className="text-white">Method:</strong><ol className="list-decimal pl-5">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></div>
+                    <div><strong className="text-white">Record:</strong> {guide.record.join(" · ")}</div>
+                    <div><strong className="text-white">Check your understanding:</strong><ol className="list-decimal pl-5">{guide.questions.map((question) => <li key={question}>{question}</li>)}</ol></div>
+                    <div className="rounded-lg bg-red-300/10 p-2 text-red-100"><strong>Safety:</strong><ul className="list-disc pl-5">{guide.safety.map((rule) => <li key={rule}>{rule}</li>)}</ul></div>
+                  </div>
+                </details>)}
+              </div>
+            </details>;
+          })}
+          {gce.subjects.every((subject) => !GCE_PRACTICAL_GUIDE_KEYS[subject] || !(PRACTICAL_GUIDES[GCE_PRACTICAL_GUIDE_KEYS[subject]] ?? []).length) && <p className="rounded-xl bg-white/5 p-3 text-xs text-slate-300">No prepared practical guide matches your selected subjects yet. Your written revision resources remain available.</p>}
+        </div>
+        <p className="text-[11px] leading-relaxed text-amber-100">ECZ's published GCE registration guidance says candidates taking subjects with a practical component should enter through centres with facilities for conducting the practical. Confirm the subject, component and centre directly with ECZ before registration.</p>
       </section>
 
       <div className="space-y-2">
