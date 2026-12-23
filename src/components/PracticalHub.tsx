@@ -39,6 +39,7 @@ export function PracticalHub({ grade, topics, uid, onBackHome }: Props) {
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudError, setCloudError] = useState("");
   const [cloudSaved, setCloudSaved] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const firstSnapshot = useRef(true);
   const [selected, setSelected] = useState<string>(PRACTICAL_SUBJECTS[0].name);
   const [draftActivity, setDraftActivity] = useState("");
@@ -64,9 +65,11 @@ export function PracticalHub({ grade, topics, uid, onBackHome }: Props) {
           merged[subject] = Array.from(byId.values()).sort((a, b) => b.date.localeCompare(a.date));
         });
         setLogbooks(merged);
+        setDirty(JSON.stringify(merged) !== JSON.stringify(cloud));
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch { /* cloud remains available */ }
       } else {
         setLogbooks(cloud);
+        setDirty(false);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloud)); } catch { /* cloud remains available */ }
       }
       setCloudReady(true);
@@ -79,18 +82,18 @@ export function PracticalHub({ grade, topics, uid, onBackHome }: Props) {
   }, [uid]);
 
   useEffect(() => {
-    if (!uid || !cloudReady || cloudError) return;
+    if (!uid || !cloudReady || cloudError || !dirty) return;
     const timer = window.setTimeout(() => {
-      const saves = Object.entries(logbooks).map(([subject, entries]) =>
+      const saves = Object.entries(logbooks).filter(([, entries]) => entries.length > 0).map(([subject, entries]) =>
         saveMyPracticalLogbook(uid, subjectDocId(subject), entries)
       );
-      Promise.all(saves).then(() => setCloudSaved(true)).catch(() => {
+      Promise.all(saves).then(() => { setCloudSaved(true); setDirty(false); }).catch(() => {
         setCloudSaved(false);
         setCloudError("Could not sync your logbook. Check your connection and Firestore rules.");
       });
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [uid, cloudReady, cloudError, logbooks]);
+  }, [uid, cloudReady, cloudError, logbooks, dirty]);
 
   const subjects = useMemo(() => PRACTICAL_SUBJECTS.map((s) => {
     const entries = logbooks[s.name] ?? [];
@@ -103,6 +106,7 @@ export function PracticalHub({ grade, topics, uid, onBackHome }: Props) {
 
   const persist = (next: Record<string, LogEntry[]>) => {
     setCloudSaved(false);
+    setDirty(true);
     setLogbooks(next);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* keep current session usable */ }
   };
