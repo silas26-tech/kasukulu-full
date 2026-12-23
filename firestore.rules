@@ -25,12 +25,11 @@ service cloud.firestore {
     }
 
     function isVerifiedUser() {
-      // A verified Google email, or a phone number confirmed with an SMS code.
+      // Only a verified email or Firebase-verified phone counts. A synthetic
+      // phone-login email plus PIN is NOT proof of phone-number ownership.
       return isSignedIn()
         && (request.auth.token.email_verified == true
-            || request.auth.token.phone_number != null
-            || (request.auth.token.firebase.sign_in_provider == 'password'
-                && request.auth.token.email.matches('.*@phone[.]kasukulu[.]app')));
+            || request.auth.token.phone_number != null);
     }
 
     // Server-enforced admin check (cannot be faked from the browser).
