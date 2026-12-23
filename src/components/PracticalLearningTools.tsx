@@ -4,7 +4,7 @@ import type { PracticalGuide } from "../data/practicalActivities";
 type Props = { subject: string; grade: string; guides: PracticalGuide[]; onAddToLogbook: (title: string, notes: string) => void };
 type ToolTab = "exam" | "lab" | "report" | "glossary" | "checklist";
 
-const GLOSSARY: Record<string, string[]> = [
+const GLOSSARY: Array<[string, string]> = [
   ["Aim", "The purpose of an investigation: what you want to find out."],
   ["Apparatus", "The equipment and instruments used to carry out a practical."],
   ["Hypothesis", "A testable prediction about what may happen and why."],
