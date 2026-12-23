@@ -1301,7 +1301,7 @@ export default function App() {
       }
       setAppView(nextView);
     },
-    [appView, callStatus, profile.grade, selectedTutorId, stopLiveCall, stopTtsPlayback]
+    [appView, callStatus, isAdmin, profile.grade, selectedTutorId, stopLiveCall, stopTtsPlayback]
   );
 
   // The phone's Back button steps back through the screens the learner opened
@@ -1334,7 +1334,7 @@ export default function App() {
         window.history.pushState({ kv: appView, kt: rightTab }, "");
         return;
       }
-      if (profile.grade === "Grade 12" && loadGce().enabled) {
+      if (profile.grade === "Grade 12" && loadGce().enabled && !isAdmin) {
         window.history.pushState({ kv: "gce", kt: rightTab }, "");
         return;
       }
@@ -1346,7 +1346,7 @@ export default function App() {
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [examActive, appView, rightTab, navigateAppView]);
+  }, [examActive, appView, rightTab, isAdmin, navigateAppView]);
 
   // Take the learner straight to the challenge once they have finished sign-up.
   useEffect(() => {
