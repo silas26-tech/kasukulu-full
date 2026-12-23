@@ -19,7 +19,50 @@ const SUBJECT_REFERENCE_DIAGRAMS: Record<string, ReferenceDiagram[]> = {
     { title: "Open-circuit test", description: "A practical circuit reference for studying measuring instruments and circuit connections.", file: "Open_circuit_test.png", source: "Wikimedia Commons · Shriram", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/" }
   ],
   Geography: [
-    { title: "Rain gauge", description: "A real weather instrument used to collect and measure rainfall.", file: "Modern_rain_gauge.jpg", source: "Wikimedia Commons · Lawrence756", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" }
+    { title: "Rain gauge", description: "A real weather instrument used to collect and measure rainfall.", file: "Rain_gauge.JPG", source: "Wikimedia Commons · Ksd5", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Orienteering compass parts", description: "A labelled reference for using a compass during map reading and field navigation.", file: "Orienteering_thumb_compass_parts_-_en.svg", source: "Wikimedia Commons · gonz4 / Openclipart", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Agricultural Science": [
+    { title: "Farm equipment", description: "A real-world reference photograph for identifying common farm equipment and discussing safe use.", file: "Farm_equipment.jpg", source: "Wikimedia Commons · NYAMBYO", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Agricultural machinery", description: "A second equipment reference for comparing tools and machinery used in farm operations.", file: "Landwirtschaftliches_Gerät.jpg", source: "Wikimedia Commons · Abubiju", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Computer Studies": [
+    { title: "Computer hardware components", description: "A diagram identifying the main hardware components of a computer system.", file: "Hardware_Diagram.png", source: "Wikimedia Commons · Peter Astbury", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/" },
+    { title: "Different digital devices", description: "A comparison of common digital devices and their forms.", file: "Different_devices_simple.svg", source: "Wikimedia Commons · CFCF", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Art and Design": [
+    { title: "Simple camera structure", description: "A simplified camera diagram to help learners identify the lens, body and light path when studying photography and visual communication.", file: "Simple_schema_camera.svg", source: "Wikimedia Commons · Lahminewski Lab", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Musical Arts Education": [
+    { title: "Musical instrument families", description: "A visual reference showing examples of different musical instruments for classification and comparison.", file: "Musical_instruments.png", source: "Wikimedia Commons · SunOfErat", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Design and Technology": [
+    { title: "Hand tools", description: "A real photograph of common hand tools. Identify each tool and discuss its purpose and safe handling.", file: "Table_of_hand_tools.jpg", source: "Wikimedia Commons · Jonathan Cutrer", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Parts of a lever", description: "A labelled simple-machine diagram showing the fulcrum, effort and load.", file: "Parts_of_a_Lever.png", source: "Wikimedia Commons · Biologymama53", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Fashion and Fabrics": [
+    { title: "Sewing machine diagram", description: "A diagram of a modern sewing machine for identifying its main parts and their roles.", file: "Sewingmachine1.jpg", source: "Wikimedia Commons · unknown author", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/" },
+    { title: "Sewing kit", description: "A reference photograph of sewing tools and materials used in hand stitching and fabric work.", file: "Sewing_kit_-_Oakland_Museum_of_California_-_DSC05184.JPG", source: "Wikimedia Commons · Daderot", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Food and Nutrition": [
+    { title: "Food groups and nutrition pyramid", description: "A visual starting point for discussing food groups, variety and balanced eating. Compare its guidance with current Zambian nutrition teaching materials.", file: "Food_Pyramid.png", source: "Wikimedia Commons · BruceBlaus", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { title: "Food pyramid reference", description: "A second food-group diagram for classroom comparison; nutrition guidance can vary by country and should be checked against the syllabus.", file: "Vegan_food_pyramid.svg", source: "Wikimedia Commons · Madprime", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Hospitality Management": [
+    { title: "Food groups and menu planning", description: "Use this nutrition diagram to discuss balanced menu choices and the role of variety in meal planning.", file: "Food_Pyramid.png", source: "Wikimedia Commons · BruceBlaus", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { title: "Kitchen and food-service equipment", description: "A reference for recognising common utensils and laboratory-style glassware; compare with equipment used in your training kitchen.", file: "Laborgeräte_Aufbau,_CC_0.svg", source: "Wikimedia Commons · A.Spielhoff", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Travel and Tourism": [
+    { title: "Compass for navigation", description: "A compass diagram to support direction, map reading and basic route planning.", file: "Compass02.svg", source: "Wikimedia Commons · JohannPoufPouf", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Compass parts for field navigation", description: "A labelled compass reference for interpreting direction during outdoor activities and visitor-route planning.", file: "Orienteering_thumb_compass_parts_-_en.svg", source: "Wikimedia Commons · gonz4 / Openclipart", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Home Management": [
+    { title: "First-aid kit contents", description: "A real reference photograph for discussing household preparedness and safe storage of first-aid supplies.", file: "First_aid_bag.jpg", source: "Wikimedia Commons · ProjectManhattan", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Sewing kit for household repairs", description: "A reference photograph of basic sewing equipment used for simple clothing and household fabric repairs.", file: "Sewing_kit_-_Oakland_Museum_of_California_-_DSC05184.JPG", source: "Wikimedia Commons · Daderot", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  "Physical Education": [
+    { title: "First-aid supplies for sport", description: "A real reference photograph for discussing basic first-aid readiness and safe participation in physical activities.", file: "First_Aid_Kit_for_Immediate_Emergency_Response_01.jpg", source: "Wikimedia Commons · ABORISADEADETONA", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Training and sports equipment", description: "A selection of hand-held equipment to support discussion of equipment choice, inspection and safe storage.", file: "Table_of_hand_tools.jpg", source: "Wikimedia Commons · Jonathan Cutrer", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
   ]
 };
 function ReferenceDiagramGallery({ subject }: { subject: string }) {
