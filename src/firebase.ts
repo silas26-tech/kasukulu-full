@@ -440,3 +440,60 @@ export function listenToCompetitionLeaderboard(
     unsubscribe();
   };
 }
+
+export interface PracticalLogEntry {
+  id: string;
+  activity: string;
+  date: string;
+  status: "planned" | "in-progress" | "completed";
+  observations: string;
+  conclusion: string;
+}
+
+export type PracticalLogbooks = Record<string, PracticalLogEntry[]>;
+
+/** Streams only the signed-in learner's practical logbooks from Firestore. */
+export function listenToMyPracticalLogbooks(
+  uid: string,
+  onLogbooks: (logbooks: PracticalLogbooks) => void,
+  onError: (error: Error) => void
+): () => void {
+  const path = `practical_logbooks/${uid}/subjects`;
+  return onSnapshot(
+    collection(db, "practical_logbooks", uid, "subjects"),
+    (snapshot) => {
+      const result: PracticalLogbooks = {};
+      snapshot.docs.forEach((item) => {
+        const data = item.data();
+        if (Array.isArray(data.entries)) {
+          result[item.id] = data.entries as PracticalLogEntry[];
+        }
+      });
+      onLogbooks(result);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+/** Saves one subject's logbook; Firestore rules enforce ownership and size limits. */
+export async function saveMyPracticalLogbook(
+  uid: string,
+  subjectId: string,
+  entries: PracticalLogEntry[]
+): Promise<void> {
+  const path = `practical_logbooks/${uid}/subjects/${subjectId}`;
+  try {
+    await setDoc(doc(db, "practical_logbooks", uid, "subjects", subjectId), {
+      entries,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
