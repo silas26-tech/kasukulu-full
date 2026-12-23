@@ -75,8 +75,8 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         autoComplete={mode === "new" ? "new-password" : "current-password"}
         maxLength={8}
         value={value}
-        onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 6))}
-        placeholder="6 digits"
+        onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 8))}
+        placeholder="6 to 8 digits"
         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm tracking-[0.3em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
       />
     </div>
