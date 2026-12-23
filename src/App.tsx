@@ -263,6 +263,7 @@ export default function App() {
     | "papers"
     | "competitions"
     | "calendar"
+    | "videos"
     | "alevel"
     | "admin"
   >(() => (loadProfile().grade === "A-Level" ? "alevel" : "home"));
