@@ -1,0 +1,106 @@
+import { useMemo, useState } from "react";
+import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, Plus, Save, Sprout } from "lucide-react";
+import type { GradeLevel, SyllabusTopic } from "../data/curriculum";
+
+type Props = { grade: GradeLevel; topics: SyllabusTopic[]; onBackHome: () => void };
+
+type LogEntry = { id: string; activity: string; date: string; status: "planned" | "in-progress" | "completed"; observations: string; conclusion: string };
+
+const PRACTICAL_SUBJECTS = [
+  { name: "Biology", group: "Sciences", activities: ["Using a microscope and drawing specimens", "Food tests", "Investigating osmosis", "Ecological sampling and recording"] },
+  { name: "Chemistry", group: "Sciences", activities: ["Preparing and measuring solutions", "Acid-base titration practice", "Testing for gases", "Identifying ions and substances"] },
+  { name: "Physics", group: "Sciences", activities: ["Measuring length, mass and time", "Investigating simple circuits", "Finding density", "Investigating motion and forces"] },
+  { name: "Agricultural Science", group: "Sciences", activities: ["Soil sampling and testing", "Seed germination investigation", "Crop and weed identification", "Livestock observation and records"] },
+  { name: "Geography", group: "Humanities", activities: ["Weather observation and recording", "Map reading and interpretation", "Fieldwork data collection", "Drawing graphs from field data"] },
+  { name: "Computer Studies", group: "Technology", activities: ["Creating and formatting a document", "Building a spreadsheet", "Creating a presentation", "Practising safe file management"] },
+  { name: "Art and Design", group: "Creative", activities: ["Drawing from observation", "Colour mixing and painting", "Designing a poster", "Making a simple three-dimensional form"] },
+  { name: "Musical Arts Education", group: "Creative", activities: ["Keeping a steady rhythm", "Practising a melody", "Listening and identifying musical elements", "Creating a short musical piece"] },
+  { name: "Design and Technology", group: "Creative", activities: ["Identifying a design need", "Producing a labelled design", "Selecting materials and tools safely", "Making and evaluating a model"] },
+  { name: "Fashion and Fabrics", group: "Creative", activities: ["Identifying fabric types", "Practising basic hand stitches", "Taking body measurements", "Making and evaluating a simple item"] },
+  { name: "Food and Nutrition", group: "Home and Life Skills", activities: ["Planning a balanced meal", "Practising safe food handling", "Using a cooking method", "Evaluating a prepared dish"] },
+  { name: "Home Management", group: "Home and Life Skills", activities: ["Planning a household budget", "Practising cleaning and care routines", "Organising a living space", "Managing household resources"] },
+  { name: "Physical Education", group: "Sport", activities: ["Recording fitness measures", "Practising movement skills", "Applying game rules and tactics", "Planning a safe fitness routine"] },
+] as const;
+
+const STORAGE_KEY = "kasukulu_my_practicals_v1";
+function loadLogbooks(): Record<string, LogEntry[]> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch { return {}; }
+}
+function today() { return new Date().toISOString().slice(0, 10); }
+
+export function PracticalHub({ grade, topics, onBackHome }: Props) {
+  const [logbooks, setLogbooks] = useState<Record<string, LogEntry[]>>(loadLogbooks);
+  const [selected, setSelected] = useState<string>(PRACTICAL_SUBJECTS[0].name);
+  const [draftActivity, setDraftActivity] = useState("");
+  const [draftNotes, setDraftNotes] = useState("");
+  const subjects = useMemo(() => PRACTICAL_SUBJECTS.map((s) => {
+    const entries = logbooks[s.name] ?? [];
+    return { ...s, entries, completed: entries.filter((e) => e.status === "completed").length };
+  }), [logbooks]);
+  const active = subjects.find((s) => s.name === selected) ?? subjects[0];
+  const subjectTopics = topics.filter((t) => t.subject.toLowerCase() === selected.toLowerCase());
+  const totalEntries = subjects.reduce((n, s) => n + s.entries.length, 0);
+  const completedEntries = subjects.reduce((n, s) => n + s.completed, 0);
+
+  const persist = (next: Record<string, LogEntry[]>) => {
+    setLogbooks(next);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* keep current session usable */ }
+  };
+  const addEntry = (activity: string) => {
+    const clean = activity.trim();
+    if (!clean) return;
+    const entry: LogEntry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, activity: clean, date: today(), status: "planned", observations: draftNotes.trim(), conclusion: "" };
+    persist({ ...logbooks, [selected]: [entry, ...(logbooks[selected] ?? [])] });
+    setDraftActivity("");
+    setDraftNotes("");
+  };
+  const updateEntry = (id: string, patch: Partial<LogEntry>) => {
+    persist({ ...logbooks, [selected]: (logbooks[selected] ?? []).map((e) => e.id === id ? { ...e, ...patch } : e) });
+  };
+
+  return <div className="mx-auto max-w-5xl space-y-5 pb-6">
+    <button type="button" onClick={onBackHome} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"><ArrowLeft className="h-4 w-4" /> Back to Home</button>
+    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 p-5 text-white shadow-lg sm:p-7">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-200"><ClipboardCheck className="h-4 w-4" /> Kasukulu practical learning</div>
+      <h1 className="mt-3 text-3xl font-black tracking-tight">My Practicals</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50">Practise step by step, keep your observations and record your progress in one logbook for each practical subject. No generated videos or AI calls are needed.</p>
+      <div className="mt-5 grid grid-cols-3 gap-2">
+        <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><p className="text-[10px] uppercase text-emerald-100">Subjects</p><p className="mt-1 text-2xl font-black">{subjects.length}</p></div>
+        <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><p className="text-[10px] uppercase text-emerald-100">Activities logged</p><p className="mt-1 text-2xl font-black">{totalEntries}</p></div>
+        <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><p className="text-[10px] uppercase text-emerald-100">Completed</p><p className="mt-1 text-2xl font-black">{completedEntries}</p></div>
+      </div>
+    </section>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
+      <section className="space-y-3">
+        <div><h2 className="text-lg font-black text-slate-900">Practical subjects</h2><p className="text-xs text-slate-500">Choose a subject to open its logbook.</p></div>
+        {subjects.map((s) => <button key={s.name} type="button" onClick={() => setSelected(s.name)} className={`w-full rounded-2xl border p-3 text-left transition ${selected === s.name ? "border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600" : "border-slate-200 bg-white hover:border-emerald-300"}`}>
+          <span className="flex items-center justify-between gap-2"><span className="font-bold text-slate-900">{s.name}</span><span className="text-xs font-semibold text-emerald-700">{s.completed}/{s.entries.length} done</span></span>
+          <span className="mt-1 block text-[11px] text-slate-500">{s.group}</span>
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-emerald-600" style={{ width: `${s.entries.length ? (s.completed / s.entries.length) * 100 : 0}%` }} /></span>
+        </button>)}
+      </section>
+      <section className="min-w-0 space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex items-start gap-3"><span className="rounded-2xl bg-emerald-100 p-3 text-emerald-800"><ClipboardList className="h-6 w-6" /></span><div><p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Learner logbook · {grade}</p><h2 className="text-xl font-black text-slate-900">{active.name}</h2><p className="text-xs text-slate-500">Record what you did, what you observed and what you learned.</p></div></div>
+        <div className="rounded-2xl bg-slate-50 p-3"><h3 className="flex items-center gap-2 text-sm font-bold text-slate-800"><BookOpen className="h-4 w-4" /> Suggested practical activities</h3><div className="mt-2 grid gap-2 sm:grid-cols-2">{active.activities.map((a) => <button key={a} type="button" onClick={() => setDraftActivity(a)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 hover:border-emerald-400">{a}</button>)}</div></div>
+        {subjectTopics.length > 0 && <div className="rounded-xl border border-sky-100 bg-sky-50 p-3"><p className="text-xs font-bold text-sky-900">Related Kasukulu syllabus topics</p><ul className="mt-1 list-inside list-disc space-y-1 text-xs text-sky-800">{subjectTopics.slice(0, 8).map((t) => <li key={t.id}>{t.title}</li>)}</ul></div>}
+        <div className="space-y-2 rounded-2xl border border-slate-200 p-3">
+          <label className="block text-xs font-bold text-slate-700">Activity / experiment<input value={draftActivity} onChange={(e) => setDraftActivity(e.target.value)} placeholder="Enter the practical you carried out" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500" /></label>
+          <label className="block text-xs font-bold text-slate-700">Observations / notes<textarea value={draftNotes} onChange={(e) => setDraftNotes(e.target.value)} placeholder="What did you do? What did you observe? Record measurements or results." rows={3} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500" /></label>
+          <button type="button" onClick={() => addEntry(draftActivity)} disabled={!draftActivity.trim()} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-40"><Plus className="h-4 w-4" /> Add to my logbook</button>
+        </div>
+        <div className="space-y-3"><div><h3 className="text-base font-black text-slate-900">My progress record</h3><p className="text-xs text-slate-500">Update each activity as you work through it.</p></div>
+          {(active.entries ?? []).length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center"><Sprout className="mx-auto h-7 w-7 text-emerald-600" /><p className="mt-2 text-sm font-bold text-slate-800">Your logbook is ready</p><p className="mt-1 text-xs text-slate-500">Add your first practical activity above.</p></div> : active.entries.map((entry) => <article key={entry.id} className="space-y-2 rounded-2xl border border-slate-200 p-3">
+            <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-sm font-bold text-slate-900">{entry.activity}</p><p className="text-[11px] text-slate-500">Recorded {entry.date}</p></div><select aria-label={`Progress for ${entry.activity}`} value={entry.status} onChange={(e) => updateEntry(entry.id, { status: e.target.value as LogEntry["status"] })} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold"><option value="planned">Planned</option><option value="in-progress">In progress</option><option value="completed">Completed</option></select></div>
+            <textarea aria-label={`Observations for ${entry.activity}`} value={entry.observations} onChange={(e) => updateEntry(entry.id, { observations: e.target.value })} placeholder="Observations and results..." rows={2} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            <textarea aria-label={`Conclusion for ${entry.activity}`} value={entry.conclusion} onChange={(e) => updateEntry(entry.id, { conclusion: e.target.value })} placeholder="Conclusion: what did you learn?" rows={2} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            {entry.status === "completed" && <p className="flex items-center gap-1 text-xs font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> Activity completed</p>}
+          </article>)}
+        </div>
+        <p className="text-[11px] leading-relaxed text-amber-800">Important: this logbook supports practice and revision. It does not replace any ECZ-required practical or School-Based Assessment at an approved, properly equipped centre.</p>
+      </section>
+    </div>
+  </div>;
+}
