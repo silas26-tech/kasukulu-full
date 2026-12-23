@@ -3,6 +3,7 @@ import { Loader2, LogIn, Phone } from "lucide-react";
 import {
   friendlyAuthError,
   isValidPin,
+  isStrongNewPin,
   normalizeZambianPhone,
   signInWithGoogle,
   signInWithPhonePin,
@@ -35,8 +36,10 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
       setError("Enter a Zambian mobile number, like 0977 123 456.");
       return;
     }
-    if (!isValidPin(pin)) {
-      setError("Your PIN must be exactly 6 digits.");
+    if (mode === "new" ? !isStrongNewPin(pin) : !isValidPin(pin)) {
+      setError(mode === "new"
+        ? "Choose an 8-digit PIN. Avoid repeated or simple counting numbers."
+        : "Enter your 6 to 8 digit PIN.");
       return;
     }
     setBusy("phone");
@@ -75,7 +78,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         type={showPin ? "text" : "password"}
         inputMode="numeric"
         autoComplete={mode === "new" ? "new-password" : "current-password"}
-        maxLength={6}
+        maxLength={8}
         value={value}
         onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 6))}
         placeholder="6 digits"
@@ -137,7 +140,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
             />
           </div>
         </div>
-        {pinInput(pin, setPin, mode === "new" ? "Choose a 6-digit PIN (numbers only)" : "Your 6-digit PIN", "kasukulu-pin")}
+        {pinInput(pin, setPin, mode === "new" ? "Choose an 8-digit PIN (numbers only)" : "Your 6–8 digit PIN", "kasukulu-pin")}
         <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input type="checkbox" checked={showPin} onChange={(e) => setShowPin(e.target.checked)} />
           Show my PIN
@@ -152,7 +155,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         </button>
         {mode === "new" && (
           <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-            Remember your PIN. We do not send SMS codes, so a forgotten PIN cannot be reset by text. Write it down somewhere safe.
+            New accounts use an 8-digit PIN. Existing 6-digit PINs still work. We do not send SMS codes, so a forgotten PIN cannot be reset by text. Keep it private and store it safely.
           </p>
         )}
       </form>
