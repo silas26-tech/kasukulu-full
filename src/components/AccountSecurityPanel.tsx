@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { auth } from "../firebase";
 import { Mail, ShieldCheck } from "lucide-react";
 
-type SecurityStatus = { verified: boolean; email: string; pending: boolean };
+type SecurityStatus = { verified: boolean; email: string; pending: boolean; configured: boolean };
 
 export function AccountSecurityPanel() {
-  const [status, setStatus] = useState<SecurityStatus>({ verified: false, email: "", pending: false });
+  const [status, setStatus] = useState<SecurityStatus>({ verified: false, email: "", pending: false, configured: false });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -73,7 +73,7 @@ export function AccountSecurityPanel() {
         </div>
         {status.verified && <span className="text-xs font-semibold text-emerald-700">Verified</span>}
       </div>
-      {!status.verified && (
+      {!status.configured && !status.verified && <p className="text-xs text-amber-700">Email verification is being set up. You can continue using Kasukulu normally and return here later.</p>}\n      {!status.verified && status.configured && (
         <div className="space-y-2">
           {step === "email" ? (
             <>
