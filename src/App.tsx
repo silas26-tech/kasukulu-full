@@ -75,7 +75,7 @@ import { getDeviceId } from "./utils/deviceId";
 import { getResume } from "./utils/resume";
 import { readJson } from "./utils/readJson";
 import { HomeHub, type HomeDestination } from "./components/HomeHub";
-import { VideoLessonsHub } from "./components/VideoLessonsHub";
+import { PracticalHub } from "./components/PracticalHub";
 import { useDailyReminder } from "./components/ReminderCard";
 import { PastPapersPanel } from "./components/PastPapersPanel";
 import { SubjectsPanel } from "./components/SubjectsPanel";
@@ -2186,7 +2186,7 @@ export default function App() {
               }`}
             >
               <Clapperboard className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-700"}`} />
-              <span>Videos</span>
+              <span>My Practicals</span>
             </button>
             <button
               type="button"
@@ -2444,7 +2444,7 @@ export default function App() {
             onContinueTopic={handleSelectTopicFromSubjects}
           />
         ) : appView === "videos" ? (
-          <VideoLessonsHub
+          <PracticalHub
             grade={effectiveProfile.grade}
             topics={effectiveProfile.grade === "A-Level"
               ? A_LEVEL_TOPICS
