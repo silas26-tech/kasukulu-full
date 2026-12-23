@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { gradeLabel } from "../data/curriculum";
+import { KASUKULU_FREE_TRIAL } from "../data/payments";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { describeResume, getResume } from "../utils/resume";
 import { ZAMBIAN_LANGS, getZLang, setZLang } from "../utils/zlang";
@@ -237,7 +238,7 @@ export function SubjectsPanel({
   const currentStageIndex = scheduleSubject ? wallet?.subjectStages?.[scheduleSubject] ?? 0 : 0;
   const packageExpiry = scheduleSubject ? Math.max(wallet?.subjects?.[scheduleSubject] ?? 0, wallet?.access?.all ?? 0) : 0;
   const gradeMatchesPackage = !scheduleSubject || !wallet?.subjectGrades?.[scheduleSubject] || wallet.subjectGrades[scheduleSubject] === scheduleGrade;
-  const hasSubjectPackage = packageExpiry > Date.now() && gradeMatchesPackage;
+  const hasSubjectPackage = KASUKULU_FREE_TRIAL || (packageExpiry > Date.now() && gradeMatchesPackage);
   const monthlyStages = useMemo(() => buildMonthlyStudyPlan(scheduleTopics), [scheduleTopics]);
   const totalVisibleTopics = useMemo(
     () => subjectEntries.reduce((sum, entry) => sum + entry.topics.length, 0),
@@ -396,12 +397,12 @@ export function SubjectsPanel({
                 <h3 className="mt-1 text-sm font-bold text-slate-900">{hasSubjectPackage ? `Term ${monthlyStages[currentStageIndex]?.term} · Month ${monthlyStages[currentStageIndex]?.month}` : "Monthly learning stages"}</h3>
                 <p className="mt-1 text-xs text-slate-600">Topics stay in syllabus order. Each month opens the next part of the subject.</p>
               </div>
-              <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-800 border border-emerald-200">{hasSubjectPackage ? "Package active" : "Package required"}</span>
+              <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-800 border border-emerald-200">{KASUKULU_FREE_TRIAL ? "Free trial · all topics open" : hasSubjectPackage ? "Package active" : "Package required"}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {monthlyStages.map((stage, index) => {
-                const opened = hasSubjectPackage && index <= currentStageIndex;
-                const current = hasSubjectPackage && index === currentStageIndex;
+                const opened = KASUKULU_FREE_TRIAL || (hasSubjectPackage && index <= currentStageIndex);
+                const current = !KASUKULU_FREE_TRIAL && hasSubjectPackage && index === currentStageIndex;
                 return <div key={stage.stage} className={`rounded-xl border p-2.5 ${current ? "border-emerald-600 bg-white" : opened ? "border-emerald-200 bg-emerald-100/70" : "border-slate-200 bg-white/70"}`}>
                   <div className="text-[10px] font-bold text-slate-700">Term {stage.term} · Month {stage.month}</div>
                   <div className="mt-1 text-xs font-semibold text-slate-900">{stage.topicIds.length ? `${stage.topicIds.length} topics` : "Revision & practice"}</div>
@@ -420,8 +421,8 @@ export function SubjectsPanel({
             const topicStage = wallet?.subjectStages?.[topic.subject] ?? 0;
             const topicExpiry = Math.max(wallet?.subjects?.[topic.subject] ?? 0, wallet?.access?.all ?? 0);
             const topicGradeMatches = !wallet?.subjectGrades?.[topic.subject] || wallet.subjectGrades[topic.subject] === topic.grade;
-            const topicUnlocked = getUnlockedTopicIdsThroughStage(topicPlan, topicStage).includes(topic.id);
-            const isLocked = topicExpiry <= Date.now() || !topicGradeMatches || !topicUnlocked;
+            const topicUnlocked = KASUKULU_FREE_TRIAL || getUnlockedTopicIdsThroughStage(topicPlan, topicStage).includes(topic.id);
+            const isLocked = !KASUKULU_FREE_TRIAL && (topicExpiry <= Date.now() || !topicGradeMatches || !topicUnlocked);
             const resume = getResume(topic.id);
             const topicDiagrams = diagramsFor(
               topic.title,
