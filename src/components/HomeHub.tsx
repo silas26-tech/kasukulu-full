@@ -13,6 +13,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckSquare,
+  Clapperboard,
   Clock,
   FileText,
   Flame,
@@ -69,6 +70,7 @@ interface HomeHubProps {
   onSelectTutorAndEnter: (tutorId: string) => void;
   onOpenCompetitions: () => void;
   onOpenCalendar: () => void;
+  onOpenVideos: () => void;
   onStartScheduledStudy: (tutorId: string, topicNote?: string) => void;
   onOpenProfile: () => void;
   onContinueTopic: (topic: SyllabusTopic) => void;
@@ -82,6 +84,7 @@ export function HomeHub({
   onOpenDestination,
   onOpenCompetitions,
   onOpenCalendar,
+  onOpenVideos,
   onStartScheduledStudy,
   onOpenProfile,
   onContinueTopic,
@@ -123,6 +126,7 @@ export function HomeHub({
   }> = [
     { id: "lessons", label: "My Classroom", icon: BookOpen, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "topics" }) },
     { id: "papers", label: "Past papers", icon: FileText, tone: "from-amber-400 to-orange-500", onClick: () => onOpenDestination({ tab: "papers" }) },
+    { id: "videos", label: "Video lessons", icon: Clapperboard, tone: "from-rose-500 to-red-600", onClick: onOpenVideos },
     { id: "quiz", label: "Quizzes", icon: CheckSquare, tone: "from-sky-400 to-blue-600", onClick: () => onOpenDestination({ tab: "quiz" }) },
     { id: "voice", label: "Voice class", icon: PhoneCall, tone: "from-teal-400 to-emerald-600", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
     { id: "pad", label: "Study pad", icon: PenTool, tone: "from-violet-400 to-purple-600", onClick: () => onOpenDestination({ tab: "pad" }) },
