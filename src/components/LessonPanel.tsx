@@ -10,6 +10,7 @@ import {
 } from "../utils/lessonParts";
 import { saveResume } from "../utils/resume";
 import { getDeviceId } from "../utils/deviceId";
+import { getKasukuluAuthHeaders } from "../firebase";
 import { useWallet } from "../utils/access";
 import { KASUKULU_FREE_TRIAL } from "../data/payments";
 import { OfflineLessonsCard } from "./OfflineLessonsCard";
@@ -555,7 +556,7 @@ export function LessonPanel({
       const res = await fetch("/api/tutor/lesson", {
         method: "POST",
         signal: controller.signal,
-        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
         body: JSON.stringify({
           tutorId: tutor.id,
           profile,
@@ -616,7 +617,7 @@ export function LessonPanel({
     try {
       const res = await fetch("/api/tutor/lesson/mark", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId() },
+        headers: { "Content-Type": "application/json", "X-Kasukulu-Device": getDeviceId(), ...(await getKasukuluAuthHeaders()) },
         body: JSON.stringify({
           tutorId: tutor.id,
           profile,
