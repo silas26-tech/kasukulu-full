@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, Plus, Save, Sprout } from "lucide-react";
 import type { GradeLevel, SyllabusTopic } from "../data/curriculum";
+import { listenToMyPracticalLogbooks, saveMyPracticalLogbook, type PracticalLogbooks } from "../firebase";
 
-type Props = { grade: GradeLevel; topics: SyllabusTopic[]; onBackHome: () => void };
+type Props = { grade: GradeLevel; topics: SyllabusTopic[]; uid?: string | null; onBackHome: () => void };
 
 type LogEntry = { id: string; activity: string; date: string; status: "planned" | "in-progress" | "completed"; observations: string; conclusion: string };
 
@@ -23,6 +24,8 @@ const PRACTICAL_SUBJECTS = [
 ] as const;
 
 const STORAGE_KEY = "kasukulu_my_practicals_v1";
+const subjectDocId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const subjectNameFromDocId = (id: string) => PRACTICAL_SUBJECTS.find((s) => subjectDocId(s.name) === id)?.name;
 function loadLogbooks(): Record<string, LogEntry[]> {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -31,11 +34,64 @@ function loadLogbooks(): Record<string, LogEntry[]> {
 }
 function today() { return new Date().toISOString().slice(0, 10); }
 
-export function PracticalHub({ grade, topics, onBackHome }: Props) {
+export function PracticalHub({ grade, topics, uid, onBackHome }: Props) {
   const [logbooks, setLogbooks] = useState<Record<string, LogEntry[]>>(loadLogbooks);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudError, setCloudError] = useState("");
+  const [cloudSaved, setCloudSaved] = useState(false);
+  const firstSnapshot = useRef(true);
   const [selected, setSelected] = useState<string>(PRACTICAL_SUBJECTS[0].name);
   const [draftActivity, setDraftActivity] = useState("");
   const [draftNotes, setDraftNotes] = useState("");
+  useEffect(() => {
+    if (!uid) { setCloudReady(false); return; }
+    setCloudReady(false);
+    setCloudError("");
+    firstSnapshot.current = true;
+    const stop = listenToMyPracticalLogbooks(uid, (cloudData: PracticalLogbooks) => {
+      const cloud: Record<string, LogEntry[]> = {};
+      Object.entries(cloudData).forEach(([id, entries]) => {
+        const name = subjectNameFromDocId(id);
+        if (name) cloud[name] = entries;
+      });
+      if (firstSnapshot.current) {
+        firstSnapshot.current = false;
+        const local = loadLogbooks();
+        const merged: Record<string, LogEntry[]> = { ...cloud };
+        Object.entries(local).forEach(([subject, entries]) => {
+          const byId = new Map((merged[subject] ?? []).map((entry) => [entry.id, entry]));
+          entries.forEach((entry) => { if (!byId.has(entry.id)) byId.set(entry.id, entry); });
+          merged[subject] = Array.from(byId.values()).sort((a, b) => b.date.localeCompare(a.date));
+        });
+        setLogbooks(merged);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch { /* cloud remains available */ }
+      } else {
+        setLogbooks(cloud);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloud)); } catch { /* cloud remains available */ }
+      }
+      setCloudReady(true);
+      setCloudError("");
+    }, (error) => {
+      setCloudError(error.message || "Cloud sync is unavailable. Your device copy is still saved.");
+      setCloudReady(true);
+    });
+    return stop;
+  }, [uid]);
+
+  useEffect(() => {
+    if (!uid || !cloudReady || cloudError) return;
+    const timer = window.setTimeout(() => {
+      const saves = Object.entries(logbooks).map(([subject, entries]) =>
+        saveMyPracticalLogbook(uid, subjectDocId(subject), entries)
+      );
+      Promise.all(saves).then(() => setCloudSaved(true)).catch(() => {
+        setCloudSaved(false);
+        setCloudError("Could not sync your logbook. Check your connection and Firestore rules.");
+      });
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [uid, cloudReady, cloudError, logbooks]);
+
   const subjects = useMemo(() => PRACTICAL_SUBJECTS.map((s) => {
     const entries = logbooks[s.name] ?? [];
     return { ...s, entries, completed: entries.filter((e) => e.status === "completed").length };
@@ -46,6 +102,7 @@ export function PracticalHub({ grade, topics, onBackHome }: Props) {
   const completedEntries = subjects.reduce((n, s) => n + s.completed, 0);
 
   const persist = (next: Record<string, LogEntry[]>) => {
+    setCloudSaved(false);
     setLogbooks(next);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* keep current session usable */ }
   };
@@ -73,6 +130,9 @@ export function PracticalHub({ grade, topics, onBackHome }: Props) {
         <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><p className="text-[10px] uppercase text-emerald-100">Completed</p><p className="mt-1 text-2xl font-black">{completedEntries}</p></div>
       </div>
     </section>
+    <div className={`rounded-2xl border px-4 py-3 text-xs ${!uid ? "border-amber-200 bg-amber-50 text-amber-900" : cloudError ? "border-red-200 bg-red-50 text-red-800" : cloudReady && cloudSaved ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-sky-200 bg-sky-50 text-sky-900"}`}>
+      {!uid ? "Sign in to Kasukulu to sync your practical logbooks across your devices. This browser will keep a local copy until you sign in." : cloudError ? cloudError : !cloudReady ? "Connecting your practical logbooks to your Kasukulu account…" : cloudSaved ? "Your practical logbooks are synced to your Kasukulu account." : "Your logbook changes are being saved to your Kasukulu account."}
+    </div>
     <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
       <section className="space-y-3">
         <div><h2 className="text-lg font-black text-slate-900">Practical subjects</h2><p className="text-xs text-slate-500">Choose a subject to open its logbook.</p></div>
