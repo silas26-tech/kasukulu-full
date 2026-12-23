@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, Plus, Save, Sprout } from "lucide-react";
 import type { GradeLevel, SyllabusTopic } from "../data/curriculum";
+import { PRACTICAL_GUIDES } from "../data/practicalActivities";
 import { listenToMyPracticalLogbooks, saveMyPracticalLogbook, type PracticalLogbooks } from "../firebase";
 
 type Props = { grade: GradeLevel; topics: SyllabusTopic[]; uid?: string | null; onBackHome: () => void };
@@ -8,19 +9,19 @@ type Props = { grade: GradeLevel; topics: SyllabusTopic[]; uid?: string | null; 
 type LogEntry = { id: string; activity: string; date: string; status: "planned" | "in-progress" | "completed"; observations: string; conclusion: string };
 
 const PRACTICAL_SUBJECTS = [
-  { name: "Biology", group: "Sciences", activities: ["Using a microscope and drawing specimens", "Food tests", "Investigating osmosis", "Ecological sampling and recording"] },
-  { name: "Chemistry", group: "Sciences", activities: ["Preparing and measuring solutions", "Acid-base titration practice", "Testing for gases", "Identifying ions and substances"] },
-  { name: "Physics", group: "Sciences", activities: ["Measuring length, mass and time", "Investigating simple circuits", "Finding density", "Investigating motion and forces"] },
-  { name: "Agricultural Science", group: "Sciences", activities: ["Soil sampling and testing", "Seed germination investigation", "Crop and weed identification", "Livestock observation and records"] },
-  { name: "Geography", group: "Humanities", activities: ["Weather observation and recording", "Map reading and interpretation", "Fieldwork data collection", "Drawing graphs from field data"] },
-  { name: "Computer Studies", group: "Technology", activities: ["Creating and formatting a document", "Building a spreadsheet", "Creating a presentation", "Practising safe file management"] },
-  { name: "Art and Design", group: "Creative", activities: ["Drawing from observation", "Colour mixing and painting", "Designing a poster", "Making a simple three-dimensional form"] },
-  { name: "Musical Arts Education", group: "Creative", activities: ["Keeping a steady rhythm", "Practising a melody", "Listening and identifying musical elements", "Creating a short musical piece"] },
-  { name: "Design and Technology", group: "Creative", activities: ["Identifying a design need", "Producing a labelled design", "Selecting materials and tools safely", "Making and evaluating a model"] },
-  { name: "Fashion and Fabrics", group: "Creative", activities: ["Identifying fabric types", "Practising basic hand stitches", "Taking body measurements", "Making and evaluating a simple item"] },
-  { name: "Food and Nutrition", group: "Home and Life Skills", activities: ["Planning a balanced meal", "Practising safe food handling", "Using a cooking method", "Evaluating a prepared dish"] },
-  { name: "Home Management", group: "Home and Life Skills", activities: ["Planning a household budget", "Practising cleaning and care routines", "Organising a living space", "Managing household resources"] },
-  { name: "Physical Education", group: "Sport", activities: ["Recording fitness measures", "Practising movement skills", "Applying game rules and tactics", "Planning a safe fitness routine"] },
+  { name: "Biology", group: "Sciences" },
+  { name: "Chemistry", group: "Sciences" },
+  { name: "Physics", group: "Sciences" },
+  { name: "Agricultural Science", group: "Sciences" },
+  { name: "Geography", group: "Humanities" },
+  { name: "Computer Studies", group: "Technology" },
+  { name: "Art and Design", group: "Creative" },
+  { name: "Musical Arts Education", group: "Creative" },
+  { name: "Design and Technology", group: "Creative" },
+  { name: "Fashion and Fabrics", group: "Creative" },
+  { name: "Food and Nutrition", group: "Home and Life Skills" },
+  { name: "Home Management", group: "Home and Life Skills" },
+  { name: "Physical Education", group: "Sport" },
 ] as const;
 
 const STORAGE_KEY = "kasukulu_my_practicals_v1";
@@ -148,7 +149,7 @@ export function PracticalHub({ grade, topics, uid, onBackHome }: Props) {
       </section>
       <section className="min-w-0 space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex items-start gap-3"><span className="rounded-2xl bg-emerald-100 p-3 text-emerald-800"><ClipboardList className="h-6 w-6" /></span><div><p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Learner logbook · {grade}</p><h2 className="text-xl font-black text-slate-900">{active.name}</h2><p className="text-xs text-slate-500">Record what you did, what you observed and what you learned.</p></div></div>
-        <div className="rounded-2xl bg-slate-50 p-3"><h3 className="flex items-center gap-2 text-sm font-bold text-slate-800"><BookOpen className="h-4 w-4" /> Suggested practical activities</h3><div className="mt-2 grid gap-2 sm:grid-cols-2">{active.activities.map((a) => <button key={a} type="button" onClick={() => setDraftActivity(a)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 hover:border-emerald-400">{a}</button>)}</div></div>
+        <div className="rounded-2xl bg-slate-50 p-3"><h3 className="flex items-center gap-2 text-sm font-bold text-slate-800"><BookOpen className="h-4 w-4" /> Practical activities and guides</h3><p className="mt-1 text-xs text-slate-500">Open an activity for its objective, materials, procedure, results table and revision questions.</p><div className="mt-3 space-y-2">{(PRACTICAL_GUIDES[active.name] ?? []).map((guide) => <details key={guide.title} className="rounded-xl border border-slate-200 bg-white p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-800">{guide.title}</summary><div className="mt-3 space-y-3 text-xs text-slate-700"><div><p className="font-bold text-emerald-800">Objective</p><p className="mt-1">{guide.objective}</p></div><div><p className="font-bold text-slate-800">Materials and equipment</p><ul className="mt-1 list-inside list-disc space-y-1">{guide.materials.map((item) => <li key={item}>{item}</li>)}</ul></div><div><p className="font-bold text-slate-800">Procedure</p><ol className="mt-1 list-inside list-decimal space-y-1">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></div><div><p className="font-bold text-slate-800">Record your results</p><div className="mt-1 overflow-x-auto"><table className="min-w-full border-collapse text-left"><thead><tr>{guide.record.map((field) => <th key={field} className="border border-slate-200 bg-slate-50 px-2 py-1">{field}</th>)}</tr></thead><tbody><tr>{guide.record.map((field) => <td key={field} className="h-9 min-w-20 border border-slate-200 px-2 py-1 text-slate-400">Write here</td>)}</tr></tbody></table></div></div><div><p className="font-bold text-slate-800">Think and answer</p><ol className="mt-1 list-inside list-decimal space-y-1">{guide.questions.map((question) => <li key={question}>{question}</li>)}</ol></div><div className="rounded-lg bg-amber-50 p-2"><p className="font-bold text-amber-900">Safety precautions</p><ul className="mt-1 list-inside list-disc space-y-1 text-amber-900">{guide.safety.map((rule) => <li key={rule}>{rule}</li>)}</ul></div><button type="button" onClick={() => { setDraftActivity(guide.title); setDraftNotes(guide.objective + "\\n\\nProcedure completed: "); }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800"><Plus className="h-4 w-4" /> Add this practical to my logbook</button></div></details>)}</div></div>
         {subjectTopics.length > 0 && <div className="rounded-xl border border-sky-100 bg-sky-50 p-3"><p className="text-xs font-bold text-sky-900">Related Kasukulu syllabus topics</p><ul className="mt-1 list-inside list-disc space-y-1 text-xs text-sky-800">{subjectTopics.slice(0, 8).map((t) => <li key={t.id}>{t.title}</li>)}</ul></div>}
         <div className="space-y-2 rounded-2xl border border-slate-200 p-3">
           <label className="block text-xs font-bold text-slate-700">Activity / experiment<input value={draftActivity} onChange={(e) => setDraftActivity(e.target.value)} placeholder="Enter the practical you carried out" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500" /></label>
