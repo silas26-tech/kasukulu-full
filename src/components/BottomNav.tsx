@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   BookOpen,
   CalendarDays,
+  Clapperboard,
   FileText,
   GraduationCap,
   Home,
@@ -22,6 +23,7 @@ export type BottomNavTarget =
   | "calendar"
   | "competitions"
   | "admin"
+  | "videos"
   | "profile";
 
 type Props = {
@@ -85,6 +87,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
           { id: "subjects" as const, label: "My Classroom", hint: "Subjects & topics", icon: BookOpen },
           { id: "calendar" as const, label: "Calendar", hint: "Study plan", icon: CalendarDays },
         ]),
+    { id: "videos", label: "Video lessons", hint: "Watch topic explanations", icon: Clapperboard },
     { id: "competitions", label: "Competitions", hint: "Win prizes", icon: Trophy },
     { id: "profile", label: "Settings", hint: "Profile, account, music", icon: SlidersHorizontal },
     ...(isAdmin
