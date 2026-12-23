@@ -40,6 +40,10 @@ assert.equal(getPaidStageIndex(unlocks, start + MONTHLY_STAGE_DAYS * day), 1, "T
 assert.equal(getPaidStageIndex(unlocks, start + 8 * MONTHLY_STAGE_DAYS * day), 8, "The ninth payment unlocks the final stage.");
 
 const serverSource = readFileSync(new URL("../server.ts", import.meta.url), "utf8");
+const paymentsSource = readFileSync(new URL("../src/data/payments.ts", import.meta.url), "utf8");
+assert.match(paymentsSource, /export const KASUKULU_FREE_TRIAL = true;/, "The public trial must be enabled for this release.");
+assert.match(serverSource, /if \(KASUKULU_FREE_TRIAL\)/, "Server topic and paper checks must respect the free-trial switch.");
+assert.match(paymentsSource, /lessons: !KASUKULU_FREE_TRIAL,[\s\S]*papers: !KASUKULU_FREE_TRIAL/, "Client paywalls must use the same free-trial switch.");
 function routeSource(start: string, end: string): string {
   const from = serverSource.indexOf(start);
   const to = serverSource.indexOf(end, from + start.length);
