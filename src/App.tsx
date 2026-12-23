@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarDays,
   Camera,
+  Clapperboard,
   FileText,
   GraduationCap,
   Home,
@@ -74,6 +75,7 @@ import { getDeviceId } from "./utils/deviceId";
 import { getResume } from "./utils/resume";
 import { readJson } from "./utils/readJson";
 import { HomeHub, type HomeDestination } from "./components/HomeHub";
+import { VideoLessonsHub } from "./components/VideoLessonsHub";
 import { useDailyReminder } from "./components/ReminderCard";
 import { PastPapersPanel } from "./components/PastPapersPanel";
 import { SubjectsPanel } from "./components/SubjectsPanel";
@@ -1210,7 +1212,8 @@ export default function App() {
         | "competitions"
         | "calendar"
         | "alevel"
-        | "admin",
+        | "admin"
+        | "videos",
       nextTab?: StudyTab,
       tutorIdOverride?: string,
       topicOverride?: SyllabusTopic | null
@@ -2174,6 +2177,18 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigateAppView("videos")}
+              className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                appView === "videos"
+                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
+                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+              }`}
+            >
+              <Clapperboard className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-700"}`} />
+              <span>Videos</span>
+            </button>
+            <button
+              type="button"
               onClick={() => navigateAppView("calendar")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "calendar"
@@ -2412,6 +2427,7 @@ export default function App() {
             }}
             onOpenCompetitions={() => navigateAppView("competitions")}
             onOpenCalendar={() => navigateAppView("calendar")}
+            onOpenVideos={() => navigateAppView("videos")}
             onStartScheduledStudy={(tutorId, topicNote) => {
               if (A_LEVEL_TUTORS.some((t) => t.id === tutorId)) {
                 handleSelectTutor(tutorId);
@@ -2425,6 +2441,14 @@ export default function App() {
             }}
             onOpenProfile={() => setProfileOpen(true)}
             onContinueTopic={handleSelectTopicFromSubjects}
+          />
+        ) : appView === "videos" ? (
+          <VideoLessonsHub
+            grade={effectiveProfile.grade}
+            topics={effectiveProfile.grade === "A-Level"
+              ? A_LEVEL_TOPICS
+              : ECZ_SCHOOL_TOPICS.filter((topic) => topic.grade === effectiveProfile.grade)}
+            onBackHome={() => navigateAppView(profile.grade === "A-Level" ? "alevel" : "home")}
           />
         ) : appView === "calendar" ? (
           <StudyCalendarView
