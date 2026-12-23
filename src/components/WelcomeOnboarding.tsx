@@ -82,6 +82,7 @@ export function WelcomeOnboarding({
   const [school, setSchool] = useState(initialProfile.school ?? "");
   const [grade, setGrade] = useState<GradeLevel>(initialProfile.grade);
   const [province, setProvince] = useState(initialProfile.province);
+  const [district, setDistrict] = useState(initialProfile.district ?? "");
   const [languageAid, setLanguageAid] = useState<LanguageAid>(
     initialProfile.languageAid
   );
@@ -119,6 +120,14 @@ export function WelcomeOnboarding({
       setNameError("Please enter your first name so your tutor knows who to greet.");
       return;
     }
+    if (school.trim().length < 2) {
+      setNameError("Please enter the full name of your school. GCE private candidates may enter \"Private Candidate\".");
+      return;
+    }
+    if (district.trim().length < 2) {
+      setNameError("Please enter your district.");
+      return;
+    }
     if (!user && !skipAccount) {
       setAccountError(true);
       return;
@@ -144,9 +153,10 @@ export function WelcomeOnboarding({
     onComplete(
       {
         name: cleanName,
-        school: school.trim() || undefined,
+        school: school.trim(),
         grade,
         province,
+        district: district.trim(),
         languageAid,
         pace,
       },
@@ -424,13 +434,16 @@ export function WelcomeOnboarding({
 
                 <label className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
-                    School or Town (optional)
+                    Full School Name
                   </span>
                   <input
                     type="text"
+                    required
+                    minLength={2}
+                    maxLength={100}
                     value={school}
                     onChange={(e) => setSchool(e.target.value)}
-                    placeholder="e.g. Kabulonga, Lusaka"
+                    placeholder="Enter the full registered school name"
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   />
                 </label>
@@ -631,6 +644,21 @@ export function WelcomeOnboarding({
                       </option>
                     ))}
                   </select>
+                </label>
+                <label className="block">
+                  <span className="block text-sm font-medium text-slate-700 mb-1.5">
+                    District
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    placeholder="Enter your district"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  />
                 </label>
               </div>
 
