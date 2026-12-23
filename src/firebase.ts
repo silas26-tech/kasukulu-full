@@ -507,3 +507,14 @@ export async function saveMyPracticalLogbook(
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+/** Headers used by AI endpoints: a verified Firebase ID token plus the device fallback. */
+export async function getKasukuluAuthHeaders(): Promise<Record<string, string>> {
+  const user = auth.currentUser;
+  if (!user) return {};
+  try {
+    return { "X-Kasukulu-Auth": await user.getIdToken() };
+  } catch {
+    return {};
+  }
+}
