@@ -2201,7 +2201,7 @@ async function startServer() {
         }
       }
       const cacheKey = [
-        "v12",
+        "v13",
         topicId ? "" : tutorId,
         profile?.grade ?? "",
         profile?.languageAid ?? "",
