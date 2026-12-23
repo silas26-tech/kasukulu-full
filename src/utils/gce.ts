@@ -7,13 +7,14 @@ export interface GceDetails {
   attempt: "first" | "resit";
   subjects: string[];
   examDate: string; // YYYY-MM-DD, or ""
+  community: string;
   registered: "yes" | "not-yet" | "";
   done: string[]; // ticked checklist ids
 }
 
 export const GCE_EVENT = "kasukulu:gce-changed";
 
-const EMPTY: GceDetails = { enabled: false, attempt: "first", subjects: [], examDate: "", registered: "", done: [] };
+const EMPTY: GceDetails = { enabled: false, attempt: "first", subjects: [], examDate: "", community: "", registered: "", done: [] };
 
 export function loadGce(): GceDetails {
   try {
@@ -25,6 +26,7 @@ export function loadGce(): GceDetails {
       attempt: p.attempt === "resit" ? "resit" : "first",
       subjects: Array.isArray(p.subjects) ? p.subjects.map(String).slice(0, 9) : [],
       examDate: typeof p.examDate === "string" ? p.examDate.slice(0, 10) : "",
+      community: typeof p.community === "string" ? p.community.slice(0, 100) : "",
       registered: p.registered === "yes" || p.registered === "not-yet" ? p.registered : "",
       done: Array.isArray(p.done) ? p.done.map(String).slice(0, 30) : [],
     };
