@@ -535,7 +535,12 @@ export function WelcomeOnboarding({
                           onChange={(e) => {
                             setGce((g) => ({ ...g, enabled: e.target.checked }));
                             if (e.target.checked) {
+                              setSchool("Private Candidate");
                               setGrade("Grade 12");
+                            } else if (school === "Private Candidate") {
+                              setSchool("");
+                            }
+                            if (e.target.checked) {
                               if (!ECZ_SCHOOL_TUTORS.some((t) => t.id === tutorId)) setTutorId(ECZ_SCHOOL_TUTORS[0].id);
                             }
                           }}
