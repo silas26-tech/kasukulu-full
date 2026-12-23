@@ -1618,7 +1618,7 @@ async function startServer() {
         `Learner (${profile.name || "Learner"}) just asked/said: "${(message || "Please check this snap and guide me step-by-step.").trim()}"`,
         "Respond as the tutor in JSON with:",
         "- capturedQuestion: The exact question text transcribed from the image, including all visible subparts and values. Empty string only when the image contains no question.",
-        `- spokenReply: A clear, learner-friendly explanation that introduces what the question asks and guides the learner through the complete solution. Use ${(profile.name || "Learner").trim().split(/\\s+/)[0]} naturally. Do not merely say that you have checked the image.`,
+        `- spokenReply: A clear, learner-friendly explanation that introduces what the question asks and guides the learner through the complete solution. Use ${(profile.name || "Learner").trim().split(/\s+/)[0]} naturally. Do not merely say that you have checked the image.`,
         "- blackboardTitle: Clear short title for the classroom blackboard.",
         "- keyRule: The relevant formula, definition or ECZ rule. For calculations, write the formula explicitly.",
         "- workedSteps: 4 to 8 numbered, specific solution steps in order, including formula, substitution, working and units where relevant. End with the final answer.",
