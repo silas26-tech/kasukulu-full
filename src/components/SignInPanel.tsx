@@ -3,11 +3,9 @@ import { Loader2, LogIn, Phone } from "lucide-react";
 import {
   friendlyAuthError,
   isValidPin,
-  isStrongNewPin,
   normalizeZambianPhone,
   signInWithGoogle,
   signInWithPhonePin,
-  signUpWithPhonePin,
 } from "../firebase";
 
 interface Props {
@@ -36,17 +34,14 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
       setError("Enter a Zambian mobile number, like 0977 123 456.");
       return;
     }
-    if (mode === "new" ? !isStrongNewPin(pin) : !isValidPin(pin)) {
-      setError(mode === "new"
-        ? "Choose an 8-digit PIN. Avoid repeated or simple counting numbers."
-        : "Enter your 6 to 8 digit PIN.");
+    if (mode !== "existing" || !isValidPin(pin)) {
+      setError("Enter your 6 to 8 digit PIN.");
       return;
     }
     setBusy("phone");
     setError(null);
     try {
-      if (mode === "new") await signUpWithPhonePin(phone, pin);
-      else await signInWithPhonePin(phone, pin);
+      await signInWithPhonePin(phone, pin);
       onSignedIn?.();
     } catch (err) {
       setError(friendlyAuthError(err));
@@ -113,6 +108,14 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         ))}
       </div>
 
+      {mode === "new" ? (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2">
+          <p className="text-sm font-semibold text-emerald-950">Create a protected account with Google</p>
+          <p className="text-xs leading-relaxed text-emerald-900">
+            New accounts use a Google-verified email. This prevents someone from registering a phone number that belongs to another person. Existing phone-and-PIN learners can still sign in using the existing-account tab.
+          </p>
+        </div>
+      ) : (
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -140,7 +143,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
             />
           </div>
         </div>
-        {pinInput(pin, setPin, mode === "new" ? "Choose an 8-digit PIN (numbers only)" : "Your 6–8 digit PIN", "kasukulu-pin")}
+        {pinInput(pin, setPin, "Your 6–8 digit PIN", "kasukulu-pin")}
         <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input type="checkbox" checked={showPin} onChange={(e) => setShowPin(e.target.checked)} />
           Show my PIN
@@ -151,14 +154,13 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
         >
           {busy === "phone" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
-          {mode === "new" ? "Create my account" : "Sign in"}
+          "Sign in"
         </button>
-        {mode === "new" && (
-          <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-            New accounts use an 8-digit PIN. Existing 6-digit PINs still work. We do not send SMS codes, so a forgotten PIN cannot be reset by text. Keep it private and store it safely.
-          </p>
-        )}
+        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          We do not send SMS codes. Keep your PIN private; forgotten PINs cannot be reset by text.
+        </p>
       </form>
+      )}
 
       <div className="flex items-center gap-3 text-[11px] text-slate-500">
         <span className="flex-1 h-px bg-slate-200" />
@@ -173,7 +175,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
       >
         {busy === "google" ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-        Continue with Google
+        {mode === "new" ? "Create account with Google" : "Continue with Google"}
       </button>
 
       {error && (
@@ -182,7 +184,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         </p>
       )}
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Your number is used only as your Kasukulu login. It is not checked by SMS.
+        Phone-and-PIN sign-in is available for existing accounts only. New accounts must use Google sign-in; phone numbers are not verified by SMS.
       </p>
     </div>
   );
