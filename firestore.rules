@@ -29,7 +29,15 @@ service cloud.firestore {
       // This confirms account uniqueness, NOT real-world ownership of the number.
       return isSignedIn()
         && request.auth.token.email is string
-        && request.auth.token.email.matches('^[0-9]{11,12}@phone[.]kasukulu[.]app
+        && request.auth.token.email.matches('^[0-9]{11,12}@phone[.]kasukulu[.]app$');
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && (request.auth.token.email_verified == true
+            || request.auth.token.phone_number != null
+            || isPhonePinAccount());
+    }
 
     // Server-enforced admin check (cannot be faked from the browser).
     // Keep this email in sync with PRIMARY_ADMIN_EMAIL in src/utils/adminAuth.ts.
@@ -123,7 +131,7 @@ service cloud.firestore {
     match /learners/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
       allow delete: if isSignedIn() && request.auth.uid == uid;
-      // New learner profiles require a verified Google email or Firebase-verified phone.
+      // New profiles require a unique phone/PIN account or a verified identity.
       // A phone+PIN synthetic email is not accepted as proof of phone ownership.
       allow create: if isVerifiedUser()
         && request.auth.uid == uid
