@@ -124,7 +124,21 @@ service cloud.firestore {
     match /learners/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
       allow delete: if isSignedIn() && request.auth.uid == uid;
-      allow create, update: if isSignedIn()
+      // New learner profiles require a verified Google email or Firebase-verified phone.
+      // A phone+PIN synthetic email is not accepted as proof of phone ownership.
+      allow create: if isVerifiedUser()
+        && request.auth.uid == uid
+        && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
+        && incoming().profile is map
+        && incoming().profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'district', 'languageAid', 'pace'])
+        && incoming().profile.name is string && incoming().profile.name.size() >= 2 && incoming().profile.name.size() <= 60
+        && incoming().profile.school is string && incoming().profile.school.size() >= 2 && incoming().profile.school.size() <= 100
+        && incoming().profile.grade is string && incoming().profile.grade.size() <= 20
+        && incoming().profile.province is string && incoming().profile.province.size() >= 2 && incoming().profile.province.size() <= 40
+        && incoming().profile.district is string && incoming().profile.district.size() >= 2 && incoming().profile.district.size() <= 60
+        && incoming().tutorId is string && incoming().tutorId.size() <= 40;
+      // Existing phone+PIN learners may still update their own already-created profile.
+      allow update: if isSignedIn()
         && request.auth.uid == uid
         && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
         && incoming().profile is map
