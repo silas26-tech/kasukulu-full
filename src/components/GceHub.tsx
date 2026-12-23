@@ -59,9 +59,12 @@ function daysUntil(date: string): number | null {
 interface Props {
   grade: string;
   progress: StudyProgress;
+  isAdmin?: boolean;
+  onOpenAdmin?: () => void;
+  onExitGce?: () => void;
 }
 
-export function GceHub({ grade, progress }: Props) {
+export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGce }: Props) {
   const [gce, setGce] = useState<GceDetails>(loadGce);
   const [showAsks, setShowAsks] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
@@ -217,6 +220,16 @@ export function GceHub({ grade, progress }: Props) {
 
   return (
     <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-emerald-300 bg-gradient-to-br from-[#D9FBE8] via-[#F0FDF4] to-[#C9F7D9] p-5 sm:p-7 text-slate-900 shadow-[0_22px_55px_rgba(16,185,129,0.20)] space-y-5">
+      <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/70 bg-white/90 p-3 shadow-sm">
+        <div>
+          <p className="text-xs font-bold text-slate-900">GCE candidate workspace</p>
+          <p className="text-[11px] text-slate-600">You can switch back to the main Kasukulu wings at any time.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {isAdmin && onOpenAdmin && <button type="button" onClick={onOpenAdmin} className="min-h-9 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800">Open Admin Dashboard</button>}
+          {onExitGce && <button type="button" onClick={onExitGce} className="min-h-9 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50">Switch to main Kasukulu</button>}
+        </div>
+      </div>
       <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-emerald-700/10 blur-3xl" />
       {setupOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/65 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gce-edit-title">
