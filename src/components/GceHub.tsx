@@ -201,7 +201,14 @@ export function GceHub({ grade, progress }: Props) {
     const topicSubject = catalogueSubject?.topicSubject ?? sub;
     const topics = ECZ_TOPICS.filter((t) => t.grade === "Grade 12" && t.subject === topicSubject);
     const done = topics.filter((t) => studied.has(t.title) || studied.has(t.id)).length;
-    return { sub, total: topics.length, done };
+    return {
+      sub,
+      code: catalogueSubject?.code ?? "",
+      paperCodes: catalogueSubject?.paperCodes ?? [],
+      total: topics.length,
+      done,
+      syllabusStatus: catalogueSubject?.syllabusStatus ?? "not-built",
+    };
   });
   const left = rows.reduce((n, r) => n + Math.max(0, r.total - r.done), 0);
   const days = daysUntil(gce.examDate);
@@ -338,6 +345,37 @@ export function GceHub({ grade, progress }: Props) {
         <a href="https://systems.exams-council.org.zm/" target="_blank" rel="noreferrer" className="text-xs font-bold text-emerald-800 underline">Open ECZ candidate systems ↗</a>
       </section>
 
+      <section aria-label="GCE study routine" className="rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4 space-y-3">
+        <div><p className="text-xs font-black uppercase tracking-wide text-sky-800">A simple study routine</p><h3 className="mt-1 text-base font-black text-slate-900">Make every study session count</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">You do not have to study every subject in one day. Choose one topic, learn it carefully, practise it and check what you can remember.</p></div>
+        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {[
+            ["1","Choose one topic","Open a lesson from one of your selected subjects. Read the objectives and key terms first."],
+            ["2","Understand the method","Work through the explanation and examples. Write down any step you do not understand."],
+            ["3","Practise without looking","Attempt questions on your own before checking the explanation or notes."],
+            ["4","Mark and correct","Check every answer, correct mistakes and write why the correct method works."],
+            ["5","Review later","Return to difficult ideas after a day or two, then attempt a fresh question."]
+          ].map(([number,title,description]) => <li key={number} className="flex gap-3 rounded-xl border border-sky-100 bg-white p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-700 text-xs font-black text-white">{number}</span><span><strong className="block text-xs text-slate-900">{title}</strong><span className="mt-1 block text-[11px] leading-relaxed text-slate-600">{description}</span></span></li>)}
+        </ol>
+        <p className="rounded-lg bg-sky-100/70 p-3 text-[11px] leading-relaxed text-sky-900"><strong>Helpful habit:</strong> Keep a small error notebook. Record the question, the mistake, the correct method and one reminder that will help you next time.</p>
+      </section>
+
+      <section aria-label="Answering examination questions" className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-4 space-y-3">
+        <div><p className="text-xs font-black uppercase tracking-wide text-violet-800">Answering examination questions</p><h3 className="mt-1 text-base font-black text-slate-900">Understand what the question wants</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Read the command word, identify the topic and answer the task set. The exact paper instructions and mark allocation always take priority.</p></div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {[
+            ["State / Name","Give the required fact or item clearly. Avoid adding unrelated information."],
+            ["Define","Give the accepted meaning of the term, using the important features."],
+            ["Describe","Say what happens or what something is like, in a clear sequence where needed."],
+            ["Explain","Give the reason or cause and show how it leads to the result."],
+            ["Compare","Give similarities and/or differences, making the points directly comparable."],
+            ["Calculate","Show the formula or method, substitute values, work carefully and include the correct unit."],
+            ["Discuss / Evaluate","Develop relevant points, consider evidence or different sides, then reach a supported conclusion."],
+            ["Draw / Label","Make a clear, accurate diagram and place labels where they identify the correct parts."]
+          ].map(([word,meaning]) => <div key={word} className="rounded-xl border border-violet-100 bg-white p-3"><strong className="block text-xs text-slate-900">{word}</strong><span className="mt-1 block text-[11px] leading-relaxed text-slate-600">{meaning}</span></div>)}
+        </div>
+        <p className="text-[10px] leading-relaxed text-slate-500">These are general study explanations of common instruction words, not a promise that every word carries the same mark allocation in every ECZ subject.</p>
+      </section>
+
       <section id="gce-practicals" className="scroll-mt-5 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
         <div><p className="text-xs font-black uppercase tracking-wide text-emerald-800">Practical preparation · GCE Wing</p><h3 className="mt-1 text-base font-black text-slate-900">Read the guide before each practical</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Guides appear for your selected GCE subjects where Kasukulu has a matching practice activity. They are revision aids, not official ECZ practical tasks or a substitute for centre-based assessment.</p></div>
         <div className="space-y-2">
@@ -367,15 +405,17 @@ export function GceHub({ grade, progress }: Props) {
         <p className="text-[11px] leading-relaxed text-emerald-800">ECZ's published GCE registration guidance says candidates taking subjects with a practical component should enter through centres with facilities for conducting the practical. Confirm the subject, component and centre directly with ECZ before registration.</p>
       </section>
 
-      <div id="gce-classroom" className="scroll-mt-5 space-y-2">
-        <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Your subject progress</p><span className="text-[11px] text-slate-500">{rows.length} selected</span></div>
+      <section id="gce-classroom" className="scroll-mt-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Your subject progress</p><p className="mt-1 text-xs text-slate-600">Use this overview to decide what to revise next.</p></div><span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">{rows.length} selected subjects</span></div>
         {rows.map((r) => (
           <div key={r.sub} className="rounded-xl border border-emerald-100 bg-white p-3">
-            <div className="mb-2 flex justify-between gap-3 text-xs"><span className="font-semibold text-slate-900">{r.sub}</span><span className="text-slate-600">{r.done}/{r.total} topics</span></div>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-bold text-slate-900">{r.sub} <span className="font-normal text-slate-500">· ECZ {r.code}</span></span><span className="text-slate-600">{r.total > 0 ? `${r.done}/${r.total} topics studied` : "Topic tracker being expanded"}</span></div>
+            <p className="mb-2 text-[10px] text-slate-500">Paper reference: {r.paperCodes.length ? r.paperCodes.join(", ") : "Check the current ECZ subject instructions"}</p>
             <div className="h-2 overflow-hidden rounded-full bg-emerald-50"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${r.total ? Math.round((r.done / r.total) * 100) : 0}%` }} /></div>
+            {r.total === 0 && <p className="mt-2 text-[10px] leading-relaxed text-slate-500">This subject is selected in your profile, but its complete topic-by-topic tracker is not yet available in Kasukulu. Use the official ECZ syllabus alongside your revision.</p>}
           </div>
         ))}
-      </div>
+      </section>
 
       <div id="gce-question-guide" className="scroll-mt-5 rounded-2xl border border-emerald-100 bg-white p-4">
         <button type="button" onClick={() => setShowAsks((v) => !v)} aria-expanded={showAsks} className="flex w-full items-center justify-between text-left text-sm font-bold text-slate-900">
