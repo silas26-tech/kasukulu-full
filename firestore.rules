@@ -129,9 +129,10 @@ service cloud.firestore {
         && request.auth.uid == uid
         && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
         && incoming().profile is map
-        && incoming().profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'languageAid', 'pace'])
+        && incoming().profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'district', 'languageAid', 'pace'])
         && incoming().profile.name is string && incoming().profile.name.size() <= 60
         && incoming().profile.grade is string && incoming().profile.grade.size() <= 20
+        && (!('district' in incoming().profile) || (incoming().profile.district is string && incoming().profile.district.size() <= 60))
         && incoming().tutorId is string && incoming().tutorId.size() <= 40;
     }
 
