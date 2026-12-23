@@ -1613,15 +1613,17 @@ async function startServer() {
         customTopic ? `Learner custom focus: ${customTopic}` : "",
         historyText ? `Recent conversation:\n${historyText}` : "",
         attachedImage
-          ? "The learner attached a snapshot/screenshot or image of their textbook, past paper, homework, or study pad. Carefully examine the image, read any question, formula, diagram, or written working shown, and address it specifically in your spoken reply and blackboard."
+          ? "The learner attached an image containing a question or written working. Inspect the actual image carefully. First transcribe the complete question exactly as printed or handwritten, preserving its original wording, numbering, values, units, symbols, subparts and mark allocations. Do not paraphrase, silently correct, omit, or invent any part. If any text is genuinely unreadable, mark only that portion as [unclear] and say so. Then solve the captured question fully and accurately. Explain every step in the correct order, state the formula where needed, substitute the given values, show the calculation/working and units, and clearly state the final answer. Do not stop to ask the learner to attempt each step first."
           : "",
         `Learner (${profile.name || "Learner"}) just asked/said: "${(message || "Please check this snap and guide me step-by-step.").trim()}"`,
         "Respond as the tutor in JSON with:",
-        `- spokenReply: Warm, deeply personal 1-on-1 spoken explanation (2-3 natural sentences, using contractions like I'm/let's/we'll, addressing ${(profile.name || "Learner").trim().split(/\s+/)[0]} warmly by name, pointing them to the Blackboard or Work Pad, and using NO markdown symbols like * or #).`,
+        "- capturedQuestion: The exact question text transcribed from the image, including all visible subparts and values. Empty string only when the image contains no question.",
+        `- spokenReply: A clear, learner-friendly explanation that introduces what the question asks and guides the learner through the complete solution. Use ${(profile.name || "Learner").trim().split(/\\s+/)[0]} naturally. Do not merely say that you have checked the image.`,
         "- blackboardTitle: Clear short title for the classroom blackboard.",
-        "- keyRule: One crisp formula, definition, or core ECZ rule.",
-        "- workedSteps: 2 to 4 concise step-by-step lines illustrating the concept or calculation.",
-        "- checkQuestion: One short check-your-understanding question for the learner to try on their Work Pad.",
+        "- keyRule: The relevant formula, definition or ECZ rule. For calculations, write the formula explicitly.",
+        "- workedSteps: 4 to 8 numbered, specific solution steps in order, including formula, substitution, working and units where relevant. End with the final answer.",
+        "- finalAnswer: The final answer, clearly stated. Do not leave it as a question for the learner.",
+        "- checkQuestion: One optional short follow-up question to test understanding after the full solution has been shown.",
       ]
         .filter(Boolean)
         .join("\n\n");
@@ -1648,6 +1650,7 @@ async function startServer() {
           responseSchema: {
             type: Type.OBJECT,
             properties: {
+              capturedQuestion: { type: Type.STRING },
               spokenReply: { type: Type.STRING },
               blackboardTitle: { type: Type.STRING },
               keyRule: { type: Type.STRING },
@@ -1655,20 +1658,23 @@ async function startServer() {
                 type: Type.ARRAY,
                 items: { type: Type.STRING },
               },
+              finalAnswer: { type: Type.STRING },
               checkQuestion: { type: Type.STRING },
             },
             required: [
+              "capturedQuestion",
               "spokenReply",
               "blackboardTitle",
               "keyRule",
               "workedSteps",
+              "finalAnswer",
               "checkQuestion",
             ],
           },
         },
-      }, 900);
+      }, 1800);
 
-      const parsed = tidyDeep(JSON.parse((response.text ?? "{}").trim()));
+      const parsed = tidyDeep(parseModelJson(response.text));
       res.json(parsed);
     } catch (err) {
       const status = getHttpStatusForError(err);
@@ -2252,7 +2258,7 @@ async function startServer() {
         config: {
           systemInstruction: baseInstruction,
           responseMimeType: "application/json",
-          maxOutputTokens: 3600,
+          maxOutputTokens: 4800,
           responseSchema: {
             type: Type.OBJECT,
             properties: {
@@ -2334,19 +2340,23 @@ async function startServer() {
         },
       };
 
-      // Limit retries to protect response time and API cost; never cache an invalid result.
+      // Retry incomplete model output before returning an error; never cache a partial lesson.
       let raw: any = null;
       let lastParseError: unknown = null;
-      for (let attempt = 1; attempt <= 2 && raw === null; attempt++) {
+      for (let attempt = 1; attempt <= 3 && raw === null; attempt++) {
         const response = await generateContentWithFallback(ai, lessonPayload);
         try {
           const parsed = parseModelJson(response.text);
           if (
             parsed &&
             Array.isArray(parsed.sections) &&
-            parsed.sections.length > 0 &&
+            parsed.sections.length >= 3 &&
+            Array.isArray(parsed.summary) &&
+            parsed.summary.length >= 2 &&
             Array.isArray(parsed.mcq) &&
-            Array.isArray(parsed.written)
+            parsed.mcq.length >= 3 &&
+            Array.isArray(parsed.written) &&
+            parsed.written.length >= 1
           ) {
             raw = parsed;
           } else {
