@@ -1,7 +1,7 @@
 {
   "firestore": [
     {
-      "database": "ai-studio-kasukulu-c21f868a-cf0b-4ca8-aaf6-e1cb0f0f6b69",
+      "database": "(default)",
       "rules": "firestore.rules"
     }
   ]
