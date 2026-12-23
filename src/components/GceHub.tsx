@@ -3,8 +3,6 @@ import {
   CalendarClock,
   CheckSquare,
   ChevronDown,
-  ClipboardList,
-  FileText,
   GraduationCap,
   Square,
   Sparkles,
