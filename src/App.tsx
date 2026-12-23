@@ -2345,6 +2345,10 @@ export default function App() {
         {appView === "gce" ? (
           <GceHub
             grade={profile.grade}
+            onOpenPractice={(tab) => {
+              setRightTab(tab);
+              setAppView("studio");
+            }}
             progress={progressForCurrentPackage}
             isAdmin={isAdmin}
             onOpenAdmin={() => navigateAppView("admin")}
@@ -3041,6 +3045,12 @@ export default function App() {
           )}
 
           {/* Full-Width Study Workspace: Board & Work Pad Side-by-Side */}
+          {profile.grade === "Grade 12" && loadGce().enabled && !isAdmin && appView === "studio" && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B8EDCF] bg-gradient-to-r from-[#F0FBF5] to-white p-3 shadow-sm">
+              <div><p className="text-sm font-extrabold text-[#075333]">GCE study tools</p><p className="text-xs text-slate-600">You are practising within your GCE learning pathway.</p></div>
+              <button type="button" onClick={() => setAppView("gce")} className="rounded-xl bg-[#0D9F5B] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#087B55]">← Back to GCE Wing</button>
+            </div>
+          )}
           <div id="study-panel" ref={studyPanelRef}>
             <RightStudyPanel
               incomingChallenge={incomingChallenge}
