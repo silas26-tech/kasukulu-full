@@ -51,7 +51,7 @@ export function PracticalLearningTools({ subject, grade, guides, onAddToLogbook 
     onAddToLogbook(`Practical report: ${currentGuide?.title ?? subject}`, text);
   };
   const tabs: { id: ToolTab; label: string }[] = [
-    { id: "exam", label: "Exam practice" }, { id: "lab", label: "Virtual lab" }, { id: "report", label: "Report writer" }, { id: "glossary", label: "Glossary" }, { id: "checklist", label: "Self-check" },
+    { id: "exam", label: "Exam practice" }, { id: "lab", label: "Virtual lab" }, { id: "glossary", label: "Glossary" }, { id: "checklist", label: "Self-check" },
   ];
 
   return <section className="space-y-3 rounded-2xl border border-emerald-200 bg-white p-3 sm:p-4">
