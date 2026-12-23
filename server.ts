@@ -887,7 +887,6 @@ async function startServer() {
   app.use(express.json({ limit: "15mb" }));
   // Optional learner recovery email. The synthetic phone/PIN Firebase login is never changed.
   const recoverySendHits = new Map<string, number>();
-  const recoveryVerifyHits = new Map<string, number>();
   const recoveryPepper = process.env.ACCOUNT_RECOVERY_SECRET || "";
   const recoveryEmailFrom = process.env.EMAIL_FROM || "";
   async function recoveryUser(req: express.Request) {
@@ -925,7 +924,7 @@ async function startServer() {
       res.status(503).json({ error: "Email verification is not configured yet. You can keep using Kasukulu normally." }); return;
     }
     const email = String(req.body?.email || "").trim().toLowerCase();
-    if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       res.status(400).json({ error: "Enter a valid email address." }); return;
     }
     const now = Date.now();
@@ -970,19 +969,15 @@ async function startServer() {
     if (!user) { res.status(401).json({ error: "Please sign in again." }); return; }
     if (!recoveryPepper) { res.status(503).json({ error: "Email verification is not configured yet." }); return; }
     const code = String(req.body?.code || "").trim();
-    if (!/^\\d{6}$/.test(code)) { res.status(400).json({ error: "Enter the six-digit code." }); return; }
+    if (!/^\d{6}$/.test(code)) { res.status(400).json({ error: "Enter the six-digit code." }); return; }
     const now = Date.now();
-    if ((recoveryVerifyHits.get(user.uid) || 0) > now - 60_000) {
-      res.status(429).json({ error: "Too many attempts. Please wait one minute." }); return;
-    }
-    recoveryVerifyHits.set(user.uid, now);
     const admin = await getAdmin();
     if (!admin) { res.status(503).json({ error: "Account security is temporarily unavailable." }); return; }
     try {
       const ref = admin.db.collection("account_recovery").doc(user.uid);
       const snap = await ref.get();
       const data = snap.exists ? snap.data() || {} : {};
-      if (!data.pendingEmail || !data.codeHash || !data.codeExpiresAt || new Date(data.codeExpiresAt).getTime() < now) {
+      if (!data.pendingEmail || !data.codeHash || !data.codeExpiresAt || (data.codeExpiresAt?.toDate ? data.codeExpiresAt.toDate().getTime() : new Date(data.codeExpiresAt).getTime()) < now) {
         res.status(400).json({ error: "That code has expired. Request a new one." }); return;
       }
       if (Number(data.attempts || 0) >= 5) {
