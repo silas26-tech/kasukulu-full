@@ -81,7 +81,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         maxLength={8}
         value={value}
         onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 8))}
-        placeholder="6 to 8 digits"
+        placeholder={mode === "new" ? "8 digits" : "6 to 8 digits"}
         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm tracking-[0.3em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
       />
     </div>
@@ -140,7 +140,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
             />
           </div>
         </div>
-        {pinInput(pin, setPin, "Your 6–8 digit PIN", "kasukulu-pin")}
+        {pinInput(pin, setPin, mode === "new" ? "Create an 8-digit PIN" : "Your 6–8 digit PIN", "kasukulu-pin")}
         <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input type="checkbox" checked={showPin} onChange={(e) => setShowPin(e.target.checked)} />
           Show my PIN
@@ -164,21 +164,25 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         )}
       </form>
 
-      <div className="flex items-center gap-3 text-[11px] text-slate-500">
-        <span className="flex-1 h-px bg-slate-200" />
-        or
-        <span className="flex-1 h-px bg-slate-200" />
-      </div>
+      {mode === "existing" && (
+        <>
+          <div className="flex items-center gap-3 text-[11px] text-slate-500">
+            <span className="flex-1 h-px bg-slate-200" />
+            or
+            <span className="flex-1 h-px bg-slate-200" />
+          </div>
 
-      <button
-        type="button"
-        onClick={() => void google()}
-        disabled={busy !== ""}
-        className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
-      >
-        {busy === "google" ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-        Continue with Google
-      </button>
+          <button
+            type="button"
+            onClick={() => void google()}
+            disabled={busy !== ""}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold min-h-[46px] cursor-pointer disabled:opacity-60"
+          >
+            {busy === "google" ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+            Continue with Google
+          </button>
+        </>
+      )}
 
       {error && (
         <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
