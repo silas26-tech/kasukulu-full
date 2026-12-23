@@ -1586,7 +1586,9 @@ async function startServer() {
   app.get("/api/me/allowance", async (req, res) => {
     try {
       const key = await accountKeyFor(req);
-      const day = zambiaDay();
+      const now = Date.now();
+      const zambiaNow = new Date(now + 2 * 60 * 60 * 1000);
+      const day = zambiaDay(now);
       const used = key ? await readPersistentUsage(key, day) : 0;
       const paidSubjects = await paidSubjectCount(req);
       const limit = AI_USER_DAILY + paidSubjects * AI_PER_SUBJECT;
