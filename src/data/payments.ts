@@ -45,10 +45,13 @@ export const PRODUCTS: Product[] = [
   { id: "gce_all", track: "gce", title: "Complete Package", tagline: "All subjects", desc: "Every GCE subject. Nothing to choose.", amount: 400, minutes: 0, days: PACK_DAYS, subjects: 0, grants: [] },
 ];
 
-// No package tiers are marked as coming soon.
+// Temporary public trial: every learner can use all learning features without paying.
+// Set this to false when the schools reopen and paid packages are launched.
+// Keep this flag shared by the browser and server so the UI and API cannot disagree.
+export const KASUKULU_FREE_TRIAL = true;
 
-// Which parts of the app need a package. Keep everything false while you test with your first learners.
+// Which parts of the app need a package once the free trial is switched off.
 export const PAYWALL: Record<Feature, boolean> = {
-  lessons: false,
-  papers: false,
+  lessons: !KASUKULU_FREE_TRIAL,
+  papers: !KASUKULU_FREE_TRIAL,
 };
