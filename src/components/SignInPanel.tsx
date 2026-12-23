@@ -38,7 +38,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
     }
     if (mode === "new" ? !isStrongNewPin(pin) : !isValidPin(pin)) {
       setError(mode === "new"
-        ? "Choose a strong 8-digit PIN. Avoid repeated or counting numbers."
+        ? "Choose a 6-digit PIN. Avoid repeated or counting numbers."
         : "Enter your 6 to 8 digit PIN.");
       return;
     }
@@ -78,10 +78,10 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         type={showPin ? "text" : "password"}
         inputMode="numeric"
         autoComplete={mode === "new" ? "new-password" : "current-password"}
-        maxLength={8}
+        maxLength={mode === "new" ? 6 : 8}
         value={value}
-        onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 8))}
-        placeholder={mode === "new" ? "8 digits" : "6 to 8 digits"}
+        onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, mode === "new" ? 6 : 8))}
+        placeholder={mode === "new" ? "6 digits" : "Your PIN"}
         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm tracking-[0.3em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
       />
     </div>
@@ -140,7 +140,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
             />
           </div>
         </div>
-        {pinInput(pin, setPin, mode === "new" ? "Create an 8-digit PIN" : "Your 6–8 digit PIN", "kasukulu-pin")}
+        {pinInput(pin, setPin, mode === "new" ? "Create a 6-digit PIN" : "Your PIN", "kasukulu-pin")}
         <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input type="checkbox" checked={showPin} onChange={(e) => setShowPin(e.target.checked)} />
           Show my PIN
@@ -155,7 +155,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         </button>
         {mode === "new" ? (
           <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-            No SMS is sent. Use a strong 8-digit PIN and keep it private. Your phone number becomes your unique Kasukulu login.
+            No SMS is sent. Choose a 6-digit PIN, keep it private, and save it in Google Password Manager or write it somewhere safe. Each phone number can have only one account.
           </p>
         ) : (
           <p className="text-[11px] text-slate-500">
@@ -190,7 +190,7 @@ export function SignInPanel({ onSignedIn, onProblem }: Props) {
         </p>
       )}
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        New learners register with a phone number and PIN. Google sign-in remains available for existing Google accounts. Phone numbers are not verified by SMS, so enter a number you control.
+        New learners register with their phone number and full names. Phone ownership is not checked by SMS, so enter your own number.
       </p>
     </div>
   );
