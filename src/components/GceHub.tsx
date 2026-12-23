@@ -279,12 +279,10 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
           {[
             { id: "gce-classroom", label: "My Classroom", Icon: BookOpen, tone: "from-emerald-500 to-emerald-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
             { id: "gce-practicals", label: "My Practicals", Icon: ClipboardCheck, tone: "from-teal-500 to-teal-700", card: "border-teal-200 bg-gradient-to-br from-teal-50 to-white" },
-            { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-sky-500 to-blue-700", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
-            { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-orange-500 to-rose-700", card: "border-orange-200 bg-gradient-to-br from-orange-50 to-white" },
             { id: "gce-registration", label: "Registration", Icon: FileText, tone: "from-sky-500 to-blue-700", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
             { id: "gce-rules", label: "Exam rules", Icon: MapPinned, tone: "from-rose-500 to-red-700", card: "border-rose-200 bg-gradient-to-br from-rose-50 to-white" },
-            { id: "gce-question-guide", label: "Question guide", Icon: GraduationCap, tone: "from-violet-500 to-purple-700", card: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
-            { id: "gce-checklist", label: "My checklist", Icon: ListChecks, tone: "from-lime-600 to-green-700", card: "border-lime-200 bg-gradient-to-br from-lime-50 to-white" },
+            { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-violet-500 to-purple-700", card: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
+            { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-lime-600 to-green-700", card: "border-lime-200 bg-gradient-to-br from-lime-50 to-white" },
           ].map((tile) => (
             <button key={tile.id} type="button" onClick={() => scrollToSection(tile.id)} className={"flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center shadow-[0_8px_20px_-12px_rgba(6,95,55,0.32)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] active:scale-[0.97] " + tile.card}>
               <span className={"flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br " + tile.tone + " text-white shadow-md"}><tile.Icon className="h-5 w-5" /></span>
