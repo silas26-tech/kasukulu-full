@@ -10,7 +10,7 @@ export function PracticalGraphPlotter({subject,grade,onAddToLogbook}:{subject:st
  const points=useMemo(()=>rows.filter(p=>p.x.trim()!==""&&p.y.trim()!==""&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y))).map(p=>({...p,nx:Number(p.x),ny:Number(p.y)})).sort((a,b)=>a.nx-b.nx),[rows]);
  const fit=useMemo(()=>{if(points.length<2)return [];const mx=points.reduce((s,p)=>s+p.nx,0)/points.length,my=points.reduce((s,p)=>s+p.ny,0)/points.length,den=points.reduce((s,p)=>s+(p.nx-mx)**2,0);if(!den)return [];const m=points.reduce((s,p)=>s+(p.nx-mx)*(p.ny-my),0)/den,b=my-m*mx,x1=Math.min(...points.map(p=>p.nx)),x2=Math.max(...points.map(p=>p.nx));return [{nx:x1,ny:m*x1+b},{nx:x2,ny:m*x2+b}];},[points]);
  const gradient=fit.length===2?(fit[1].ny-fit[0].ny)/(fit[1].nx-fit[0].nx):null;
- const repeats=repeatText.split(/[ ,;\\n]+/).map(Number).filter(Number.isFinite);
+ const repeats=repeatText.split(/[ ,;\n]+/).map(value=>value.trim()).filter(value=>value!=="").map(Number).filter(Number.isFinite);
  const mean=repeats.length?repeats.reduce((a,b)=>a+b,0)/repeats.length:null;
  const range=repeats.length?Math.max(...repeats)-Math.min(...repeats):null;
  const percentageChange=before.trim()!==""&&after.trim()!==""&&Number(before)!==0&&Number.isFinite(Number(before))&&Number.isFinite(Number(after))?((Number(after)-Number(before))/Math.abs(Number(before)))*100:null;
