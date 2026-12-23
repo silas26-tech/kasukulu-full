@@ -38,6 +38,7 @@ export async function saveCloudAccount(
     profile: {
       name: clean(profile.name, 60),
       school: clean(profile.school, 100),
+      district: clean(profile.district, 60),
       grade: profile.grade,
       province: clean(profile.province, 40),
       languageAid: profile.languageAid,
