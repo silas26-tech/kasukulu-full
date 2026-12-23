@@ -345,8 +345,8 @@ let fallbackUserUsageDay = "";
 function zambiaDay(now = Date.now()): string {
   return new Date(now + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
-function dailyUsageDocumentId(accountKey: string, day: string): string {
-  return crypto.createHash("sha256").update(accountKey + ":" + day).digest("hex");
+function dailyUsageDocumentId(accountKey: string): string {
+  return crypto.createHash("sha256").update(accountKey).digest("hex");
 }
 async function readPersistentUsage(accountKey: string, day: string): Promise<number> {
   const admin = await getAdmin();
@@ -357,9 +357,10 @@ async function readPersistentUsage(accountKey: string, day: string): Promise<num
     }
     return fallbackUserUsage.get(accountKey) ?? 0;
   }
-  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey, day));
+  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
   const snap = await ref.get();
-  return Math.max(0, Number(snap.exists ? snap.data()?.used : 0) || 0);
+  const data = snap.exists ? snap.data() : null;
+  return data?.day === day ? Math.max(0, Number(data.used) || 0) : 0;
 }
 async function reservePersistentUsage(accountKey: string, day: string, cost: number, limit: number): Promise<{ used: number; blocked: boolean }> {
   const admin = await getAdmin();
@@ -373,10 +374,11 @@ async function reservePersistentUsage(accountKey: string, day: string, cost: num
     fallbackUserUsage.set(accountKey, used + cost);
     return { used: used + cost, blocked: false };
   }
-  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey, day));
+  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
   return admin.db.runTransaction(async (tx: any) => {
     const snap = await tx.get(ref);
-    const used = Math.max(0, Number(snap.exists ? snap.data()?.used : 0) || 0);
+    const data = snap.exists ? snap.data() : null;
+    const used = data?.day === day ? Math.max(0, Number(data.used) || 0) : 0;
     if (used + cost > limit) return { used, blocked: true };
     tx.set(ref, { day, used: used + cost, updatedAt: new Date() }, { merge: true });
     return { used: used + cost, blocked: false };
@@ -389,10 +391,10 @@ async function refundPersistentUsage(accountKey: string, day: string, cost: numb
     if (used !== undefined) fallbackUserUsage.set(accountKey, Math.max(0, used - cost));
     return;
   }
-  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey, day));
+  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
   await admin.db.runTransaction(async (tx: any) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) return;
+    if (!snap.exists || snap.data()?.day !== day) return;
     const used = Math.max(0, Number(snap.data()?.used) || 0);
     tx.set(ref, { used: Math.max(0, used - cost), updatedAt: new Date() }, { merge: true });
   });
@@ -536,17 +538,19 @@ async function accountKeyFor(req: http.IncomingMessage): Promise<string | null> 
   if (token && token.length < 4000) {
     let hit = tokenCache.get(token);
     if (!hit || hit.exp < Date.now()) {
+      const admin = await getAdmin();
+      // If server credentials are temporarily unavailable, preserve the legacy
+      // device fallback rather than locking learners out. With Admin available,
+      // an invalid/expired token is rejected and cannot downgrade to a device ID.
+      if (!admin) return deviceOrAccountKey(req);
       try {
-        const admin = await getAdmin();
-        if (admin) {
-          const decoded = await admin.verifyIdToken(token);
-          hit = { uid: decoded.uid, exp: Date.now() + 10 * 60 * 1000 };
-          if (tokenCache.size >= 2000) {
-            const oldest = tokenCache.keys().next().value;
-            if (oldest) tokenCache.delete(oldest);
-          }
-          tokenCache.set(token, hit);
+        const decoded = await admin.verifyIdToken(token);
+        hit = { uid: decoded.uid, exp: Date.now() + 10 * 60 * 1000 };
+        if (tokenCache.size >= 2000) {
+          const oldest = tokenCache.keys().next().value;
+          if (oldest) tokenCache.delete(oldest);
         }
+        tokenCache.set(token, hit);
       } catch {
         hit = undefined;
       }
