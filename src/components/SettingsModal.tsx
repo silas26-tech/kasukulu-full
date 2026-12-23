@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { PWAInstallButton } from "./PWAInstallButton";
+import { AccountSecurityPanel } from "./AccountSecurityPanel";
 import { isAppInstalled } from "../utils/installPrompt";
 import { getTextSize, setTextSize, type TextSize } from "../utils/textSize";
 
@@ -145,6 +146,7 @@ export function SettingsModal(props: SettingsModalProps) {
                 }}
               />
             )}
+          {props.accountName && <AccountSecurityPanel />}
           </section>
 
           <section className="rounded-2xl border border-slate-200 overflow-hidden">
