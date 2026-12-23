@@ -148,50 +148,50 @@ export function HomeHub({
   return (
     <div className="space-y-8">
       {/* Welcome */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-200 to-amber-100 text-slate-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xl ring-1 ring-emerald-500/40">
-        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1.5 flex z-10">
+      <section className="relative rounded-[2rem] bg-gradient-to-br from-[#35D17A] via-[#16B86A] to-[#DDF8B0] text-emerald-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(13,159,91,0.55)] ring-1 ring-emerald-400/60">
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1.5 flex z-10 opacity-90">
           <span className="flex-1 bg-emerald-400" />
           <span className="flex-1 bg-red-500" />
           <span className="flex-1 bg-slate-950" />
           <span className="flex-1 bg-orange-400" />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-white/50 blur-2xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-52 h-52 rounded-full bg-white/40 blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/20 bg-white/10 blur-[1px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-lime-100/35 blur-3xl" />
         <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-10 pt-7 sm:pt-9 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950 px-3 py-1 text-xs font-bold tracking-wide text-white shadow-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/95 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-emerald-950/15 ring-1 ring-white/25">
             <span aria-hidden="true">🇿🇲</span> Made in Zambia · Kasukulu ku chalo
           </div>
-          <div className="text-sm font-bold text-emerald-950">
+          <div className="text-sm font-bold text-emerald-950/90">
             {langItem.id === "english"
               ? timeGreeting.phrase
               : `${timeGreeting.phrase} (${timeGreeting.translation})`}
             <span aria-hidden="true"> · </span>
             {gradeLabel(profile.grade)}
           </div>
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance">
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance drop-shadow-sm">
             {isReturningLearner ? "Welcome back to " : "Welcome to "}
-            <span className="text-emerald-950 underline decoration-amber-500 decoration-4 underline-offset-[6px]">Kasukulu</span>
+            <span className="text-emerald-950 underline decoration-lime-200 decoration-4 underline-offset-[6px]">Kasukulu</span>
           </h1>
           <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-orange-800">Learn it. Practise it. Own it.</p>
-          <p className="text-base sm:text-lg font-semibold text-slate-950 max-w-xl leading-relaxed">
+          <p className="text-base sm:text-lg font-semibold text-emerald-950 max-w-xl leading-relaxed">
             Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {gradeLabel(profile.grade)} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
           </p>
-          <button type="button" onClick={onOpenProfile} className="pt-1 text-sm font-bold text-emerald-900 underline hover:text-white cursor-pointer">
+          <button type="button" onClick={onOpenProfile} className="inline-flex items-center rounded-full bg-white/35 hover:bg-white/60 px-4 py-2 mt-1 text-sm font-bold text-emerald-950 underline underline-offset-2 transition-colors cursor-pointer ring-1 ring-white/40">
             Edit profile
           </button>
         </div>
 
-        <div className="relative block h-44 sm:h-56 lg:h-auto lg:col-span-4 lg:min-h-[200px] bg-emerald-950">
+        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-emerald-950 overflow-hidden">
           {!bannerImgFailed && (
             <img
               src={deskBannerImg}
               alt="Zambian student study desk with algebra graphs, brass compass, and audio lesson on smartphone"
               referrerPolicy="no-referrer"
               onError={() => setBannerImgFailed(true)}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover scale-[1.02] transition-transform duration-700 hover:scale-105"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-emerald-950/30 via-transparent to-transparent lg:from-emerald-950/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/30 via-transparent to-transparent lg:bg-gradient-to-r lg:from-emerald-950/50 lg:via-emerald-950/10" />
         </div>
       </section>
 
@@ -202,7 +202,7 @@ export function HomeHub({
           { e: "🎯", v: `${accuracyPct}%`, l: "quiz accuracy" },
           { e: "📚", v: String(progress.sessionsCompleted), l: "sessions" },
         ].map((x) => (
-          <div key={x.l} className="rounded-2xl bg-white border border-slate-200 shadow-sm px-2 py-3 text-center">
+          <div key={x.l} className="rounded-2xl bg-white/95 border border-emerald-100 shadow-[0_8px_24px_-14px_rgba(6,95,55,0.35)] px-2 py-3.5 text-center transition-transform hover:-translate-y-0.5">
             <div className="text-lg leading-none">{x.e}</div>
             <div className="mt-1 text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums leading-none">{x.v}</div>
             <div className="mt-1 text-[10px] sm:text-xs text-slate-600 font-medium">{x.l}</div>
@@ -228,7 +228,7 @@ export function HomeHub({
                 key={t.id}
                 type="button"
                 onClick={t.onClick}
-                className="rounded-2xl border border-slate-200 bg-white px-1.5 py-3.5 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-sm hover:border-emerald-600 hover:shadow-md active:scale-95 transition cursor-pointer min-h-[104px]"
+                className="rounded-2xl border border-emerald-100/90 bg-white px-1.5 py-3.5 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-[0_6px_18px_-12px_rgba(6,95,55,0.35)] hover:border-emerald-400 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] hover:-translate-y-1 active:scale-[0.97] transition-all duration-200 cursor-pointer min-h-[108px]"
               >
                 <span className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${t.tone} text-white shadow-md flex items-center justify-center`}>
                   <Icon className="w-6 h-6" />
