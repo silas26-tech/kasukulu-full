@@ -103,7 +103,7 @@ export function GceHub({ grade, progress }: Props) {
 
   if (!gce.enabled) {
     return (
-      <section aria-label="GCE Wing setup" className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#35D17A] via-[#16B86A] to-[#DDF8B0] text-slate-900 p-5 sm:p-7 text-slate-900 shadow-[0_18px_45px_rgba(16,185,129,0.14)] space-y-5">
+      <section aria-label="GCE Wing setup" className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#35D17A] via-[#16B86A] to-[#DDF8B0] p-5 sm:p-7 text-slate-900 shadow-[0_18px_45px_rgba(16,185,129,0.14)] space-y-5">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-emerald-700/10 blur-3xl" />
         <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="space-y-2">
@@ -202,7 +202,7 @@ export function GceHub({ grade, progress }: Props) {
     <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#35D17A] via-[#16B86A] to-[#DDF8B0] text-slate-900 p-5 sm:p-7 text-slate-900 shadow-[0_18px_45px_rgba(16,185,129,0.14)] space-y-5">
       <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-emerald-700/10 blur-3xl" />
       {setupOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-white/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gce-edit-title">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/65 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="gce-edit-title">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-emerald-200 bg-white p-5 text-slate-900 shadow-2xl sm:p-6">
             <div className="mb-4"><h3 id="gce-edit-title" className="text-lg font-black">Edit your GCE study profile</h3><p className="mt-1 text-xs text-slate-600">Update the subjects and registration details for your GCE preparation.</p></div>
             <fieldset className="space-y-2"><legend className="text-xs font-bold uppercase tracking-wide text-emerald-800">Subjects ({draftSubjects.length}/{GCE_MAX_EXAM_SUBJECTS} maximum)</legend>
