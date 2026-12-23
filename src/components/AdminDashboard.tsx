@@ -668,7 +668,7 @@ export function AdminDashboard({
               type="search"
               value={learnerSearch}
               onChange={(event) => setLearnerSearch(event.target.value)}
-              placeholder="Search name, grade, school or province..."
+              placeholder="Search name, grade, school, district or province..."
               aria-label="Search learner directory"
               className="w-full sm:max-w-md rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-emerald-600"
             />
@@ -710,7 +710,7 @@ export function AdminDashboard({
             (() => {
               const term = learnerSearch.trim().toLowerCase();
               const filtered = learnerEntries.filter((learner) =>
-                [learner.name, learner.school, learner.grade, learner.province, learner.id]
+                [learner.name, learner.school, learner.grade, learner.province, learner.district, learner.id]
                   .some((value) => value.toLowerCase().includes(term))
               );
               return filtered.length === 0 ? (
@@ -724,6 +724,7 @@ export function AdminDashboard({
                         <th className="px-4 py-3">School</th>
                         <th className="px-4 py-3">Grade / Level</th>
                         <th className="px-4 py-3">Province</th>
+                        <th className="px-4 py-3">District</th>
                         <th className="px-4 py-3">Last profile update</th>
                         <th className="px-4 py-3">Account ID</th>
                       </tr>
@@ -735,6 +736,7 @@ export function AdminDashboard({
                           <td className="px-4 py-3">{learner.school || "Not provided"}</td>
                           <td className="px-4 py-3">{learner.grade}</td>
                           <td className="px-4 py-3">{learner.province}</td>
+                          <td className="px-4 py-3">{learner.district}</td>
                           <td className="px-4 py-3 text-slate-500">
                             {learner.updatedAtMillis ? new Date(learner.updatedAtMillis).toLocaleString() : "Not recorded"}
                           </td>
