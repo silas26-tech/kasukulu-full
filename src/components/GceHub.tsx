@@ -268,6 +268,8 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
           You have not registered yet. Confirm this year's dates, fees, entry requirements and deadline directly with ECZ or an authorised examination centre.
         </p>
       )}
+      <section aria-label="GCE syllabus alignment" className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 shadow-sm"><p className="text-xs font-black uppercase tracking-wide text-sky-800">ECZ-aligned preparation</p><h3 className="mt-1 text-base font-black text-slate-900">Study with the ECZ syllabus and examination standards in view</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Kasukulu supports GCE revision using relevant ECZ subject content, question skills, practical preparation and timed exam practice. It is an independent learning platform, not an ECZ publication or endorsement. Always check the current official syllabus, paper requirements and candidate instructions with ECZ.</p></section>
+
       <section aria-label="GCE quick access" className="space-y-3">
         <div>
           <h3 className="text-base font-black text-slate-900">Your GCE study tools</h3>
@@ -277,6 +279,8 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
           {[
             { id: "gce-classroom", label: "My Classroom", Icon: BookOpen, tone: "from-emerald-500 to-emerald-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
             { id: "gce-practicals", label: "My Practicals", Icon: ClipboardCheck, tone: "from-teal-500 to-teal-700", card: "border-teal-200 bg-gradient-to-br from-teal-50 to-white" },
+            { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-sky-500 to-blue-700", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
+            { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-orange-500 to-rose-700", card: "border-orange-200 bg-gradient-to-br from-orange-50 to-white" },
             { id: "gce-registration", label: "Registration", Icon: FileText, tone: "from-sky-500 to-blue-700", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
             { id: "gce-rules", label: "Exam rules", Icon: MapPinned, tone: "from-rose-500 to-red-700", card: "border-rose-200 bg-gradient-to-br from-rose-50 to-white" },
             { id: "gce-question-guide", label: "Question guide", Icon: GraduationCap, tone: "from-violet-500 to-purple-700", card: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
