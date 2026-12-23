@@ -308,6 +308,7 @@ export interface LearnerDirectoryEntry {
   school: string;
   grade: string;
   province: string;
+  district: string;
   updatedAtMillis: number | null;
 }
 
@@ -339,6 +340,7 @@ export function listenToLearnerDirectory(
             school: typeof profile.school === "string" ? profile.school : "",
             grade: typeof profile.grade === "string" ? profile.grade : "Not set",
             province: typeof profile.province === "string" ? profile.province : "Not set",
+            district: typeof profile.district === "string" ? profile.district : "Not provided",
             updatedAtMillis:
               updatedAt && typeof updatedAt.toMillis === "function"
                 ? updatedAt.toMillis()
