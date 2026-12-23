@@ -885,6 +885,133 @@ async function emailOwner(subject: string, text: string): Promise<boolean> {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "15mb" }));
+  // Optional learner recovery email. The synthetic phone/PIN Firebase login is never changed.
+  const recoverySendHits = new Map<string, number>();
+  const recoveryVerifyHits = new Map<string, number>();
+  const recoveryPepper = process.env.ACCOUNT_RECOVERY_SECRET || "";
+  const recoveryEmailFrom = process.env.EMAIL_FROM || "";
+  async function recoveryUser(req: express.Request) {
+    const header = String(req.headers.authorization || "");
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+    if (!token || token.length > 5000) return null;
+    const admin = await getAdmin();
+    if (!admin) return null;
+    try { return await admin.verifyIdToken(token); } catch { return null; }
+  }
+  function recoveryEmailHash(email: string) {
+    return crypto.createHash("sha256").update(email.toLowerCase()).digest("hex");
+  }
+  function recoveryCodeHash(uid: string, code: string) {
+    return crypto.createHmac("sha256", recoveryPepper).update(uid + ":" + code).digest("hex");
+  }
+  app.get("/api/account-security/status", async (req, res) => {
+    const user = await recoveryUser(req);
+    if (!user) { res.status(401).json({ error: "Please sign in again." }); return; }
+    const admin = await getAdmin();
+    if (!admin) { res.status(503).json({ error: "Account security is temporarily unavailable." }); return; }
+    try {
+      const snap = await admin.db.collection("account_recovery").doc(user.uid).get();
+      const data = snap.exists ? snap.data() || {} : {};
+      res.set("Cache-Control", "no-store");
+      res.json({ verified: data.verified === true, email: data.verified === true ? String(data.email || "") : "", pending: Boolean(data.pendingEmail) });
+    } catch {
+      res.status(503).json({ error: "Could not load account security. Please try again." });
+    }
+  });
+  app.post("/api/account-security/send-code", async (req, res) => {
+    const user = await recoveryUser(req);
+    if (!user) { res.status(401).json({ error: "Please sign in again." }); return; }
+    if (!recoveryPepper || !process.env.RESEND_API_KEY || !recoveryEmailFrom) {
+      res.status(503).json({ error: "Email verification is not configured yet. You can keep using Kasukulu normally." }); return;
+    }
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+      res.status(400).json({ error: "Enter a valid email address." }); return;
+    }
+    const now = Date.now();
+    if ((recoverySendHits.get(user.uid) || 0) > now - 60_000) {
+      res.status(429).json({ error: "Please wait one minute before requesting another code." }); return;
+    }
+    recoverySendHits.set(user.uid, now);
+    const admin = await getAdmin();
+    if (!admin) { res.status(503).json({ error: "Account security is temporarily unavailable." }); return; }
+    try {
+      const emailKey = recoveryEmailHash(email);
+      const claim = await admin.db.collection("account_recovery_email_claims").doc(emailKey).get();
+      if (claim.exists && claim.data()?.uid !== user.uid) {
+        res.status(409).json({ error: "That email is already linked to another Kasukulu account." }); return;
+      }
+      const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
+      await admin.db.collection("account_recovery").doc(user.uid).set({
+        pendingEmail: email,
+        codeHash: recoveryCodeHash(user.uid, code),
+        codeExpiresAt: new Date(now + 10 * 60_000),
+        attempts: 0,
+        updatedAt: admin.serverTimestamp(),
+      }, { merge: true });
+      const sent = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: recoveryEmailFrom, to: [email], subject: "Your Kasukulu verification code", text: "Your Kasukulu email verification code is " + code + ". It expires in 10 minutes. If you did not request this, ignore this email." }),
+      });
+      if (!sent.ok) {
+        await admin.db.collection("account_recovery").doc(user.uid).set({ codeHash: null, codeExpiresAt: null, pendingEmail: null }, { merge: true });
+        res.status(503).json({ error: "We could not send the email. Check the address and try again later." }); return;
+      }
+      res.set("Cache-Control", "no-store");
+      res.json({ sent: true });
+    } catch (err) {
+      console.warn("Recovery email send failed:", err instanceof Error ? err.message : err);
+      res.status(503).json({ error: "We could not send the verification email. Please try again later." });
+    }
+  });
+  app.post("/api/account-security/verify-code", async (req, res) => {
+    const user = await recoveryUser(req);
+    if (!user) { res.status(401).json({ error: "Please sign in again." }); return; }
+    if (!recoveryPepper) { res.status(503).json({ error: "Email verification is not configured yet." }); return; }
+    const code = String(req.body?.code || "").trim();
+    if (!/^\\d{6}$/.test(code)) { res.status(400).json({ error: "Enter the six-digit code." }); return; }
+    const now = Date.now();
+    if ((recoveryVerifyHits.get(user.uid) || 0) > now - 60_000) {
+      res.status(429).json({ error: "Too many attempts. Please wait one minute." }); return;
+    }
+    recoveryVerifyHits.set(user.uid, now);
+    const admin = await getAdmin();
+    if (!admin) { res.status(503).json({ error: "Account security is temporarily unavailable." }); return; }
+    try {
+      const ref = admin.db.collection("account_recovery").doc(user.uid);
+      const snap = await ref.get();
+      const data = snap.exists ? snap.data() || {} : {};
+      if (!data.pendingEmail || !data.codeHash || !data.codeExpiresAt || new Date(data.codeExpiresAt).getTime() < now) {
+        res.status(400).json({ error: "That code has expired. Request a new one." }); return;
+      }
+      if (Number(data.attempts || 0) >= 5) {
+        res.status(429).json({ error: "Too many incorrect codes. Request a new code." }); return;
+      }
+      if (recoveryCodeHash(user.uid, code) !== data.codeHash) {
+        await ref.set({ attempts: Number(data.attempts || 0) + 1 }, { merge: true });
+        res.status(400).json({ error: "That code is not correct. Check your email and try again." }); return;
+      }
+      const email = String(data.pendingEmail).toLowerCase();
+      const emailKey = recoveryEmailHash(email);
+      await admin.db.runTransaction(async (tx: any) => {
+        const claimRef = admin.db.collection("account_recovery_email_claims").doc(emailKey);
+        const claimSnap = await tx.get(claimRef);
+        if (claimSnap.exists && claimSnap.data()?.uid !== user.uid) throw new Error("EMAIL_ALREADY_LINKED");
+        tx.set(claimRef, { uid: user.uid, updatedAt: admin.serverTimestamp() });
+        tx.set(ref, { email, verified: true, pendingEmail: null, codeHash: null, codeExpiresAt: null, attempts: 0, verifiedAt: admin.serverTimestamp(), updatedAt: admin.serverTimestamp() }, { merge: true });
+      });
+      res.set("Cache-Control", "no-store");
+      res.json({ verified: true, email });
+    } catch (err) {
+      if (err instanceof Error && err.message === "EMAIL_ALREADY_LINKED") {
+        res.status(409).json({ error: "That email is already linked to another Kasukulu account." }); return;
+      }
+      console.warn("Recovery email verification failed:", err instanceof Error ? err.message : err);
+      res.status(503).json({ error: "We could not verify the email. Please try again." });
+    }
+  });
+
 
   // Enforce payment-anchored monthly syllabus release on every endpoint that
   // returns topic-specific teaching content. Run this before reading any cache.
