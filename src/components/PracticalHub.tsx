@@ -22,6 +22,8 @@ const PRACTICAL_SUBJECTS = [
   { name: "Design and Technology", group: "Creative" },
   { name: "Fashion and Fabrics", group: "Creative" },
   { name: "Food and Nutrition", group: "Home and Life Skills" },
+  { name: "Hospitality Management", group: "Home and Life Skills" },
+  { name: "Travel and Tourism", group: "Humanities" },
   { name: "Home Management", group: "Home and Life Skills" },
   { name: "Physical Education", group: "Sport" },
 ] as const;
