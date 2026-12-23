@@ -101,7 +101,6 @@ export function WelcomeOnboarding({
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [signInProblem, setSignInProblem] = useState(false);
-  const [skipAccount, setSkipAccount] = useState(false);
   const [accountError, setAccountError] = useState(false);
 
   useEffect(() => subscribeToAuth(setUser), []);
@@ -128,7 +127,7 @@ export function WelcomeOnboarding({
       setNameError("Please enter your district.");
       return;
     }
-    if (!user && !skipAccount) {
+    if (!user) {
       setAccountError(true);
       return;
     }
@@ -343,7 +342,7 @@ export function WelcomeOnboarding({
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-2xl"
           >
-            {!user && !skipAccount ? (
+            {!user ? (
               <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
                 <div className="space-y-2">
                   <button
@@ -363,13 +362,9 @@ export function WelcomeOnboarding({
                 </div>
                 <SignInPanel onProblem={setSignInProblem} />
                 {signInProblem && (
-                  <button
-                    type="button"
-                    onClick={() => setSkipAccount(true)}
-                    className="text-xs text-slate-600 underline cursor-pointer"
-                  >
-                    Sign-in is not working. Continue without an account for now
-                  </button>
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    An account is required to protect learner records and limit duplicate accounts. Please try Google sign-in again or use your existing phone-and-PIN account.
+                  </p>
                 )}
               </div>
             ) : (
@@ -399,13 +394,7 @@ export function WelcomeOnboarding({
               <p className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-900">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>
-                  {user ? (
-                    <>
-                      Account saved. Signed in as <span className="font-semibold">{accountLabel(user)}</span>.
-                    </>
-                  ) : (
-                    "Continuing without an account. You can sign in later from your profile."
-                  )}
+                  Account saved. Signed in as <span className="font-semibold">{accountLabel(user)}</span>.
                 </span>
               </p>
 
