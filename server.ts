@@ -309,9 +309,10 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const AI_RATE_LIMIT = Number(process.env.AI_RATE_LIMIT) || 120;
 const AI_DAILY_BUDGET = Number(process.env.AI_DAILY_BUDGET) || 20000;
 const LIVE_MAX_PER_IP = Number(process.env.LIVE_MAX_PER_IP) || 5;
-// Each learner (anonymous device ID) gets their own daily allowance so a few heavy
-// users cannot use up the whole Gemini quota. 1 point per request; a live call costs 10.
-const AI_USER_DAILY = Number(process.env.AI_USER_DAILY) || 60;
+// Free learners receive 10 AI requests per Zambia calendar day. This is an app-level
+// safety cap across lessons, tutor chat, Snap Questions, quizzes and marking.
+// Keep this fixed so an old host environment variable cannot silently raise the limit.
+const AI_USER_DAILY = 10;
 // Every paid subject adds this much to the learner's daily allowance (checked in their wallet).
 // One subject: 60 + 40 = 100 a day. Three: 180. Five or more (Complete): 260.
 const AI_PER_SUBJECT = Number(process.env.AI_PER_SUBJECT) || 40;
@@ -524,7 +525,7 @@ function checkUserAllowance(
       message:
         dailyLimit > AI_USER_DAILY
           ? "You've used all your tutor time for today. Great effort! It starts again tomorrow."
-          : "You've used all your free tutor time for today. Great effort! Come back tomorrow for more.",
+          : "You've used your 10 free AI requests for today. Your allowance resets at midnight (Zambia time). Please come back tomorrow.",
       retryAfterSec: Math.max(60, Math.ceil(msLeft / 1000)),
     };
   }
