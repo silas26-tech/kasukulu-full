@@ -1,6 +1,50 @@
 import { useState } from "react";
 
 type Apparatus = { name: string; kind: "glassware" | "microscope" | "balance" | "heat" | "measuring" | "computer" | "tool" | "food" | "sport" | "field" | "camera" | "music" | "funnel" | "circuit" | "seed" | "weather" | "map" | "palette" | "sewing" | "thermometer" | "cameraTripod" | "ball" | "keyboard" | "sieve" | "firstAid"; purpose: string; parts: { label: string; function: string }[]; handling: string };
+
+type ReferenceDiagram = { title: string; description: string; file: string; source: string; license: string; licenseUrl: string };
+const SUBJECT_REFERENCE_DIAGRAMS: Record<string, ReferenceDiagram[]> = {
+  Biology: [
+    { title: "Plant and animal cells", description: "Compare structures shared by animal and plant cells and parts found only in plant cells.", file: "Differences_between_simple_animal_and_plant_cells_(en).svg", source: "Wikimedia Commons · domdomegg", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/" },
+    { title: "Plant cell structure", description: "A labelled reference for the cell wall, membrane, cytoplasm, nucleus, vacuole and chloroplasts.", file: "Plant_cell_structure-gl.svg", source: "Wikimedia Commons · LadyofHats", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Compound microscope parts", description: "A labelled microscope diagram to support practical work with prepared slides.", file: "Parts_of_a_Microscope_(english).png", source: "Wikimedia Commons · Thebiologyprimer", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" }
+  ],
+  Chemistry: [
+    { title: "Filtration apparatus", description: "Shows how a filter separates an insoluble solid from a liquid. Compare the residue and filtrate.", file: "Vacuum-filtration-diagram.png", source: "Wikimedia Commons · Benjah-bmm27", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/" },
+    { title: "Filter funnel apparatus", description: "A real apparatus reference for the funnel and receiving flask used in filtration.", file: "FilterFunnelApparatus.png", source: "Wikimedia Commons · Smokefoot", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/" },
+    { title: "Laboratory beaker", description: "A simple reference image of common laboratory glassware.", file: "Lab_beaker.png", source: "Wikimedia Commons · Theresa knott", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/" }
+  ],
+  Physics: [
+    { title: "Ammeter circuit", description: "A circuit diagram showing how an ammeter is included in a circuit to measure current.", file: "Ammeter_circuit.svg", source: "Wikimedia Commons · Maxmath12", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { title: "Open-circuit test", description: "A practical circuit reference for studying measuring instruments and circuit connections.", file: "Open_circuit_test.png", source: "Wikimedia Commons · Shriram", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/" }
+  ],
+  Geography: [
+    { title: "Rain gauge", description: "A real weather instrument used to collect and measure rainfall.", file: "Modern_rain_gauge.jpg", source: "Wikimedia Commons · Lawrence756", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" }
+  ]
+};
+function ReferenceDiagramGallery({ subject }: { subject: string }) {
+  const diagrams = SUBJECT_REFERENCE_DIAGRAMS[subject] ?? [];
+  if (!diagrams.length) return null;
+  return <section className="space-y-3 rounded-2xl border border-emerald-200 bg-[#F0FBF5] p-4">
+    <div><h3 className="text-base font-black text-emerald-950">Real educational diagrams and reference images</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Free-to-reuse reference material. Open each source for the original file and full attribution details.</p></div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {diagrams.map((diagram) => {
+        const fileUrl = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(diagram.file)}`;
+        const sourceUrl = `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(diagram.file)}`;
+        return <article key={diagram.file} className="overflow-hidden rounded-xl border border-emerald-100 bg-white">
+          <a href={fileUrl} target="_blank" rel="noreferrer" className="block bg-white p-2">
+            <img src={fileUrl} alt={diagram.title} loading="lazy" referrerPolicy="no-referrer" className="mx-auto max-h-64 w-full object-contain" />
+          </a>
+          <div className="p-3"><h4 className="text-sm font-black text-slate-900">{diagram.title}</h4><p className="mt-1 text-xs leading-relaxed text-slate-600">{diagram.description}</p>
+            <p className="mt-2 text-[10px] text-slate-500">Source: {diagram.source}</p>
+            <p className="text-[10px] text-slate-500">Licence: <a href={diagram.licenseUrl} target="_blank" rel="noreferrer" className="font-semibold text-emerald-800 underline">{diagram.license}</a></p>
+            <a href={sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[11px] font-bold text-emerald-800 underline">View original and attribution ↗</a>
+          </div>
+        </article>;
+      })}
+    </div>
+  </section>;
+}
 export const LAB_RULES = [
   "Enter only when a teacher or authorised supervisor is present; follow the local laboratory rules.",
   "Wear the required protective clothing, closed shoes and eye protection. Tie back long hair and secure loose clothing.",
@@ -150,6 +194,7 @@ export function PracticalReference({ subject }: { subject: string }) {
   const apparatus = SUBJECT_APPARATUS[subject] ?? [];
   const safety = SUBJECT_SAFETY[subject] ?? [];
   return <div className="space-y-4">
+    <ReferenceDiagramGallery subject={subject} />
     <section className="rounded-2xl border border-rose-200 bg-rose-50 p-4">
       <h3 className="text-base font-black text-rose-950">Laboratory and practical room rules</h3>
       <p className="mt-1 text-xs text-rose-900">Read these rules before entering a lab, kitchen, workshop, computer room or field activity.</p>
