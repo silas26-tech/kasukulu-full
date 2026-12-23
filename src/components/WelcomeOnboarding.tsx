@@ -115,8 +115,8 @@ export function WelcomeOnboarding({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
-    if (!cleanName) {
-      setNameError("Please enter your first name so your tutor knows who to greet.");
+    if (cleanName.split(/\\s+/).filter(Boolean).length < 2) {
+      setNameError("Please enter your full names (at least first name and surname).");
       return;
     }
     if (school.trim().length < 2) {
@@ -401,7 +401,7 @@ export function WelcomeOnboarding({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Your First Name
+                    Your Full Names
                   </span>
                   <input
                     type="text"
@@ -411,7 +411,7 @@ export function WelcomeOnboarding({
                       setName(e.target.value);
                       if (nameError) setNameError(null);
                     }}
-                    placeholder="e.g. Chileshe"
+                    placeholder="e.g. Chileshe Banda"
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   />
                   {nameError && (
