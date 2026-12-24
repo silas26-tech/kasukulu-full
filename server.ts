@@ -342,6 +342,22 @@ function clientIp(req: http.IncomingMessage): string {
 // hashed document ID; clients cannot read or write this collection (Admin SDK only).
 const fallbackUserUsage = new Map<string, number>();
 let fallbackUserUsageDay = "";
+// If Firestore is temporarily unreachable, keep the allowance check working in-process
+// instead of returning a 503 to every learner. Accounts switch to this fallback for
+// the rest of the Zambia day so reads and reservations remain consistent on this server.
+const memoryFallbackAccounts = new Set<string>();
+function resetFallbackUsageDay(day: string) {
+  if (day !== fallbackUserUsageDay) {
+    fallbackUserUsageDay = day;
+    fallbackUserUsage.clear();
+    memoryFallbackAccounts.clear();
+  }
+}
+function memoryUsage(accountKey: string) {
+  resetFallbackUsageDay(zambiaDay());
+  memoryFallbackAccounts.add(accountKey);
+  return fallbackUserUsage.get(accountKey) ?? 0;
+}
 function zambiaDay(now = Date.now()): string {
   return new Date(now + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
@@ -349,42 +365,60 @@ function dailyUsageDocumentId(accountKey: string): string {
   return crypto.createHash("sha256").update(accountKey).digest("hex");
 }
 async function readPersistentUsage(accountKey: string, day: string): Promise<number> {
+  resetFallbackUsageDay(day);
+  if (memoryFallbackAccounts.has(accountKey)) return fallbackUserUsage.get(accountKey) ?? 0;
   const admin = await getAdmin();
-  if (!admin) {
-    if (day !== fallbackUserUsageDay) {
-      fallbackUserUsageDay = day;
-      fallbackUserUsage.clear();
-    }
-    return fallbackUserUsage.get(accountKey) ?? 0;
+  if (!admin) return fallbackUserUsage.get(accountKey) ?? 0;
+  try {
+    const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
+    const snap = await ref.get();
+    const data = snap.exists ? snap.data() : null;
+    return data?.day === day ? Math.max(0, Number(data.used) || 0) : 0;
+  } catch (err) {
+    console.warn("Daily allowance storage is temporarily unavailable; using a safe per-server fallback for this learner:", err instanceof Error ? err.message : err);
+    return memoryUsage(accountKey);
   }
-  const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
-  const snap = await ref.get();
-  const data = snap.exists ? snap.data() : null;
-  return data?.day === day ? Math.max(0, Number(data.used) || 0) : 0;
 }
 async function reservePersistentUsage(accountKey: string, day: string, cost: number, limit: number): Promise<{ used: number; blocked: boolean }> {
+  resetFallbackUsageDay(day);
+  if (memoryFallbackAccounts.has(accountKey)) {
+    const used = fallbackUserUsage.get(accountKey) ?? 0;
+    if (used + cost > limit) return { used, blocked: true };
+    fallbackUserUsage.set(accountKey, used + cost);
+    return { used: used + cost, blocked: false };
+  }
   const admin = await getAdmin();
   if (!admin) {
-    if (day !== fallbackUserUsageDay) {
-      fallbackUserUsageDay = day;
-      fallbackUserUsage.clear();
-    }
     const used = fallbackUserUsage.get(accountKey) ?? 0;
     if (used + cost > limit) return { used, blocked: true };
     fallbackUserUsage.set(accountKey, used + cost);
     return { used: used + cost, blocked: false };
   }
   const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
-  return admin.db.runTransaction(async (tx: any) => {
-    const snap = await tx.get(ref);
-    const data = snap.exists ? snap.data() : null;
-    const used = data?.day === day ? Math.max(0, Number(data.used) || 0) : 0;
+  try {
+    return await admin.db.runTransaction(async (tx: any) => {
+      const snap = await tx.get(ref);
+      const data = snap.exists ? snap.data() : null;
+      const used = data?.day === day ? Math.max(0, Number(data.used) || 0) : 0;
+      if (used + cost > limit) return { used, blocked: true };
+      tx.set(ref, { day, used: used + cost, updatedAt: new Date() }, { merge: true });
+      return { used: used + cost, blocked: false };
+    });
+  } catch (err) {
+    console.warn("Could not reserve persistent daily allowance; using a safe per-server fallback for this learner:", err instanceof Error ? err.message : err);
+    const used = memoryUsage(accountKey);
     if (used + cost > limit) return { used, blocked: true };
-    tx.set(ref, { day, used: used + cost, updatedAt: new Date() }, { merge: true });
+    fallbackUserUsage.set(accountKey, used + cost);
     return { used: used + cost, blocked: false };
-  });
+  }
 }
 async function refundPersistentUsage(accountKey: string, day: string, cost: number): Promise<void> {
+  resetFallbackUsageDay(day);
+  if (memoryFallbackAccounts.has(accountKey)) {
+    const used = fallbackUserUsage.get(accountKey);
+    if (used !== undefined) fallbackUserUsage.set(accountKey, Math.max(0, used - cost));
+    return;
+  }
   const admin = await getAdmin();
   if (!admin) {
     const used = fallbackUserUsage.get(accountKey);
@@ -392,12 +426,16 @@ async function refundPersistentUsage(accountKey: string, day: string, cost: numb
     return;
   }
   const ref = admin.db.collection("ai_daily_usage").doc(dailyUsageDocumentId(accountKey));
-  await admin.db.runTransaction(async (tx: any) => {
-    const snap = await tx.get(ref);
-    if (!snap.exists || snap.data()?.day !== day) return;
-    const used = Math.max(0, Number(snap.data()?.used) || 0);
-    tx.set(ref, { used: Math.max(0, used - cost), updatedAt: new Date() }, { merge: true });
-  });
+  try {
+    await admin.db.runTransaction(async (tx: any) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists || snap.data()?.day !== day) return;
+      const used = Math.max(0, Number(snap.data()?.used) || 0);
+      tx.set(ref, { used: Math.max(0, used - cost), updatedAt: new Date() }, { merge: true });
+    });
+  } catch (err) {
+    console.warn("Could not refund persistent daily allowance:", err instanceof Error ? err.message : err);
+  }
 }
 
 function deviceIdFrom(req: http.IncomingMessage): string | null {
