@@ -27,9 +27,9 @@ The Vite preview command only previews the built frontend; it does not independe
 Maintain and verify each production component separately:
 
 1. **Frontend:** the Vercel project serving `https://kasukulu.vercel.app/`. Confirm its production deployment corresponds to the intended Git commit.
-2. **API and WebSocket server:** deploy `server.ts` as a Node.js 22 service. The service must support the `/api/*` endpoints and the `/live` WebSocket path used by the application.
+2. **API and WebSocket server:** deploy `server.ts` as a Node.js 24.12+ service. The service must support the `/api/*` endpoints and the `/live` WebSocket path used by the application.
 3. **Proxy/routing layer:** confirm the deployed Kasukulu proxy forwards API and WebSocket traffic to the correct backend origin, preserves required headers, and uses the correct upstream protocol. A working frontend URL does not prove that proxy routing works.
-4. **Firebase:** configure Authentication and the named Firestore database used by the app. The database ID is `ai-studio-kasukulu-c21f868a-cf0b-4ca8-aaf6-e1cb0f0f6b69`.
+4. **Firebase:** configure Firebase Authentication and the **`(default)` Firestore database** in project `gen-lang-client-0141966922`. This matches `firebase-applet-config.json` and `firebase.json`; do not create or target a separate named database for this app.
 
 Do not point production traffic at a development server. Keep secrets on the backend host, not in frontend `VITE_*` variables.
 
@@ -50,7 +50,7 @@ Never commit real secrets, service-account JSON, or admin keys. Avoid putting se
 
 ## 4. Firestore rules
 
-The repository's `firebase.json` targets the named database above. After reviewing the rules and confirming the correct Firebase project, deploy them with an authorised Firebase CLI account:
+The repository's `firebase.json` targets the `(default)` database in project `gen-lang-client-0141966922`. After reviewing the rules and confirming the correct Firebase project, deploy them with an authorised Firebase CLI account:
 
 ```bash
 npx firebase-tools deploy --only firestore:rules --project gen-lang-client-0141966922
@@ -58,7 +58,7 @@ npx firebase-tools deploy --only firestore:rules --project gen-lang-client-01419
 
 Then open Firebase Console and confirm the rules were published to the intended named database. A GitHub commit does not deploy Firestore rules.
 
-The current Firestore rule set grants the learner-directory collection read to the primary verified administrator email. If additional administrator emails are added to the server environment, update and review the Firestore rules and frontend admin allowlist consistently before treating those users as full administrators.
+The rules include owner-only access to `learner_data/{uid}` for cross-device progress sync, as well as the learner profile and administrator-protected collections. A learner can read or write only the document matching their authenticated Firebase UID; collection listing is not allowed. If additional administrator emails are added to the server environment, update and review the Firestore rules and frontend admin allowlist consistently before treating those users as full administrators.
 
 ## 5. Payment operations
 
