@@ -127,6 +127,37 @@ service cloud.firestore {
         && data.submittedAt == request.time;
     }
 
+
+    // Private cross-device learner progress. Only the signed-in owner can access
+    // their own UID document; listing the collection is deliberately disallowed.
+    function isValidLearnerSync(data) {
+      return data.keys().hasAll(['sync', 'updatedAt'])
+        && data.keys().hasOnly(['sync', 'updatedAt'])
+        && data.sync is map
+        && data.sync.size() <= 11
+        && data.sync.keys().hasOnly(["lubuto_study_progress_v1","kasukulu_parts_done_v1","kasukulu_resume_v1","kasukulu_topic_mastery_v1","kasukulu_mistake_bank_v1","kasukulu_exam_history_v1","kasukulu_badges_v1","kasukulu_flashcards_v1","kasukulu_alevel_checklist_v1","kasukulu_streak_celebrated_v1","kasukulu_tour_done_v1"])
+        && (!('lubuto_study_progress_v1' in data.sync) || (data.sync.lubuto_study_progress_v1 is string && data.sync.lubuto_study_progress_v1.size() <= 150000))
+        && (!('kasukulu_parts_done_v1' in data.sync) || (data.sync.kasukulu_parts_done_v1 is string && data.sync.kasukulu_parts_done_v1.size() <= 150000))
+        && (!('kasukulu_resume_v1' in data.sync) || (data.sync.kasukulu_resume_v1 is string && data.sync.kasukulu_resume_v1.size() <= 150000))
+        && (!('kasukulu_topic_mastery_v1' in data.sync) || (data.sync.kasukulu_topic_mastery_v1 is string && data.sync.kasukulu_topic_mastery_v1.size() <= 150000))
+        && (!('kasukulu_mistake_bank_v1' in data.sync) || (data.sync.kasukulu_mistake_bank_v1 is string && data.sync.kasukulu_mistake_bank_v1.size() <= 150000))
+        && (!('kasukulu_exam_history_v1' in data.sync) || (data.sync.kasukulu_exam_history_v1 is string && data.sync.kasukulu_exam_history_v1.size() <= 150000))
+        && (!('kasukulu_badges_v1' in data.sync) || (data.sync.kasukulu_badges_v1 is string && data.sync.kasukulu_badges_v1.size() <= 150000))
+        && (!('kasukulu_flashcards_v1' in data.sync) || (data.sync.kasukulu_flashcards_v1 is string && data.sync.kasukulu_flashcards_v1.size() <= 150000))
+        && (!('kasukulu_alevel_checklist_v1' in data.sync) || (data.sync.kasukulu_alevel_checklist_v1 is string && data.sync.kasukulu_alevel_checklist_v1.size() <= 150000))
+        && (!('kasukulu_streak_celebrated_v1' in data.sync) || (data.sync.kasukulu_streak_celebrated_v1 is string && data.sync.kasukulu_streak_celebrated_v1.size() <= 150000))
+        && (!('kasukulu_tour_done_v1' in data.sync) || (data.sync.kasukulu_tour_done_v1 is string && data.sync.kasukulu_tour_done_v1.size() <= 150000))
+        && data.updatedAt == request.time;
+    }
+
+    match /learner_data/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && isValidLearnerSync(request.resource.data);
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
     // Each learner's own saved profile (name, grade, level). Only that learner can read or change it.
     match /learners/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
