@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Lock } from "lucide-react";
+import { Lock, LoaderCircle } from "lucide-react";
 import { PAYWALL, type Feature } from "../data/payments";
 import { useWallet, hasAccess } from "../utils/access";
 
@@ -11,10 +11,20 @@ interface Props {
   children: ReactNode;
 }
 
-/** Shows its content, or a "get a package" card when this part is locked and the learner has no package. */
+/** Shows protected content only after access has been checked. */
 export function PaywallGate({ feature, title, children }: Props) {
   const { wallet, loading } = useWallet();
-  if (!PAYWALL[feature] || loading || hasAccess(wallet, feature)) return <>{children}</>;
+  if (!PAYWALL[feature]) return <>{children}</>;
+  if (loading) {
+    return (
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-2" role="status" aria-live="polite">
+        <LoaderCircle className="w-7 h-7 mx-auto animate-spin text-emerald-700" />
+        <p className="text-sm font-semibold text-emerald-900">Checking your learning access…</p>
+        <p className="text-xs text-emerald-800">Your lesson will open as soon as the check is complete.</p>
+      </div>
+    );
+  }
+  if (hasAccess(wallet, feature)) return <>{children}</>;
   return (
     <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 space-y-3 text-center">
       <Lock className="w-8 h-8 mx-auto text-amber-600" />
