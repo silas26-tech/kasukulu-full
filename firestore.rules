@@ -135,7 +135,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['sync', 'updatedAt'])
         && data.sync is map
         && data.sync.size() <= 11
-        && data.sync.keys().hasOnly(["lubuto_study_progress_v1","kasukulu_parts_done_v1","kasukulu_resume_v1","kasukulu_topic_mastery_v1","kasukulu_mistake_bank_v1","kasukulu_exam_history_v1","kasukulu_badges_v1","kasukulu_flashcards_v1","kasukulu_alevel_checklist_v1","kasukulu_streak_celebrated_v1","kasukulu_tour_done_v1"])
+        && data.sync.keys().hasOnly(['lubuto_study_progress_v1', 'kasukulu_parts_done_v1', 'kasukulu_resume_v1', 'kasukulu_topic_mastery_v1', 'kasukulu_mistake_bank_v1', 'kasukulu_exam_history_v1', 'kasukulu_badges_v1', 'kasukulu_flashcards_v1', 'kasukulu_alevel_checklist_v1', 'kasukulu_streak_celebrated_v1', 'kasukulu_tour_done_v1'])
         && (!('lubuto_study_progress_v1' in data.sync) || (data.sync.lubuto_study_progress_v1 is string && data.sync.lubuto_study_progress_v1.size() <= 150000))
         && (!('kasukulu_parts_done_v1' in data.sync) || (data.sync.kasukulu_parts_done_v1 is string && data.sync.kasukulu_parts_done_v1.size() <= 150000))
         && (!('kasukulu_resume_v1' in data.sync) || (data.sync.kasukulu_resume_v1 is string && data.sync.kasukulu_resume_v1.size() <= 150000))
