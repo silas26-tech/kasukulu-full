@@ -4,7 +4,8 @@ const config: CapacitorConfig = {
   appId: 'com.kasukulu.learning',
   appName: 'Kasukulu',
   webDir: 'dist',
-  server: { androidScheme: 'https' },
+  // Keep the Android WebView on the live Kasukulu origin so existing /api routes and WebSockets work unchanged.
+  server: { url: 'https://kasukulu.vercel.app', androidScheme: 'https' },
   plugins: {
     SplashScreen: {
       launchShowDuration: 900,
