@@ -2080,8 +2080,8 @@ export default function App() {
       <>
         <ChristmasGreeting />
         <WelcomeOnboarding
-        initialProfile={profile}
-        onComplete={(newProfile, chosenTutorId) => {
+          initialProfile={profile}
+          onComplete={(newProfile, chosenTutorId) => {
           setProfile(newProfile);
           setSelectedTutorId(chosenTutorId);
           const starterTopic =
@@ -2101,8 +2101,8 @@ export default function App() {
           }
           setIsReturningLearner(false);
           setHasOnboarded(true);
-          setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : "home");
-        }}
+            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : "home");
+          }}
         />
       </>
     );
