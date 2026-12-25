@@ -117,6 +117,47 @@ const PROGRESS_STORAGE_KEY = "lubuto_study_progress_v1";
 const ONBOARDED_STORAGE_KEY = "kasukulu_onboarded_v1";
 const STUDY_MUSIC_STORAGE_KEY = "kasukulu_study_music_v2";
 
+function ChristmasGreeting() {
+  const [dismissed, setDismissed] = useState(false);
+  const today = new Date();
+  const isChristmasDay = today.getMonth() === 11 && today.getDate() === 25;
+
+  if (!isChristmasDay || dismissed) return null;
+
+  return (
+    <aside
+      role="status"
+      aria-label="Christmas message from Kasukulu"
+      className="relative z-40 border-b border-emerald-200 bg-gradient-to-r from-emerald-950 via-emerald-800 to-teal-800 px-4 py-4 text-white shadow-sm"
+    >
+      <div className="mx-auto flex max-w-5xl items-start gap-3 sm:items-center">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl" aria-hidden="true">
+          🎄
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-extrabold tracking-tight sm:text-lg">
+            Merry Christmas from Kasukulu!
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-emerald-50">
+            May your day be filled with joy, peace and fresh inspiration. Keep your dreams alive by
+            learning a little every day—read a lesson, practise a question and celebrate every step
+            forward. Your future is worth the effort. Keep learning, keep growing!
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          className="shrink-0 rounded-xl border border-white/30 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          aria-label="Close Christmas greeting"
+        >
+          Let's study
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+
 interface StudyMusicPrefs {
   enabled: boolean;
   trackId: StudyTrackId;
@@ -2036,7 +2077,9 @@ export default function App() {
 
   if (!hasOnboarded) {
     return (
-      <WelcomeOnboarding
+      <>
+        <ChristmasGreeting />
+        <WelcomeOnboarding
         initialProfile={profile}
         onComplete={(newProfile, chosenTutorId) => {
           setProfile(newProfile);
@@ -2060,7 +2103,8 @@ export default function App() {
           setHasOnboarded(true);
           setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : "home");
         }}
-      />
+        />
+      </>
     );
   }
 
@@ -2081,6 +2125,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <ChristmasGreeting />
       {/* GCE candidates use a standalone wing with no school-wing navigation. */}
       {appView !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
