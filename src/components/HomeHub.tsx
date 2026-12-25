@@ -134,15 +134,15 @@ export function HomeHub({
   return (
     <div className="space-y-5 sm:space-y-7">
       {/* Welcome */}
-      <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#BDF2CF] via-[#63D994] to-[#E5F8B0] text-emerald-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(13,159,91,0.55)] ring-1 ring-emerald-400/60">
+      <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#178A36] via-[#239B45] to-[#126C2C] text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_22px_55px_-20px_rgba(20,108,44,0.58)] ring-1 ring-[#126C2C]/70">
 
-        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/20 bg-white/10 blur-[1px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-emerald-100/35 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/15 bg-white/10 blur-[1px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-white/10 blur-3xl" />
         <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-9 pt-7 sm:pt-9 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/95 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-emerald-950/15 ring-1 ring-white/25">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-emerald-950/15 ring-1 ring-white/25">
             Made in Zambia · Kasukulu ku chalo
           </div>
-          <div className="text-sm font-bold text-emerald-950/90">
+          <div className="text-sm font-bold text-white/95">
             {langItem.id === "english"
               ? timeGreeting.phrase
               : `${timeGreeting.phrase} (${timeGreeting.translation})`}
@@ -151,18 +151,18 @@ export function HomeHub({
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance drop-shadow-sm">
             {isReturningLearner ? "Welcome back to " : "Welcome to "}
-            <span className="text-emerald-950 underline decoration-[#98BD7A] decoration-4 underline-offset-[6px]">Kasukulu</span>
+            <span className="text-white underline decoration-white/70 decoration-4 underline-offset-[6px]">Kasukulu</span>
           </h1>
-          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-[#3D5D2F]">Learn it. Practise it. Own it.</p>
-          <p className="text-base sm:text-lg font-semibold text-emerald-950 max-w-xl leading-relaxed">
+          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-white">Learn it. Practise it. Own it.</p>
+          <p className="text-base sm:text-lg font-semibold text-white max-w-xl leading-relaxed">
             Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {gradeLabel(profile.grade)} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
           </p>
-          <button type="button" onClick={onOpenProfile} className="inline-flex items-center rounded-full bg-white/35 hover:bg-white/60 px-4 py-2 mt-1 text-sm font-bold text-emerald-950 underline underline-offset-2 transition-colors cursor-pointer ring-1 ring-white/40">
+          <button type="button" onClick={onOpenProfile} className="inline-flex items-center rounded-full bg-white text-[#176D2E] hover:bg-[#EAF5E8] px-4 py-2 mt-1 text-sm font-bold text-[#176D2E] underline underline-offset-2 transition-colors cursor-pointer ring-1 ring-white/40">
             Edit profile
           </button>
         </div>
 
-        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-[#304A27] overflow-hidden">
+        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-[#145C29] overflow-hidden">
           {!bannerImgFailed && (
             <img
               src={deskBannerImg}
@@ -220,12 +220,12 @@ export function HomeHub({
                 key={t.id}
                 type="button"
                 onClick={t.onClick}
-                className="rounded-2xl border border-emerald-100/90 bg-gradient-to-b from-white to-[#F5FBF7] px-1.5 py-3 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-[0_6px_18px_-12px_rgba(6,95,55,0.35)] hover:border-emerald-400 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] hover:-translate-y-1 active:scale-[0.97] transition-all duration-200 cursor-pointer min-h-[104px]"
+                className="rounded-2xl border border-[#147A32] bg-gradient-to-br from-[#239B45] to-[#147A32] px-1.5 py-3 sm:py-4 flex flex-col items-center justify-start gap-2 text-center text-white shadow-[0_8px_20px_-9px_rgba(20,108,44,0.55)] hover:from-[#2BAE50] hover:to-[#168438] hover:shadow-[0_16px_30px_-12px_rgba(20,108,44,0.48)] hover:-translate-y-1 active:scale-[0.96] active:brightness-95 transition-all duration-200 cursor-pointer min-h-[112px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D2E]"
               >
-                <span className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${t.tone} text-white shadow-md flex items-center justify-center`}>
+                <span className="w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/25 text-white shadow-inner flex items-center justify-center">
                   <Icon className="w-6 h-6" />
                 </span>
-                <span className="text-[11px] sm:text-sm font-semibold text-slate-900 leading-tight text-balance">{t.label}</span>
+                <span className="text-[11px] sm:text-sm font-extrabold text-white leading-tight text-balance">{t.label}</span>
               </button>
             );
           })}
