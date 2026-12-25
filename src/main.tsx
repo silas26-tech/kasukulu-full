@@ -1,11 +1,16 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import App from './App.tsx';
+import { Capacitor } from '@capacitor/core';
 import './index.css';
 import { installDeviceIdHeader } from './utils/deviceId';
 import './utils/installPrompt';
 
 installDeviceIdHeader();
+
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('native-app');
+}
 
 declare global {
   interface Window {
