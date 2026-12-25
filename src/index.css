@@ -5,14 +5,14 @@
   --color-emerald-50: #F5F8F2;
   --color-emerald-100: #E9F1E3;
   --color-emerald-200: #D5E4CA;
-  --color-emerald-300: #BBD3A8;
-  --color-emerald-400: #98BD7A;
-  --color-emerald-500: #79A85A;
-  --color-emerald-600: #638E47;
-  --color-emerald-700: #4D7338;
-  --color-emerald-800: #3D5D2F;
-  --color-emerald-900: #304A27;
-  --color-emerald-950: #24391E;
+  --color-emerald-300: #A9D7B1;
+  --color-emerald-400: #54B96A;
+  --color-emerald-500: #239B45;
+  --color-emerald-600: #1B8B3A;
+  --color-emerald-700: #147A32;
+  --color-emerald-800: #126C2C;
+  --color-emerald-900: #105B27;
+  --color-emerald-950: #0D451E;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
@@ -23,7 +23,7 @@
   body {
     font-family: var(--font-sans);
     background-color: #F5F8F2;
-    background-image: radial-gradient(ellipse at 8% 0%, rgba(121, 168, 90, 0.09), transparent 34%), radial-gradient(ellipse at 100% 18%, rgba(213, 228, 202, 0.24), transparent 30%);
+    background-image: radial-gradient(ellipse at 8% 0%, rgba(35, 155, 69, 0.10), transparent 34%), radial-gradient(ellipse at 100% 18%, rgba(213, 228, 202, 0.24), transparent 30%);
     background-attachment: fixed;
     color: #30412B;
     overscroll-behavior-y: none;
@@ -31,12 +31,12 @@
   #root { min-height: 100vh; }
   button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 3px solid rgba(121, 168, 90, 0.42);
+    outline: 3px solid rgba(35, 155, 69, 0.48);
     outline-offset: 3px;
   }
   h1, h2, h3, .font-display { font-family: var(--font-display); }
   code, pre, .font-mono { font-family: var(--font-mono); }
-  ::selection { background: rgba(121, 168, 90, 0.24); color: #24391E; }
+  ::selection { background: rgba(35, 155, 69, 0.22); color: #24391E; }
 }
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar { display: none; }
