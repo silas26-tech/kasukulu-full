@@ -110,7 +110,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
             onClick={() => setMoreOpen(false)}
             className="absolute inset-0 bg-slate-900/50"
           />
-          <div className="absolute left-0 right-0 bottom-16 mx-3 mb-2 rounded-[1.75rem] bg-[#F5FBF7] shadow-2xl border border-emerald-100 p-3">
+          <div className="absolute left-0 right-0 bottom-16 mx-3 mb-2 rounded-[1.75rem] bg-[#F5F8F2] shadow-2xl border border-emerald-100 p-3">
             <div className="flex items-center justify-between px-2 pb-2">
               <span className="text-sm font-bold text-slate-900">More</span>
               <button
@@ -140,7 +140,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
                         : "bg-white border-emerald-100 text-emerald-950 active:bg-emerald-50"
                     }`}
                   >
-                    <Icon className={`w-5 h-5 ${active ? "text-amber-300" : "text-emerald-700"}`} />
+                    <Icon className={`w-5 h-5 ${active ? "text-[#DCE9D1]" : "text-emerald-700"}`} />
                     <span className="text-sm font-bold leading-tight">{item.label}</span>
                     <span className={`text-[11px] leading-tight ${active ? "text-emerald-100" : "text-slate-500"}`}>
                       {item.hint}
@@ -155,7 +155,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
 
       <nav
         aria-label="Main navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FBFEFC]/95 backdrop-blur-xl border-t border-emerald-100 shadow-[0_-8px_28px_rgba(7,83,51,0.12)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FAFCF8]/96 backdrop-blur-xl border-t border-emerald-100 shadow-[0_-8px_28px_rgba(7,83,51,0.12)]"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="grid grid-cols-5 h-16 max-w-xl mx-auto">
