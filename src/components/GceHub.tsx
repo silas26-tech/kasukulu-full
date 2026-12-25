@@ -284,14 +284,14 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
           {[
             { id: "gce-classroom", label: "My Classroom", Icon: BookOpen, tone: "from-emerald-500 to-emerald-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
             { id: "gce-practicals", label: "My Practicals", Icon: ClipboardCheck, tone: "from-emerald-500 to-emerald-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
-            { id: "gce-registration", label: "Registration", Icon: FileText, tone: "from-sky-500 to-blue-700", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
-            { id: "gce-rules", label: "Exam rules", Icon: MapPinned, tone: "from-rose-500 to-red-700", card: "border-rose-200 bg-gradient-to-br from-rose-50 to-white" },
-            { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-violet-500 to-purple-700", card: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
+            { id: "gce-registration", label: "Registration", Icon: FileText, tone: "from-[#2BAE50] to-[#147A32]", card: "border-[#147A32] bg-gradient-to-br from-[#239B45] to-[#147A32]" },
+            { id: "gce-rules", label: "Exam rules", Icon: MapPinned, tone: "from-[#239B45] to-[#126C2C]", card: "border-[#147A32] bg-gradient-to-br from-[#239B45] to-[#147A32]" },
+            { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-[#2BAE50] to-[#147A32]", card: "border-[#147A32] bg-gradient-to-br from-[#239B45] to-[#147A32]" },
             { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-emerald-600 to-green-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
           ].map((tile) => (
-            <button key={tile.id} type="button" onClick={() => tile.id === "gce-question-guide" ? onOpenPractice?.("quiz") : tile.id === "gce-checklist" ? onOpenPractice?.("exams") : scrollToSection(tile.id)} className={"flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center shadow-[0_8px_20px_-12px_rgba(6,95,55,0.32)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] active:scale-[0.97] " + tile.card}>
-              <span className={"flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br " + tile.tone + " text-white shadow-md"}><tile.Icon className="h-5 w-5" /></span>
-              <span className="text-xs font-bold leading-tight text-slate-900">{tile.label}</span>
+            <button key={tile.id} type="button" onClick={() => tile.id === "gce-question-guide" ? onOpenPractice?.("quiz") : tile.id === "gce-checklist" ? onOpenPractice?.("exams") : scrollToSection(tile.id)} className={"flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center text-white shadow-[0_8px_20px_-9px_rgba(20,108,44,0.48)] transition-all duration-200 hover:-translate-y-1 hover:brightness-110 hover:shadow-[0_14px_28px_-12px_rgba(20,108,44,0.42)] active:scale-[0.97] " + tile.card}>
+              <span className={"flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 text-white shadow-inner"}><tile.Icon className="h-5 w-5" /></span>
+              <span className="text-xs font-extrabold leading-tight text-white">{tile.label}</span>
             </button>
           ))}
         </div>
