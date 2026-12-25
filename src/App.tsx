@@ -2130,7 +2130,7 @@ export default function App() {
       {appView !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
       <header
-        className={`sticky top-0 z-30 bg-[#3D5D2F] text-white border-b border-[#304A27]/20 shadow-[0_4px_18px_rgba(48,74,39,0.16)] ${
+        className={`sticky top-0 z-30 bg-[#176D2E] text-white border-b border-[#145C29]/30 shadow-[0_4px_18px_rgba(20,108,44,0.24)] ${
           examActive ? "pointer-events-none select-none opacity-60" : ""
         }`}
         aria-disabled={examActive}
@@ -2168,8 +2168,8 @@ export default function App() {
               onClick={() => navigateAppView("home")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "home"
-                  ? "bg-white text-emerald-900 font-bold shadow-sm"
-                  : "text-emerald-50 hover:text-white hover:bg-white/10"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <Home
@@ -2185,8 +2185,8 @@ export default function App() {
                 onClick={() => navigateAppView("studio", "lesson")}
                 className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   appView === "studio" && rightTab === "lesson"
-                    ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                    : "bg-emerald-100 text-emerald-950 font-bold hover:bg-white"
+                    ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                    : "bg-white/12 text-white font-semibold hover:bg-white/20"
                 }`}
               >
                 <GraduationCap
@@ -2202,8 +2202,8 @@ export default function App() {
               onClick={() => navigateAppView("subjects")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "subjects"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <BookOpen
@@ -2220,8 +2220,8 @@ export default function App() {
               onClick={() => navigateAppView("studio", "blackboard")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "studio" && rightTab !== "lesson"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <Mic
@@ -2238,8 +2238,8 @@ export default function App() {
               onClick={() => navigateAppView("papers")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "papers"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <FileText
@@ -2256,8 +2256,8 @@ export default function App() {
               onClick={() => navigateAppView("videos")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "videos"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <ClipboardCheck className={`w-3.5 h-3.5 ${appView === "videos" ? "text-[#DCE9D1]" : "text-emerald-100"}`} />
@@ -2268,8 +2268,8 @@ export default function App() {
               onClick={() => navigateAppView("calendar")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "calendar"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <CalendarDays
@@ -2284,8 +2284,8 @@ export default function App() {
               onClick={() => navigateAppView("competitions")}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "competitions"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
+                  : "text-white/90 hover:text-white hover:bg-white/15"
               }`}
             >
               <Trophy
@@ -2301,7 +2301,7 @@ export default function App() {
               onClick={() => navigateAppView("alevel", "blackboard")}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "alevel"
-                  ? "bg-white text-emerald-950 font-bold shadow-sm"
+                  ? "bg-white text-[#176D2E] font-extrabold shadow-sm"
                   : "bg-white/10 text-white hover:bg-white/20 font-semibold"
               }`}
             >
@@ -2316,7 +2316,7 @@ export default function App() {
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   appView === "admin"
                     ? "bg-slate-900 text-white font-semibold shadow-xs"
-                    : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                    : "text-white/90 hover:text-white hover:bg-white/15"
                 }`}
               >
                 <ShieldCheck
