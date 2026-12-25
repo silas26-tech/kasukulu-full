@@ -120,9 +120,9 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
 
   if (!gce.enabled) {
     return (
-      <section aria-label="GCE Wing setup" className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#35D17A] via-[#16B86A] to-[#DDF8B0] p-5 sm:p-7 text-slate-900 shadow-[0_18px_45px_rgba(16,185,129,0.14)] space-y-5">
+      <section aria-label="GCE Wing setup" className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#98BD7A] via-[#79A85A] to-[#E9F1E3] p-5 sm:p-7 text-slate-900 shadow-[0_18px_45px_rgba(77,115,56,0.14)] space-y-5">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-emerald-400/25 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-lime-300/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-emerald-300/25 blur-3xl" />
         <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/35 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
@@ -224,7 +224,7 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
   const perWeek = weeks ? Math.ceil(left / weeks) : null;
 
   return (
-    <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-emerald-300 bg-gradient-to-br from-[#D9FBE8] via-[#F0FDF4] to-[#C9F7D9] p-5 sm:p-7 text-slate-900 shadow-[0_22px_55px_rgba(16,185,129,0.20)] space-y-5">
+    <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-emerald-300 bg-gradient-to-br from-[#E9F1E3] via-[#F5F8F2] to-[#D5E4CA] p-5 sm:p-7 text-slate-900 shadow-[0_22px_55px_rgba(77,115,56,0.20)] space-y-5">
       <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/70 bg-white/90 p-3 shadow-sm">
         <div>
           <p className="text-xs font-bold text-slate-900">GCE candidate workspace</p>
@@ -273,7 +273,7 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
           You have not registered yet. Confirm this year's dates, fees, entry requirements and deadline directly with ECZ or an authorised examination centre.
         </p>
       )}
-      <section aria-label="GCE syllabus alignment" className="rounded-2xl border border-[#B8EDCF] bg-gradient-to-r from-[#F0FBF5] via-white to-[#E6F8ED] p-4 shadow-sm"><p className="text-xs font-black uppercase tracking-wide text-[#087B55]">ECZ-aligned preparation</p><h3 className="mt-1 text-base font-black text-slate-900">Study with the ECZ syllabus and examination standards in view</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Kasukulu supports GCE revision using relevant ECZ subject content, question skills, practical preparation and timed exam practice. It is an independent learning platform, not an ECZ publication or endorsement. Always check the current official syllabus, paper requirements and candidate instructions with ECZ.</p></section>
+      <section aria-label="GCE syllabus alignment" className="rounded-2xl border border-[#D5E4CA] bg-gradient-to-r from-[#F5F8F2] via-white to-[#E9F1E3] p-4 shadow-sm"><p className="text-xs font-black uppercase tracking-wide text-[#4D7338]">ECZ-aligned preparation</p><h3 className="mt-1 text-base font-black text-slate-900">Study with the ECZ syllabus and examination standards in view</h3><p className="mt-1 text-xs leading-relaxed text-slate-600">Kasukulu supports GCE revision using relevant ECZ subject content, question skills, practical preparation and timed exam practice. It is an independent learning platform, not an ECZ publication or endorsement. Always check the current official syllabus, paper requirements and candidate instructions with ECZ.</p></section>
 
       <section aria-label="GCE quick access" className="space-y-3">
         <div>
@@ -283,11 +283,11 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {[
             { id: "gce-classroom", label: "My Classroom", Icon: BookOpen, tone: "from-emerald-500 to-emerald-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
-            { id: "gce-practicals", label: "My Practicals", Icon: ClipboardCheck, tone: "from-teal-500 to-teal-700", card: "border-teal-200 bg-gradient-to-br from-teal-50 to-white" },
+            { id: "gce-practicals", label: "My Practicals", Icon: ClipboardCheck, tone: "from-emerald-500 to-emerald-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
             { id: "gce-registration", label: "Registration", Icon: FileText, tone: "from-sky-500 to-blue-700", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
             { id: "gce-rules", label: "Exam rules", Icon: MapPinned, tone: "from-rose-500 to-red-700", card: "border-rose-200 bg-gradient-to-br from-rose-50 to-white" },
             { id: "gce-question-guide", label: "Exercise tests", Icon: CheckSquare, tone: "from-violet-500 to-purple-700", card: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
-            { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-lime-600 to-green-700", card: "border-lime-200 bg-gradient-to-br from-lime-50 to-white" },
+            { id: "gce-checklist", label: "Mock exams", Icon: GraduationCap, tone: "from-emerald-600 to-green-700", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
           ].map((tile) => (
             <button key={tile.id} type="button" onClick={() => tile.id === "gce-question-guide" ? onOpenPractice?.("quiz") : tile.id === "gce-checklist" ? onOpenPractice?.("exams") : scrollToSection(tile.id)} className={"flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center shadow-[0_8px_20px_-12px_rgba(6,95,55,0.32)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] active:scale-[0.97] " + tile.card}>
               <span className={"flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br " + tile.tone + " text-white shadow-md"}><tile.Icon className="h-5 w-5" /></span>
@@ -304,7 +304,7 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
         <div className="rounded-2xl border border-emerald-100 bg-white p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Registration</p><p className="mt-1 text-sm font-bold text-slate-900">{gce.registered === "yes" ? "Registered" : gce.registered === "not-yet" ? "Not yet" : "Not set"}</p></div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-white/95 to-teal-50/90 p-3 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-white/95 to-emerald-50/90 p-3 shadow-sm">
         <CalendarClock className="h-4 w-4 text-emerald-800" />
         <label className="inline-flex items-center gap-2 text-xs text-slate-700">Exam date
           <input type="date" value={gce.examDate} onChange={(e) => update({ examDate: e.target.value })} className="rounded-lg border border-emerald-100 bg-white px-2 py-1.5 text-xs text-slate-900" />
