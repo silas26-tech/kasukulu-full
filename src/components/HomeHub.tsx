@@ -132,9 +132,9 @@ export function HomeHub({
   const timeGreeting = getGreetingForLanguageAndTime(langItem.id);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-7">
       {/* Welcome */}
-      <section className="relative rounded-[2rem] bg-gradient-to-br from-[#35D17A] via-[#16B86A] to-[#DDF8B0] text-emerald-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(13,159,91,0.55)] ring-1 ring-emerald-400/60">
+      <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#BDF2CF] via-[#63D994] to-[#E5F8B0] text-emerald-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(13,159,91,0.55)] ring-1 ring-emerald-400/60">
         <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1.5 flex z-10 opacity-90">
           <span className="flex-1 bg-emerald-400" />
           <span className="flex-1 bg-red-500" />
@@ -143,7 +143,7 @@ export function HomeHub({
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/20 bg-white/10 blur-[1px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-lime-100/35 blur-3xl" />
-        <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-10 pt-7 sm:pt-9 space-y-3">
+        <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-9 pt-7 sm:pt-9 space-y-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/95 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-emerald-950/15 ring-1 ring-white/25">
             <span aria-hidden="true">🇿🇲</span> Made in Zambia · Kasukulu ku chalo
           </div>
@@ -217,7 +217,7 @@ export function HomeHub({
           <h2 className="text-base sm:text-lg font-bold text-slate-900">Everything in Kasukulu</h2>
           <p className="text-xs text-slate-600">Tap any one to start.</p>
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
           {tiles.map((t) => {
             const Icon = t.icon;
             return (
@@ -225,7 +225,7 @@ export function HomeHub({
                 key={t.id}
                 type="button"
                 onClick={t.onClick}
-                className="rounded-2xl border border-emerald-100/90 bg-white px-1.5 py-3.5 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-[0_6px_18px_-12px_rgba(6,95,55,0.35)] hover:border-emerald-400 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] hover:-translate-y-1 active:scale-[0.97] transition-all duration-200 cursor-pointer min-h-[108px]"
+                className="rounded-2xl border border-emerald-100/90 bg-gradient-to-b from-white to-[#F5FBF7] px-1.5 py-3 sm:py-4 flex flex-col items-center justify-start gap-2 text-center shadow-[0_6px_18px_-12px_rgba(6,95,55,0.35)] hover:border-emerald-400 hover:shadow-[0_14px_28px_-14px_rgba(6,95,55,0.38)] hover:-translate-y-1 active:scale-[0.97] transition-all duration-200 cursor-pointer min-h-[104px]"
               >
                 <span className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${t.tone} text-white shadow-md flex items-center justify-center`}>
                   <Icon className="w-6 h-6" />
