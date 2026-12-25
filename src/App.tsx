@@ -2174,7 +2174,7 @@ export default function App() {
             >
               <Home
                 className={`w-3.5 h-3.5 ${
-                  appView === "home" ? "text-amber-300" : "text-emerald-700"
+                  appView === "home" ? "text-amber-300" : "text-emerald-100"
                 }`}
               />
               <span>Home</span>
@@ -2210,7 +2210,7 @@ export default function App() {
                 className={`w-3.5 h-3.5 ${
                   appView === "subjects"
                     ? "text-amber-300"
-                    : "text-emerald-700"
+                    : "text-emerald-100"
                 }`}
               />
               <span>My Classroom</span>
@@ -2228,7 +2228,7 @@ export default function App() {
                 className={`w-3.5 h-3.5 ${
                   appView === "studio" && rightTab !== "lesson"
                     ? "text-amber-300"
-                    : "text-emerald-700"
+                    : "text-emerald-100"
                 }`}
               />
               <span>Live Voice Class</span>
@@ -2246,7 +2246,7 @@ export default function App() {
                 className={`w-3.5 h-3.5 ${
                   appView === "papers"
                     ? "text-amber-300"
-                    : "text-emerald-700"
+                    : "text-emerald-100"
                 }`}
               />
               <span>Past Papers</span>
@@ -2260,7 +2260,7 @@ export default function App() {
                   : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
               }`}
             >
-              <ClipboardCheck className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-700"}`} />
+              <ClipboardCheck className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-100"}`} />
               <span>My Practicals</span>
             </button>
             <button
@@ -2274,7 +2274,7 @@ export default function App() {
             >
               <CalendarDays
                 className={`w-3.5 h-3.5 ${
-                  appView === "calendar" ? "text-amber-300" : "text-emerald-700"
+                  appView === "calendar" ? "text-amber-300" : "text-emerald-100"
                 }`}
               />
               <span>Calendar</span>
@@ -2321,7 +2321,7 @@ export default function App() {
               >
                 <ShieldCheck
                   className={`w-3.5 h-3.5 ${
-                    appView === "admin" ? "text-amber-300" : "text-emerald-700"
+                    appView === "admin" ? "text-amber-300" : "text-emerald-100"
                   }`}
                 />
                 <span>Admin</span>
