@@ -1,64 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  /* Kasukulu signature green: fresh, confident and easy to read. */
-  --color-emerald-50: #f0fcf4;
-  --color-emerald-100: #dcf9e5;
-  --color-emerald-200: #b5f0c9;
-  --color-emerald-300: #7be6a5;
-  --color-emerald-400: #35d17a;
-  --color-emerald-500: #16b86a;
-  --color-emerald-600: #0d9f5b;
-  --color-emerald-700: #0a824b;
-  --color-emerald-800: #08683d;
-  --color-emerald-900: #075333;
-  --color-emerald-950: #043d26;
+  /* Fresh leaf-green Kasukulu palette, shared by every learning wing. */
+  --color-emerald-50: #F5F8F2;
+  --color-emerald-100: #E9F1E3;
+  --color-emerald-200: #D5E4CA;
+  --color-emerald-300: #BBD3A8;
+  --color-emerald-400: #98BD7A;
+  --color-emerald-500: #79A85A;
+  --color-emerald-600: #638E47;
+  --color-emerald-700: #4D7338;
+  --color-emerald-800: #3D5D2F;
+  --color-emerald-900: #304A27;
+  --color-emerald-950: #24391E;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
+  html { background: #F5F8F2; -webkit-text-size-adjust: 100%; }
   body {
     font-family: var(--font-sans);
-    background-color: #F0F8F2;
-    background-image: radial-gradient(ellipse at 8% 0%, rgba(22, 184, 106, 0.12), transparent 34%), radial-gradient(ellipse at 100% 18%, rgba(181, 240, 201, 0.22), transparent 30%);
+    background-color: #F5F8F2;
+    background-image: radial-gradient(ellipse at 8% 0%, rgba(121, 168, 90, 0.09), transparent 34%), radial-gradient(ellipse at 100% 18%, rgba(213, 228, 202, 0.24), transparent 30%);
     background-attachment: fixed;
-    color: #123B2A;
+    color: #30412B;
+    overscroll-behavior-y: none;
   }
-
-  #root {
-    min-height: 100vh;
-  }
-
-  button, a {
-    -webkit-tap-highlight-color: transparent;
-  }
-
+  #root { min-height: 100vh; }
+  button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 3px solid rgba(22, 184, 106, 0.38);
+    outline: 3px solid rgba(121, 168, 90, 0.42);
     outline-offset: 3px;
   }
-
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
-  }
-
-  code, pre, .font-mono {
-    font-family: var(--font-mono);
-  }
+  h1, h2, h3, .font-display { font-family: var(--font-display); }
+  code, pre, .font-mono { font-family: var(--font-mono); }
+  ::selection { background: rgba(121, 168, 90, 0.24); color: #24391E; }
 }
-
 @layer utilities {
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
-
+@media (max-width: 767px) { #root { overflow-x: clip; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -66,31 +50,9 @@
     transition-duration: 0.01ms !important;
   }
 }
-
-
-/* Kasukulu app-like touch and mobile canvas polish */
-@layer base {
-  html {
-    background: #F0F8F2;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    overscroll-behavior-y: none;
-  }
-
-  button, a, [role="button"] {
-    touch-action: manipulation;
-  }
-
-  ::selection {
-    background: rgba(22, 184, 106, 0.22);
-    color: #043D26;
-  }
-}
-
-@media (max-width: 767px) {
-  #root {
-    overflow-x: clip;
-  }
+/* Native Android WebView: respect system bars and feel like a full-screen app. */
+html.native-app, html.native-app body { min-height: 100%; background: #F5F8F2; }
+html.native-app body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+html.native-app input, html.native-app textarea, html.native-app [contenteditable="true"] {
+  -webkit-user-select: text; user-select: text;
 }
