@@ -2741,7 +2741,7 @@ export default function App() {
                 >
                   <PhoneCall
                     className={`w-3.5 h-3.5 ${
-                      voiceMode === "live" ? "text-amber-300" : "text-emerald-700"
+                      voiceMode === "live" ? "text-emerald-300" : "text-emerald-700"
                     }`}
                   />
                   <span>Live Voice Class</span>
@@ -2765,7 +2765,7 @@ export default function App() {
                 >
                   <Mic
                     className={`w-3.5 h-3.5 ${
-                      voiceMode === "turn" ? "text-amber-300" : "text-emerald-700"
+                      voiceMode === "turn" ? "text-emerald-300" : "text-emerald-700"
                     }`}
                   />
                   <span>Push-to-Talk & Type</span>
@@ -2845,7 +2845,7 @@ export default function App() {
                     <div
                       className={`text-xs mt-1 font-medium ${
                         turnState === "waiting_for_learner"
-                          ? "text-amber-300"
+                          ? "text-emerald-300"
                           : turnState === "paused"
                           ? "text-slate-300"
                           : "text-emerald-300"
@@ -2875,7 +2875,7 @@ export default function App() {
                           disabled={callStatus === "connecting"}
                           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap min-h-[44px] ${
                             isMuted
-                              ? "bg-amber-600 text-white hover:bg-amber-500"
+                              ? "bg-emerald-600 text-white hover:bg-emerald-500"
                               : "bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700"
                           }`}
                         >
@@ -2995,7 +2995,7 @@ export default function App() {
             </div>
 
             {callError && (
-              <div className="mx-5 mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+              <div className="mx-5 mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
                 <span>{callError}</span>
                 {voiceMode === "live" && (
                   <button
@@ -3004,7 +3004,7 @@ export default function App() {
                       setVoiceMode("turn");
                       setCallError(null);
                     }}
-                    className="font-semibold underline hover:text-amber-950 whitespace-nowrap"
+                    className="font-semibold underline hover:text-emerald-950 whitespace-nowrap"
                   >
                     Use Push-to-Talk & Type
                   </button>
@@ -3092,8 +3092,8 @@ export default function App() {
           {/* Full-Width Study Workspace: Board & Work Pad Side-by-Side */}
           {profile.grade === "Grade 12" && loadGce().enabled && !isAdmin && appView === "studio" && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B8EDCF] bg-gradient-to-r from-[#F0FBF5] to-white p-3 shadow-sm">
-              <div><p className="text-sm font-extrabold text-[#075333]">GCE study tools</p><p className="text-xs text-slate-600">You are practising within your GCE learning pathway.</p></div>
-              <button type="button" onClick={() => setAppView("gce")} className="rounded-xl bg-[#0D9F5B] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#087B55]">← Back to GCE Wing</button>
+              <div><p className="text-sm font-extrabold text-[#3D5D2F]">GCE study tools</p><p className="text-xs text-slate-600">You are practising within your GCE learning pathway.</p></div>
+              <button type="button" onClick={() => setAppView("gce")} className="rounded-xl bg-[#79A85A] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#4D7338]">← Back to GCE Wing</button>
             </div>
           )}
           <div id="study-panel" ref={studyPanelRef}>
