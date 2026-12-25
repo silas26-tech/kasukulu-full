@@ -114,16 +114,16 @@ export function HomeHub({
   }> = [
     { id: "lessons", label: "My Classroom", icon: BookOpen, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "topics" }) },
     { id: "papers", label: "Past papers", icon: FileText, tone: "from-emerald-500 to-green-700", onClick: () => onOpenDestination({ tab: "papers" }) },
-    { id: "videos", label: "My Practicals", icon: ClipboardCheck, tone: "from-emerald-600 to-teal-700", onClick: onOpenVideos },
+    { id: "videos", label: "My Practicals", icon: ClipboardCheck, tone: "from-emerald-600 to-emerald-700", onClick: onOpenVideos },
     { id: "quiz", label: "Exercise tests", icon: CheckSquare, tone: "from-green-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "quiz" }) },
-    { id: "mock-exams", label: "Mock exams", icon: GraduationCap, tone: "from-lime-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "exams" }) },
-    { id: "voice", label: "Voice class", icon: PhoneCall, tone: "from-teal-400 to-emerald-600", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
-    { id: "pad", label: "Study pad", icon: PenTool, tone: "from-teal-500 to-emerald-800", onClick: () => onOpenDestination({ tab: "pad" }) },
+    { id: "mock-exams", label: "Mock exams", icon: GraduationCap, tone: "from-emerald-500 to-emerald-700", onClick: () => onOpenDestination({ tab: "exams" }) },
+    { id: "voice", label: "Voice class", icon: PhoneCall, tone: "from-emerald-400 to-emerald-600", onClick: () => onOpenDestination({ tab: "blackboard", voiceMode: "live" }) },
+    { id: "pad", label: "Study pad", icon: PenTool, tone: "from-emerald-500 to-emerald-800", onClick: () => onOpenDestination({ tab: "pad" }) },
     { id: "progress", label: "My progress", icon: BarChart3, tone: "from-emerald-400 to-green-700", onClick: () => onOpenDestination({ tab: "progress" }) },
     { id: "timetable", label: "School timetable", icon: Clock, tone: "from-green-700 to-emerald-950", onClick: () => scrollToId("school-timetable") },
-    { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "from-teal-400 to-emerald-700", onClick: onOpenCalendar },
-    { id: "competition", label: "Competition", icon: Trophy, tone: "from-lime-400 to-green-700", onClick: onOpenCompetitions },
-    { id: "packages", label: "Packages", icon: ShoppingBag, tone: "from-lime-500 to-green-700", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
+    { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "from-emerald-400 to-emerald-700", onClick: onOpenCalendar },
+    { id: "competition", label: "Competition", icon: Trophy, tone: "from-emerald-400 to-green-700", onClick: onOpenCompetitions },
+    { id: "packages", label: "Packages", icon: ShoppingBag, tone: "from-emerald-500 to-green-700", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
     { id: "help", label: "Help", icon: LifeBuoy, tone: "from-emerald-400 to-green-600", onClick: () => window.dispatchEvent(new Event("kasukulu:open-help")) },
   ];
 
@@ -137,7 +137,7 @@ export function HomeHub({
       <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#BDF2CF] via-[#63D994] to-[#E5F8B0] text-emerald-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(13,159,91,0.55)] ring-1 ring-emerald-400/60">
 
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/20 bg-white/10 blur-[1px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-lime-100/35 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-emerald-100/35 blur-3xl" />
         <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-9 pt-7 sm:pt-9 space-y-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/95 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-emerald-950/15 ring-1 ring-white/25">
             Made in Zambia · Kasukulu ku chalo
@@ -244,9 +244,9 @@ export function HomeHub({
       {/* Daily Encouragement Quote Banner */}
       <section
         aria-label="Daily Study Encouragement"
-        className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 via-white to-amber-50/70 p-5 shadow-2xs flex items-start gap-4"
+        className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 via-white to-emerald-50/70 p-5 shadow-2xs flex items-start gap-4"
       >
-        <div className="w-10 h-10 rounded-xl bg-emerald-700 text-amber-300 flex items-center justify-center shrink-0 mt-0.5 font-serif text-xl font-bold">
+        <div className="w-10 h-10 rounded-xl bg-emerald-700 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 font-serif text-xl font-bold">
           “
         </div>
         <div className="space-y-1.5 min-w-0 flex-1">
@@ -280,15 +280,15 @@ export function HomeHub({
       {/* Study Streak Tracker Banner */}
       <section
         aria-label="Study Streak Tracker"
-        className="rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-emerald-50/40 to-white p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        className="rounded-2xl border border-emerald-300/80 bg-gradient-to-r from-emerald-50 via-emerald-50/40 to-white p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
             <Flame className="w-6 h-6 animate-pulse" />
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold tabular-nums">
                 {studyStreak} {studyStreak === 1 ? "DAY STREAK" : "DAYS STREAK"} 🔥
               </span>
               <span className="text-sm font-semibold text-slate-900">
@@ -407,14 +407,14 @@ export function HomeHub({
         className="rounded-2xl border border-slate-200 bg-white px-5 py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center"
       >
         <div className="md:col-span-5 flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0 mt-0.5">
             <Flag className="w-5 h-5" />
           </div>
           <div className="min-w-0 space-y-0.5">
             {nextExamInfo ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-amber-500 text-white text-[11px] font-bold tabular-nums">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500 text-white text-[11px] font-bold tabular-nums">
                     {nextExamInfo.daysLeft === 0
                       ? "EXAM TODAY"
                       : `${nextExamInfo.daysLeft} ${
@@ -533,10 +533,10 @@ export function HomeHub({
       <PackagesCard name={profile.name} grade={profile.grade} />
 
       {/* Nationwide Competitions & Prizes Spotlight */}
-      <section aria-label="Nationwide ECZ Competitions" className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section aria-label="Nationwide ECZ Competitions" className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 mt-0.5">
-            <Trophy className="w-5 h-5 text-amber-300" />
+            <Trophy className="w-5 h-5 text-emerald-300" />
           </div>
           <div className="space-y-1">
             <div className="text-sm font-semibold text-slate-900">
@@ -554,7 +554,7 @@ export function HomeHub({
           onClick={onOpenCompetitions}
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
         >
-          <Trophy className="w-4 h-4 text-amber-300" />
+          <Trophy className="w-4 h-4 text-emerald-300" />
           <span>Enter Nationwide Competition</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
