@@ -275,7 +275,7 @@ export function ALevelWing({
       <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm border border-slate-800">
         <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
           <div className="space-y-3">
-            <div className="text-xs font-medium text-amber-300">
+            <div className="text-xs font-medium text-emerald-300">
               {isReturningLearner ? (
                 <>
                   <span>Welcome back, {profile.name || "Scholar"}</span>
@@ -306,7 +306,7 @@ export function ALevelWing({
                   onRightTabChange("blackboard");
                   setSectionTab("studio");
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
               >
                 <PhoneCall className="w-4 h-4" />
                 <span>Enter A-Level Tutor Studio</span>
@@ -317,7 +317,7 @@ export function ALevelWing({
                 onClick={() => setSectionTab("guidelines")}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-amber-300" />
+                <ShieldCheck className="w-4 h-4 text-emerald-300" />
                 <span>Guidelines & Requirements</span>
               </button>
 
@@ -341,7 +341,7 @@ export function ALevelWing({
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
                 Readiness:{" "}
-                <strong className="text-amber-300 font-semibold">
+                <strong className="text-emerald-300 font-semibold">
                   {completedChecklistCount}/{A_LEVEL_READINESS_CHECKLIST.length}
                 </strong>{" "}
                 requirements checked
@@ -363,12 +363,12 @@ export function ALevelWing({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950 p-6">
-              <GraduationCap className="w-12 h-12 text-amber-300" />
+              <GraduationCap className="w-12 h-12 text-emerald-300" />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent lg:bg-gradient-to-r lg:from-slate-950/75 lg:via-slate-950/25 lg:to-transparent" />
           <div className="absolute bottom-4 left-5 right-5 text-xs text-slate-100">
-            <span className="font-semibold text-amber-300">
+            <span className="font-semibold text-emerald-300">
               Form 5–6 Advanced Study
             </span>
             <span aria-hidden="true"> · </span>
@@ -377,7 +377,7 @@ export function ALevelWing({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <section className="rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
         <strong>National Zambia A-Level · February 2027 intake</strong>
         <p className="mt-1 text-xs leading-relaxed">The national programme runs through Forms 5 and 6. The pathway names and subject list here follow the Ministry announcement and 2023 Curriculum Framework. Kasukulu is still verifying the detailed Form 5–6 topic syllabi and official subject combinations; do not treat the older sample A-Level lesson topics or Cambridge-style paper labels as an approved Zambian examination syllabus.</p>
       </section>
@@ -448,7 +448,7 @@ export function ALevelWing({
                     }
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-950 transition-colors whitespace-nowrap"
                   >
-                    <Volume2 className="w-3.5 h-3.5 text-amber-700" />
+                    <Volume2 className="w-3.5 h-3.5 text-emerald-700" />
                     {speakingId === `alevel-greet-${tutor.id}`
                       ? "Stop Voice"
                       : "Hear Voice"}
@@ -519,7 +519,7 @@ export function ALevelWing({
             >
               <Icon
                 className={`w-4 h-4 shrink-0 ${
-                  active ? "text-amber-300" : "text-slate-600"
+                  active ? "text-emerald-300" : "text-slate-600"
                 }`}
               />
               <span>{tab.label}</span>
@@ -565,7 +565,7 @@ export function ALevelWing({
                   key={req.id}
                   className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2"
                 >
-                  <div className="text-xs font-medium text-amber-800">
+                  <div className="text-xs font-medium text-emerald-800">
                     {req.category}
                   </div>
                   <h3 className="text-sm font-semibold text-slate-900">
@@ -635,7 +635,7 @@ export function ALevelWing({
                     className="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <span>Start Pathway Coaching</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-amber-300" />
+                    <ArrowRight className="w-3.5 h-3.5 text-emerald-300" />
                   </button>
                 </div>
               ))}
@@ -766,7 +766,7 @@ export function ALevelWing({
                 </div>
 
                 <div className="lg:col-span-4 rounded-xl bg-slate-900 text-slate-100 p-4 space-y-2 self-start">
-                  <div className="text-xs font-semibold text-amber-300">
+                  <div className="text-xs font-semibold text-emerald-300">
                     Practical & Planning Requirement
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
@@ -859,7 +859,7 @@ export function ALevelWing({
                   onClick={() => onVoiceModeChange("live")}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                     voiceMode === "live"
-                      ? "bg-slate-900 text-amber-300 shadow-xs"
+                      ? "bg-slate-900 text-emerald-300 shadow-xs"
                       : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
                   }`}
                 >
@@ -879,7 +879,7 @@ export function ALevelWing({
                   }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                     voiceMode === "turn"
-                      ? "bg-slate-900 text-amber-300 shadow-xs"
+                      ? "bg-slate-900 text-emerald-300 shadow-xs"
                       : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
                   }`}
                 >
@@ -895,9 +895,9 @@ export function ALevelWing({
                     onClick={() =>
                       onSpeakText(latestTutorLine, "latest-alevel-tutor-line")
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-xs font-medium text-amber-900 hover:bg-amber-100 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-900 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                   >
-                    <Volume2 className="w-3.5 h-3.5 text-amber-700" />
+                    <Volume2 className="w-3.5 h-3.5 text-emerald-700" />
                     {speakingId === "latest-alevel-tutor-line"
                       ? "Stop Reply"
                       : "Replay Last Reply"}
@@ -943,7 +943,7 @@ export function ALevelWing({
                       <span className="text-base font-semibold text-white">
                         {currentALevelTutor.name}
                       </span>
-                      <span className="text-xs text-amber-300 font-medium">
+                      <span className="text-xs text-emerald-300 font-medium">
                         · A-Level Specialist
                       </span>
                       {callStatus === "connected" && (
@@ -960,7 +960,7 @@ export function ALevelWing({
                     <div
                       className={`text-xs mt-1 font-medium ${
                         turnState === "waiting_for_learner"
-                          ? "text-amber-300"
+                          ? "text-emerald-300"
                           : turnState === "paused"
                           ? "text-slate-300"
                           : "text-emerald-300"
@@ -990,7 +990,7 @@ export function ALevelWing({
                           disabled={callStatus === "connecting"}
                           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap min-h-[44px] ${
                             isMuted
-                              ? "bg-amber-600 text-white hover:bg-amber-500"
+                              ? "bg-emerald-600 text-white hover:bg-emerald-500"
                               : "bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700"
                           }`}
                         >
@@ -1019,7 +1019,7 @@ export function ALevelWing({
                       <button
                         type="button"
                         onClick={onStartLiveCall}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-sm font-semibold hover:bg-amber-300 transition-colors whitespace-nowrap min-h-[44px]"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-sm font-semibold hover:bg-emerald-300 transition-colors whitespace-nowrap min-h-[44px]"
                       >
                         <PhoneCall className="w-4 h-4" />
                         Start A-Level Voice Class
@@ -1107,7 +1107,7 @@ export function ALevelWing({
             </div>
 
             {callError && (
-              <div className="mx-5 mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+              <div className="mx-5 mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
                 <span>{callError}</span>
                 {voiceMode === "live" && (
                   <button
@@ -1116,7 +1116,7 @@ export function ALevelWing({
                       onVoiceModeChange("turn");
                       onClearCallError();
                     }}
-                    className="font-semibold underline hover:text-amber-950 whitespace-nowrap"
+                    className="font-semibold underline hover:text-emerald-950 whitespace-nowrap"
                   >
                     Use Push-to-Talk & Type
                   </button>
