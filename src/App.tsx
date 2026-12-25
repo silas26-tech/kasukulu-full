@@ -128,7 +128,7 @@ function ChristmasGreeting() {
     <aside
       role="status"
       aria-label="Christmas message from Kasukulu"
-      className="relative z-40 border-b border-emerald-200 bg-gradient-to-r from-emerald-950 via-emerald-800 to-teal-800 px-4 py-4 text-white shadow-sm"
+      className="relative z-40 border-b border-[#D5E4CA] bg-gradient-to-r from-[#304A27] via-[#4D7338] to-[#638E47] px-4 py-4 text-white shadow-sm"
     >
       <div className="mx-auto flex max-w-5xl items-start gap-3 sm:items-center">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl" aria-hidden="true">
@@ -2124,13 +2124,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F0F8F2] text-[#123B2A] selection:bg-emerald-200">
+    <div className="min-h-screen flex flex-col bg-[#F5F8F2] text-[#30412B] selection:bg-emerald-200">
       <ChristmasGreeting />
       {/* GCE candidates use a standalone wing with no school-wing navigation. */}
       {appView !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
       <header
-        className={`sticky top-0 z-30 bg-[#075333] text-white border-b border-emerald-950/20 shadow-[0_4px_18px_rgba(4,61,38,0.16)] ${
+        className={`sticky top-0 z-30 bg-[#3D5D2F] text-white border-b border-[#304A27]/20 shadow-[0_4px_18px_rgba(48,74,39,0.16)] ${
           examActive ? "pointer-events-none select-none opacity-60" : ""
         }`}
         aria-disabled={examActive}
@@ -2174,7 +2174,7 @@ export default function App() {
             >
               <Home
                 className={`w-3.5 h-3.5 ${
-                  appView === "home" ? "text-amber-300" : "text-emerald-100"
+                  appView === "home" ? "text-[#DCE9D1]" : "text-emerald-100"
                 }`}
               />
               <span>Home</span>
@@ -2191,7 +2191,7 @@ export default function App() {
               >
                 <GraduationCap
                   className={`w-3.5 h-3.5 ${
-                    appView === "studio" && rightTab === "lesson" ? "text-amber-300" : "text-amber-700"
+                    appView === "studio" && rightTab === "lesson" ? "text-[#DCE9D1]" : "text-[#BBD3A8]"
                   }`}
                 />
                 <span>Lessons</span>
@@ -2209,7 +2209,7 @@ export default function App() {
               <BookOpen
                 className={`w-3.5 h-3.5 ${
                   appView === "subjects"
-                    ? "text-amber-300"
+                    ? "text-[#DCE9D1]"
                     : "text-emerald-100"
                 }`}
               />
@@ -2227,7 +2227,7 @@ export default function App() {
               <Mic
                 className={`w-3.5 h-3.5 ${
                   appView === "studio" && rightTab !== "lesson"
-                    ? "text-amber-300"
+                    ? "text-[#DCE9D1]"
                     : "text-emerald-100"
                 }`}
               />
@@ -2245,7 +2245,7 @@ export default function App() {
               <FileText
                 className={`w-3.5 h-3.5 ${
                   appView === "papers"
-                    ? "text-amber-300"
+                    ? "text-[#DCE9D1]"
                     : "text-emerald-100"
                 }`}
               />
@@ -2260,7 +2260,7 @@ export default function App() {
                   : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
               }`}
             >
-              <ClipboardCheck className={`w-3.5 h-3.5 ${appView === "videos" ? "text-amber-300" : "text-emerald-100"}`} />
+              <ClipboardCheck className={`w-3.5 h-3.5 ${appView === "videos" ? "text-[#DCE9D1]" : "text-emerald-100"}`} />
               <span>My Practicals</span>
             </button>
             <button
@@ -2274,7 +2274,7 @@ export default function App() {
             >
               <CalendarDays
                 className={`w-3.5 h-3.5 ${
-                  appView === "calendar" ? "text-amber-300" : "text-emerald-100"
+                  appView === "calendar" ? "text-[#DCE9D1]" : "text-emerald-100"
                 }`}
               />
               <span>Calendar</span>
@@ -2290,7 +2290,7 @@ export default function App() {
             >
               <Trophy
                 className={`w-3.5 h-3.5 ${
-                  appView === "competitions" ? "text-amber-300" : "text-amber-600"
+                  appView === "competitions" ? "text-[#DCE9D1]" : "text-[#BBD3A8]"
                 }`}
               />
               <span>Competitions</span>
@@ -2321,7 +2321,7 @@ export default function App() {
               >
                 <ShieldCheck
                   className={`w-3.5 h-3.5 ${
-                    appView === "admin" ? "text-amber-300" : "text-emerald-100"
+                    appView === "admin" ? "text-[#DCE9D1]" : "text-emerald-100"
                   }`}
                 />
                 <span>Admin</span>
@@ -2358,7 +2358,7 @@ export default function App() {
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 
-      <div className="sm:hidden border-b border-emerald-100 bg-[#E6F5EB] px-4 py-2">
+      <div className="sm:hidden border-b border-emerald-100 bg-[#E9F1E3] px-4 py-2">
         <button
           type="button"
           onClick={() => setMusicBarOpenOnPhone((v) => !v)}
