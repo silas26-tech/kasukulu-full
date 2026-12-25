@@ -110,7 +110,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
             onClick={() => setMoreOpen(false)}
             className="absolute inset-0 bg-slate-900/50"
           />
-          <div className="absolute left-0 right-0 bottom-16 mx-3 mb-2 rounded-3xl bg-white shadow-2xl border border-slate-200 p-3">
+          <div className="absolute left-0 right-0 bottom-16 mx-3 mb-2 rounded-[1.75rem] bg-[#F5FBF7] shadow-2xl border border-emerald-100 p-3">
             <div className="flex items-center justify-between px-2 pb-2">
               <span className="text-sm font-bold text-slate-900">More</span>
               <button
@@ -137,7 +137,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
                     className={`flex flex-col items-start gap-1 rounded-2xl p-3 text-left border transition-colors ${
                       active
                         ? "bg-emerald-700 border-emerald-700 text-white"
-                        : "bg-slate-50 border-slate-200 text-slate-800 active:bg-emerald-50"
+                        : "bg-white border-emerald-100 text-emerald-950 active:bg-emerald-50"
                     }`}
                   >
                     <Icon className={`w-5 h-5 ${active ? "text-amber-300" : "text-emerald-700"}`} />
@@ -155,7 +155,7 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
 
       <nav
         aria-label="Main navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FBFEFC]/95 backdrop-blur-xl border-t border-emerald-100 shadow-[0_-8px_28px_rgba(7,83,51,0.12)]"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="grid grid-cols-5 h-16 max-w-xl mx-auto">
@@ -175,14 +175,14 @@ export function BottomNav({ isALevel, isAdmin, current, onGo }: Props) {
                 >
                   <span
                     className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${
-                      active ? "bg-emerald-100" : ""
+                      active ? "bg-emerald-100 ring-1 ring-emerald-200" : ""
                     }`}
                   >
-                    <Icon className={`w-5 h-5 ${active ? "text-emerald-800" : "text-slate-500"}`} />
+                    <Icon className={`w-5 h-5 ${active ? "text-emerald-900" : "text-emerald-700"}`} />
                   </span>
                   <span
                     className={`text-[11px] leading-none ${
-                      active ? "font-bold text-emerald-800" : "font-medium text-slate-600"
+                      active ? "font-extrabold text-emerald-900" : "font-semibold text-slate-600"
                     }`}
                   >
                     {item.label}
