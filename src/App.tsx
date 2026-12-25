@@ -2124,18 +2124,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F0F8F2] text-[#123B2A] selection:bg-emerald-200">
       <ChristmasGreeting />
       {/* GCE candidates use a standalone wing with no school-wing navigation. */}
       {appView !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
       <header
-        className={`sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 ${
+        className={`sticky top-0 z-30 bg-[#075333] text-white border-b border-emerald-950/20 shadow-[0_4px_18px_rgba(4,61,38,0.16)] ${
           examActive ? "pointer-events-none select-none opacity-60" : ""
         }`}
         aria-disabled={examActive}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
           <a
             href="#home"
@@ -2145,7 +2145,7 @@ export default function App() {
             }}
             className="flex items-center gap-2.5 group cursor-pointer whitespace-nowrap shrink-0"
           >
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border border-slate-200 shadow-2xs group-hover:border-emerald-600 transition-colors shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden border border-white/25 shadow-sm group-hover:border-white/60 transition-colors shrink-0">
               <img
                 src={appLogoImg}
                 alt="Kasukulu Study Logo"
@@ -2153,7 +2153,7 @@ export default function App() {
                 referrerPolicy="no-referrer"
               />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-slate-900 group-hover:text-emerald-800 transition-colors">
+            <span className="font-display text-xl font-extrabold tracking-tight text-white group-hover:text-emerald-100 transition-colors">
               Kasukulu
             </span>
           </a>
@@ -2161,15 +2161,15 @@ export default function App() {
           {/* Zone 2: single-line nav links */}
           <nav
             aria-label="Primary sections"
-            className="hidden md:flex items-center gap-1 lg:gap-1.5 text-xs lg:text-sm font-medium text-slate-600"
+            className="hidden md:flex items-center gap-1 lg:gap-1.5 text-xs lg:text-sm font-medium text-emerald-50"
           >
             <button
               type="button"
               onClick={() => navigateAppView("home")}
               className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "home"
-                  ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                  ? "bg-white text-emerald-900 font-bold shadow-sm"
+                  : "text-emerald-50 hover:text-white hover:bg-white/10"
               }`}
             >
               <Home
@@ -2186,7 +2186,7 @@ export default function App() {
                 className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   appView === "studio" && rightTab === "lesson"
                     ? "bg-emerald-700 text-white font-semibold shadow-xs"
-                    : "bg-amber-50 text-amber-900 font-semibold hover:bg-amber-100"
+                    : "bg-emerald-100 text-emerald-950 font-bold hover:bg-white"
                 }`}
               >
                 <GraduationCap
@@ -2301,8 +2301,8 @@ export default function App() {
               onClick={() => navigateAppView("alevel", "blackboard")}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 appView === "alevel"
-                  ? "bg-slate-900 text-amber-300 font-semibold shadow-xs"
-                  : "bg-slate-100 text-slate-900 hover:bg-slate-200 font-semibold"
+                  ? "bg-white text-emerald-950 font-bold shadow-sm"
+                  : "bg-white/10 text-white hover:bg-white/20 font-semibold"
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
@@ -2343,7 +2343,7 @@ export default function App() {
               onClick={() => setSettingsOpen(true)}
               aria-label="Settings"
               title="Settings"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 transition-colors shrink-0 cursor-pointer shadow-sm"
             >
               <Settings className="w-5 h-5" />
             </button>
@@ -2358,12 +2358,12 @@ export default function App() {
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 
-      <div className="sm:hidden border-b border-slate-200 bg-white px-4 py-1.5">
+      <div className="sm:hidden border-b border-emerald-100 bg-[#E6F5EB] px-4 py-2">
         <button
           type="button"
           onClick={() => setMusicBarOpenOnPhone((v) => !v)}
           aria-expanded={musicBarOpenOnPhone}
-          className="text-xs font-medium text-slate-700 cursor-pointer"
+          className="text-xs font-bold text-emerald-900 cursor-pointer"
         >
           {musicBarOpenOnPhone ? "Hide study music ▴" : "Study music ▾"}
         </button>
@@ -2385,7 +2385,7 @@ export default function App() {
 
       <main
         id="studio"
-        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-6 space-y-6"
+        className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6 space-y-5 sm:space-y-6"
       >
         {appView === "gce" ? (
           <GceHub
