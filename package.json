@@ -11,7 +11,9 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "audit:curriculum": "tsx scripts/audit-curriculum.ts",
-    "audit:access": "tsx scripts/audit-monthly-access.ts"
+    "audit:access": "tsx scripts/audit-monthly-access.ts",
+    "cap:sync": "cap sync",
+    "android:open": "cap open android"
   },
   "dependencies": {
     "@google/genai": "^3.3.0",
@@ -29,7 +31,11 @@
     "react-dom": "^19.0.1",
     "recharts": "^3.10.1",
     "vite": "^8.3.0",
-    "ws": "^8.23.0"
+    "ws": "^8.23.0",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/splash-screen": "^7.4.3",
+    "@capacitor/status-bar": "^7.4.3"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
@@ -41,7 +47,8 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "@capacitor/cli": "^7.4.3"
   },
   "engines": {
     "node": ">=24.12.0"
