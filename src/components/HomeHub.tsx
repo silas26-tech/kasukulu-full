@@ -135,17 +135,12 @@ export function HomeHub({
     <div className="space-y-5 sm:space-y-7">
       {/* Welcome */}
       <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#BDF2CF] via-[#63D994] to-[#E5F8B0] text-emerald-950 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(13,159,91,0.55)] ring-1 ring-emerald-400/60">
-        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1.5 flex z-10 opacity-90">
-          <span className="flex-1 bg-emerald-400" />
-          <span className="flex-1 bg-red-500" />
-          <span className="flex-1 bg-slate-950" />
-          <span className="flex-1 bg-orange-400" />
-        </div>
+
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/20 bg-white/10 blur-[1px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-lime-100/35 blur-3xl" />
         <div className="relative lg:col-span-8 p-5 sm:p-8 lg:p-9 pt-7 sm:pt-9 space-y-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/95 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-lg shadow-emerald-950/15 ring-1 ring-white/25">
-            <span aria-hidden="true">🇿🇲</span> Made in Zambia · Kasukulu ku chalo
+            Made in Zambia · Kasukulu ku chalo
           </div>
           <div className="text-sm font-bold text-emerald-950/90">
             {langItem.id === "english"
@@ -156,9 +151,9 @@ export function HomeHub({
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[1.02] text-balance drop-shadow-sm">
             {isReturningLearner ? "Welcome back to " : "Welcome to "}
-            <span className="text-emerald-950 underline decoration-lime-200 decoration-4 underline-offset-[6px]">Kasukulu</span>
+            <span className="text-emerald-950 underline decoration-[#98BD7A] decoration-4 underline-offset-[6px]">Kasukulu</span>
           </h1>
-          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-orange-800">Learn it. Practise it. Own it.</p>
+          <p className="text-sm sm:text-base font-black uppercase tracking-[0.14em] text-[#3D5D2F]">Learn it. Practise it. Own it.</p>
           <p className="text-base sm:text-lg font-semibold text-emerald-950 max-w-xl leading-relaxed">
             Hello {profile.name || "Learner"}! Your tutors, lessons and ECZ past papers for {gradeLabel(profile.grade)} are all here, ready whenever you are. Study a little every day and watch yourself improve. Kasukulu ku chalo: school right here in Zambia. Tap anything below to begin.
           </p>
@@ -167,7 +162,7 @@ export function HomeHub({
           </button>
         </div>
 
-        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-emerald-950 overflow-hidden">
+        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-[#304A27] overflow-hidden">
           {!bannerImgFailed && (
             <img
               src={deskBannerImg}
@@ -183,9 +178,9 @@ export function HomeHub({
 
       <section aria-label="ECZ syllabus alignment" className="rounded-2xl border border-[#B8EDCF] bg-gradient-to-r from-[#F0FBF5] via-white to-[#E6F8ED] p-4 sm:p-5 shadow-sm">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16B86A] to-[#075333] text-white shadow-sm"><GraduationCap className="h-5 w-5" /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#79A85A] to-[#3D5D2F] text-white shadow-sm"><GraduationCap className="h-5 w-5" /></span>
           <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-wide text-[#087B55]">Learning with the ECZ syllabus in mind</p>
+            <p className="text-xs font-black uppercase tracking-wide text-[#4D7338]">Learning with the ECZ syllabus in mind</p>
             <h2 className="mt-1 text-base font-extrabold text-slate-900">Built around Zambia’s ECZ syllabi and examination standards</h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">Kasukulu organises learning, revision and practice around the relevant ECZ subject content and exam skills. Check the official ECZ syllabus and current examination instructions alongside your studies, as syllabus coverage and paper requirements can vary by grade and subject.</p>
           </div>
