@@ -529,12 +529,12 @@ export function SubjectsPanel({
   return (
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 p-5 sm:p-7 text-white shadow-lg">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-amber-300/15 blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-emerald-300/15 blur-2xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-1/3 h-36 w-36 rounded-full bg-teal-300/15 blur-2xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-50">
-              <BookOpen className="h-3.5 w-3.5 text-amber-300" /> Your learning space
+              <BookOpen className="h-3.5 w-3.5 text-emerald-300" /> Your learning space
             </div>
             <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white">My Classroom</h2>
             <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-emerald-50/90">
@@ -577,7 +577,7 @@ export function SubjectsPanel({
                     ? lv === "Primary"
                       ? "bg-orange-500 text-white shadow-xs"
                       : lv === "A-Level"
-                      ? "bg-slate-900 text-amber-300 shadow-xs"
+                      ? "bg-slate-900 text-emerald-300 shadow-xs"
                       : "bg-emerald-700 text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
                 }`}
@@ -663,7 +663,7 @@ export function SubjectsPanel({
                   <div className="flex items-center justify-between gap-3">
                     <span className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-sm ${[
                       "bg-emerald-100 text-emerald-800",
-                      "bg-amber-100 text-amber-800",
+                      "bg-emerald-100 text-emerald-800",
                       "bg-sky-100 text-sky-800",
                       "bg-violet-100 text-violet-800",
                       "bg-rose-100 text-rose-800",
