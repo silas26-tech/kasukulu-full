@@ -217,7 +217,7 @@ export function SubjectsPanel({
       });
     }
 
-    if (gradeFilter >= "Grade 8" && gradeFilter <= "Grade 11") {
+    if (isCbcGrade) {
       const pathwaySubjects = selectedPathway === "All pathways"
         ? CBC_SUBJECTS
         : getCbcSubjectsForPathway(selectedPathway);
