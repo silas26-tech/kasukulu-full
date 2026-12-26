@@ -4,6 +4,9 @@ import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts"
 import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/data/moreSubjectsSyllabus.ts";
+import { COMMERCE_FORM_TOPICS } from "../src/data/commerceFormSyllabus.ts";
+import { PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS } from "../src/data/principlesOfAccountsFormSyllabus.ts";
+import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "../src/data/zambianLanguagesFormSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
@@ -83,6 +86,27 @@ checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
   "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
 });
 
+checkFormUnitScope("Commerce", COMMERCE_FORM_TOPICS, {
+  "Form 1": ["1.1 Commerce", "1.2 Production", "1.3 Home Trade", "1.4 Contracts", "1.5 Entrepreneurship"],
+  "Form 2": ["2.1 Entrepreneurship", "2.2 Buying and Selling on Credit", "2.3 International Trade", "2.4 Customs and Excise Authority", "2.5 Online Business", "2.6 Consumer Protection"],
+  "Form 3": ["3.1 Business Units", "3.2 Capital Markets", "3.3 Banking and Finance", "3.4 Insurance"],
+  "Form 4": ["4.1 Communication", "4.2 Transport", "4.3 Warehousing", "4.4 Advertising"],
+});
+
+checkFormUnitScope("Principles of Accounts", PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS, {
+  "Form 1": ["1.1 PRINCIPLES OF ACCOUNTS", "1.2 ETHICS", "1.3 BUSINESS TRANSACTIONS", "1.4 THE LEDGER", "1.5 BOOKS OF PRIME ENTRY"],
+  "Form 2": ["2.1 BOOKS OF PRIME ENTRY", "2.2 TRIAL BALANCE", "2.3 CAPITAL AND REVENUE RECEIPTS AND EXPENDITURE", "2.4 FINANCIAL STATEMENTS OF A SOLE TRADER", "2.5 INTRODUCTION TO ACCOUNTING RATIOS"],
+  "Form 3": ["3.1 ADJUSTMENTS TO FINANCIAL STATEMENTS", "3.2 BANK RECONCILIATION", "3.3 LIMITATIONS OF THE TRIAL BALANCE", "3.4 CONTROL ACCOUNTS", "3.5 ADJUSTMENTS TO FINANCIAL STATEMENTS"],
+  "Form 4": ["4.1 ACCOUNTS OF NON-PROFIT MAKING ORGANISATIONS/CLUB ACCOUNTS", "4.2 PARTNERSHIP ACCOUNTS", "4.3 INCOMPLETE RECORDS AND SINGLE ENTRY", "4.4 MANUFACTURING ACCOUNTS", "4.5 DATA PROCESSING SYSTEMS IN ACCOUNTING"],
+});
+
+checkFormUnitScope("Zambian Languages", ZAMBIAN_LANGUAGES_FORM_TOPICS, {
+  "Form 1": ["1.1 Listening and Speaking", "1.2 Reading", "1.3 Writing", "1.4 Language Structure", "1.5 Translation"],
+  "Form 2": ["2.1 Listening and Speaking", "2.2 Reading", "2.3 Writing", "2.4 Language Structure", "2.5 Translation"],
+  "Form 3": ["3.1 Listening and Speaking", "3.2 Reading", "3.3 Writing", "3.4 Language Structure", "3.5 Translation"],
+  "Form 4": ["4.1 Listening and Speaking", "4.2 Reading", "4.3 Writing", "4.4 Language Structure", "4.5 Translation"],
+});
+
 checkFormUnitScope("Hospitality Management", HOSPITALITY_MANAGEMENT_FORM_TOPICS, {
   "Form 1": ["1.1 Introduction to hospitality", "1.2 Front office operations", "1.3 Food and beverages operations", "1.4 Housekeeping operations", "1.5 Cosmetology", "1.6 Entrepreneurship"],
   "Form 2": ["2.1 Introduction to hospitality", "2.2 Front office", "2.3 Housekeeping", "2.4 Food and beverage services", "2.5 Cosmetology", "2.6 Entrepreneurship"],
@@ -145,6 +169,9 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "French Language": [14, 11, 11, 10],
   "Hospitality Management": [6, 6, 8, 5],
   "Travel and Tourism": [4, 5, 6, 4],
+  "Commerce": [5, 6, 4, 4],
+  "Principles of Accounts": [5, 5, 5, 5],
+  "Zambian Languages": [5, 5, 5, 5],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
