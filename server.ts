@@ -890,6 +890,7 @@ function cleanExamQuestions(raw: unknown, max: number): ExamQuestion[] {
     ? (raw as any).questions
     : [];
   const out: ExamQuestion[] = [];
+  const seenQuestions = new Set<string>();
   for (const item of list) {
     if (!item || typeof item !== "object") continue;
     const options = Array.isArray(item.options)
@@ -897,16 +898,15 @@ function cleanExamQuestions(raw: unknown, max: number): ExamQuestion[] {
       : [];
     const correctIndex = Number(item.correctIndex);
     const question = tidyMath(cleanLine(item.question, 600));
-    if (!question || options.length !== 4) continue;
+    const explanation = tidyMath(cleanLine(item.explanation, 500));
+    const topic = tidyMath(cleanLine(item.topic, 100));
+    const questionKey = question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (!question || !explanation || !topic || options.length !== 4 || !questionKey) continue;
+    if (seenQuestions.has(questionKey)) continue;
     if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) continue;
     if (new Set(options).size !== 4) continue;
-    out.push({
-      question,
-      options,
-      correctIndex,
-      explanation: tidyMath(cleanLine(item.explanation, 500)),
-      topic: tidyMath(cleanLine(item.topic, 100)),
-    });
+    seenQuestions.add(questionKey);
+    out.push({ question, options, correctIndex, explanation, topic });
     if (out.length >= max) break;
   }
   return out;
