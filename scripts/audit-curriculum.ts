@@ -37,7 +37,7 @@ function checkFormScope(
   expected: Record<string, string[]>
 ) {
   for (const form of forms) {
-    const normalise = (value: string) => value.trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+    const normalise = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
     const actual = records.filter((item) => item.form === form).map((item) => normalise(item.title));
     const wanted = (expected[form] ?? []).map(normalise);
     if (JSON.stringify(actual) !== JSON.stringify(wanted)) {
@@ -75,7 +75,7 @@ function checkFormUnitScope(
   expected: Record<string, string[]>
 ) {
   for (const form of forms) {
-    const normalise = (value: string) => value.trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+    const normalise = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
     const actual = [...new Set(records.filter((item) => item.form === form).map((item) => normalise(item.unit)))];
     const wanted = (expected[form] ?? []).map(normalise);
     if (JSON.stringify(actual) !== JSON.stringify(wanted)) {
