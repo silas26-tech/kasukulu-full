@@ -97,6 +97,10 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "History": [8, 6, 5, 6],
   "Art and Design": [14, 12, 10, 11],
   "Food and Nutrition": [7, 9, 5, 4],
+  "Fashion and Fabrics": [9, 11, 7, 8],
+  "Physical Education": [12, 11, 11, 8],
+  "Music Arts": [12, 13, 11, 7],
+  "French Language": [14, 11, 11, 10],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
