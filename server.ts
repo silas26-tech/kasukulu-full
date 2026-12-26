@@ -927,6 +927,40 @@ const examQuestionSchema = {
   },
 };
 
+interface WrittenPracticeQuestion {
+  question: string;
+  commandWord: string;
+  marks: number;
+  markingPoints: string[];
+  modelAnswer: string;
+  topic: string;
+}
+
+const writtenPracticeCache = new Map<string, WrittenPracticeQuestion[]>();
+
+function cleanWrittenPracticeQuestions(raw: unknown, max: number): WrittenPracticeQuestion[] {
+  const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" && Array.isArray((raw as any).questions) ? (raw as any).questions : [];
+  const out: WrittenPracticeQuestion[] = [];
+  const seen = new Set<string>();
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const question = tidyMath(cleanLine(item.question, 900));
+    const commandWord = cleanLine(item.commandWord, 40);
+    const marks = Number(item.marks);
+    const markingPoints = Array.isArray(item.markingPoints)
+      ? item.markingPoints.map((point: unknown) => tidyMath(cleanLine(point, 350))).filter(Boolean).slice(0, 8)
+      : [];
+    const modelAnswer = tidyMath(cleanLine(item.modelAnswer, 1800));
+    const topic = tidyMath(cleanLine(item.topic, 100));
+    const key = question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (!question || !key || seen.has(key) || !commandWord || !Number.isInteger(marks) || marks < 2 || marks > 10 || markingPoints.length < 2 || !modelAnswer || !topic) continue;
+    seen.add(key);
+    out.push({ question, commandWord, marks, markingPoints, modelAnswer, topic });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 const MOCK_QUESTION_COUNT = 15;
 const MOCK_MINUTES = 20;
 const PRACTICE_QUESTION_COUNT = 8;
@@ -2978,6 +3012,100 @@ async function startServer() {
       } else {
         console.error("Error in /api/tutor/mock:", err);
       }
+      refundAllowance(req);
+      res.status(status).json({ error: formatErrorMessage(err) });
+    }
+  });
+
+  // Original ECZ-style written-answer practice with a learner-facing marking guide.
+  app.post("/api/tutor/written-practice", async (req, res) => {
+    try {
+      const { profile, subject, variant } = (req.body ?? {}) as {
+        profile?: LearnerProfile;
+        subject?: string;
+        variant?: number;
+      };
+      const grade = profile?.grade;
+      const allowed = grade ? ZAMBIAN_SUBJECTS_BY_GRADE[grade] ?? [] : [];
+      const cleanSubject = cleanLine(subject, 100);
+      if (!grade || !allowed.includes(cleanSubject)) {
+        refundAllowance(req);
+        res.status(400).json({ error: "Please choose a subject for your grade." });
+        return;
+      }
+      const subjectTopics = ECZ_TOPICS.filter((t) => t.grade === grade && t.subject === cleanSubject);
+      if (!subjectTopics.length) {
+        refundAllowance(req);
+        res.status(400).json({ error: "No syllabus topics are available for this subject and grade." });
+        return;
+      }
+      const access = await Promise.all(subjectTopics.map((t) => getMonthlyTopicAccess(req, t.id)));
+      if (access.some((item) => item.reason === "ACCESS_CHECK_UNAVAILABLE")) {
+        refundAllowance(req);
+        res.status(503).json({ error: "We could not verify your monthly package. Please try again." });
+        return;
+      }
+      const unlocked = subjectTopics.filter((_, i) => access[i].allowed);
+      if (!unlocked.length) {
+        if (!(await requireMonthlyTopicAccess(req, res, subjectTopics[0].id))) return;
+      }
+      const topics = (unlocked.length ? unlocked : subjectTopics).slice(0, 35);
+      const topicTitles = topics.map((t) => t.title);
+      const v = Math.max(0, Math.min(2, Math.floor(Number(variant) || 0)));
+      const cacheKey = ["written-practice-v1", grade, cleanSubject, topics.map(t => t.id).join(","), String(v)].join("|");
+      const cached = writtenPracticeCache.get(cacheKey);
+      if (cached) {
+        refundAllowance(req);
+        res.json({ subject: cleanSubject, questions: cached });
+        return;
+      }
+      const ai = getAiClient();
+      const schema = {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            question: { type: Type.STRING },
+            commandWord: { type: Type.STRING },
+            marks: { type: Type.INTEGER },
+            markingPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+            modelAnswer: { type: Type.STRING },
+            topic: { type: Type.STRING },
+          },
+          required: ["question", "commandWord", "marks", "markingPoints", "modelAnswer", "topic"],
+        },
+      };
+      let questions: WrittenPracticeQuestion[] = [];
+      for (let attempt = 1; attempt <= 3 && questions.length < 5; attempt++) {
+        const response = await generateContentWithFallback(ai, {
+          contents: [
+            `Create five original written-answer practice questions for ${grade === "A-Level" ? "Zambian A-Level" : `ECZ ${grade}`} ${cleanSubject}.`,
+            `Use only these available syllabus topics: ${topicTitles.join("; ")}. Distribute questions across different topics where possible. Paper variation ${v + 1} of 3.`,
+            examSkillGuidance(cleanSubject, grade),
+            "Use a realistic mix of short response, explanation, comparison, application, calculations or extended response as appropriate to this subject and grade. Include all numerical data needed. Never refer to an unseen diagram or source. Questions must be original and must not claim to be predictions or copied past-paper questions.",
+            "For each question provide: a clear command word; a sensible positive whole-number mark allocation from 2 to 10; 2 to 6 concise marking points that together explain how marks are earned (do not award fractional marks); a complete accurate model answer showing working for calculations; and the exact syllabus topic. Keep question complexity and language suitable for the grade. Avoid ambiguous questions and invented syllabus facts.",
+            "Return exactly five questions. Marking points must be usable as a self-check rubric, not just a list of keywords.",
+          ].join("\n"),
+          config: { responseMimeType: "application/json", responseSchema: schema },
+        }, attempt < 3 ? undefined : "gemini-3.1-flash-lite", attempt < 3 ? undefined : "");
+        try {
+          questions = cleanWrittenPracticeQuestions(parseModelJson(response.text), 5);
+        } catch (parseErr) {
+          console.warn(`Written practice unreadable (attempt ${attempt}):`, parseErr);
+        }
+      }
+      if (questions.length < 5) {
+        refundAllowance(req);
+        res.status(503).json({ error: "The written practice set could not be prepared. Please try again shortly." });
+        return;
+      }
+      writtenPracticeCache.set(cacheKey, questions);
+      if (writtenPracticeCache.size > 100) writtenPracticeCache.delete(writtenPracticeCache.keys().next().value!);
+      res.json({ subject: cleanSubject, questions });
+    } catch (err) {
+      const status = getHttpStatusForError(err);
+      if (status === 429 || status === 503) console.warn("Written practice availability notice:", formatErrorMessage(err));
+      else console.error("Error in /api/tutor/written-practice:", err);
       refundAllowance(req);
       res.status(status).json({ error: formatErrorMessage(err) });
     }
