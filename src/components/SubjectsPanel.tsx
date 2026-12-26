@@ -123,6 +123,7 @@ export function SubjectsPanel({
 
   const subjectEntries = useMemo<SubjectEntry[]>(() => {
     const trimmedQuery = searchQuery.trim().toLowerCase();
+    const isCbcGrade = gradeFilter === "Grade 8" || gradeFilter === "Grade 9" || gradeFilter === "Grade 10" || gradeFilter === "Grade 11";
 
     if (gradeFilter === "All") {
       const grouped = new Map<string, SyllabusTopic[]>();
@@ -189,7 +190,7 @@ export function SubjectsPanel({
 
       if (fallbackTopics.length === 0) {
         // Keep the subject discoverable even while its detailed syllabus topics are being added.
-        if (gradeFilter >= "Grade 8" && gradeFilter <= "Grade 11") {
+        if (isCbcGrade) {
           const nameMatches = !trimmedQuery || subjectName.toLowerCase().includes(trimmedQuery);
           if (nameMatches) entries.push({ name: subjectName, topics: [], grades: [gradeFilter], hasExactGradeMatch: false });
         }
@@ -255,8 +256,8 @@ export function SubjectsPanel({
     const first = visibleSubjectTopics.find((topic) => topic.grade === targetGrade) ?? visibleSubjectTopics[0];
     return first ? ECZ_TOPICS.filter((topic) => topic.grade === first.grade && topic.subject === first.subject) : [];
   }, [visibleSubjectTopics, subjectGradeSubFilter, activeSubjectEntry, defaultGrade]);
-  const scheduleSubject = scheduleTopics[0]?.subject ?? "";
-  const scheduleGrade = scheduleTopics[0]?.grade;
+  const scheduleSubject = scheduleTopics[0]?.subject ?? activeSubjectEntry?.name ?? "";
+  const scheduleGrade = scheduleTopics[0]?.grade ?? (activeSubjectEntry?.grades.includes(defaultGrade) ? defaultGrade : activeSubjectEntry?.grades[0]);
   const currentStageIndex = scheduleSubject ? wallet?.subjectStages?.[scheduleSubject] ?? 0 : 0;
   const packageExpiry = scheduleSubject ? Math.max(wallet?.subjects?.[scheduleSubject] ?? 0, wallet?.access?.all ?? 0) : 0;
   const gradeMatchesPackage = !scheduleSubject || !wallet?.subjectGrades?.[scheduleSubject] || wallet.subjectGrades[scheduleSubject] === scheduleGrade;
@@ -438,6 +439,12 @@ export function SubjectsPanel({
             </div>
             <p className="text-[10px] text-slate-500">Pacing is a Kasukulu recommendation where the official syllabus does not prescribe term/month allocations or period counts. Schools may follow a different calendar.</p>
           </section>
+        )}
+        {visibleSubjectTopics.length === 0 && (
+          <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/50 p-4 text-sm text-emerald-950">
+            <p className="font-semibold">This subject is now listed in the CBC pathway catalogue.</p>
+            <p className="mt-1 text-xs leading-relaxed text-emerald-900/80">Detailed syllabus topics are still being added and checked against the official Ministry syllabus. You can use the custom-topic box below to study a specific class topic in the meantime.</p>
+          </div>
         )}
         {scheduleGrade && getPracticalGradeInfo(scheduleGrade).subjects.includes(activeSubjectEntry.name) && (
           <PracticalSubjectResources subject={activeSubjectEntry.name} grade={scheduleGrade} />
@@ -640,7 +647,7 @@ export function SubjectsPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-emerald-950">CBC learning pathways</h3>
-                <p className="text-xs text-emerald-900/80">Explore subjects linked to each Form 1–4 pathway. Schools may offer different subject combinations.</p>
+                <p className="text-xs text-emerald-900/80">Explore subjects linked to each Form 1–4 pathway. Existing class subjects remain visible while pathway mapping is completed; schools may offer different combinations.</p>
               </div>
               <span className="rounded-full border border-emerald-200 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-800">2023 CBC</span>
             </div>
@@ -716,7 +723,7 @@ export function SubjectsPanel({
                       <BookOpen className="h-5 w-5" />
                     </span>
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
-                      {entry.topics.length} {entry.topics.length === 1 ? "topic" : "topics"}
+                      {entry.topics.length > 0 ? `${entry.topics.length} ${entry.topics.length === 1 ? "topic" : "topics"}` : "CBC subject"}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
@@ -734,7 +741,7 @@ export function SubjectsPanel({
                   </h3>
 
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                    {previewTitles}
+                    {previewTitles || "Subject catalogue entry · detailed syllabus topics are being added."}
                   </p>
                 </div>
 
