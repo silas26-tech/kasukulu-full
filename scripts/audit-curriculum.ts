@@ -1,7 +1,7 @@
 import { CBC_FORM_TOPICS, ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
 import { CBC_FORM_TO_GRADE, CBC_SUBJECTS } from "../src/data/cbcCurriculum.ts";
 import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
-import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
+import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/data/moreSubjectsSyllabus.ts";
 import { COMMERCE_FORM_TOPICS } from "../src/data/commerceFormSyllabus.ts";
@@ -86,6 +86,13 @@ checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
   "Form 2": ["2.1 Practical Planning", "2.2 Recipes", "2.3 Meal Planning", "2.4 Table Setting and Table Etiquettes", "2.5 Packaging", "2.6 Food Additives", "2.7 Stocks, Soups, Sauces and Gravy", "2.8 Convenience Foods", "2.9 Food Storage"],
   "Form 3": ["3.1 Food Contamination", "3.2 Food Spoilage and Poisoning", "3.3 Food Preservation", "3.4 Food Commodities", "3.5 Flour Mixtures"],
   "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
+});
+
+checkFormUnitScope("Computer Science", COMPUTER_SCIENCE_FORM_TOPICS, {
+  "Form 1": ["1.1 Fundamentals of Computing", "1.2 Productivity Tools: Word Processing", "1.3 Data Representation", "1.4 Computer Networks", "1.5 Cybersecurity", "1.6 Data Processing", "1.7 Web Design", "1.8 Digital Citizenship", "1.9 Databases", "1.10 Artificial Intelligence", "1.11 Internet of Things", "1.12 Logic Gates"],
+  "Form 2": ["2.1 Productivity Tools", "2.2 Data Representation", "2.3 Introduction to Programming", "2.4 Networking", "2.5 Cybersecurity", "2.6 Algorithms", "2.7 Web Development", "2.8 Database", "2.9 Artificial Intelligence", "2.10 Internet of Things", "2.11 Robotics"],
+  "Form 3": ["3.1 Productivity Tools: Presentation", "3.2 Logic Gates", "3.3 Networking", "3.4 Cybersecurity", "3.5 Programming", "3.6 Web Development", "3.6 Database", "3.7 Artificial Intelligence", "3.8 Internet of Things", "3.9 Mobile Application", "3.10 Cloud Computing", "3.11 Robotics"],
+  "Form 4": ["4.1 Computer Systems", "4.2 Productivity Tools", "4.3 Computer Networking", "4.4 Programming", "4.5 Mobile Application Development", "4.6 Emerging Technologies", "4.7 Cloud Computing"],
 });
 
 checkFormUnitScope("Literature in English", LITERATURE_FORM_TOPICS, {
@@ -198,6 +205,7 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "Zambian Languages": [5, 5, 5, 5],
   "Literature in English": [12, 6, 4, 4],
   "English Language": [48, 35, 30, 22],
+  "Computer Science": [12, 11, 12, 7],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
