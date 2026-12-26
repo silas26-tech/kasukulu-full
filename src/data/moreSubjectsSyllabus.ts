@@ -2,8 +2,10 @@
 // Home Economics, Fashion and Fabrics, Design and Technology, Physical Education, Music,
 // Woodwork, Metalwork, French and Chinese.
 //
-// NOTE: these lists were drafted for Kasukulu and need a subject teacher's review against the
-// current ECZ / CDC syllabus before learners rely on them.
+// Audit note: Fashion and Fabrics, Physical Education, Music Arts and French topic arrays
+// have been checked against the 2024 CDC Form 1–4 scope and sequence and are used in the CBC feed.
+// Other draft arrays in this file remain excluded from learner-facing Form 1–4 syllabus topics
+// until they are checked against their corresponding official CDC syllabuses.
 import type { FormTopic, FormName } from './formTypes.ts';
 
 type Row = [unit: string, title: string, summary: string, points: string[]];
