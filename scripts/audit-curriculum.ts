@@ -241,6 +241,11 @@ if (!CBC_SPECIAL_EDUCATION_SUBJECTS.some((subject) => subject.name === "Braille"
   failures.push("The specialist Braille syllabus must remain discoverable in the special-education catalogue.");
 }
 
+for (const source of CBC_OFFICIAL_SYLLABUS_SOURCES) {
+  if (source.kasukuluTopicAudit !== "scope-checked") {
+    failures.push(`Official source "${source.subject}" is not marked scope-checked.`);
+  }
+}
 const officialSourceNames = new Set(CBC_OFFICIAL_SYLLABUS_SOURCES.map((source) => source.subject));
 const officialSourceAliases: Record<string, string> = {
   "Information and Communication Technology (ICT)": "ICT",
