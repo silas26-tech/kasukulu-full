@@ -4,6 +4,7 @@ import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts"
 import { MATHEMATICS_II_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 import { FOOD_AND_NUTRITION_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
+import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/data/moreSubjectsSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
@@ -81,6 +82,34 @@ checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
   "Form 2": ["2.1 Practical Planning", "2.2 Recipes", "2.3 Meal Planning", "2.4 Table Setting and Table Etiquettes", "2.5 Packaging", "2.6 Food Additives", "2.7 Stocks, Soups, Sauces and Gravy", "2.8 Convenience Foods", "2.9 Food Storage"],
   "Form 3": ["3.1 Food Contamination", "3.2 Food Spoilage and Poisoning", "3.3 Food Preservation", "3.4 Food Commodities", "3.5 Flour Mixtures"],
   "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
+});
+
+checkFormUnitScope("Fashion and Fabrics", FASHION_TOPICS, {
+  "Form 1": ["Introduction to textile and clothing", "Fashion and Fabrics Workroom", "Personal Hygiene and Fashion", "Clothing", "Tools and Equipment", "Fibres and Fabrics", "Clothing Designs", "Construction Processes", "Garment Construction"],
+  "Form 2": ["Safety", "Grooming", "Wardrobe Planning", "Tools and Equipment", "Fibres, Yarns and Fabrics", "Colour Application", "Textile Design", "Construction Processes", "Crafts", "Clothing", "Consumer Education"],
+  "Form 3": ["Grooming and Personal Hygiene", "Wardrobe Planning", "Tools and Equipment", "Fibres, Yarns and Fabrics", "Textile Design", "Pattern Drafting", "Construction Processes"],
+  "Form 4": ["Wardrobe Planning", "Fibres, Yarns and Fabrics", "Pattern Drafting", "Crafts", "Embroidery and Soft Furnishings", "Care and Maintenance of Clothes and other Textile Products", "Consumer Education", "Entrepreneurship"],
+});
+
+checkFormUnitScope("Physical Education", PE_TOPICS, {
+  "Form 1": ["History of Physical Education and Sport", "Physical Education and Health", "Sports Facilities and Equipment", "Movements and Perceptual Motor Learning", "Fitness Activities", "Gymnastics", "Recreational Games and Activities", "Swimming", "Sports Skills and Activity Development", "Anatomy and Physiology", "Sports Biomechanics", "Entrepreneurship in Sport"],
+  "Form 2": ["History of Physical Education and Sport", "Physical Education and Health", "Fitness Activities", "Gymnastics", "Recreational Games and Activities", "Organisation and Management of Games and Sports Events", "Swimming", "Sports Skills and Activities Development", "Anatomy and Physiology", "Sports Biomechanics", "Entrepreneurship in Sports"],
+  "Form 3": ["Physical Education and Health", "Fitness Activities", "Gymnastics", "Combative Activities", "Organisation and Management of Games and Sports Events", "Sports Nutrition", "Sports Skills and Activities Development", "Anatomy and Physiology", "Sports Biomechanics", "Orienteering", "Entrepreneurship in Sports"],
+  "Form 4": ["Sports Facilities and Equipment", "Fitness Activities", "Organisation and Management of Games and Sports Events", "Sports Skills and Activities Development", "Anatomy and Physiology", "Sports Biomechanics", "Orienteering", "Entrepreneurship"],
+});
+
+checkFormUnitScope("Music Arts", MUSIC_TOPICS, {
+  "Form 1": ["Musical Arts and Society", "Rhythm", "Pitch", "Intervals", "Melody", "Form", "Musical Terms and Signs", "Harmony", "Tone Colour (Timbre)", "Voice", "Musical Instruments", "Musical Arts and Technology"],
+  "Form 2": ["World Music", "Rhythm", "Pitch", "Intervals", "Melody", "Form", "Musical Terms and Signs", "Harmony", "Texture", "Conducting", "Voice", "Musical Instruments", "Musical Arts and Technology"],
+  "Form 3": ["World Music", "Pitch", "Melody", "Form", "Modulation", "Texture", "Musical Terms and Signs", "Harmony", "Voice", "Musical Instruments", "Musical Arts and Technology"],
+  "Form 4": ["World Music", "Harmony", "Voice", "Musical Instruments", "Dance", "Musical Arts and Technology", "Entrepreneurship"],
+});
+
+checkFormUnitScope("French Language", FRENCH_TOPICS, {
+  "Form 1": ["1.1 Phonetics", "1.2 Greetings", "1.3 Identification", "1.4 Ownership", "1.5 Family", "1.6 Attributes of a Person or a Thing", "1.7 Numeracy", "1.8 Preferences", "1.9 Localisation and Movement", "1.10 Accommodation and Hygiene", "1.11 My School", "1.12 Daily Activities", "1.13 The Past", "1.14 Weather"],
+  "Form 2": ["2.1 Permission and Prohibition", "2.2 Possibility and Impossibility", "2.3 Leisure Activities", "2.4 Communication and Technology", "2.5 Post Office", "2.6 Hotels and Restaurants", "2.7 Hospital", "2.8 Transport", "2.9 Police", "2.10 Ownership", "2.11 Preferences"],
+  "Form 3": ["3.1 Shopping", "3.2 Sports", "3.3 Banking", "3.4 Communication and Technology", "3.5 Opinions", "3.6 Information", "3.7 Accommodation", "3.8 Events", "3.9 Obligation", "3.10 Immigration and Customs", "3.11 Numeracy"],
+  "Form 4": ["4.1 Encounter", "4.2 Tourism", "4.3 Music", "4.4 Narration", "4.5 The Future", "4.6 Employment", "4.7 Democracy", "4.8 Education and Technology", "4.9 Health", "4.10 Environment"],
 });
 
 const expectedCbcTopicCounts: Record<string, number[]> = {
