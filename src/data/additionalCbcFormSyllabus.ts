@@ -82,7 +82,7 @@ export const COMPUTER_SCIENCE_FORM_TOPICS: FormTopic[] = [
     ['2.6 Algorithms', 'Algorithms', 'Design and trace algorithms to solve computational problems.', ['Flowcharts', 'Pseudocode', 'Testing and debugging']],
     ['2.7 Web Development', 'Web development', 'Build structured web pages and introduce interactive elements.', ['HTML structure', 'CSS styling', 'Basic scripting']],
     ['2.8 Database', 'Database management', 'Create and manipulate databases for organised information.', ['Tables and relationships', 'Queries', 'Forms and reports']],
-    ['2.9 Artificial Intelligence', 'Artificial intelligence', 'Explore AI applications, data and responsible use.', ['Machine learning concepts', 'AI applications', 'Bias and ethics']],
+    ['2.9 Artificial Intelligence (AI)', 'Artificial intelligence', 'Explore AI applications, data and responsible use.', ['Machine learning concepts', 'AI applications', 'Bias and ethics']],
     ['2.10 Internet of Things', 'Internet of Things', 'Explore connected systems and their practical applications.', ['Sensors and actuators', 'Connected devices', 'Data communication']],
     ['2.11 Robotics', 'Robotics', 'Explain robotic systems and basic control of robotic devices.', ['Robot components', 'Sensors and motors', 'Simple automation']],
   ]),
@@ -102,7 +102,7 @@ export const COMPUTER_SCIENCE_FORM_TOPICS: FormTopic[] = [
   ]),
   ...build('cs', 'Form 4', [
     ['4.1 Computer Systems', 'Computer systems', 'Explain the functions and benefits of different computer systems.', ['System components', 'System types', 'Performance and applications']],
-    ['4.2 Productivity Tools', 'Database productivity tools', 'Use advanced database tools to manage and retrieve information.', ['Database structures', 'Queries and reports', 'Data security']],
+    ['4.2 Productivity Tools: Databases', 'Database productivity tools', 'Use advanced database tools to manage and retrieve information.', ['Database structures', 'Queries and reports', 'Data security']],
     ['4.3 Computer Networking', 'Computer networking', 'Analyse network design, operation and management.', ['Network infrastructure', 'Protocols and services', 'Network security']],
     ['4.4 Programming', 'Programming', 'Design, implement and evaluate programs for defined problems.', ['Program design', 'Data structures and algorithms', 'Testing and documentation']],
     ['4.5 Mobile Application Development', 'Mobile application development', 'Develop and evaluate mobile applications for users.', ['App design', 'Development tools', 'Deployment and evaluation']],
