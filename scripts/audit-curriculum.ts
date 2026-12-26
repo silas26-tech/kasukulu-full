@@ -7,6 +7,7 @@ import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/d
 import { COMMERCE_FORM_TOPICS } from "../src/data/commerceFormSyllabus.ts";
 import { PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS } from "../src/data/principlesOfAccountsFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "../src/data/zambianLanguagesFormSyllabus.ts";
+import { LITERATURE_FORM_TOPICS } from "../src/data/literatureFormSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
@@ -84,6 +85,13 @@ checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
   "Form 2": ["2.1 Practical Planning", "2.2 Recipes", "2.3 Meal Planning", "2.4 Table Setting and Table Etiquettes", "2.5 Packaging", "2.6 Food Additives", "2.7 Stocks, Soups, Sauces and Gravy", "2.8 Convenience Foods", "2.9 Food Storage"],
   "Form 3": ["3.1 Food Contamination", "3.2 Food Spoilage and Poisoning", "3.3 Food Preservation", "3.4 Food Commodities", "3.5 Flour Mixtures"],
   "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
+});
+
+checkFormUnitScope("Literature in English", LITERATURE_FORM_TOPICS, {
+  "Form 1": ["1.1.1 Literature", "1.2.1.1 Forms of Oral Literature", "1.2.1.2 Folktales", "1.2.1.3 Riddles", "1.2.1.4 Proverbs", "1.2.1.5 Songs", "1.2.1.6 Praises", "1.2.1.7 Idioms", "1.2.2.1 Forms of Written Literature", "1.2.2.2 Prose", "1.2.2.3 Drama", "1.2.2.4 Poetry"],
+  "Form 2": ["2.1.1.1 Development of Zambian Literature", "2.1.1.2 Themes in Zambian Literature", "2.1.1.3 Zambian Authors", "2.2.1 Prose", "2.2.2 Drama", "2.2.3 Poetry"],
+  "Form 3": ["3-4.1.1.1 Novel/Play/Poetry"],
+  "Form 4": ["3-4.1.1.1 Novel/Play/Poetry"],
 });
 
 checkFormUnitScope("Commerce", COMMERCE_FORM_TOPICS, {
@@ -172,6 +180,7 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "Commerce": [5, 6, 4, 4],
   "Principles of Accounts": [5, 5, 5, 5],
   "Zambian Languages": [5, 5, 5, 5],
+  "Literature in English": [12, 6, 4, 4],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
