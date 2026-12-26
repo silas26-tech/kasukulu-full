@@ -12,6 +12,7 @@ import { buildMonthlyStudyPlan, getUnlockedTopicIdsThroughStage } from "../data/
 import { CBC_PATHWAYS, CBC_SUBJECTS, getCbcSubjectsForPathway, type CbcPathway } from "../data/cbcCurriculum";
 import {
   ECZ_TOPICS,
+  CBC_FORM_TOPICS,
   ZAMBIAN_SUBJECTS_BY_GRADE,
   type GradeLevel,
   formForGrade,
@@ -87,6 +88,7 @@ interface SubjectEntry {
   topics: SyllabusTopic[];
   grades: GradeLevel[];
   hasExactGradeMatch: boolean;
+  auditStatus?: "scope-checked" | "pending" | "not-added";
 }
 
 function matchesSearch(topic: SyllabusTopic, query: string): boolean {
@@ -158,6 +160,40 @@ export function SubjectsPanel({
       return entries;
     }
 
+    if (isCbcGrade) {
+      const pathwaySubjects = selectedPathway === "All pathways"
+        ? CBC_SUBJECTS
+        : getCbcSubjectsForPathway(selectedPathway);
+      const entries: SubjectEntry[] = [];
+
+      for (const subject of pathwaySubjects) {
+        // Only show topic records after their headings and Form placement have been
+        // checked against the official CDC scope and sequence.
+        const approvedTopicSubjects = subject.topicAuditStatus === "scope-checked"
+          ? (subject.topicSubjects ?? [subject.name])
+          : [];
+        const exactTopics = CBC_FORM_TOPICS.filter(
+          (topic) => topic.grade === gradeFilter && approvedTopicSubjects.includes(topic.subject)
+        );
+        const nameMatches = !trimmedQuery || subject.name.toLowerCase().includes(trimmedQuery);
+        const matchingTopics = nameMatches
+          ? exactTopics
+          : exactTopics.filter((topic) => matchesSearch(topic, trimmedQuery));
+
+        if (trimmedQuery && !nameMatches && matchingTopics.length === 0) continue;
+
+        entries.push({
+          name: subject.name,
+          topics: matchingTopics,
+          grades: [gradeFilter],
+          hasExactGradeMatch: exactTopics.length > 0,
+          auditStatus: subject.topicAuditStatus,
+        });
+      }
+
+      return entries;
+    }
+
     const rawSubjects = ZAMBIAN_SUBJECTS_BY_GRADE[gradeFilter] ?? [];
     const seenNames = new Set<string>();
     const orderedSubjectNames: string[] = [];
@@ -215,17 +251,6 @@ export function SubjectsPanel({
         grades,
         hasExactGradeMatch: exactTopics.length > 0,
       });
-    }
-
-    if (isCbcGrade) {
-      const pathwaySubjects = selectedPathway === "All pathways"
-        ? CBC_SUBJECTS
-        : getCbcSubjectsForPathway(selectedPathway);
-      for (const subject of pathwaySubjects) {
-        if (entries.some((entry) => entry.name === subject.name)) continue;
-        if (trimmedQuery && !subject.name.toLowerCase().includes(trimmedQuery)) continue;
-        entries.push({ name: subject.name, topics: [], grades: [gradeFilter], hasExactGradeMatch: false });
-      }
     }
 
     return entries;
@@ -442,8 +467,14 @@ export function SubjectsPanel({
         )}
         {visibleSubjectTopics.length === 0 && (
           <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/50 p-4 text-sm text-emerald-950">
-            <p className="font-semibold">This subject is now listed in the CBC pathway catalogue.</p>
-            <p className="mt-1 text-xs leading-relaxed text-emerald-900/80">Detailed syllabus topics are still being added and checked against the official Ministry syllabus. You can use the custom-topic box below to study a specific class topic in the meantime.</p>
+            <p className="font-semibold">
+              {activeSubjectEntry.auditStatus === "not-added"
+                ? "The official subject is listed; its Kasukulu topic list has not been added yet."
+                : "This subject's topic list is being checked against the official CDC syllabus."}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-emerald-900/80">
+              We are holding back unverified topic lists so learners are not taught topics under the wrong subject or Form. You can use the custom-topic box below in the meantime.
+            </p>
           </div>
         )}
         {scheduleGrade && getPracticalGradeInfo(scheduleGrade).subjects.includes(activeSubjectEntry.name) && (
@@ -741,8 +772,17 @@ export function SubjectsPanel({
                   </h3>
 
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                    {previewTitles || "Subject catalogue entry · detailed syllabus topics are being added."}
+                    {previewTitles || "Official syllabus subject · topic list is not yet cleared for learners."}
                   </p>
+                  {entry.auditStatus && (
+                    <p className="text-[10px] font-medium text-emerald-800">
+                      {entry.auditStatus === "scope-checked"
+                        ? "Topic headings and Form placement checked"
+                        : entry.auditStatus === "not-added"
+                        ? "Official topic list not yet added"
+                        : "Topic list awaiting syllabus check"}
+                    </p>
+                  )}
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 inline-flex items-center justify-between gap-2 text-xs font-semibold text-emerald-700 group-hover:text-emerald-900">
