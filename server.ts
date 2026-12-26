@@ -931,7 +931,7 @@ interface WrittenPracticeQuestion {
   question: string;
   commandWord: string;
   marks: number;
-  markingPoints: string[];
+  markingPoints: { criterion: string; marks: number }[];
   modelAnswer: string;
   topic: string;
 }
@@ -948,12 +948,18 @@ function cleanWrittenPracticeQuestions(raw: unknown, max: number): WrittenPracti
     const commandWord = cleanLine(item.commandWord, 40);
     const marks = Number(item.marks);
     const markingPoints = Array.isArray(item.markingPoints)
-      ? item.markingPoints.map((point: unknown) => tidyMath(cleanLine(point, 350))).filter(Boolean).slice(0, 8)
+      ? item.markingPoints.map((point: any) => ({
+          criterion: tidyMath(cleanLine(point?.criterion, 350)),
+          marks: Number(point?.marks),
+        })).filter((point: { criterion: string; marks: number }) =>
+          Boolean(point.criterion) && Number.isInteger(point.marks) && point.marks > 0
+        ).slice(0, 8)
       : [];
     const modelAnswer = tidyMath(cleanLine(item.modelAnswer, 1800));
     const topic = tidyMath(cleanLine(item.topic, 100));
     const key = question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    if (!question || !key || seen.has(key) || !commandWord || !Number.isInteger(marks) || marks < 2 || marks > 10 || markingPoints.length < 2 || !modelAnswer || !topic) continue;
+    const rubricMarks = markingPoints.reduce((sum: number, point: { marks: number }) => sum + point.marks, 0);
+    if (!question || !key || seen.has(key) || !commandWord || !Number.isInteger(marks) || marks < 2 || marks > 10 || markingPoints.length < 2 || rubricMarks !== marks || !modelAnswer || !topic) continue;
     seen.add(key);
     out.push({ question, commandWord, marks, markingPoints, modelAnswer, topic });
     if (out.length >= max) break;
@@ -2500,7 +2506,7 @@ async function startServer() {
                   properties: {
                     question: { type: Type.STRING },
                     maxMarks: { type: Type.INTEGER },
-                    markingPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    markingPoints: { type: Type.ARRAY, items: { type: Type.OBJECT, properties: { criterion: { type: Type.STRING }, marks: { type: Type.INTEGER } }, required: ["criterion", "marks"] } },
                     modelAnswer: { type: Type.STRING },
                   },
                   required: ["question", "maxMarks", "markingPoints", "modelAnswer"],
@@ -3083,7 +3089,7 @@ async function startServer() {
             `Use only these available syllabus topics: ${topicTitles.join("; ")}. Distribute questions across different topics where possible. Paper variation ${v + 1} of 3.`,
             examSkillGuidance(cleanSubject, grade),
             "Use a realistic mix of short response, explanation, comparison, application, calculations or extended response as appropriate to this subject and grade. Include all numerical data needed. Never refer to an unseen diagram or source. Questions must be original and must not claim to be predictions or copied past-paper questions.",
-            "For each question provide: a clear command word; a sensible positive whole-number mark allocation from 2 to 10; 2 to 6 concise marking points that together explain how marks are earned (do not award fractional marks); a complete accurate model answer showing working for calculations; and the exact syllabus topic. Keep question complexity and language suitable for the grade. Avoid ambiguous questions and invented syllabus facts.",
+            "For each question provide: a clear command word; a sensible positive whole-number mark allocation from 2 to 10; 2 to 6 concise marking points, each with a criterion and a positive whole-number mark value; the mark values must add up exactly to the question mark allocation (do not award fractional marks); a complete accurate model answer showing working for calculations; and the exact syllabus topic. Keep question complexity and language suitable for the grade. Avoid ambiguous questions and invented syllabus facts.",
             "Return exactly five questions. Marking points must be usable as a self-check rubric, not just a list of keywords.",
           ].join("\n"),
           config: { responseMimeType: "application/json", responseSchema: schema },
