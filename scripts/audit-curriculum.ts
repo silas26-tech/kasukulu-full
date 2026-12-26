@@ -1,8 +1,13 @@
-import { ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
+import { CBC_FORM_TOPICS, ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
+import { CBC_SUBJECTS } from "../src/data/cbcCurriculum.ts";
+import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
+import { MATHEMATICS_II_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
+import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
 const tutorIds = new Set(TUTORS.map((tutor) => tutor.id));
+const forms = ["Form 1", "Form 2", "Form 3", "Form 4"] as const;
 
 for (const topic of ECZ_TOPICS) {
   if (!topic.id?.trim()) failures.push("A topic has no id.");
@@ -19,15 +24,86 @@ for (const topic of ECZ_TOPICS) {
   }
 }
 
-const counts = new Map<string, number>();
-for (const topic of ECZ_TOPICS) {
-  const key = topic.grade;
-  counts.set(key, (counts.get(key) ?? 0) + 1);
+function checkFormScope(
+  label: string,
+  records: Array<{ form: string; title: string }>,
+  expected: Record<string, string[]>
+) {
+  for (const form of forms) {
+    const actual = records.filter((item) => item.form === form).map((item) => item.title);
+    const wanted = expected[form] ?? [];
+    if (JSON.stringify(actual) !== JSON.stringify(wanted)) {
+      failures.push(
+        `${label} ${form} topic scope differs from the official CDC contents. Expected [${wanted.join("; ")}], found [${actual.join("; ")}].`
+      );
+    }
+  }
 }
 
-console.log(`Curriculum audit: ${ECZ_TOPICS.length} topic records, ${ids.size} unique ids, ${TUTORS.length} tutor profiles.`);
+checkFormScope("Mathematics I", MATHEMATICS_FORM_TOPICS, {
+  "Form 1": ["Numbers", "Integers", "Approximations and Estimation", "Sets", "Algebra", "Matrices", "Angles", "Trigonometry", "Statistics"],
+  "Form 2": ["Coordinate Geometry", "Relations and Functions", "Algebra", "Polygons", "Systems of Equations", "Travel Graphs", "Financial Arithmetic"],
+  "Form 3": ["Index Notation", "Shapes", "Symmetry", "Construction", "Locus", "Similarity and Congruence", "Statistics", "Bearings and Scale Drawing", "Variations", "Matrices"],
+  "Form 4": ["Quadratic Equations and Functions", "Linear Programming", "Vectors", "Trigonometry", "Geometrical Transformations", "Probability"],
+});
+
+checkFormScope("Mathematics II", MATHEMATICS_II_FORM_TOPICS, {
+  "Form 1": ["Real numbers", "Sets and set operations", "Integers", "Algebraic expressions", "Estimation and approximation", "Coordinate geometry", "Relations and functions", "Angles and polygons", "Financial arithmetic", "Directions and bearings", "Similarity and congruency", "Right-angled triangles", "Mensuration"],
+  "Form 2": ["Index notation", "Number bases", "Equations and inequalities", "Algebraic manipulation", "Matrices", "Variation", "Mensuration", "Symmetry", "Probability"],
+  "Form 3": ["Equations and inequalities", "Functions", "Systems of equations", "Coordinate geometry", "Sequences and series", "Exponential and logarithmic functions", "Geometrical construction and loci", "Travel graphs", "Statistics"],
+  "Form 4": ["Linear programming", "Vectors", "Trigonometry", "Earth geometry", "Geometrical transformations", "Calculus"],
+});
+
+checkFormScope("ICT", ICT_FORM_1_TO_4_TOPICS, {
+  "Form 1": ["1.1 Introduction to ICT", "1.2 Components of Computer Systems", "1.3 File Management", "1.4 Basics of Internet and Online Tools", "1.5 Digital Literacy", "1.6 ICT in Business"],
+  "Form 2": ["2.1 File Management", "2.2 Productivity Tools", "2.3 Digital Literacy", "2.4 ICT in Business"],
+  "Form 3": ["3.1 Website Design", "3.2 Cloud Computing", "3.3 Productivity Tools", "3.4 Cybersecurity"],
+  "Form 4": ["4.1 Computer Networking", "4.2 Cloud Computing", "4.3 Cybersecurity", "4.4 Digital Citizenship"],
+});
+
+const cbcIds = new Set<string>();
+const cbcNames = new Set<string>();
+for (const subject of CBC_SUBJECTS) {
+  if (cbcIds.has(subject.id)) failures.push(`Duplicate CBC subject id: ${subject.id}`);
+  cbcIds.add(subject.id);
+  if (cbcNames.has(subject.name)) failures.push(`Duplicate CBC subject name: ${subject.name}`);
+  cbcNames.add(subject.name);
+}
+
+for (const topic of CBC_FORM_TOPICS) {
+  const hasSubjectMapping = CBC_SUBJECTS.some((subject) =>
+    (subject.topicSubjects ?? [subject.name]).includes(topic.subject)
+  );
+  if (!hasSubjectMapping) {
+    failures.push(`CBC topic "${topic.title}" (${topic.form} · ${topic.subject}) has no matching subject-catalogue mapping.`);
+  }
+}
+
+for (const subject of CBC_SUBJECTS.filter((item) => item.topicAuditStatus === "scope-checked")) {
+  const aliases = subject.topicSubjects ?? [subject.name];
+  for (const form of forms) {
+    const count = CBC_FORM_TOPICS.filter(
+      (topic) => topic.form === form && aliases.includes(topic.subject)
+    ).length;
+    if (count === 0) failures.push(`Scope-checked subject "${subject.name}" has no topics in ${form}.`);
+  }
+}
+
+const counts = new Map<string, number>();
+for (const topic of ECZ_TOPICS) {
+  counts.set(topic.grade, (counts.get(topic.grade) ?? 0) + 1);
+}
+
+console.log(`Curriculum audit: ${ECZ_TOPICS.length} total topic records, ${ids.size} unique ids, ${TUTORS.length} tutor profiles.`);
 for (const [grade, count] of [...counts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
   console.log(`  ${grade}: ${count} topics`);
+}
+
+console.log(`CBC Form 1–4 topic records: ${CBC_FORM_TOPICS.length}`);
+for (const subject of CBC_SUBJECTS) {
+  const aliases = subject.topicSubjects ?? [subject.name];
+  const count = CBC_FORM_TOPICS.filter((topic) => aliases.includes(topic.subject)).length;
+  console.log(`  ${subject.name}: ${count} topic records · ${subject.topicAuditStatus ?? "status missing"}`);
 }
 
 if (failures.length) {
@@ -36,5 +112,5 @@ if (failures.length) {
   if (failures.length > 100) console.error(`- ...and ${failures.length - 100} more.`);
   process.exitCode = 1;
 } else {
-  console.log("Curriculum structure and tutor references are valid.");
+  console.log("Curriculum structure, subject mappings, audited scope lists and tutor references are valid.");
 }
