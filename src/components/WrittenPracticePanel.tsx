@@ -7,7 +7,7 @@ interface WrittenQuestion {
   question: string;
   commandWord: string;
   marks: number;
-  markingPoints: string[];
+  markingPoints: { criterion: string; marks: number }[];
   modelAnswer: string;
   topic: string;
 }
@@ -53,7 +53,7 @@ export function WrittenPracticePanel({ profile, onBack }: WrittenPracticePanelPr
   };
 
   const selfAwarded = questions.reduce((sum, q, i) => {
-    const awarded = q.markingPoints.filter((_, p) => checked[`${i}-${p}`]).length;
+    const awarded = q.markingPoints.reduce((sum, point, p) => sum + (checked[`${i}-${p}`] ? point.marks : 0), 0);
     return sum + Math.min(q.marks, awarded);
   }, 0);
   const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
@@ -117,13 +117,13 @@ export function WrittenPracticePanel({ profile, onBack }: WrittenPracticePanelPr
                 <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">Marking points</h4>
-                    <p className="mt-1 text-[11px] text-slate-600">Tick a point only when your answer includes it. Each tick is a self-assessment point, up to the question's mark allocation.</p>
+                    <p className="mt-1 text-[11px] text-slate-600">Tick a point only when your answer includes it. The marks shown beside each point add up to the question total. This is a self-check, not an official ECZ mark.</p>
                     <ul className="mt-2 space-y-2">
                       {q.markingPoints.map((point, p) => (
                         <li key={p}>
                           <label className="flex items-start gap-2 text-xs text-slate-800">
                             <input type="checkbox" checked={Boolean(checked[`${i}-${p}`])} onChange={e => setChecked(prev => ({...prev, [`${i}-${p}`]: e.target.checked}))} className="mt-0.5 h-4 w-4 accent-emerald-700" />
-                            <span>{point}</span>
+                            <span>{point.criterion} <strong className="text-slate-500">({point.marks} {point.marks === 1 ? "mark" : "marks"})</strong></span>
                           </label>
                         </li>
                       ))}
