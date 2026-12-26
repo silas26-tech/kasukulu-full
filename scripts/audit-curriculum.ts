@@ -3,6 +3,7 @@ import { CBC_FORM_TO_GRADE, CBC_SUBJECTS } from "../src/data/cbcCurriculum.ts";
 import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
 import { MATHEMATICS_II_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
+import { FOOD_AND_NUTRITION_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
@@ -60,6 +61,57 @@ checkFormScope("ICT", ICT_FORM_1_TO_4_TOPICS, {
   "Form 3": ["3.1 Website Design", "3.2 Cloud Computing", "3.3 Productivity Tools", "3.4 Cybersecurity"],
   "Form 4": ["4.1 Computer Networking", "4.2 Cloud Computing", "4.3 Cybersecurity", "4.4 Digital Citizenship"],
 });
+
+function checkFormUnitScope(
+  label: string,
+  records: Array<{ form: string; unit: string }>,
+  expected: Record<string, string[]>
+) {
+  for (const form of forms) {
+    const actual = [...new Set(records.filter((item) => item.form === form).map((item) => item.unit))];
+    const wanted = expected[form] ?? [];
+    if (JSON.stringify(actual) !== JSON.stringify(wanted)) {
+      failures.push(`${label} ${form} parent-topic scope differs from the official CDC contents. Expected [${wanted.join("; ")}], found [${actual.join("; ")}].`);
+    }
+  }
+}
+
+checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
+  "Form 1": ["1.1 Kitchen and Food Laboratory", "1.2 Nutrition", "1.3 Digestion and Absorption of Nutrients", "1.4 Cooking Food"],
+  "Form 2": ["2.1 Practical Planning", "2.2 Recipes", "2.3 Meal Planning", "2.4 Table Setting and Table Etiquettes", "2.5 Packaging", "2.6 Food Additives", "2.7 Stocks, Soups, Sauces and Gravy", "2.8 Convenience Foods", "2.9 Food Storage"],
+  "Form 3": ["3.1 Food Contamination", "3.2 Food Spoilage and Poisoning", "3.3 Food Preservation", "3.4 Food Commodities", "3.5 Flour Mixtures"],
+  "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
+});
+
+const expectedCbcTopicCounts: Record<string, number[]> = {
+  "Mathematics I": [9, 7, 10, 6],
+  "Mathematics II": [13, 9, 9, 6],
+  "ICT": [6, 4, 4, 4],
+  "Agricultural Science": [13, 10, 8, 11],
+  "Biology": [20, 18, 18, 11],
+  "Chemistry": [4, 5, 5, 4],
+  "Physics": [18, 14, 16, 8],
+  "Civic Education": [10, 12, 8, 9],
+  "Religious Education": [6, 6, 6, 6],
+  "Geography": [7, 4, 7, 9],
+  "History": [8, 6, 5, 6],
+  "Art and Design": [14, 12, 10, 11],
+  "Food and Nutrition": [7, 9, 5, 4],
+};
+
+for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
+  const subject = CBC_SUBJECTS.find((item) => item.name === subjectName);
+  const aliases = subject?.topicSubjects ?? [subjectName];
+  forms.forEach((form, index) => {
+    const grade = CBC_FORM_TO_GRADE[form];
+    const actual = CBC_FORM_TOPICS.filter(
+      (topic) => topic.grade === grade && aliases.includes(topic.subject)
+    ).length;
+    if (actual !== expectedCounts[index]) {
+      failures.push(`${subjectName} ${form} should contain ${expectedCounts[index]} audited topic records; found ${actual}.`);
+    }
+  });
+}
 
 const cbcIds = new Set<string>();
 const cbcNames = new Set<string>();
