@@ -153,7 +153,7 @@ export interface CbcOfficialSyllabusSource {
  */
 export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "Mathematics I", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/MATHEMATICS-O-LEVEL-FORMS-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
-  { subject: "Mathematics II", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/MATHEMATICS-II-SYLLABUS.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "Mathematics II", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/02/Maths_STEM_FINALISED_Copy1.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "ICT", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ICT_ORDINARY-LEVEL-SYLLABUS-FORMS-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Chemistry", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/CHEMISTRY-SYLLABUS.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Geography", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/GEOGRAPHY-SYLLABUS.pdf", kasukuluTopicAudit: "scope-checked" },
