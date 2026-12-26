@@ -1,5 +1,5 @@
 import { CBC_FORM_TOPICS, ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
-import { CBC_FORM_TO_GRADE, CBC_SUBJECTS } from "../src/data/cbcCurriculum.ts";
+import { CBC_FORM_TO_GRADE, CBC_SUBJECTS, CBC_OFFICIAL_SYLLABUS_SOURCES, CBC_SPECIAL_EDUCATION_SUBJECTS } from "../src/data/cbcCurriculum.ts";
 import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
 import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
@@ -229,6 +229,33 @@ for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCount
       failures.push(`${subjectName} ${form} should contain ${expectedCounts[index]} audited topic records; found ${actual}.`);
     }
   });
+}
+
+if (CBC_SUBJECTS.length !== 26) {
+  failures.push(`The ordinary Form 1–4 CBC catalogue should contain 26 subject entries; found ${CBC_SUBJECTS.length}.`);
+}
+if (CBC_SUBJECTS.some((subject) => subject.name === "Braille")) {
+  failures.push("Braille must remain separate from ordinary pathway subjects until the Form 1–4 Braille syllabus is mapped.");
+}
+if (!CBC_SPECIAL_EDUCATION_SUBJECTS.some((subject) => subject.name === "Braille")) {
+  failures.push("The specialist Braille syllabus must remain discoverable in the special-education catalogue.");
+}
+
+const officialSourceNames = new Set(CBC_OFFICIAL_SYLLABUS_SOURCES.map((source) => source.subject));
+const officialSourceAliases: Record<string, string> = {
+  "Information and Communication Technology (ICT)": "ICT",
+  "Physical Education": "Physical Education and Sport",
+  "Commerce": "Commerce and Principles of Accounts",
+  "Principles of Accounts": "Commerce and Principles of Accounts",
+};
+for (const subject of CBC_SUBJECTS) {
+  if (subject.topicAuditStatus !== "scope-checked") {
+    failures.push(`CBC subject "${subject.name}" is not marked scope-checked.`);
+  }
+  const sourceName = officialSourceAliases[subject.name] ?? subject.name;
+  if (!officialSourceNames.has(sourceName)) {
+    failures.push(`CBC subject "${subject.name}" has no official CDC syllabus source record.`);
+  }
 }
 
 const cbcIds = new Set<string>();
