@@ -1,5 +1,5 @@
 import { CBC_FORM_TOPICS, ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
-import { CBC_SUBJECTS } from "../src/data/cbcCurriculum.ts";
+import { CBC_FORM_TO_GRADE, CBC_SUBJECTS } from "../src/data/cbcCurriculum.ts";
 import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
 import { MATHEMATICS_II_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
@@ -82,8 +82,9 @@ for (const topic of CBC_FORM_TOPICS) {
 for (const subject of CBC_SUBJECTS.filter((item) => item.topicAuditStatus === "scope-checked")) {
   const aliases = subject.topicSubjects ?? [subject.name];
   for (const form of forms) {
+    const grade = CBC_FORM_TO_GRADE[form];
     const count = CBC_FORM_TOPICS.filter(
-      (topic) => topic.form === form && aliases.includes(topic.subject)
+      (topic) => topic.grade === grade && aliases.includes(topic.subject)
     ).length;
     if (count === 0) failures.push(`Scope-checked subject "${subject.name}" has no topics in ${form}.`);
   }
