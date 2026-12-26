@@ -181,7 +181,7 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
 export interface CbcSpecialEducationSubject {
   id: string;
   name: string;
-  levelRange: "ECE–Lower Primary";
+  levelRange: "Form 1–4";
   url: string;
   note: string;
 }
@@ -191,9 +191,9 @@ export const CBC_SPECIAL_EDUCATION_SUBJECTS: CbcSpecialEducationSubject[] = [
   {
     id: "braille",
     name: "Braille",
-    levelRange: "ECE–Lower Primary",
-    url: "https://www.edu.gov.zm/wp-content/uploads/2025/02/BRAILLE_SYLLABUS_LOWER_PRIMARY_VALIDATED-EDITED-11022025.pdf",
-    note: "The official CDC Braille syllabus located in this audit covers ECE and Lower Primary, not Forms 1–4.",
+    levelRange: "Form 1–4",
+    url: "https://www.edu.gov.zm/?page_id=1142",
+    note: "The Ministry syllabus index lists a Form 1–4 Braille syllabus. Its secondary-level PDF and topic sequence still need to be recovered and audited; the separate ECE/Lower Primary Braille PDF is not a substitute.",
   },
 ];
 
@@ -202,5 +202,5 @@ export const CBC_SOURCE = {
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English, English Language, Computer Science and Design and Technology Studies. All 26 ordinary Form 1–4 subject entries have checked topic mappings. Braille is tracked separately because its located CDC syllabus is for ECE–Lower Primary, not Forms 1–4.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English, English Language, Computer Science and Design and Technology Studies. All 26 ordinary Form 1–4 subject entries have checked topic mappings. Braille is tracked separately as a specialist subject because the Ministry index lists a Form 1–4 syllabus, but its secondary-level PDF and topic sequence still need to be recovered.",
 } as const;
