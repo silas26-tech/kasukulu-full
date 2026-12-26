@@ -277,7 +277,7 @@ for (const topic of CBC_FORM_TOPICS) {
     (subject.topicSubjects ?? [subject.name]).includes(topic.subject)
   );
   if (!hasSubjectMapping) {
-    failures.push(`CBC topic "${topic.title}" (${topic.form} · ${topic.subject}) has no matching subject-catalogue mapping.`);
+    failures.push(`CBC topic "${topic.title}" (${topic.grade} · ${topic.subject}) has no matching subject-catalogue mapping.`);
   }
 }
 
