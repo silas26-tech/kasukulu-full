@@ -465,7 +465,7 @@ export function SubjectsPanel({
             <p className="text-[10px] text-slate-500">Pacing is a Kasukulu recommendation where the official syllabus does not prescribe term/month allocations or period counts. Schools may follow a different calendar.</p>
           </section>
         )}
-        {visibleSubjectTopics.length === 0 && (
+        {(gradeFilter === "Grade 8" || gradeFilter === "Grade 9" || gradeFilter === "Grade 10" || gradeFilter === "Grade 11") && visibleSubjectTopics.length === 0 && (
           <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/50 p-4 text-sm text-emerald-950">
             <p className="font-semibold">
               {activeSubjectEntry.auditStatus === "not-added"
