@@ -236,14 +236,7 @@ export function SubjectsPanel({
                 getCanonicalTopicSubject(t) === subjectName
             );
 
-      if (fallbackTopics.length === 0) {
-        // Keep the subject discoverable even while its detailed syllabus topics are being added.
-        if (isCbcGrade) {
-          const nameMatches = !trimmedQuery || subjectName.toLowerCase().includes(trimmedQuery);
-          if (nameMatches) entries.push({ name: subjectName, topics: [], grades: [gradeFilter], hasExactGradeMatch: false });
-        }
-        continue;
-      }
+      if (fallbackTopics.length === 0) continue;
 
       const nameMatches =
         !trimmedQuery || subjectName.toLowerCase().includes(trimmedQuery);
