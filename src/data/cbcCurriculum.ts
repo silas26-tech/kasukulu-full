@@ -141,8 +141,8 @@ export interface CbcOfficialSyllabusSource {
   formRange: "Form 1–4";
   documentYear: number;
   url: string;
-  /** Publication is verified; Kasukulu's topic-by-topic coverage still needs comparison. */
-  kasukuluTopicAudit: "pending";
+  /** Topic-heading and Form-placement audit status in Kasukulu. */
+  kasukuluTopicAudit: "pending" | "scope-checked";
 }
 
 /**
