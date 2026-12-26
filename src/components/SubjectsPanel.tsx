@@ -9,6 +9,7 @@ import { getPracticalGradeInfo } from "../data/practicalCurriculumMap";
 import { PracticalSubjectResources } from "./PracticalSubjectResources";
 import { useWallet } from "../utils/access";
 import { buildMonthlyStudyPlan, getUnlockedTopicIdsThroughStage } from "../data/monthlyStudyPlan";
+import { CBC_PATHWAYS, CBC_SUBJECTS, getCbcSubjectsForPathway, type CbcPathway } from "../data/cbcCurriculum";
 import {
   ECZ_TOPICS,
   ZAMBIAN_SUBJECTS_BY_GRADE,
@@ -117,6 +118,7 @@ export function SubjectsPanel({
   >("All");
   const [customTopicTitle, setCustomTopicTitle] = useState("");
   const [zLangChoice, setZLangChoice] = useState<string>(() => getZLang());
+  const [selectedPathway, setSelectedPathway] = useState<CbcPathway | "All pathways">("All pathways");
   const { wallet } = useWallet();
 
   const subjectEntries = useMemo<SubjectEntry[]>(() => {
@@ -185,7 +187,14 @@ export function SubjectsPanel({
                 getCanonicalTopicSubject(t) === subjectName
             );
 
-      if (fallbackTopics.length === 0) continue;
+      if (fallbackTopics.length === 0) {
+        // Keep the subject discoverable even while its detailed syllabus topics are being added.
+        if (gradeFilter >= "Grade 8" && gradeFilter <= "Grade 11") {
+          const nameMatches = !trimmedQuery || subjectName.toLowerCase().includes(trimmedQuery);
+          if (nameMatches) entries.push({ name: subjectName, topics: [], grades: [gradeFilter], hasExactGradeMatch: false });
+        }
+        continue;
+      }
 
       const nameMatches =
         !trimmedQuery || subjectName.toLowerCase().includes(trimmedQuery);
@@ -207,8 +216,19 @@ export function SubjectsPanel({
       });
     }
 
+    if (gradeFilter >= "Grade 8" && gradeFilter <= "Grade 11") {
+      const pathwaySubjects = selectedPathway === "All pathways"
+        ? CBC_SUBJECTS
+        : getCbcSubjectsForPathway(selectedPathway);
+      for (const subject of pathwaySubjects) {
+        if (entries.some((entry) => entry.name === subject.name)) continue;
+        if (trimmedQuery && !subject.name.toLowerCase().includes(trimmedQuery)) continue;
+        entries.push({ name: subject.name, topics: [], grades: [gradeFilter], hasExactGradeMatch: false });
+      }
+    }
+
     return entries;
-  }, [gradeFilter, searchQuery]);
+  }, [gradeFilter, searchQuery, selectedPathway]);
 
   const activeSubjectEntry = useMemo(
     () => subjectEntries.find((s) => s.name === selectedSubject) ?? null,
@@ -258,6 +278,9 @@ export function SubjectsPanel({
     setLevelTab(levelOfGrade(nextGrade));
     setSelectedSubject(null);
     setSubjectGradeSubFilter("All");
+    if (nextGrade === "All" || nextGrade === "A-Level" || (nextGrade !== "Grade 8" && nextGrade !== "Grade 9" && nextGrade !== "Grade 10" && nextGrade !== "Grade 11")) {
+      setSelectedPathway("All pathways");
+    }
   };
 
   const resolveCustomTargetGrade = (): GradeLevel => {
@@ -610,6 +633,27 @@ export function SubjectsPanel({
               );
             })}
           </div>
+        )}
+
+        {(gradeFilter === "Grade 8" || gradeFilter === "Grade 9" || gradeFilter === "Grade 10" || gradeFilter === "Grade 11") && (
+          <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-emerald-950">CBC learning pathways</h3>
+                <p className="text-xs text-emerald-900/80">Explore subjects linked to each Form 1–4 pathway. Schools may offer different subject combinations.</p>
+              </div>
+              <span className="rounded-full border border-emerald-200 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-800">2023 CBC</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+              <button type="button" onClick={() => setSelectedPathway("All pathways")} className={`shrink-0 rounded-full border px-3 py-2 text-xs font-bold transition-colors ${selectedPathway === "All pathways" ? "border-emerald-700 bg-emerald-700 text-white shadow-sm" : "border-emerald-200 bg-white text-emerald-900 hover:bg-emerald-100"}`}>All pathways</button>
+              {CBC_PATHWAYS.map((pathway) => (
+                <button key={pathway.id} type="button" onClick={() => setSelectedPathway(pathway.id)} className={`shrink-0 rounded-full border px-3 py-2 text-xs font-bold transition-colors ${selectedPathway === pathway.id ? "border-emerald-700 bg-emerald-700 text-white shadow-sm" : "border-emerald-200 bg-white text-emerald-900 hover:bg-emerald-100"}`}>{pathway.id}</button>
+              ))}
+            </div>
+            {selectedPathway !== "All pathways" && (
+              <p className="text-xs leading-relaxed text-emerald-900">{CBC_PATHWAYS.find((pathway) => pathway.id === selectedPathway)?.description}</p>
+            )}
+          </section>
         )}
 
         <div className="relative">
