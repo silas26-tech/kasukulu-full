@@ -84,6 +84,20 @@ checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
   "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
 });
 
+checkFormUnitScope("Hospitality Management", HOSPITALITY_MANAGEMENT_FORM_TOPICS, {
+  "Form 1": ["1.1 Introduction to hospitality", "1.2 Front office operations", "1.3 Food and beverages operations", "1.4 Housekeeping operations", "1.5 Cosmetology", "1.6 Entrepreneurship"],
+  "Form 2": ["2.1 Introduction to hospitality", "2.2 Front office", "2.3 Housekeeping", "2.4 Food and beverage services", "2.5 Cosmetology", "2.6 Entrepreneurship"],
+  "Form 3": ["3.1 Health and Safety", "3.2 Food safety", "3.3 Customer care", "3.4 Cosmetology", "3.5 Professional conduct", "3.6 Communication", "3.7 Security in hospitality", "3.8 Entrepreneurship"],
+  "Form 4": ["4.1 Components of hospitality industry", "4.2 Principles of food preparation", "4.3 Gastronomy", "4.4 Management", "4.5 Entrepreneurship"],
+});
+
+checkFormUnitScope("Travel and Tourism", TRAVEL_AND_TOURISM_FORM_TOPICS, {
+  "Form 1": ["1.1 Introduction to Travel and Tourism Industry", "1.2 Tourists", "1.3 Motivation in Tourism", "1.4 Tourism Products and Services"],
+  "Form 2": ["2.1 Tourism Destination - Zambia", "2.2 Tourism Destination Planning", "2.3 Intermediaries in Tourism", "2.4 Seasonality in Tourism", "2.5 Impacts of Tourism"],
+  "Form 3": ["3.1 Sustainable Tourism", "3.2 Hotels and Lodges", "3.3 Hotel Departments", "3.4 Customer Care in Travel and Tourism", "3.5 Events Planning in Tourism", "3.6 Marketing and Promotions in Tourism"],
+  "Form 4": ["4.1 Tour Guiding", "4.2 Safari and Tour Operators", "4.3 Global Issues in Tourism", "4.4 Entrepreneurship"],
+});
+
 checkFormUnitScope("Fashion and Fabrics", FASHION_TOPICS, {
   "Form 1": ["Introduction to textile and clothing", "Fashion and Fabrics Workroom", "Personal Hygiene and Fashion", "Clothing", "Tools and Equipment", "Fibres and Fabrics", "Clothing Designs", "Construction Processes", "Garment Construction"],
   "Form 2": ["Safety", "Grooming", "Wardrobe Planning", "Tools and Equipment", "Fibres, Yarns and Fabrics", "Colour Application", "Textile Design", "Construction Processes", "Crafts", "Clothing", "Consumer Education"],
@@ -130,6 +144,8 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "Physical Education": [12, 11, 11, 8],
   "Music Arts": [12, 13, 11, 7],
   "French Language": [14, 11, 11, 10],
+  "Hospitality Management": [6, 6, 8, 5],
+  "Travel and Tourism": [4, 5, 6, 4],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
