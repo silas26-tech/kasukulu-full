@@ -133,7 +133,7 @@ export function HomeHub({
   return (
     <div className="space-y-5 sm:space-y-7">
       {/* Welcome */}
-      <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#178A36] via-[#239B45] to-[#126C2C] text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_22px_55px_-20px_rgba(20,108,44,0.58)] ring-1 ring-[#126C2C]/70">
+      <section className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#3B9B43] via-[#2F8F3A] to-[#247332] text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_22px_55px_-20px_rgba(38,112,48,0.42)] ring-1 ring-[#247332]/70">
 
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full border-[28px] border-white/15 bg-white/10 blur-[1px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-white/10 blur-3xl" />
@@ -161,7 +161,7 @@ export function HomeHub({
           </button>
         </div>
 
-        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-[#145C29] overflow-hidden">
+        <div className="relative block h-48 sm:h-60 lg:h-auto lg:col-span-4 lg:min-h-[240px] bg-[#247332] overflow-hidden">
           {!bannerImgFailed && (
             <img
               src={deskBannerImg}
@@ -219,7 +219,7 @@ export function HomeHub({
                 key={t.id}
                 type="button"
                 onClick={t.onClick}
-                className="rounded-2xl border border-[#147A32] bg-gradient-to-br from-[#239B45] to-[#147A32] px-1.5 py-3 sm:py-4 flex flex-col items-center justify-start gap-2 text-center text-white shadow-[0_8px_20px_-9px_rgba(20,108,44,0.55)] hover:from-[#2BAE50] hover:to-[#168438] hover:shadow-[0_16px_30px_-12px_rgba(20,108,44,0.48)] hover:-translate-y-1 active:scale-[0.96] active:brightness-95 transition-all duration-200 cursor-pointer min-h-[112px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D2E]"
+                className="rounded-2xl border-2 border-[#3F9B49] bg-gradient-to-br from-[#45A84E] to-[#287D35] px-1.5 py-3 sm:py-4 flex flex-col items-center justify-start gap-2 text-center text-white shadow-[0_10px_24px_-9px_rgba(39,111,47,0.48)] hover:from-[#55B85D] hover:to-[#328B3D] hover:border-[#247332] hover:shadow-[0_16px_30px_-12px_rgba(39,111,47,0.42)] hover:-translate-y-1 active:scale-[0.96] active:brightness-95 transition-all duration-200 cursor-pointer min-h-[112px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#247332]"
               >
                 <span className="w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/25 text-white shadow-inner flex items-center justify-center">
                   <Icon className="w-6 h-6" />
