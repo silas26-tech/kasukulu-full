@@ -26,6 +26,7 @@ import { COMMERCE_FORM_TOPICS } from "./commerceFormSyllabus.ts";
 import { LITERATURE_FORM_TOPICS } from "./literatureFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "./zambianLanguagesFormSyllabus.ts";
 import { ART_AND_DESIGN_FORM_TOPICS } from "./artAndDesignFormSyllabus.ts";
+import { DESIGN_TECHNOLOGY_FORM_TOPICS } from "./designTechnologyFormSyllabus.ts";
 import { CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS } from "./creativeTechnologyStudiesFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "./moreSubjectsSyllabus.ts";
 
@@ -83,6 +84,7 @@ const SPECS: Spec[] = [
   { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba" },
   { raw: ZAMBIAN_LANGUAGES_FORM_TOPICS, subject: "Zambian Languages", tutorId: "bwalya" },
   { raw: ART_AND_DESIGN_FORM_TOPICS, subject: "Art and Design", tutorId: "njovu" },
+  { raw: DESIGN_TECHNOLOGY_FORM_TOPICS, subject: "Design and Technology Studies", tutorId: "njovu" },
   { raw: FASHION_TOPICS, subject: "Fashion and Fabrics", tutorId: "njovu" },
   { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
   { raw: MUSIC_TOPICS, subject: "Music Arts", tutorId: "janety" },
