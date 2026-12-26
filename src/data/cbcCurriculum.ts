@@ -107,7 +107,6 @@ export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "literature-english", name: "Literature in English", group: "Languages", topicSubjects: ["Literature in English"], topicAuditStatus: "scope-checked", syllabusKey: "literatureFormSyllabus" },
   { id: "zambian-languages", name: "Zambian Languages", group: "Languages", topicSubjects: ["Zambian Languages"], topicAuditStatus: "scope-checked", syllabusKey: "zambianLanguagesFormSyllabus" },
   { id: "french-language", name: "French Language", group: "Languages", topicSubjects: ["French"], topicAuditStatus: "scope-checked" },
-  { id: "braille", name: "Braille", group: "Languages", topicSubjects: ["Braille"], topicAuditStatus: "not-added" },
 ];
 
 /**
@@ -179,10 +178,29 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "Design and Technology Studies", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/DESIGN-AND-TECHNOLOGY-STUDIES.pdf", kasukuluTopicAudit: "scope-checked" },
 ];
 
+export interface CbcSpecialEducationSubject {
+  id: string;
+  name: string;
+  levelRange: "ECE–Lower Primary";
+  url: string;
+  note: string;
+}
+
+/** Specialist accessibility syllabus; intentionally separate from ordinary Form 1–4 pathway subjects. */
+export const CBC_SPECIAL_EDUCATION_SUBJECTS: CbcSpecialEducationSubject[] = [
+  {
+    id: "braille",
+    name: "Braille",
+    levelRange: "ECE–Lower Primary",
+    url: "https://www.edu.gov.zm/wp-content/uploads/2025/02/BRAILLE_SYLLABUS_LOWER_PRIMARY_VALIDATED-EDITED-11022025.pdf",
+    note: "The official CDC Braille syllabus located in this audit covers ECE and Lower Primary, not Forms 1–4.",
+  },
+];
+
 export const CBC_SOURCE = {
   title: "2023 Zambia Education Curriculum Framework",
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English, English Language, Computer Science and Design and Technology Studies. Remaining subjects are pending review or topic entry.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English, English Language, Computer Science and Design and Technology Studies. All 26 ordinary Form 1–4 subject entries have checked topic mappings. Braille is tracked separately because its located CDC syllabus is for ECE–Lower Primary, not Forms 1–4.",
 } as const;
