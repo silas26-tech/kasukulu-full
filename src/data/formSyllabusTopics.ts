@@ -4,12 +4,10 @@
 // CBC Ordinary Level mapping: Form 1 = Grade 8, Form 2 = Grade 9,
 // Form 3 = Grade 10 and Form 4 = Grade 11. Form 5 and Form 6 are Advanced Level;
 // do not duplicate Form 4 CBC topics into legacy Grade 12 records.
-// Grades 8 and 9 study joint subjects (Integrated Science, Social Studies, Business Studies,
-// English Language, Creative & Technology Studies), so single-subject topics are listed there
-// with the subject name in front of the title, for example "Chemistry: Acids and bases".
-//
-// CBC migration note: topic arrays are not automatically considered verified merely because
-// they are grouped by Form. Each subject must be checked against its final Ministry syllabus.
+// Each published subject remains under its own syllabus name. Form 1–4 topics are kept
+// separate from legacy Grade 12 / 2013 ECZ topic collections.
+// Draft topic lists from moreSubjectsSyllabus.ts are deliberately excluded until they are
+// checked against the corresponding final Ministry syllabus.
 import type { SyllabusTopic, GradeLevel } from "./curriculum.ts";
 import { MATHEMATICS_II_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS } from "./additionalCbcFormSyllabus.ts";
 import { PHYSICS_FORM_1_TO_4_TOPICS } from "./physicsFormSyllabus.ts";
@@ -29,9 +27,6 @@ import { LITERATURE_FORM_TOPICS } from "./literatureFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "./zambianLanguagesFormSyllabus.ts";
 import { ART_AND_DESIGN_FORM_TOPICS } from "./artAndDesignFormSyllabus.ts";
 import { CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS } from "./creativeTechnologyStudiesFormSyllabus.ts";
-import {
-  FASHION_TOPICS, DESIGN_TECH_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS,
-} from "./moreSubjectsSyllabus.ts";
 
 const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
   "Form 1": ["Grade 8"],
@@ -87,11 +82,6 @@ const SPECS: Spec[] = [
   { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba" },
   { raw: ZAMBIAN_LANGUAGES_FORM_TOPICS, subject: "Zambian Languages", tutorId: "bwalya" },
   { raw: ART_AND_DESIGN_FORM_TOPICS, subject: "Art and Design", tutorId: "njovu" },
-  { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
-  { raw: MUSIC_TOPICS, subject: "Music Arts", tutorId: "janety" },
-  { raw: FASHION_TOPICS, subject: "Fashion and Fabrics", tutorId: "njovu" },
-  { raw: DESIGN_TECH_TOPICS, subject: "Design and Technology Studies", tutorId: "njovu" },
-  { raw: FRENCH_TOPICS, subject: "French", tutorId: "banda" },
 ];
 
 function convert(spec: Spec): SyllabusTopic[] {
