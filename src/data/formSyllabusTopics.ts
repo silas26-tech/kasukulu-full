@@ -6,8 +6,8 @@
 // do not duplicate Form 4 CBC topics into legacy Grade 12 records.
 // Each published subject remains under its own syllabus name. Form 1–4 topics are kept
 // separate from legacy Grade 12 / 2013 ECZ topic collections.
-// Draft topic lists from moreSubjectsSyllabus.ts are deliberately excluded until they are
-// checked against the corresponding final Ministry syllabus.
+// Only the Fashion, Physical Education, Music Arts and French arrays explicitly checked
+// against their final Ministry syllabuses are included; other draft arrays remain excluded.
 import type { SyllabusTopic, GradeLevel } from "./curriculum.ts";
 import { MATHEMATICS_II_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS } from "./additionalCbcFormSyllabus.ts";
 import { PHYSICS_FORM_1_TO_4_TOPICS } from "./physicsFormSyllabus.ts";
@@ -27,6 +27,7 @@ import { LITERATURE_FORM_TOPICS } from "./literatureFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "./zambianLanguagesFormSyllabus.ts";
 import { ART_AND_DESIGN_FORM_TOPICS } from "./artAndDesignFormSyllabus.ts";
 import { CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS } from "./creativeTechnologyStudiesFormSyllabus.ts";
+import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "./moreSubjectsSyllabus.ts";
 
 const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
   "Form 1": ["Grade 8"],
@@ -60,7 +61,7 @@ interface Spec {
 const SPECS: Spec[] = [
   // Official 2023 CBC Form 1–4 subject names only.
   // A subject is included here only where Kasukulu has a corresponding topic file.
-  // Legacy/draft subjects are deliberately excluded from this CBC feed. Topic files remain pending until checked against each official syllabus.
+  // Only subject topic files marked scope-checked in cbcCurriculum.ts are exposed to learners.
   { raw: PHYSICS_FORM_1_TO_4_TOPICS, subject: "Physics", tutorId: "phiri" },
   { raw: BIOLOGY_FORM_1_TO_4_TOPICS, subject: "Biology", tutorId: "mwansa" },
   { raw: CHEMISTRY_FORM_TOPICS, subject: "Chemistry", tutorId: "lungu" },
@@ -82,6 +83,10 @@ const SPECS: Spec[] = [
   { raw: COMMERCE_FORM_TOPICS, subject: "Commerce", tutorId: "zimba" },
   { raw: ZAMBIAN_LANGUAGES_FORM_TOPICS, subject: "Zambian Languages", tutorId: "bwalya" },
   { raw: ART_AND_DESIGN_FORM_TOPICS, subject: "Art and Design", tutorId: "njovu" },
+  { raw: FASHION_TOPICS, subject: "Fashion and Fabrics", tutorId: "njovu" },
+  { raw: PE_TOPICS, subject: "Physical Education", tutorId: "janety" },
+  { raw: MUSIC_TOPICS, subject: "Music Arts", tutorId: "janety" },
+  { raw: FRENCH_TOPICS, subject: "French", tutorId: "banda" },
 ];
 
 function convert(spec: Spec): SyllabusTopic[] {
