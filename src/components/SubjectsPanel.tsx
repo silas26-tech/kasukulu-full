@@ -128,8 +128,20 @@ export function SubjectsPanel({
     const isCbcGrade = gradeFilter === "Grade 8" || gradeFilter === "Grade 9" || gradeFilter === "Grade 10" || gradeFilter === "Grade 11";
 
     if (gradeFilter === "All") {
+      const approvedCbcSubjects = new Set(
+        CBC_SUBJECTS
+          .filter((subject) => subject.topicAuditStatus === "scope-checked")
+          .flatMap((subject) => subject.topicSubjects ?? [subject.name])
+      );
+      const approvedCbcTopicIds = new Set(
+        CBC_FORM_TOPICS
+          .filter((topic) => approvedCbcSubjects.has(topic.subject))
+          .map((topic) => topic.id)
+      );
       const grouped = new Map<string, SyllabusTopic[]>();
       for (const topic of ECZ_TOPICS) {
+        const isCbcTopicGrade = topic.grade === "Grade 8" || topic.grade === "Grade 9" || topic.grade === "Grade 10" || topic.grade === "Grade 11";
+        if (isCbcTopicGrade && !approvedCbcTopicIds.has(topic.id)) continue;
         const key = getCanonicalTopicSubject(topic);
         const list = grouped.get(key) ?? [];
         list.push(topic);
