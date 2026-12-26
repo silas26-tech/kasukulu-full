@@ -325,7 +325,7 @@ export function SubjectsPanel({
                 <span>
                   {gradeFilter === "All"
                     ? activeSubjectEntry.grades.map(gradeLabel).join(" · ")
-                    : activeSubjectEntry.hasExactGradeMatch
+                    : activeSubjectEntry.topics.length === 0 || activeSubjectEntry.hasExactGradeMatch
                     ? gradeLabel(gradeFilter)
                     : `${gradeLabel(gradeFilter)} · Related ${activeSubjectEntry.grades.map(gradeLabel).join(", ")} topics`}
                 </span>
