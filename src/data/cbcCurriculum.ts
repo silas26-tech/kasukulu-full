@@ -91,7 +91,7 @@ export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "chemistry", name: "Chemistry", group: "Natural Sciences", topicSubjects: ["Chemistry"], topicAuditStatus: "scope-checked", syllabusKey: "chemistryFormSyllabus" },
   { id: "physics", name: "Physics", group: "Natural Sciences", topicSubjects: ["Physics"], topicAuditStatus: "scope-checked", syllabusKey: "physicsFormSyllabus" },
   { id: "computer-science", name: "Computer Science", group: "Technology", topicSubjects: ["Computer Science"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
-  { id: "design-technology", name: "Design and Technology Studies", group: "Technology", topicSubjects: ["Design and Technology Studies"], topicAuditStatus: "not-added" },
+  { id: "design-technology", name: "Design and Technology Studies", group: "Technology", topicSubjects: ["Design and Technology Studies"], syllabusKey: "designTechnologyFormSyllabus", topicAuditStatus: "scope-checked" },
   { id: "fashion-fabrics", name: "Fashion and Fabrics", group: "Home Economics and Hospitality", topicSubjects: ["Fashion and Fabrics"], topicAuditStatus: "scope-checked" },
   { id: "food-nutrition", name: "Food and Nutrition", group: "Home Economics and Hospitality", topicSubjects: ["Food and Nutrition"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "hospitality-management", name: "Hospitality Management", group: "Home Economics and Hospitality", topicSubjects: ["Hospitality Management"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
@@ -176,6 +176,7 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "Hospitality Management", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/HOSPITALITY-MANAGEMENT.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Travel and Tourism", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/TRAVEL-AND-TOURISM-SYLLABUS.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Zambian Languages", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ZAMBIAN-LANGUAGES-ORDINARY-LEVEL-SYLLABUS-FORM-1-4-FINAL.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "Design and Technology Studies", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/DESIGN-AND-TECHNOLOGY-STUDIES.pdf", kasukuluTopicAudit: "scope-checked" },
 ];
 
 export const CBC_SOURCE = {
@@ -183,5 +184,5 @@ export const CBC_SOURCE = {
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English, English Language and Computer Science. Remaining subjects are pending review or topic entry.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English, English Language, Computer Science and Design and Technology Studies. Remaining subjects are pending review or topic entry.",
 } as const;
