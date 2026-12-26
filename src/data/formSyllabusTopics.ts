@@ -6,8 +6,8 @@
 // do not duplicate Form 4 CBC topics into legacy Grade 12 records.
 // Each published subject remains under its own syllabus name. Form 1–4 topics are kept
 // separate from legacy Grade 12 / 2013 ECZ topic collections.
-// Only the Fashion, Physical Education, Music Arts and French arrays explicitly checked
-// against their final Ministry syllabuses are included; other draft arrays remain excluded.
+// Only topic arrays whose subject and Form placement are marked scope-checked in
+// cbcCurriculum.ts are included in this learner-facing Form 1–4 feed.
 import type { SyllabusTopic, GradeLevel } from "./curriculum.ts";
 import { MATHEMATICS_II_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS } from "./additionalCbcFormSyllabus.ts";
 import { PHYSICS_FORM_1_TO_4_TOPICS } from "./physicsFormSyllabus.ts";
@@ -27,7 +27,6 @@ import { LITERATURE_FORM_TOPICS } from "./literatureFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "./zambianLanguagesFormSyllabus.ts";
 import { ART_AND_DESIGN_FORM_TOPICS } from "./artAndDesignFormSyllabus.ts";
 import { DESIGN_TECHNOLOGY_FORM_TOPICS } from "./designTechnologyFormSyllabus.ts";
-import { CREATIVE_TECHNOLOGY_STUDIES_FORM_TOPICS } from "./creativeTechnologyStudiesFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "./moreSubjectsSyllabus.ts";
 
 const FORM_TO_GRADES: Record<string, GradeLevel[]> = {
@@ -51,12 +50,6 @@ interface Spec {
   raw: unknown;
   subject: string;
   tutorId: string;
-  /** Grades 8 and 9 list this subject under a joint subject, with the subject name in front of the title. */
-  jointSubject?: string;
-  /** Only use topics from these forms (for example the old Religious Education list stays for Forms 1 and 2). */
-  onlyForms?: string[];
-  /** Explicitly exclude grades where this subject's independent syllabus is used. */
-  skipGrades?: string[];
 }
 
 const SPECS: Spec[] = [
@@ -96,18 +89,15 @@ function convert(spec: Spec): SyllabusTopic[] {
   for (const t of spec.raw as RawFormTopic[]) {
     const grades = FORM_TO_GRADES[t.form];
     if (!grades || !t.title || !t.summary) continue;
-    if (spec.onlyForms && !spec.onlyForms.includes(t.form)) continue;
     for (const grade of grades) {
-      if (spec.skipGrades?.includes(grade)) continue;
       // CBC Ordinary Level topics map only to Grades 8–11 (Forms 1–4).
       const formName = `Form ${Number(grade.replace("Grade ", "")) - 7}`;
-      const joint = (grade === "Grade 8" || grade === "Grade 9") && spec.jointSubject;
       out.push({
         id: `${t.id}-g${grade.replace("Grade ", "")}`,
         tutorId: spec.tutorId,
         grade,
-        subject: joint ? (spec.jointSubject as string) : spec.subject,
-        title: joint ? `${spec.subject}: ${t.title}` : t.title,
+        subject: spec.subject,
+        title: t.title,
         summary: t.summary,
         keyTerms: [t.unit ?? t.component ?? spec.subject, formName],
         starterPrompt: `Teach me "${t.title}" from the ${formName} ${spec.subject} syllabus. Start simply and give me an example.`,
