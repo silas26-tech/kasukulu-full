@@ -167,10 +167,10 @@ checkFormUnitScope("Music Arts", MUSIC_TOPICS, {
 });
 
 checkFormUnitScope("French Language", FRENCH_TOPICS, {
-  "Form 1": ["1.1 Phonetics", "1.2 Greetings", "1.3 Identification", "1.4 Ownership", "1.5 Family", "1.6 Attributes of a Person or a Thing", "1.7 Numeracy", "1.8 Preferences", "1.9 Localisation and Movement", "1.10 Accommodation and Hygiene", "1.11 My School", "1.12 Daily Activities", "1.13 The Past", "1.14 Weather"],
-  "Form 2": ["2.1 Permission and Prohibition", "2.2 Possibility and Impossibility", "2.3 Leisure Activities", "2.4 Communication and Technology", "2.5 Post Office", "2.6 Hotels and Restaurants", "2.7 Hospital", "2.8 Transport", "2.9 Police", "2.10 Ownership", "2.11 Preferences"],
-  "Form 3": ["3.1 Shopping", "3.2 Sports", "3.3 Banking", "3.4 Communication and Technology", "3.5 Opinions", "3.6 Information", "3.7 Accommodation", "3.8 Events", "3.9 Obligation", "3.10 Immigration and Customs", "3.11 Numeracy"],
-  "Form 4": ["4.1 Encounter", "4.2 Tourism", "4.3 Music", "4.4 Narration", "4.5 The Future", "4.6 Employment", "4.7 Democracy", "4.8 Education and Technology", "4.9 Health", "4.10 Environment"],
+  "Form 1": ["1.1 Phonetics", "1.2 Greetings", "1.3 Identification", "1.4 Ownership", "1.5 Family", "1.6 Attributes of a person or a thing", "1.7 Numeracy", "1.8 Preferences", "1.9 Localisation and Movement", "1.10 Accommodation and Hygiene", "1.11 My School", "1.12 Daily Activities", "1.13 The Past", "1.14 Weather"],
+  "Form 2": ["2.1 Permission and Prohibition", "2.2 Possibility and impossibility", "2.3 Leisure Activities", "2.4 Communication and Technology", "2.5 Post Office", "2.6 Hotels and restaurants", "2.7 Hospital", "2.8 Transport", "2.9 Police", "2.10 Ownership", "2.11 Preferences"],
+  "Form 3": ["3.1 Shopping", "3.2 Sports", "3.3 Banking", "3.4 Communication and Technology", "3.5 Opinions", "3.6 Information", "3.7 Accommodation", "3.8 Events", "3.9 Obligation", "3.10 Immigration and customs", "3.11 Numeracy"],
+  "Form 4": ["4.1 Encounter", "4.2 Tourism", "4.3 Music", "4.4 Narration", "4.5 The Future", "4.6 Employment", "4.7 Democracy", "4.8 Education and technology", "4.9 Health", "4.10 Environment"],
 });
 
 const expectedEnglishComponents: Record<string, Record<string, number>> = {
