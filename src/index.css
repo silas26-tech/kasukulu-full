@@ -2,17 +2,17 @@
 
 @theme {
   /* Fresh leaf-green Kasukulu palette, shared by every learning wing. */
-  --color-emerald-50: #F5F8F2;
-  --color-emerald-100: #E9F1E3;
-  --color-emerald-200: #D5E4CA;
-  --color-emerald-300: #A9D7B1;
-  --color-emerald-400: #54B96A;
-  --color-emerald-500: #239B45;
-  --color-emerald-600: #1B8B3A;
-  --color-emerald-700: #147A32;
-  --color-emerald-800: #126C2C;
-  --color-emerald-900: #105B27;
-  --color-emerald-950: #0D451E;
+  --color-emerald-50: #F3F8EF;
+  --color-emerald-100: #E5F1DF;
+  --color-emerald-200: #CFE4C8;
+  --color-emerald-300: #A5D6A0;
+  --color-emerald-400: #67BD63;
+  --color-emerald-500: #3A9B43;
+  --color-emerald-600: #31883B;
+  --color-emerald-700: #287A34;
+  --color-emerald-800: #226B2D;
+  --color-emerald-900: #1D5C27;
+  --color-emerald-950: #174A20;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
