@@ -8,6 +8,7 @@ import { COMMERCE_FORM_TOPICS } from "../src/data/commerceFormSyllabus.ts";
 import { PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS } from "../src/data/principlesOfAccountsFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "../src/data/zambianLanguagesFormSyllabus.ts";
 import { LITERATURE_FORM_TOPICS } from "../src/data/literatureFormSyllabus.ts";
+import { ENGLISH_FORM_1_TO_4_TOPICS } from "../src/data/englishFormSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
@@ -157,6 +158,21 @@ checkFormUnitScope("French Language", FRENCH_TOPICS, {
   "Form 4": ["4.1 Encounter", "4.2 Tourism", "4.3 Music", "4.4 Narration", "4.5 The Future", "4.6 Employment", "4.7 Democracy", "4.8 Education and Technology", "4.9 Health", "4.10 Environment"],
 });
 
+const expectedEnglishComponents: Record<string, Record<string, number>> = {
+  "Form 1": { "Listening and Speaking": 14, "Reading Comprehension": 1, "Composition": 7, "Structure": 20, "Summary": 6 },
+  "Form 2": { "Listening and Speaking": 11, "Reading Comprehension": 1, "Composition": 9, "Structure": 13, "Summary": 1 },
+  "Form 3": { "Listening and Speaking": 7, "Reading Comprehension": 1, "Composition": 11, "Structure": 7, "Summary": 4 },
+  "Form 4": { "Listening and Speaking": 5, "Reading Comprehension": 1, "Composition": 9, "Structure": 4, "Summary": 3 },
+};
+for (const form of forms) {
+  for (const [component, expected] of Object.entries(expectedEnglishComponents[form])) {
+    const actual = ENGLISH_FORM_1_TO_4_TOPICS.filter(
+      (topic) => topic.form === form && topic.component === component
+    ).length;
+    if (actual !== expected) failures.push(`English Language ${form} ${component} should have ${expected} syllabus entries; found ${actual}.`);
+  }
+}
+
 const expectedCbcTopicCounts: Record<string, number[]> = {
   "Mathematics I": [9, 7, 10, 6],
   "Mathematics II": [13, 9, 9, 6],
@@ -181,6 +197,7 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "Principles of Accounts": [5, 5, 5, 5],
   "Zambian Languages": [5, 5, 5, 5],
   "Literature in English": [12, 6, 4, 4],
+  "English Language": [48, 35, 30, 22],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
