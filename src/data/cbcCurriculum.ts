@@ -93,7 +93,7 @@ export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "computer-science", name: "Computer Science", group: "Technology", topicSubjects: ["Computer Science"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "design-technology", name: "Design and Technology Studies", group: "Technology", topicSubjects: ["Design and Technology Studies"], topicAuditStatus: "not-added" },
   { id: "fashion-fabrics", name: "Fashion and Fabrics", group: "Home Economics and Hospitality", topicSubjects: ["Fashion and Fabrics"], topicAuditStatus: "not-added" },
-  { id: "food-nutrition", name: "Food and Nutrition", group: "Home Economics and Hospitality", topicSubjects: ["Food and Nutrition"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
+  { id: "food-nutrition", name: "Food and Nutrition", group: "Home Economics and Hospitality", topicSubjects: ["Food and Nutrition"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "hospitality-management", name: "Hospitality Management", group: "Home Economics and Hospitality", topicSubjects: ["Hospitality Management"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "travel-tourism", name: "Travel and Tourism", group: "Home Economics and Hospitality", topicSubjects: ["Travel and Tourism"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "geography", name: "Geography", group: "Social Sciences", topicSubjects: ["Geography"], topicAuditStatus: "scope-checked", syllabusKey: "geographyFormSyllabus" },
@@ -168,7 +168,7 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "Computer Science", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/COMPUTER_-SCIENCE-ORDINARY-SYLLABI-FORM-1-4.pdf", kasukuluTopicAudit: "pending" },
   { subject: "English Language", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ENGLISH-SYLABUS-FORM-1-4-O-LEVELCAMERA-READY.pdf", kasukuluTopicAudit: "pending" },
   { subject: "Literature in English", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/LITERATURE-IN-ENGLISH-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "pending" },
-  { subject: "Food and Nutrition", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FOOD-AND-NUTRITION-SYLLABUS-FINAL-07-02-2024.pdf", kasukuluTopicAudit: "pending" },
+  { subject: "Food and Nutrition", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FOOD-AND-NUTRITION-SYLLABUS-FINAL-07-02-2024.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Fashion and Fabrics", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FASHION-AND-FABRICS-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "pending" },
   { subject: "Music Arts", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/MUSIC-ARTS-O-LEVEL-SYLLABUS-FORM-1-4-CAMERA-READY-1.pdf", kasukuluTopicAudit: "pending" },
 ];
@@ -178,5 +178,5 @@ export const CBC_SOURCE = {
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education and Religious Education. Remaining subjects are pending review or topic entry.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education and Food and Nutrition. Remaining subjects are pending review or topic entry.",
 } as const;
