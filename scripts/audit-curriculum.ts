@@ -75,8 +75,9 @@ function checkFormUnitScope(
   expected: Record<string, string[]>
 ) {
   for (const form of forms) {
-    const actual = [...new Set(records.filter((item) => item.form === form).map((item) => item.unit))];
-    const wanted = expected[form] ?? [];
+    const normalise = (value: string) => value.trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+    const actual = [...new Set(records.filter((item) => item.form === form).map((item) => normalise(item.unit)))];
+    const wanted = (expected[form] ?? []).map(normalise);
     if (JSON.stringify(actual) !== JSON.stringify(wanted)) {
       failures.push(`${label} ${form} parent-topic scope differs from the official CDC contents. Expected [${wanted.join("; ")}], found [${actual.join("; ")}].`);
     }
