@@ -92,7 +92,7 @@ export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "physics", name: "Physics", group: "Natural Sciences", topicSubjects: ["Physics"], topicAuditStatus: "scope-checked", syllabusKey: "physicsFormSyllabus" },
   { id: "computer-science", name: "Computer Science", group: "Technology", topicSubjects: ["Computer Science"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "design-technology", name: "Design and Technology Studies", group: "Technology", topicSubjects: ["Design and Technology Studies"], topicAuditStatus: "not-added" },
-  { id: "fashion-fabrics", name: "Fashion and Fabrics", group: "Home Economics and Hospitality", topicSubjects: ["Fashion and Fabrics"], topicAuditStatus: "not-added" },
+  { id: "fashion-fabrics", name: "Fashion and Fabrics", group: "Home Economics and Hospitality", topicSubjects: ["Fashion and Fabrics"], topicAuditStatus: "scope-checked" },
   { id: "food-nutrition", name: "Food and Nutrition", group: "Home Economics and Hospitality", topicSubjects: ["Food and Nutrition"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "hospitality-management", name: "Hospitality Management", group: "Home Economics and Hospitality", topicSubjects: ["Hospitality Management"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "travel-tourism", name: "Travel and Tourism", group: "Home Economics and Hospitality", topicSubjects: ["Travel and Tourism"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
@@ -101,12 +101,12 @@ export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "religious-education", name: "Religious Education", group: "Social Sciences", topicSubjects: ["Religious Education"], topicAuditStatus: "scope-checked", syllabusKey: "religiousEducationFormSyllabus" },
   { id: "principles-accounts", name: "Principles of Accounts", group: "Business and Finance", topicSubjects: ["Principles of Accounts"], topicAuditStatus: "pending", syllabusKey: "principlesOfAccountsFormSyllabus" },
   { id: "commerce", name: "Commerce", group: "Business and Finance", topicSubjects: ["Commerce"], topicAuditStatus: "pending", syllabusKey: "commerceFormSyllabus" },
-  { id: "music", name: "Music Arts", group: "Performing and Creative Arts", topicSubjects: ["Music Arts"], topicAuditStatus: "not-added" },
+  { id: "music", name: "Music Arts", group: "Performing and Creative Arts", topicSubjects: ["Music Arts"], topicAuditStatus: "scope-checked" },
   { id: "art-design", name: "Art and Design", group: "Performing and Creative Arts", topicSubjects: ["Art and Design"], topicAuditStatus: "scope-checked", syllabusKey: "artAndDesignFormSyllabus" },
-  { id: "physical-education", name: "Physical Education", group: "Physical Education and Sports", topicSubjects: ["Physical Education"], topicAuditStatus: "not-added" },
+  { id: "physical-education", name: "Physical Education", group: "Physical Education and Sports", topicSubjects: ["Physical Education"], topicAuditStatus: "scope-checked" },
   { id: "literature-english", name: "Literature in English", group: "Languages", topicSubjects: ["Literature in English"], topicAuditStatus: "pending", syllabusKey: "literatureFormSyllabus" },
   { id: "zambian-languages", name: "Zambian Languages", group: "Languages", topicSubjects: ["Zambian Languages"], topicAuditStatus: "pending", syllabusKey: "zambianLanguagesFormSyllabus" },
-  { id: "french-language", name: "French Language", group: "Languages", topicSubjects: ["French"], topicAuditStatus: "not-added" },
+  { id: "french-language", name: "French Language", group: "Languages", topicSubjects: ["French"], topicAuditStatus: "scope-checked" },
   { id: "braille", name: "Braille", group: "Languages", topicSubjects: ["Braille"], topicAuditStatus: "not-added" },
 ];
 
@@ -169,8 +169,10 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "English Language", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ENGLISH-SYLABUS-FORM-1-4-O-LEVELCAMERA-READY.pdf", kasukuluTopicAudit: "pending" },
   { subject: "Literature in English", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/LITERATURE-IN-ENGLISH-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "pending" },
   { subject: "Food and Nutrition", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FOOD-AND-NUTRITION-SYLLABUS-FINAL-07-02-2024.pdf", kasukuluTopicAudit: "scope-checked" },
-  { subject: "Fashion and Fabrics", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FASHION-AND-FABRICS-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "pending" },
-  { subject: "Music Arts", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/MUSIC-ARTS-O-LEVEL-SYLLABUS-FORM-1-4-CAMERA-READY-1.pdf", kasukuluTopicAudit: "pending" },
+  { subject: "Fashion and Fabrics", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FASHION-AND-FABRICS-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "Music Arts", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/MUSIC-ARTS-O-LEVEL-SYLLABUS-FORM-1-4-CAMERA-READY-1.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "Physical Education and Sport", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/PHYSICAL-EDUCATION-SYLLABUS-FORM-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "French Language", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FRENCH-LANGUAGE.pdf", kasukuluTopicAudit: "scope-checked" },
 ];
 
 export const CBC_SOURCE = {
@@ -178,5 +180,5 @@ export const CBC_SOURCE = {
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education and Food and Nutrition. Remaining subjects are pending review or topic entry.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts and French Language. Remaining subjects are pending review or topic entry.",
 } as const;
