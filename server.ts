@@ -932,6 +932,42 @@ const MOCK_MINUTES = 20;
 const PRACTICE_QUESTION_COUNT = 8;
 const mockCache = new Map<string, ExamQuestion[]>();
 
+/**
+ * ECZ-style question-writing guidance by subject family. This guides original
+ * practice items; it does not claim to predict or reproduce an examination paper.
+ */
+function examSkillGuidance(subject: string, grade: string): string {
+  const s = subject.toLowerCase();
+  let guidance = "Use a balanced mix of syllabus knowledge, understanding, application to unfamiliar but realistic situations, and interpretation of information.";
+  if (/mathemat|additional mathematics/.test(s)) {
+    guidance = "Prioritise accurate mathematical working and application: number/algebra, functions or patterns, geometry/measurement, graphs, statistics/probability and multi-step word problems where these occur in this grade's syllabus. Use plausible numerical distractors based on common calculation errors.";
+  } else if (/biology|chemistry|physics|science/.test(s)) {
+    guidance = "Balance scientific knowledge with application: explain phenomena, interpret simple tables/graphs or experimental results, select suitable apparatus or methods, identify variables and safety precautions, and perform syllabus-level calculations where relevant. Keep practical contexts answerable without an unseen diagram.";
+  } else if (/english|literature|french|language/.test(s)) {
+    guidance = "Assess comprehension and interpretation, vocabulary in context, grammar and language use, literary devices or text interpretation where applicable, and effective communication. Use short original passages or clearly supplied extracts when a question depends on a text.";
+  } else if (/geography|history|civic|social studies|religious education/.test(s)) {
+    guidance = "Assess key concepts, interpretation of supplied information or short sources, causes and consequences, comparison, evidence-based reasoning, map/data awareness where relevant, and application to Zambian and wider contexts.";
+  } else if (/commerce|business|accounts|accounting/.test(s)) {
+    guidance = "Use realistic business and financial situations: terminology, transactions and source documents, simple calculations, interpretation of records, decision-making and application of principles. Keep figures internally consistent and state units/currency.";
+  } else if (/ict|computer|design|technology/.test(s)) {
+    guidance = "Assess terminology and concepts together with practical application, choosing appropriate tools or procedures, interpreting outputs, troubleshooting, safe/ethical use and real-life problem-solving.";
+  } else if (/agricultur/.test(s)) {
+    guidance = "Use farm and agribusiness contexts: crop/animal production, soil and water management, tools and their safe use, pests/diseases, sustainability, records and practical decision-making according to the syllabus.";
+  } else if (/art|music|physical education|sport|fashion|food|hospitality|travel/.test(s)) {
+    guidance = "Assess subject vocabulary, processes and techniques, interpretation, planning, safe practice, practical choices and application to realistic situations; do not reduce practical subjects to definitions alone.";
+  }
+  const level = grade === "A-Level"
+    ? "Target advanced secondary depth: multi-step reasoning, precise subject language, unfamiliar applications and analysis appropriate to AS/A2."
+    : /^Grade [1-4]$/.test(grade)
+    ? "Use short, clear, age-appropriate language and familiar everyday examples; assess foundational understanding without trick wording."
+    : /^Grade [5-7]$/.test(grade)
+    ? "Use upper-primary language and familiar Zambian contexts, moving from core knowledge to straightforward application and reasoning."
+    : /^Grade (8|9|10|11)$/.test(grade)
+    ? "Use the current Form 1–4 competence-based syllabus level: assess understanding, practical competence and application rather than recall alone."
+    : "Use Grade 12 ECZ examination-level language, command words and depth, with a fair mix of recall, application and higher-order reasoning.";
+  return guidance + " " + level;
+}
+
 function readExamFromDisk(key: string): ExamQuestion[] | null {
   try {
     const parsed = JSON.parse(fs.readFileSync(lessonDiskPath(key), "utf8"));
@@ -2877,7 +2913,7 @@ async function startServer() {
         if (!(await requireMonthlyTopicAccess(req, res, subjectTopics[0].id))) return;
       }
       const v = Math.max(0, Math.min(2, Math.floor(Number(variant) || 0)));
-      const cacheKey = ["mock-v2", grade, cleanSubject, unlockedTopics.map((t) => t.id).join(","), String(v)].join("|");
+      const cacheKey = ["mock-v3", grade, cleanSubject, unlockedTopics.map((t) => t.id).join(","), String(v)].join("|");
       const payload = (questions: ExamQuestion[]) => ({
         questions,
         subject: cleanSubject,
@@ -2896,15 +2932,15 @@ async function startServer() {
       const topicTitles = unlockedTopics.map((t) => t.title).slice(0, 30);
       const isALevel = grade === "A-Level";
       let questions: ExamQuestion[] = [];
-      for (let attempt = 1; attempt <= 3 && questions.length < 12; attempt++) {
+      for (let attempt = 1; attempt <= 3 && questions.length < MOCK_QUESTION_COUNT; attempt++) {
         const response = await generateContentWithFallback(
           ai,
           {
             contents: [
               `Write mock exam paper number ${v + 1} for ${isALevel ? "Zambian A-Level (AS and A2)" : `ECZ ${grade}`} ${cleanSubject}.`,
-              `It has exactly ${MOCK_QUESTION_COUNT} multiple-choice questions that fairly cover the whole syllabus${topicTitles.length ? `, spread across these topics: ${topicTitles.join("; ")}` : ""}.`,
-              WRITING_RULES + " Difficulty mix: 5 easy, 6 medium, 4 hard, in the style of real ECZ papers. Use everyday Zambian contexts where natural (kwacha, markets, farms, football).",
-              "Each question must be fully answerable from the text alone (no diagrams or tables you cannot show), have exactly 4 different plain-text options with no A-D prefixes, a 0-based correctIndex, ONE clearly correct answer, a one or two sentence explanation, and a topic naming the syllabus topic it tests.",
+              `It has exactly ${MOCK_QUESTION_COUNT} original multiple-choice questions that sample the full released syllabus${topicTitles.length ? `, distributing questions across these topics as evenly as the syllabus breadth allows: ${topicTitles.join("; ")}` : ""}. Do not over-focus on one topic.`,
+              WRITING_RULES + " Difficulty mix: approximately one-third accessible, two-fifths moderate and the remainder challenging, adjusted for the learner grade. Use everyday Zambian contexts where natural (kwacha, markets, farms, transport, health, local environment and sport). " + examSkillGuidance(cleanSubject, grade),
+              "Each question must be fully answerable from the text alone (include any data needed; do not refer to an unseen diagram/table), have exactly 4 distinct plausible plain-text options with no A-D prefixes, a 0-based correctIndex, exactly ONE defensible correct answer, a concise teaching explanation, and the exact syllabus topic it tests. Vary command words and cognitive demand; avoid repeated stems, trivial wording tricks, ambiguous wording, implausible distractors and facts outside the grade syllabus.",
               `Make this paper different from other papers of the same subject by choosing different questions, numbers and examples (paper ${v + 1} of 3).`,
             ].join("\n"),
             config: {
@@ -2921,7 +2957,7 @@ async function startServer() {
           console.warn(`Mock paper unreadable (attempt ${attempt}):`, parseErr);
         }
       }
-      if (questions.length < 12) {
+      if (questions.length < MOCK_QUESTION_COUNT) {
         refundAllowance(req);
         res.status(503).json({
           error: "The exam paper could not be prepared. Please tap Try again in a moment.",
