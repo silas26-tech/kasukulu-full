@@ -9,6 +9,7 @@ import { PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS } from "../src/data/principlesOfAcco
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "../src/data/zambianLanguagesFormSyllabus.ts";
 import { LITERATURE_FORM_TOPICS } from "../src/data/literatureFormSyllabus.ts";
 import { ENGLISH_FORM_1_TO_4_TOPICS } from "../src/data/englishFormSyllabus.ts";
+import { DESIGN_TECHNOLOGY_FORM_TOPICS } from "../src/data/designTechnologyFormSyllabus.ts";
 
 const failures: string[] = [];
 const ids = new Set<string>();
@@ -86,6 +87,13 @@ checkFormUnitScope("Food and Nutrition", FOOD_AND_NUTRITION_FORM_TOPICS, {
   "Form 2": ["2.1 Practical Planning", "2.2 Recipes", "2.3 Meal Planning", "2.4 Table Setting and Table Etiquettes", "2.5 Packaging", "2.6 Food Additives", "2.7 Stocks, Soups, Sauces and Gravy", "2.8 Convenience Foods", "2.9 Food Storage"],
   "Form 3": ["3.1 Food Contamination", "3.2 Food Spoilage and Poisoning", "3.3 Food Preservation", "3.4 Food Commodities", "3.5 Flour Mixtures"],
   "Form 4": ["4.1 Research in Food and Nutrition", "4.2 Food Service", "4.3 Consumer Education", "4.4 Entrepreneurship"],
+});
+
+checkFormUnitScope("Design and Technology Studies", DESIGN_TECHNOLOGY_FORM_TOPICS, {
+  "Form 1": ["1.1 SAFETY", "1.2 MATERIALS", "1.3 GRAPHICS", "1.4 ENERGY", "1.5 STRUCTURES", "1.6 MECHANISMS", "1.7 ELECTRONICS", "1.8 DESIGNING", "1.9 ENTREPRENEURSHIP"],
+  "Form 2": ["2.1 MATERIALS", "2.2 GRAPHICS", "2.3 ENERGY", "2.4 STRUCTURES", "2.5 MECHANISMS", "2.6 ELECTRONICS", "2.7 DESIGNING", "2.8 ENTREPRENEURSHIP", "2.9 BUSINESS FINANCIAL RECORDS"],
+  "Form 3": ["3.1 HARDWARE", "3.2 MANUFACTURING", "3.3 GRAPHICS", "3.4 ENERGY", "3.5 STRUCTURES", "3.6 MECHANISMS", "3.7 ELECTRONICS", "3.8 ENTREPRENEURSHIP"],
+  "Form 4": ["4.1 ADHESIVES", "4.2 FINISHES AND FINISHING", "4.3 GRAPHICS", "4.4 ENERGY", "4.5 STRUCTURES", "4.6 MECHANISMS", "4.7 ELECTRONICS"],
 });
 
 checkFormUnitScope("Computer Science", COMPUTER_SCIENCE_FORM_TOPICS, {
@@ -206,6 +214,7 @@ const expectedCbcTopicCounts: Record<string, number[]> = {
   "Literature in English": [12, 6, 4, 4],
   "English Language": [48, 35, 30, 22],
   "Computer Science": [12, 11, 12, 7],
+  "Design and Technology Studies": [9, 9, 8, 7],
 };
 
 for (const [subjectName, expectedCounts] of Object.entries(expectedCbcTopicCounts)) {
