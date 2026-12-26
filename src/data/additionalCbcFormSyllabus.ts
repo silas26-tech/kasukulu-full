@@ -61,7 +61,7 @@ export const MATHEMATICS_II_FORM_TOPICS: FormTopic[] = [
 export const COMPUTER_SCIENCE_FORM_TOPICS: FormTopic[] = [
   ...build('cs', 'Form 1', [
     ['1.1 Fundamentals of Computing', 'Fundamentals of computing', 'Explain computer basics, operating systems, applications and troubleshooting.', ['Computer components', 'Operating systems and file management', 'Application software and basic troubleshooting']],
-    ['1.2 Productivity Tools', 'Word processing', 'Create and format documents using word-processing tools.', ['Text and paragraph formatting', 'Objects and layout', 'Proofreading tools']],
+    ['1.2 Productivity Tools: Word Processing', 'Word processing', 'Create and format documents using word-processing tools.', ['Text and paragraph formatting', 'Objects and layout', 'Proofreading tools']],
     ['1.3 Data Representation', 'Data representation', 'Explain how computers represent data in digital form.', ['Bits and bytes', 'Number representation', 'Text and media encoding']],
     ['1.4 Computer Networks', 'Computer networks', 'Describe network types, devices and basic connectivity.', ['LAN and WAN', 'Network devices', 'Network benefits']],
     ['1.5 Cybersecurity', 'Cybersecurity', 'Recognise digital threats and practise safe computing.', ['Malware and phishing', 'Passwords and authentication', 'Safe online behaviour']],
