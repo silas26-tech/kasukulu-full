@@ -1927,9 +1927,7 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
  *
  * A-Level is a separate advanced pathway and is not included in either collection.
  */
-export const CBC_FORM_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
-  (t) => ["Grade 8", "Grade 9", "Grade 10", "Grade 11"].includes(t.grade)
-);
+export const CBC_FORM_TOPICS: SyllabusTopic[] = buildFormSyllabusTopics();
 
 export const GRADE12_ECZ_TOPICS: SyllabusTopic[] = ECZ_TOPICS.filter(
   (t) => t.grade === "Grade 12"
