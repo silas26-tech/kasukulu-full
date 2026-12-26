@@ -94,8 +94,8 @@ export const CBC_SUBJECTS: CbcSubject[] = [
   { id: "design-technology", name: "Design and Technology Studies", group: "Technology", topicSubjects: ["Design and Technology Studies"], topicAuditStatus: "not-added" },
   { id: "fashion-fabrics", name: "Fashion and Fabrics", group: "Home Economics and Hospitality", topicSubjects: ["Fashion and Fabrics"], topicAuditStatus: "scope-checked" },
   { id: "food-nutrition", name: "Food and Nutrition", group: "Home Economics and Hospitality", topicSubjects: ["Food and Nutrition"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
-  { id: "hospitality-management", name: "Hospitality Management", group: "Home Economics and Hospitality", topicSubjects: ["Hospitality Management"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
-  { id: "travel-tourism", name: "Travel and Tourism", group: "Home Economics and Hospitality", topicSubjects: ["Travel and Tourism"], topicAuditStatus: "pending", syllabusKey: "additionalCbcFormSyllabus" },
+  { id: "hospitality-management", name: "Hospitality Management", group: "Home Economics and Hospitality", topicSubjects: ["Hospitality Management"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
+  { id: "travel-tourism", name: "Travel and Tourism", group: "Home Economics and Hospitality", topicSubjects: ["Travel and Tourism"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "geography", name: "Geography", group: "Social Sciences", topicSubjects: ["Geography"], topicAuditStatus: "scope-checked", syllabusKey: "geographyFormSyllabus" },
   { id: "history", name: "History", group: "Social Sciences", topicSubjects: ["History"], topicAuditStatus: "scope-checked", syllabusKey: "historyFormSyllabus" },
   { id: "religious-education", name: "Religious Education", group: "Social Sciences", topicSubjects: ["Religious Education"], topicAuditStatus: "scope-checked", syllabusKey: "religiousEducationFormSyllabus" },
@@ -173,6 +173,8 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "Music Arts", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/MUSIC-ARTS-O-LEVEL-SYLLABUS-FORM-1-4-CAMERA-READY-1.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Physical Education and Sport", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/PHYSICAL-EDUCATION-SYLLABUS-FORM-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "French Language", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FRENCH-LANGUAGE.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "Hospitality Management", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/HOSPITALITY-MANAGEMENT.pdf", kasukuluTopicAudit: "scope-checked" },
+  { subject: "Travel and Tourism", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/TRAVEL-AND-TOURISM-SYLLABUS.pdf", kasukuluTopicAudit: "scope-checked" },
 ];
 
 export const CBC_SOURCE = {
@@ -180,5 +182,5 @@ export const CBC_SOURCE = {
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts and French Language. Remaining subjects are pending review or topic entry.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management and Travel and Tourism. Remaining subjects are pending review or topic entry.",
 } as const;
