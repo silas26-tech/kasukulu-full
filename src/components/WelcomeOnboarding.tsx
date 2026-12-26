@@ -204,11 +204,6 @@ export function WelcomeOnboarding({
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-                <div className="flex flex-wrap gap-2 text-xs font-bold">
-                  <span className="rounded-full bg-orange-500 text-white px-3 py-1">Primary · Grade 1 to 7</span>
-                  <span className="rounded-full bg-emerald-700 text-white px-3 py-1">Secondary · Form 1 to 4 & Grade 12</span>
-                  <span className="rounded-full bg-slate-900 text-amber-300 px-3 py-1">A-Level</span>
-                </div>
                 <div className="text-xs font-medium text-emerald-800">English, Bemba, Nyanja, Tonga & Lozi</div>
 
                 <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1] text-balance">
@@ -227,7 +222,7 @@ export function WelcomeOnboarding({
                   <button
                     type="button"
                     onClick={() => setStep("signup")}
-                    className="group relative inline-flex items-center gap-3.5 px-7 py-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-base font-semibold shadow-lg shadow-emerald-900/15 ring-2 ring-emerald-700/20 ring-offset-2 ring-offset-slate-50 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="group relative inline-flex items-center gap-3.5 px-7 py-4 rounded-2xl bg-[#2F8F3A] hover:bg-[#247A30] active:scale-[0.99] text-white text-base font-extrabold shadow-xl shadow-[#276D32]/25 ring-2 ring-[#78BD70]/50 ring-offset-2 ring-offset-[#F4F8F0] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Sparkles
                       className="w-5 h-5 text-amber-300 shrink-0"
@@ -507,8 +502,8 @@ export function WelcomeOnboarding({
                           }}
                           className={`py-2 px-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                             active
-                              ? "bg-white text-slate-900 shadow-xs"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "bg-[#2F8F3A] text-white shadow-md ring-2 ring-[#B9E3B4]"
+                              : "bg-white text-[#35613A] hover:bg-[#EDF7E9] hover:text-[#205E2B]"
                           }`}
                         >
                           <span className="block leading-tight">{gradeLabel(g)}</span>
