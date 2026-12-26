@@ -81,7 +81,7 @@ export const CBC_PATHWAYS: CbcPathwayDefinition[] = [
 ];
 
 export const CBC_SUBJECTS: CbcSubject[] = [
-  { id: "english-language", name: "English Language", group: "Common", common: true, topicSubjects: ["English Language"], topicAuditStatus: "pending", syllabusKey: "englishFormSyllabus" },
+  { id: "english-language", name: "English Language", group: "Common", common: true, topicSubjects: ["English Language"], topicAuditStatus: "scope-checked", syllabusKey: "englishFormSyllabus" },
   { id: "mathematics-i", name: "Mathematics I", group: "Common", common: true, topicSubjects: ["Mathematics I"], topicAuditStatus: "scope-checked", syllabusKey: "mathematicsFormSyllabus" },
   { id: "mathematics-ii", name: "Mathematics II", group: "Natural Sciences", topicSubjects: ["Mathematics II"], topicAuditStatus: "scope-checked", syllabusKey: "additionalCbcFormSyllabus" },
   { id: "civic-education", name: "Civic Education", group: "Common", common: true, topicSubjects: ["Civic Education"], topicAuditStatus: "scope-checked", syllabusKey: "civicEducationFormSyllabus" },
@@ -166,7 +166,7 @@ export const CBC_OFFICIAL_SYLLABUS_SOURCES: CbcOfficialSyllabusSource[] = [
   { subject: "Religious Education", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/RELIGIOUS-EDUCATION-SYLLABUS.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Commerce and Principles of Accounts", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/02/COMMERCE-AND-PRINCIPLES-OF-ACCOUNTS-SYLABUS-CAMERA-READY-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Computer Science", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/COMPUTER_-SCIENCE-ORDINARY-SYLLABI-FORM-1-4.pdf", kasukuluTopicAudit: "pending" },
-  { subject: "English Language", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ENGLISH-SYLABUS-FORM-1-4-O-LEVELCAMERA-READY.pdf", kasukuluTopicAudit: "pending" },
+  { subject: "English Language", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/ENGLISH-SYLABUS-FORM-1-4-O-LEVELCAMERA-READY.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Literature in English", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/LITERATURE-IN-ENGLISH-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Food and Nutrition", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FOOD-AND-NUTRITION-SYLLABUS-FINAL-07-02-2024.pdf", kasukuluTopicAudit: "scope-checked" },
   { subject: "Fashion and Fabrics", formRange: "Form 1–4", documentYear: 2024, url: "https://www.edu.gov.zm/wp-content/uploads/2025/04/FASHION-AND-FABRICS-SYLABUS-O-LEVEL-FORM-1-4.pdf", kasukuluTopicAudit: "scope-checked" },
@@ -183,5 +183,5 @@ export const CBC_SOURCE = {
   publisher: "Ministry of Education / Curriculum Development Centre",
   url: "https://library.cdcrepository.info/general-resource.php?download=1&id=1",
   officialSyllabusIndex: "https://www.edu.gov.zm/?page_id=1142",
-  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages and Literature in English. Remaining subjects are pending review or topic entry.",
+  status: "Topic headings and Form placement checked for Mathematics I, Mathematics II, ICT, Chemistry, Geography, History, Agricultural Science, Art and Design, Biology, Physics, Civic Education, Religious Education, Food and Nutrition, Fashion and Fabrics, Physical Education and Sport, Music Arts, French Language, Hospitality Management, Travel and Tourism, Commerce, Principles of Accounts, Zambian Languages, Literature in English and English Language. Remaining subjects are pending review or topic entry.",
 } as const;
