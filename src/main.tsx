@@ -47,8 +47,7 @@ class AppErrorBoundary extends Component<
               Let&apos;s refresh Kasukulu
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Something unexpected interrupted startup on this device. Tap below
-              to clear stale cached files and reopen cleanly.
+              Something interrupted startup on this device. Reload Kasukulu to check for an update. Your saved learning data and offline papers will be kept.
             </p>
             <button
               type="button"
