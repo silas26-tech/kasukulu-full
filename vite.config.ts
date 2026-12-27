@@ -18,10 +18,10 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg'],
         manifest: {
           id: '/',
-          name: 'Kasukulu — Personalized AI Voice Tutors',
+          name: 'Kasukulu — Learning for Zambian learners',
           short_name: 'Kasukulu',
-          description: 'Personalized AI voice tutors for Zambian learners from Grade 7 to Form 5 (Grade 12) and A-Level.',
-          theme_color: '#3D5D2F',
+          description: 'Curriculum-aligned lessons, exercises, tests, mock examinations, practicals and past-paper revision for Zambian learners from primary to secondary and A-Level.',
+          theme_color: '#176D2E',
           background_color: '#F5F8F2',
           display: 'standalone',
           start_url: '/',
