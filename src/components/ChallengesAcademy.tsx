@@ -9,6 +9,7 @@ import type { LearnerProfile } from "../data/curriculum";
 type Track = "jets" | "olympiad";
 type Domain = { id: string; title: string; summary: string; examples: string[]; icon: typeof Leaf };
 type Question = { id: string; subject: string; level: string; prompt: string; options: string[]; answer: number; explanation: string };
+const PROJECT_STAGES = ["Idea", "Research", "Design", "Build", "Testing", "Improvement", "Presentation"];
 
 const JETS_DOMAINS: Domain[] = [
   { id: "sse", title: "Sustainable Systems & Environment", summary: "Design solutions for climate resilience, clean energy, water, waste and environmental protection.", examples: ["Low-cost household water filter (with safe testing)", "Solar food dryer", "Plastic-waste sorting and reuse system"], icon: Leaf },
@@ -27,6 +28,10 @@ const QUESTIONS: Question[] = [
   { id: "c1", subject: "Chemistry", level: "Senior", prompt: "How many moles are present in 9 g of water (H₂O)? (H=1, O=16)", options: ["0.25 mol", "0.5 mol", "1 mol", "2 mol"], answer: 1, explanation: "Molar mass of H₂O = (2 × 1) + 16 = 18 g/mol. Moles = mass ÷ molar mass = 9 ÷ 18 = 0.5 mol." },
   { id: "b1", subject: "Biology", level: "Junior", prompt: "Which structure controls the movement of substances into and out of a cell?", options: ["Cell wall", "Cell membrane", "Nucleus", "Vacuole"], answer: 1, explanation: "The cell membrane is selectively permeable and regulates the movement of substances into and out of the cell." },
   { id: "cs1", subject: "Computer Science", level: "Senior", prompt: "What is the value of binary 1011 in denary (base 10)?", options: ["9", "10", "11", "13"], answer: 2, explanation: "1011₂ = (1×8) + (0×4) + (1×2) + (1×1) = 11₁₀." },
+  { id: "p2", subject: "Physics", level: "Junior", prompt: "A student measures a distance of 150 m in 30 s. What is the average speed?", options: ["3 m/s", "5 m/s", "30 m/s", "180 m/s"], answer: 1, explanation: "Average speed = distance ÷ time = 150 ÷ 30 = 5 m/s." },
+  { id: "c2", subject: "Chemistry", level: "Junior", prompt: "Which method is most suitable for separating an insoluble solid from a liquid?", options: ["Distillation", "Filtration", "Chromatography", "Crystallisation"], answer: 1, explanation: "Filtration uses a porous filter to retain an insoluble solid while the liquid passes through." },
+  { id: "b2", subject: "Biology", level: "Senior", prompt: "Which process produces genetically varied gametes through the exchange of genetic material?", options: ["Binary fission", "Crossing over in meiosis", "Mitosis", "Budding"], answer: 1, explanation: "During prophase I of meiosis, homologous chromosomes can exchange sections of genetic material. This crossing over contributes to genetic variation." },
+  { id: "cs2", subject: "Computer Science", level: "Junior", prompt: "Which of these is an example of an algorithm?", options: ["A computer monitor", "A step-by-step recipe", "A keyboard", "A storage device"], answer: 1, explanation: "An algorithm is a finite, ordered set of steps for solving a problem or completing a task. A recipe is a familiar example." },
 ];
 
 const PROJECT_KEY = "kasukulu_jets_project_planner_v1";
@@ -65,6 +70,9 @@ export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
   const saveScores = (next: Record<string, number>) => {
     setScores(next);
     try { localStorage.setItem(SCORE_KEY, JSON.stringify(next)); } catch { /* keep current session usable */ }
+  };
+  const updateProjectStage = (index: number, stage: string) => {
+    saveProjects(projects.map((project, i) => i === index ? { ...project, stage } : project));
   };
   const submitProject = () => {
     if (!projectTitle.trim() || !projectProblem.trim()) return;
@@ -133,7 +141,7 @@ export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
             </div>
           </section>
 
-          {projects.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="font-extrabold text-slate-900">My project notebook <span className="text-xs font-semibold text-slate-500">({projects.length})</span></h3><div className="mt-3 space-y-2">{projects.map((p, i) => <div key={i} className="flex items-start justify-between gap-3 rounded-xl bg-slate-50 p-3"><div><p className="text-sm font-bold text-slate-800">{p.title}</p><p className="mt-1 text-xs text-slate-500">{p.domain} · {p.stage}</p><p className="mt-1 text-sm text-slate-600">{p.problem}</p></div><button aria-label="Remove project" onClick={() => saveProjects(projects.filter((_, n) => n !== i))} className="rounded-lg p-2 text-slate-400 hover:bg-white hover:text-red-600"><XCircle className="h-4 w-4" /></button></div>)}</div></section>}
+          {projects.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="font-extrabold text-slate-900">My project notebook <span className="text-xs font-semibold text-slate-500">({projects.length})</span></h3><div className="mt-3 space-y-2">{projects.map((p, i) => <div key={i} className="flex items-start justify-between gap-3 rounded-xl bg-slate-50 p-3"><div><p className="text-sm font-bold text-slate-800">{p.title}</p><p className="mt-1 text-xs text-slate-500">{p.domain}</p><label className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">Project stage<select aria-label={`Stage for ${p.title}`} value={p.stage} onChange={e => updateProjectStage(i, e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">{PROJECT_STAGES.map(stage => <option key={stage}>{stage}</option>)}</select></label><p className="mt-2 text-sm text-slate-600">{p.problem}</p></div><button aria-label="Remove project" onClick={() => saveProjects(projects.filter((_, n) => n !== i))} className="rounded-lg p-2 text-slate-400 hover:bg-white hover:text-red-600"><XCircle className="h-4 w-4" /></button></div>)}</div></section>}
 
           <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4"><h3 className="font-extrabold text-amber-950">JETS participation pathway</h3><p className="mt-1 text-sm leading-relaxed text-amber-900">Kasukulu prepares learners; it does not register schools or certify projects for the national fair. Ask your school's JETS teacher or district organiser about school, district, provincial and national entry requirements.</p><a href="https://www.dnsc.gov.zm/jets26/index.php" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-emerald-900 underline">Official DNSC JETS & TETS information <ChevronRight className="h-4 w-4" /></a><a href="https://www.dnsc.gov.zm/jets26/public/guidelines.php" target="_blank" rel="noreferrer" className="mt-2 block text-sm font-bold text-emerald-900 underline">Read the 2026 JETS guidelines</a></section>
           <section className="rounded-2xl border border-slate-200 bg-white p-4"><h3 className="font-bold text-slate-900">Skills exhibition areas</h3><p className="mt-1 text-sm text-slate-600">The national framework also has a practical Skills category for secondary learners.</p><div className="mt-3 flex flex-wrap gap-2">{SKILLS.map(s => <span key={s} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">{s}</span>)}</div></section>
