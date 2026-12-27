@@ -121,7 +121,7 @@ export function HomeHub({
     { id: "progress", label: "My progress", icon: BarChart3, tone: "from-emerald-400 to-green-700", onClick: () => onOpenDestination({ tab: "progress" }) },
     { id: "timetable", label: "School timetable", icon: Clock, tone: "from-green-700 to-emerald-950", onClick: () => scrollToId("school-timetable") },
     { id: "calendar", label: "Study calendar", icon: CalendarDays, tone: "from-emerald-400 to-emerald-700", onClick: onOpenCalendar },
-    { id: "competition", label: "Competition", icon: Trophy, tone: "from-emerald-400 to-green-700", onClick: onOpenCompetitions },
+    { id: "competition", label: "JETS & Olympiads", icon: Trophy, tone: "from-emerald-400 to-green-700", onClick: onOpenCompetitions },
     { id: "packages", label: "Packages", icon: ShoppingBag, tone: "from-emerald-500 to-green-700", onClick: () => window.dispatchEvent(new Event(OPEN_STORE_EVENT)) },
     { id: "help", label: "Help", icon: LifeBuoy, tone: "from-emerald-400 to-green-600", onClick: () => window.dispatchEvent(new Event("kasukulu:open-help")) },
   ];
