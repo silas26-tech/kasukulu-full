@@ -78,6 +78,8 @@ export const PRACTICAL_PAPERS: Record<string, SubjectPaper> = {
     task("Skill performance analysis", "Evaluate a learner's technique in a selected sporting skill.", ["Break the skill into preparation, execution and follow-through.", "Identify two strengths using observable evidence.", "Identify one area for improvement.", "Suggest a safe progressive practice drill."], ["Skill phase", "Observation", "Strength/error", "Feedback"], "Give specific, observable feedback, relate technique to the skill's purpose and recommend progressive practice with suitable space, equipment and warm-up.")
   ]},
  
+};
+
 // Further practice widens coverage without requiring AI calls.
 const EXTENSION_TASKS: Record<string, PracticalTask[]> = {
   "Biology": [task("Ecology sampling and population estimate", "Estimate the abundance of a plant species in a school habitat.", ["Place quadrats at randomly selected points and explain how random sampling reduces bias.", "Record the number of the named species in each quadrat.", "Calculate the mean per quadrat and estimate abundance for the stated habitat area.", "Identify two factors that could affect reliability."], ["Quadrat number", "Area (m²)", "Number of plants", "Mean/count estimate"], "Use the same quadrat size, identify the species consistently and sample enough random locations. Mean count = total count ÷ number of quadrats. Scale the mean density to the habitat area, state assumptions and discuss seasonal or distribution effects.")],
@@ -99,8 +101,6 @@ const EXTENSION_TASKS: Record<string, PracticalTask[]> = {
 for (const [subjectName, extraTasks] of Object.entries(EXTENSION_TASKS)) {
   PRACTICAL_PAPERS[subjectName]?.tasks.push(...extraTasks);
 }
-
-};
 
 
 // Map learner-facing subject labels to the appropriate practical resource set.
