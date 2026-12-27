@@ -449,7 +449,7 @@ export function ExamPanel({
     return <WrittenPracticePanel profile={profile} onBack={() => setShowWrittenPractice(false)} />;
   }
   if (showPracticalPractice) {
-    return <PracticalExamPracticePanel subjects={subjects} onBack={() => setShowPracticalPractice(false)} />;
+    return <PracticalExamPracticePanel subjects={subjects} grade={profile.grade} onBack={() => setShowPracticalPractice(false)} />;
   }
 
   // ---------------- Menu ----------------
