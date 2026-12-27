@@ -80,6 +80,7 @@ import { useDailyReminder } from "./components/ReminderCard";
 import { PastPapersPanel } from "./components/PastPapersPanel";
 import { SubjectsPanel } from "./components/SubjectsPanel";
 import { CompetitionDashboard } from "./components/CompetitionDashboard";
+import { ChallengesAcademy } from "./components/ChallengesAcademy";
 import { ALevelWing } from "./components/ALevelWing";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { GceHub } from "./components/GceHub";
@@ -2620,12 +2621,15 @@ export default function App() {
             </div>
           </div>
         ) : appView === "competitions" ? (
-          <CompetitionDashboard
-            profile={effectiveProfile}
-            onUpdateProfile={setProfile}
-            onBackHome={() => navigateAppView("home")}
-            onGoToVoiceStudio={() => navigateAppView("studio", "blackboard")}
-          />
+          <div className="space-y-6">
+            <ChallengesAcademy profile={effectiveProfile} />
+            <CompetitionDashboard
+              profile={effectiveProfile}
+              onUpdateProfile={setProfile}
+              onBackHome={() => navigateAppView("home")}
+              onGoToVoiceStudio={() => navigateAppView("studio", "blackboard")}
+            />
+          </div>
         ) : (
           <>
         {/* Unboxed Learner Metadata & Tutor Selector Strip */}
