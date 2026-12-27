@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Atom, Award, BookOpen, Brain, CheckCircle2, ChevronDown, ChevronRight,
   ClipboardList, Cpu, FlaskConical, Lightbulb, Leaf, Microscope, Rocket,
@@ -36,6 +36,8 @@ const QUESTIONS: Question[] = [
 
 const PROJECT_KEY = "kasukulu_jets_project_planner_v1";
 const SCORE_KEY = "kasukulu_olympiad_practice_v1";
+const MOCK_HISTORY_KEY = "kasukulu_olympiad_mock_history_v1";
+type MockResult = { date: string; subject: string; level: string; correct: number; total: number; secondsUsed: number };
 
 function loadProjects(): Array<{ title: string; problem: string; domain: string; stage: string }> {
   try { return JSON.parse(localStorage.getItem(PROJECT_KEY) || "[]"); } catch { return []; }
@@ -56,9 +58,9 @@ export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
   const [choice, setChoice] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [scores, setScores] = useState(loadScores);
-  const [showGuide, setShowGuide] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);\n  const [mockHistory, setMockHistory] = useState<MockResult[]>(loadMockHistory);\n  const [mockActive, setMockActive] = useState(false);\n  const [mockFinished, setMockFinished] = useState(false);\n  const [mockSeconds, setMockSeconds] = useState(8 * 60);\n  const [mockAnswers, setMockAnswers] = useState<Record<string, number>>({});\n\n  const mockQuestions = useMemo(() => QUESTIONS.filter(q => q.level === level), [level]);\n  const mockCorrect = mockQuestions.filter(q => mockAnswers[q.id] === q.answer).length;\n  const mockAttempted = mockQuestions.filter(q => mockAnswers[q.id] !== undefined).length;\n  const totalMockCorrect = mockHistory.reduce((sum, item) => sum + item.correct, 0);\n  const totalMockQuestions = mockHistory.reduce((sum, item) => sum + item.total, 0);\n  const averageMockAccuracy = totalMockQuestions ? Math.round(totalMockCorrect / totalMockQuestions * 100) : 0;\n\n  useEffect(() => {\n    if (!mockActive || mockFinished) return;\n    const timer = window.setInterval(() => setMockSeconds(seconds => {\n      if (seconds <= 1) { setMockActive(false); setMockFinished(true); return 0; }\n      return seconds - 1;\n    }), 1000);\n    return () => window.clearInterval(timer);\n  }, [mockActive, mockFinished]);\n\n  const startMock = () => { setMockAnswers({}); setMockSeconds(8 * 60); setMockFinished(false); setMockActive(true); };\n  const finishMock = () => {\n    if (!mockActive || mockFinished) return;\n    const result: MockResult = { date: new Date().toISOString(), subject: "Mixed subjects", level, correct: mockCorrect, total: mockQuestions.length, secondsUsed: 8 * 60 - mockSeconds };\n    const next = [result, ...mockHistory].slice(0, 30);\n    setMockHistory(next);\n    try { localStorage.setItem(MOCK_HISTORY_KEY, JSON.stringify(next)); } catch { /* keep session result visible */ }\n    setMockActive(false); setMockFinished(true);\n  };
 
-  const questions = useMemo(() => QUESTIONS.filter(q => q.subject === subject && (q.level === level || subject === "Mathematics")), [subject, level]);
+  const questions = useMemo(() => QUESTIONS.filter(q => q.subject === subject && q.level === level), [subject, level]);
   const question = questions[questionIndex % Math.max(questions.length, 1)];
   const domain = JETS_DOMAINS.find(d => d.id === selectedDomain) ?? JETS_DOMAINS[0];
   const grade = profile.grade || "your grade";
@@ -152,6 +154,22 @@ export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
             <div className="flex items-start gap-3"><div className="rounded-xl bg-violet-50 p-2 text-violet-700"><Brain className="h-5 w-5" /></div><div><h2 className="text-lg font-black text-slate-900">Olympiad Academy</h2><p className="mt-1 text-sm leading-relaxed text-slate-600">Go beyond routine class exercises. Practise unfamiliar problems, logical reasoning, proof, modelling and multi-step solutions.</p></div></div>
             <div className="mt-4 flex flex-wrap gap-2">{["Mathematics", "Physics", "Chemistry", "Biology", "Computer Science"].map(s => <button key={s} onClick={() => { setSubject(s); setQuestionIndex(0); setChoice(null); setRevealed(false); }} className={`rounded-full px-3 py-2 text-xs font-bold transition ${subject === s ? "bg-violet-700 text-white" : "bg-violet-50 text-violet-900 hover:bg-violet-100"}`}>{s}</button>)}</div>
             <div className="mt-3 flex flex-wrap items-center gap-3"><span className="text-xs font-bold text-slate-600">Difficulty</span><select value={level} onChange={e => { setLevel(e.target.value); setQuestionIndex(0); setChoice(null); setRevealed(false); }} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option>Junior</option><option>Senior</option></select><span className="text-xs text-slate-500">Starter practice set · more verified questions can be added by subject and grade.</span></div>
+          </section>
+
+          <section className="rounded-2xl border border-violet-200 bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><h3 className="font-extrabold text-slate-900">Timed Olympiad mock</h3><p className="mt-1 text-sm text-slate-600">Eight minutes · {mockQuestions.length{"}"} mixed {level.toLowerCase()} questions · review every explanation afterwards.</p></div>
+              <div className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-black tabular-nums text-violet-900">{Math.floor(mockSeconds / 60)}:{String(mockSeconds % 60).padStart(2, "0")}</div>
+            </div>
+            {!mockActive && !mockFinished && <button onClick={startMock} className="mt-4 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-bold text-white">Start timed mock</button>}
+            {mockActive && <div className="mt-4 space-y-4">
+              {mockQuestions.map((q, index) => <div key={q.id} className="rounded-xl border border-slate-200 p-3"><p className="text-xs font-bold text-violet-800">Question {index + 1} · {q.subject}</p><p className="mt-2 text-sm font-semibold text-slate-900">{q.prompt}</p><div className="mt-2 grid gap-2 sm:grid-cols-2">{q.options.map((option, i) => <button key={option} onClick={() => setMockAnswers(previous => ({ ...previous, [q.id]: i }))} className={`rounded-lg border px-3 py-2 text-left text-sm ${mockAnswers[q.id] === i ? "border-violet-500 bg-violet-50 text-violet-900" : "border-slate-200 text-slate-700"}`}>{String.fromCharCode(65+i)}. {option}</button>)}</div></div>)}
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-slate-500">{mockAttempted} of {mockQuestions.length} answered</span><button onClick={finishMock} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Submit mock</button></div>
+            </div>}
+            {mockFinished && <div className="mt-4 rounded-xl bg-violet-50 p-3"><p className="font-extrabold text-violet-950">Mock result: {mockCorrect}/{mockQuestions.length} ({Math.round(mockCorrect / Math.max(mockQuestions.length, 1) * 100)}%)</p><p className="mt-1 text-sm text-violet-900">Attempted {mockAttempted} questions. Review the solutions below and retry when ready.</p><button onClick={startMock} className="mt-3 rounded-lg bg-violet-700 px-3 py-2 text-xs font-bold text-white">Try again</button></div>}
+            <div className="mt-4 border-t border-slate-100 pt-3"><div className="flex flex-wrap gap-4 text-xs text-slate-600"><span>Completed mocks: <b className="text-slate-900">{mockHistory.length}</b></span><span>Average accuracy: <b className="text-slate-900">{averageMockAccuracy}%</b></span></div>
+              {mockHistory.length > 0 && <div className="mt-2 space-y-1">{mockHistory.slice(0,3).map((result,index) => <p key={result.date + index} className="text-xs text-slate-500">{new Date(result.date).toLocaleDateString()} · {result.level} · {result.correct}/{result.total} correct</p>)}</div>}
+            </div>
           </section>
 
           {question ? <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
