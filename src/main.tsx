@@ -62,7 +62,7 @@ class AppErrorBoundary extends Component<
               }}
               className="w-full py-3 px-4 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer"
             >
-              Clear Cache &amp; Reload
+              Reload Kasukulu
             </button>
           </div>
         </div>
