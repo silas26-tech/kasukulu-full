@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { Download, Smartphone, X } from "lucide-react";
 
 import {
@@ -32,7 +33,7 @@ export function PWAInstallButton() {
     return subscribeInstallPrompt(sync);
   }, []);
 
-  if (isInstalled) return null;
+  if (Capacitor.isNativePlatform() || isInstalled) return null;
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
@@ -104,7 +105,7 @@ export function PWAInstallButton() {
             ) : (
               <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
                 <p>
-                  To install Kasukulu on your Android or Desktop browser:
+                  To install Kasukulu from your Android or desktop browser:
                 </p>
                 <ol className="list-decimal pl-4 space-y-1.5">
                   <li>
@@ -114,7 +115,7 @@ export function PWAInstallButton() {
                     Select <strong className="text-slate-900">Install app</strong> or <strong className="text-slate-900">Add to Home screen</strong>.
                   </li>
                   <li>
-                    Confirm to install Kasukulu for instant offline access.
+                    Confirm to add Kasukulu to your device. Some saved lessons and papers may be available offline; live tutors, account sync and new content need an internet connection.
                   </li>
                 </ol>
               </div>
