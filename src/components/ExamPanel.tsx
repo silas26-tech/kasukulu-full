@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   BookOpenCheck,
   ClipboardCheck,
+  ClipboardList,
   Copy,
   Loader2,
   RotateCcw,
