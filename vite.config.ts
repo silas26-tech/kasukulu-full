@@ -74,7 +74,7 @@ export default defineConfig(() => {
                   // and everything is cleared automatically if the phone runs low on storage.
                   maxEntries: 40,
                   maxAgeSeconds: 60 * 60 * 24 * 90,
-                  purgeOnQuotaError: true,
+                  purgeOnQuotaError: false,
                 },
               },
             },
