@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ClipboardList, RotateCcw } from "lucide-react";
 
 type Criterion = { label: string; marks: number };
@@ -83,6 +83,7 @@ interface Props { subjects: string[]; onBack: () => void; }
 export function PracticalExamPracticePanel({ subjects, onBack }: Props) {
   const available = useMemo(() => subjects.filter(s => PRACTICAL_PAPERS[s]), [subjects]);
   const [subject, setSubject] = useState(available[0] ?? "");
+  useEffect(() => { if (!available.includes(subject)) { setSubject(available[0] ?? ""); setAnswers({}); setRevealed({}); setChecked({}); } }, [available, subject]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
