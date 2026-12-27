@@ -65,7 +65,6 @@ import { WelcomeTour, TOUR_DONE_KEY } from "./components/WelcomeTour";
 import { recordActivity } from "./utils/usage";
 import { WelcomeOnboarding } from "./components/WelcomeOnboarding";
 import { LegalModal, type LegalTab } from "./components/LegalModal";
-import { RefreshButton } from "./components/RefreshButton";
 import { PWAInstallButton } from "./components/PWAInstallButton";
 import {
   clearChallengeFromUrl,
@@ -2335,9 +2334,6 @@ export default function App() {
             <div className="hidden md:block">
               <PWAInstallButton />
             </div>
-            <RefreshButton
-              callActive={callStatus === "connected" || callStatus === "connecting"}
-            />
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
