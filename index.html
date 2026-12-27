@@ -2,17 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kasukulu — Personalized AI Voice Tutors for Zambian Learners</title>
-    <meta name="description" content="Personalized AI voice tutors for Zambian learners from Grade 1 to Form 5 (Grade 12) and A-Level ECZ subjects." />
-    <meta property="og:title" content="Kasukulu — Personalized AI Voice Tutors for Zambian Learners" />
-    <meta property="og:description" content="Personalized AI voice tutors for Zambian learners from Grade 1 to Form 5 (Grade 12) and A-Level ECZ subjects." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kasukulu — Learning for Zambian learners</title>
+    <meta name="description" content="Kasukulu helps Zambian learners study with curriculum-aligned lessons, exercises, tests, mock examinations, practicals and past-paper revision from primary to secondary and A-Level." />
+    <meta property="og:title" content="Kasukulu — Learning for Zambian learners" />
+    <meta property="og:description" content="Curriculum-aligned lessons, exercises, tests, mock examinations, practicals and past-paper revision for Zambian learners." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#3D5D2F" />
+    <meta name="theme-color" content="#176D2E" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -26,119 +26,60 @@
     <div id="root"></div>
     <script>
       (function () {
-        var RECOVERY_KEY = "kasukulu_sw_recovery_v1";
+        var RECOVERY_KEY = "kasukulu_sw_recovery_v2";
         window.__KASUKULU_MOUNTED__ = false;
 
-        function clearStaleServiceWorkersAndCaches() {
-          var tasks = [];
-          try {
-            if ("serviceWorker" in navigator) {
-              tasks.push(
-                navigator.serviceWorker
-                  .getRegistrations()
-                  .then(function (regs) {
-                    return Promise.all(
-                      regs.map(function (reg) {
-                        return reg.unregister().catch(function () {
-                          return false;
-                        });
-                      })
-                    );
-                  })
-                  .catch(function () {})
-              );
-            }
-          } catch (e) {}
-          try {
-            if ("caches" in window) {
-              tasks.push(
-                window.caches
-                  .keys()
-                  .then(function (keys) {
-                    return Promise.all(
-                      keys.map(function (key) {
-                        return window.caches.delete(key).catch(function () {
-                          return false;
-                        });
-                      })
-                    );
-                  })
-                  .catch(function () {})
-              );
-            }
-          } catch (e) {}
-          return Promise.all(tasks);
+        // Refresh the app shell without deleting caches. The "ecz-papers" cache
+        // contains papers learners deliberately saved for offline revision.
+        function refreshAppShell() {
+          if (!("serviceWorker" in navigator)) return Promise.resolve();
+          return navigator.serviceWorker.getRegistration()
+            .then(function (reg) {
+              if (!reg) return;
+              return reg.update().catch(function () {});
+            })
+            .catch(function () {});
         }
 
-        window.__recoverKasukuluSW = clearStaleServiceWorkersAndCaches;
+        window.__recoverKasukuluSW = refreshAppShell;
 
         function renderRecoveryUI(reason) {
           var root = document.getElementById("root");
           if (!root || window.__KASUKULU_MOUNTED__) return;
           root.innerHTML =
-            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5faf6;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;">' +
-              '<div style="max-width:420px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(15,23,42,0.06);">' +
-                '<div style="font-size:18px;font-weight:700;margin-bottom:8px;">Refresh Kasukulu</div>' +
-                '<p style="font-size:14px;line-height:1.5;color:#475569;margin:0 0 16px;">' +
-                  (reason || "Your browser took longer than expected to load a cached update. Stale offline files have been cleared.") +
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f8f2;font-family:system-ui,-apple-system,sans-serif;color:#30412b;">' +
+              '<div style="max-width:420px;width:100%;background:#ffffff;border:1px solid #dce8d7;border-radius:18px;padding:24px;box-shadow:0 4px 20px rgba(20,80,35,0.08);">' +
+                '<div style="font-size:18px;font-weight:700;margin-bottom:8px;">Kasukulu needs to reload</div>' +
+                '<p style="font-size:14px;line-height:1.5;color:#52634d;margin:0 0 16px;">' +
+                  (reason || "The app did not finish loading. Check your internet connection, then try again. Your saved offline papers and learning data will be kept.") +
                 "</p>" +
-                '<button id="kasukulu-recover-btn" type="button" style="width:100%;padding:12px 16px;border:none;border-radius:12px;background:#0d9f5b;color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;">Reload App</button>' +
+                '<button id="kasukulu-recover-btn" type="button" style="width:100%;padding:12px 16px;border:none;border-radius:12px;background:#176d2e;color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;">Reload Kasukulu</button>' +
               "</div>" +
             "</div>";
           var btn = document.getElementById("kasukulu-recover-btn");
           if (btn) {
             btn.addEventListener("click", function () {
-              clearStaleServiceWorkersAndCaches().finally(function () {
-                try {
-                  sessionStorage.removeItem(RECOVERY_KEY);
-                } catch (e) {}
+              btn.disabled = true;
+              btn.textContent = "Checking for updates…";
+              refreshAppShell().finally(function () {
+                try { sessionStorage.removeItem(RECOVERY_KEY); } catch (e) {}
                 window.location.reload();
               });
             });
           }
         }
 
-        function triggerStartupRecovery(reason) {
+        window.addEventListener("error", function (evt) {
           if (window.__KASUKULU_MOUNTED__) return;
-          var alreadyReloaded = false;
-          try {
-            alreadyReloaded = sessionStorage.getItem(RECOVERY_KEY) === "1";
-          } catch (e) {}
-
-          clearStaleServiceWorkersAndCaches().finally(function () {
-            if (!alreadyReloaded) {
-              try {
-                sessionStorage.setItem(RECOVERY_KEY, "1");
-              } catch (e) {}
-              window.location.reload();
-              return;
-            }
-            renderRecoveryUI(reason);
-          });
-        }
-
-        window.addEventListener(
-          "error",
-          function (evt) {
-            if (window.__KASUKULU_MOUNTED__) return;
-            var target = evt && evt.target;
-            if (
-              target &&
-              (target.tagName === "SCRIPT" || target.tagName === "LINK")
-            ) {
-              triggerStartupRecovery(
-                "A cached app script failed to load. Old caches were cleared so you can reload cleanly."
-              );
-            }
-          },
-          true
-        );
+          var target = evt && evt.target;
+          if (target && (target.tagName === "SCRIPT" || target.tagName === "LINK")) {
+            renderRecoveryUI("A Kasukulu file did not load. Check your connection and reload. Your saved offline papers are not cleared.");
+          }
+        }, true);
 
         window.setTimeout(function () {
           if (!window.__KASUKULU_MOUNTED__) {
-            renderRecoveryUI(
-              "Kasukulu is taking longer than expected to load. This may be due to a slow connection. Your saved app files have not been cleared. Check your connection, then tap Reload App if needed."
-            );
+            renderRecoveryUI("Kasukulu is taking longer than expected to load. This may be due to a slow connection. Your saved learning data and offline papers have not been cleared. Check your connection, then reload.");
           }
         }, 20000);
       })();
@@ -146,4 +87,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
