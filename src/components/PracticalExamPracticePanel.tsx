@@ -132,14 +132,14 @@ const ALEVEL_SUBJECT_ALIASES: Record<string, string> = {
 interface Props { subjects: string[]; grade: string; onBack: () => void; }
 export function PracticalExamPracticePanel({ subjects, grade, onBack }: Props) {
   const isPrimary = /^Grade [1-7]$/.test(grade);
-  const available = useMemo(() => subjects.filter(s => isPrimary ? Boolean(PRIMARY_PRACTICAL_PAPERS[s]) : Boolean(PRACTICAL_PAPERS[s] || (s === "Combined Science" ? COMBINED_SCIENCE_PAPER : null) || (s === "Geometrical and Mechanical Drawing" ? DRAWING_PAPER : null) || (s === "Music" ? PRACTICAL_PAPERS["Musical Arts Education"] : null) || (s === "Home Economics" ? PRACTICAL_PAPERS["Home Management"] : null) || ALEVEL_SUBJECT_ALIASES[s])), [subjects, isPrimary]);
+  const available = useMemo(() => subjects.filter(s => isPrimary ? Boolean(PRIMARY_PRACTICAL_PAPERS[s]) : Boolean(PRACTICAL_PAPERS[s] || (s === "Combined Science" || s === "Integrated Science" ? COMBINED_SCIENCE_PAPER : null) || (s === "Geometrical and Mechanical Drawing" || s === "Creative & Technology Studies" || s === "Woodwork" || s === "Metalwork" ? DRAWING_PAPER : null) || (s === "Music" ? PRACTICAL_PAPERS["Musical Arts Education"] : null) || (s === "Home Economics" ? PRACTICAL_PAPERS["Home Management"] : null) || (s === "Computer Studies / ICT" ? PRACTICAL_PAPERS["Computer Studies"] : null) || ALEVEL_SUBJECT_ALIASES[s])), [subjects, isPrimary]);
   const [subject, setSubject] = useState(available[0] ?? "");
   useEffect(() => { if (!available.includes(subject)) { setSubject(available[0] ?? ""); setAnswers({}); setRevealed({}); setChecked({}); } }, [available, subject]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const alias = ALEVEL_SUBJECT_ALIASES[subject];
-  const paper = isPrimary ? PRIMARY_PRACTICAL_PAPERS[subject] : subject === "Combined Science" ? COMBINED_SCIENCE_PAPER : subject === "Geometrical and Mechanical Drawing" ? DRAWING_PAPER : subject === "Music" ? PRACTICAL_PAPERS["Musical Arts Education"] : subject === "Home Economics" ? PRACTICAL_PAPERS["Home Management"] : PRACTICAL_PAPERS[alias || subject];
+  const paper = isPrimary ? PRIMARY_PRACTICAL_PAPERS[subject] : subject === "Combined Science" || subject === "Integrated Science" ? COMBINED_SCIENCE_PAPER : subject === "Geometrical and Mechanical Drawing" || subject === "Creative & Technology Studies" || subject === "Woodwork" || subject === "Metalwork" ? DRAWING_PAPER : subject === "Computer Studies / ICT" ? PRACTICAL_PAPERS["Computer Studies"] : subject === "Music" ? PRACTICAL_PAPERS["Musical Arts Education"] : subject === "Home Economics" ? PRACTICAL_PAPERS["Home Management"] : PRACTICAL_PAPERS[alias || subject];
   const total = paper?.tasks.reduce((n, t) => n + t.criteria.reduce((m, c) => m + c.marks, 0), 0) ?? 0;
   const score = paper?.tasks.reduce((n, t, ti) => n + t.criteria.reduce((m, c, ci) => m + (checked[`${ti}-${ci}`] ? c.marks : 0), 0), 0) ?? 0;
   const reset = () => { setAnswers({}); setRevealed({}); setChecked({}); };
