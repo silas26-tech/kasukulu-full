@@ -22,6 +22,7 @@ import {
 } from "../data/curriculum";
 import { readJson } from "../utils/readJson";
 import { WrittenPracticePanel } from "./WrittenPracticePanel";
+import { PracticalExamPracticePanel } from "./PracticalExamPracticePanel";
 import {
   buildChallengeUrl,
   copyText,
@@ -161,6 +162,7 @@ export function ExamPanel({
   const [subject, setSubject] = useState<string>(subjects[0] ?? "");
   const [phase, setPhase] = useState<Phase>("menu");
   const [showWrittenPractice, setShowWrittenPractice] = useState(false);
+  const [showPracticalPractice, setShowPracticalPractice] = useState(false);
   const [mode, setMode] = useState<Mode>("mock");
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -441,9 +443,12 @@ export function ExamPanel({
       .sort((a, b) => a.right / a.total - b.right / b.total);
   }, [questions, answers]);
 
-  // Written-answer practice is a separate mode; the timed MCQ run remains unchanged.
+  // Written and practical practice are separate modes; the timed MCQ run remains unchanged.
   if (showWrittenPractice) {
     return <WrittenPracticePanel profile={profile} onBack={() => setShowWrittenPractice(false)} />;
+  }
+  if (showPracticalPractice) {
+    return <PracticalExamPracticePanel subjects={subjects} onBack={() => setShowPracticalPractice(false)} />;
   }
 
   // ---------------- Menu ----------------
@@ -555,6 +560,28 @@ export function ExamPanel({
           >
             <Timer className="w-4 h-4" />
             Start mock exam
+          </button>
+        </section>
+
+        <section className="rounded-2xl border border-emerald-200 bg-white p-5 space-y-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+              <ClipboardList className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Practical examination practice</h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Subject-specific practical tasks, fieldwork, experiments, apparatus use, results tables, calculations, performance and marking guidance across the practical subjects in your grade. Prepared resources require no AI generation.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowPracticalPractice(true)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold cursor-pointer min-h-[48px]"
+          >
+            <ClipboardList className="w-4 h-4" />
+            Start practical practice
           </button>
         </section>
 
