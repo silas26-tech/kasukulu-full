@@ -45,6 +45,9 @@ function loadProjects(): Array<{ title: string; problem: string; domain: string;
 function loadScores(): Record<string, number> {
   try { return JSON.parse(localStorage.getItem(SCORE_KEY) || "{}"); } catch { return {}; }
 }
+function loadMockHistory(): MockResult[] {
+  try { const value = JSON.parse(localStorage.getItem(MOCK_HISTORY_KEY) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; }
+}
 
 export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
   const [track, setTrack] = useState<Track>("jets");
@@ -58,7 +61,18 @@ export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
   const [choice, setChoice] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [scores, setScores] = useState(loadScores);
-  const [showGuide, setShowGuide] = useState(false);\n  const [mockHistory, setMockHistory] = useState<MockResult[]>(loadMockHistory);\n  const [mockActive, setMockActive] = useState(false);\n  const [mockFinished, setMockFinished] = useState(false);\n  const [mockSeconds, setMockSeconds] = useState(8 * 60);\n  const [mockAnswers, setMockAnswers] = useState<Record<string, number>>({});\n\n  const mockQuestions = useMemo(() => QUESTIONS.filter(q => q.level === level), [level]);\n  const mockCorrect = mockQuestions.filter(q => mockAnswers[q.id] === q.answer).length;\n  const mockAttempted = mockQuestions.filter(q => mockAnswers[q.id] !== undefined).length;\n  const totalMockCorrect = mockHistory.reduce((sum, item) => sum + item.correct, 0);\n  const totalMockQuestions = mockHistory.reduce((sum, item) => sum + item.total, 0);\n  const averageMockAccuracy = totalMockQuestions ? Math.round(totalMockCorrect / totalMockQuestions * 100) : 0;\n\n  useEffect(() => {\n    if (!mockActive || mockFinished) return;\n    const timer = window.setInterval(() => setMockSeconds(seconds => {\n      if (seconds <= 1) { setMockActive(false); setMockFinished(true); return 0; }\n      return seconds - 1;\n    }), 1000);\n    return () => window.clearInterval(timer);\n  }, [mockActive, mockFinished]);\n\n  const startMock = () => { setMockAnswers({}); setMockSeconds(8 * 60); setMockFinished(false); setMockActive(true); };\n  const finishMock = () => {\n    if (!mockActive || mockFinished) return;\n    const result: MockResult = { date: new Date().toISOString(), subject: "Mixed subjects", level, correct: mockCorrect, total: mockQuestions.length, secondsUsed: 8 * 60 - mockSeconds };\n    const next = [result, ...mockHistory].slice(0, 30);\n    setMockHistory(next);\n    try { localStorage.setItem(MOCK_HISTORY_KEY, JSON.stringify(next)); } catch { /* keep session result visible */ }\n    setMockActive(false); setMockFinished(true);\n  };
+  const [showGuide, setShowGuide] = useState(false);
+  const [mockHistory, setMockHistory] = useState<MockResult[]>(loadMockHistory);\n  const [mockActive, setMockActive] = useState(false);\n  const [mockFinished, setMockFinished] = useState(false);\n  const [mockSeconds, setMockSeconds] = useState(8 * 60);\n  const [mockAnswers, setMockAnswers] = useState<Record<string, number>>({});
+  const [mockSaved, setMockSaved] = useState(false);\n\n  const mockQuestions = useMemo(() => QUESTIONS.filter(q => q.level === level), [level]);\n  const mockCorrect = mockQuestions.filter(q => mockAnswers[q.id] === q.answer).length;\n  const mockAttempted = mockQuestions.filter(q => mockAnswers[q.id] !== undefined).length;\n  const totalMockCorrect = mockHistory.reduce((sum, item) => sum + item.correct, 0);\n  const totalMockQuestions = mockHistory.reduce((sum, item) => sum + item.total, 0);\n  const averageMockAccuracy = totalMockQuestions ? Math.round(totalMockCorrect / totalMockQuestions * 100) : 0;\n\n  useEffect(() => {\n    if (!mockActive || mockFinished) return;\n    const timer = window.setInterval(() => setMockSeconds(seconds => {\n      if (seconds <= 1) { setMockActive(false); setMockFinished(true); return 0; }\n      return seconds - 1;\n    }), 1000);\n    return () => window.clearInterval(timer);\n  }, [mockActive, mockFinished]);\n\n  useEffect(() => {
+    if (!mockFinished || mockSaved) return;
+    const result: MockResult = { date: new Date().toISOString(), subject: "Mixed subjects", level, correct: mockCorrect, total: mockQuestions.length, secondsUsed: 8 * 60 - mockSeconds };
+    const next = [result, ...mockHistory].slice(0, 30);
+    setMockHistory(next);
+    setMockSaved(true);
+    try { localStorage.setItem(MOCK_HISTORY_KEY, JSON.stringify(next)); } catch { /* keep result visible */ }
+  }, [mockFinished, mockSaved, level, mockCorrect, mockQuestions.length, mockSeconds, mockHistory]);
+
+  const startMock = () => { setMockAnswers({}); setMockSeconds(8 * 60); setMockFinished(false); setMockSaved(false); setMockActive(true); };\n  const finishMock = () => {\n    if (!mockActive || mockFinished) return;\n    const result: MockResult = { date: new Date().toISOString(), subject: "Mixed subjects", level, correct: mockCorrect, total: mockQuestions.length, secondsUsed: 8 * 60 - mockSeconds };\n    const next = [result, ...mockHistory].slice(0, 30);\n    setMockHistory(next);\n    try { localStorage.setItem(MOCK_HISTORY_KEY, JSON.stringify(next)); } catch { /* keep session result visible */ }\n    setMockSaved(true);\n    setMockActive(false); setMockFinished(true);\n  };
 
   const questions = useMemo(() => QUESTIONS.filter(q => q.subject === subject && q.level === level), [subject, level]);
   const question = questions[questionIndex % Math.max(questions.length, 1)];
