@@ -2293,7 +2293,7 @@ export default function App() {
                   appView === "competitions" ? "text-[#DCE9D1]" : "text-[#BBD3A8]"
                 }`}
               />
-              <span>Competitions</span>
+              <span>Challenges</span>
             </button>
             {profile.grade === "A-Level" && (
             <button
