@@ -2282,7 +2282,7 @@ async function startServer() {
       }
       const ai = getAiClient();
       const prompt = [
-        `Map the FULL ECZ ${topic.grade} ${topic.subject} syllabus topic "${topic.title}" into enough teachable parts to cover every examinable sub-topic. Usually 4–10 parts; use more if the syllabus scope genuinely requires it and fewer only if the topic is narrow.`,
+        topic.grade === "Grade 12" ? `Map the supplied Grade 12 ${topic.subject} topic "${topic.title}" within the legacy CDC Grade 10–12 School Certificate syllabus. Do not import Form 1–4 ECSEOL CBC topics. Cover the examinable sub-topics supported by the supplied summary and key terms.` : `Map the FULL ECZ ${topic.grade} ${topic.subject} syllabus topic "${topic.title}" into enough teachable parts to cover every examinable sub-topic. Usually 4–10 parts; use more if the syllabus scope genuinely requires it and fewer only if the topic is narrow.`,
         "Build a complete sequence from prerequisites to advanced application. Identify every distinct syllabus area, process, skill, classification and application in the supplied summary and key terms. Do not merge unrelated areas into one vague part or leave examinable areas out. For broad compound titles, give each named area its own part. Order parts as a good classroom teacher would teach them; each should be achievable in one focused 10–15 minute lesson.",
         'For each part give a plain-English "title" (at most 10 words) and a useful "blurb" stating the knowledge and skill the learner will gain. Avoid generic titles such as "Introduction" unless it is a genuine syllabus section.',
         topic.keyTerms?.length ? `Syllabus key terms: ${topic.keyTerms.join(", ")}.` : "",
