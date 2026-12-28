@@ -1,6 +1,8 @@
 import { CBC_FORM_TOPICS, ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
 import { CBC_FORM_TO_GRADE, CBC_SUBJECTS, CBC_OFFICIAL_SYLLABUS_SOURCES, CBC_SPECIAL_EDUCATION_SUBJECTS } from "../src/data/cbcCurriculum.ts";
 import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
+import { CHEMISTRY_FORM_TOPICS } from "../src/data/chemistryFormSyllabus.ts";
+import { GEOGRAPHY_FORM_TOPICS } from "../src/data/geographyFormSyllabus.ts";
 import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/data/moreSubjectsSyllabus.ts";
@@ -58,6 +60,21 @@ for (const topic of MATHEMATICS_FORM_TOPICS) {
   }
   if ((topic.keyPoints ?? []).some((point) => /explain the main concepts|apply the topic knowledge|demonstrate the knowledge/i.test(point))) {
     failures.push("Mathematics I " + topic.form + " \"" + topic.title + "\" contains generic filler learning points.");
+  }
+}
+
+// Subject topic files must provide specific learning points rather than generic placeholders.
+for (const [subjectName, records] of [["Mathematics I", MATHEMATICS_FORM_TOPICS], ["Chemistry", CHEMISTRY_FORM_TOPICS], ["Geography", GEOGRAPHY_FORM_TOPICS]] as const) {
+  for (const topic of records) {
+    if (!topic.summary || /study the official .* syllabus topic|study .* as presented in the 2024/i.test(topic.summary)) {
+      failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" still has a generic placeholder summary.");
+    }
+    if (!Array.isArray(topic.keyPoints) || topic.keyPoints.length < 3) {
+      failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" needs at least three topic-specific learning points.");
+    }
+    if ((topic.keyPoints ?? []).some((point) => /understand the main concepts and terminology|investigate relevant examples and applications|apply the knowledge and skills in practical or real-life contexts/i.test(point))) {
+      failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" contains generic filler learning points.");
+    }
   }
 }
 
