@@ -2,16 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
-  CheckCircle2,
   ChevronRight,
-  Headphones,
-  Music2,
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
-  Star,
-  Volume2,
 } from "lucide-react";
 
 type KidsTab = "play" | "alphabet" | "songs" | "zambia";
