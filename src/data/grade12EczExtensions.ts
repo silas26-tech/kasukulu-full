@@ -803,12 +803,12 @@ const ROWS: Row[] = [
     terms: ["active voice","passive voice","reported speech","inversion","transformation"],
   },
   {
-    id: "g12-chem-electrochemistry",
+    id: "g12-chem-electrochemical-cells",
     subject: "Chemistry",
-    title: "Electrochemistry: Cells, Electrolysis and Half-Equations",
-    summary: "Explain oxidation and reduction at electrodes, distinguish anode and cathode in electrolytic and simple cells, trace electron and ion movement, and write balanced ionic and half-equations. Include Faraday-related calculations at the required level.",
+    title: "Electrochemical Cells: Cell Reactions and Electron Flow",
+    summary: "Compare simple electrochemical cells with electrolytic cells, identify the anode and cathode in each, trace electron flow through the external circuit and ion movement in the electrolyte, and explain oxidation and reduction at the electrodes.",
     tutor: "lungu",
-    terms: ["electrolysis","anode","cathode","oxidation","half-equation"],
+    terms: ["electrochemical cell","electrolytic cell","anode","cathode","electron flow","oxidation","reduction","electrolyte"],
   },
   {
     id: "g12-chem-reactions",
