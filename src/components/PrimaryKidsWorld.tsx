@@ -8,7 +8,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-type KidsTab = "play" | "alphabet" | "songs" | "zambia";
+type KidsTab = "play" | "alphabet" | "songs" | "zambia" | "discover";
+type KidsSong = { id: string; title: string; emoji: string; description: string; lyrics: string[]; notes: number[]; activeLine?: number };
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const LETTER_WORDS = [
@@ -23,7 +24,7 @@ const LETTER_WORDS = [
   ["Y", "Yo-yo", "🪀"], ["Z", "Zebra", "🦓"],
 ];
 
-const KIDS_SONGS = [
+const KIDS_SONGS: KidsSong[] = [
   {
     id: "count",
     title: "Let's Count Together",
@@ -55,6 +56,30 @@ const KIDS_SONGS = [
     description: "Remember all seven days in order.",
     lyrics: ["Monday, Tuesday, Wednesday too,", "Thursday, Friday, here comes the weekend!", "Saturday, Sunday, time to play,", "Seven days make every week!"],
     notes: [392, 440, 493.88, 523.25, 587.33, 659.25, 698.46, 659.25, 587.33, 523.25, 440, 392],
+  },
+  {
+    id: "road",
+    title: "Stop, Look and Listen",
+    emoji: "🚦",
+    description: "A road-safety song for walking with a trusted grown-up.",
+    lyrics: ["Stop at the roadside, hold a grown-up's hand,", "Look both ways carefully, now we understand.", "Listen for the traffic, wait until it's clear,", "Cross with care together, safety is dear!"],
+    notes: [392, 440, 523.25, 587.33, 659.25, 587.33, 523.25, 440, 392, 523.25, 587.33, 659.25],
+  },
+  {
+    id: "teeth",
+    title: "Brush, Brush, Bright Smile",
+    emoji: "🪥",
+    description: "A morning and bedtime tooth-brushing reminder.",
+    lyrics: ["Brush in the morning, brush at night,", "Keep every little tooth so bright.", "Top and bottom, front and back,", "A healthy smile is what we like!"],
+    notes: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 698.46, 783.99, 880],
+  },
+  {
+    id: "kindness",
+    title: "Kind Words, Kind Hearts",
+    emoji: "💛",
+    description: "Practise please, thank you, sharing and kindness.",
+    lyrics: ["Please and thank you, words we say,", "Kindness makes a brighter day.", "Share a smile and help a friend,", "Kindness is a gift we send!"],
+    notes: [392, 493.88, 587.33, 659.25, 587.33, 493.88, 392, 440, 523.25, 587.33, 659.25, 783.99],
   },
   {
     id: "zambia",
@@ -147,7 +172,7 @@ export function PrimaryKidsWorld({
   onOpenClassroom: () => void;
 }) {
   const [tab, setTab] = useState<KidsTab>("play");
-  const [selectedSong, setSelectedSong] = useState(KIDS_SONGS[0]);
+  const [selectedSong, setSelectedSong] = useState<KidsSong>(KIDS_SONGS[0]);
   const [anthemError, setAnthemError] = useState(false);
   const [letterIndex, setLetterIndex] = useState(-1);
   const melody = useKidsMelody();
@@ -158,11 +183,11 @@ export function PrimaryKidsWorld({
     void melody.play(notes, setLetterIndex);
   };
 
-  const playSong = (song: (typeof KIDS_SONGS)[number]) => {
-    setSelectedSong(song);
+  const playSong = (song: KidsSong) => {
+    setSelectedSong({ ...song, activeLine: 0 });
     void melody.play(song.notes, (index) => {
       const lineIndex = Math.min(song.lyrics.length - 1, Math.floor(index / 3));
-      setSelectedSong((current) => current.id === song.id ? { ...current, activeLine: lineIndex } as typeof current : current);
+      setSelectedSong((current) => current.id === song.id ? { ...current, activeLine: lineIndex } : current);
     });
   };
 
@@ -203,6 +228,7 @@ export function PrimaryKidsWorld({
           ["alphabet", "ABC to Z", "🔤"],
           ["songs", "Music", "🎵"],
           ["zambia", "Zambia", "🇿🇲"],
+          ["discover", "Discover", "🌟"],
         ] as const).map(([id, label, emoji]) => (
           <button key={id} type="button" onClick={() => { melody.stop(); setTab(id); }} className={`rounded-2xl border-2 px-2 py-3 text-center text-xs sm:text-sm font-black shadow-sm transition-all ${tab === id ? "border-[#F59B36] bg-[#FFF0C6] text-[#78451D]" : "border-white bg-white text-slate-700 hover:border-[#F7C76C]"}`}>
             <span className="block text-2xl">{emoji}</span><span>{label}</span>
@@ -210,12 +236,34 @@ export function PrimaryKidsWorld({
         ))}
       </nav>
 
+      {tab === "discover" && (
+        <section className="rounded-3xl border border-white bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="text-2xl font-black text-slate-900">Little things that help us grow 🌱</h2>
+          <p className="mt-1 text-sm text-slate-600">Tap a picture to learn a useful everyday lesson.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["🚦", "Road safety", "Stop at the edge. Hold a trusted grown-up's hand. Look both ways and listen. Cross at a safe place when the road is clear."],
+              ["🫧", "Keeping clean", "Wash hands with soap after using the toilet, before eating and after playing. Brush teeth in the morning and before bed."],
+              ["💛", "Good manners", "Say please, thank you and excuse me. Listen when others speak. Share, take turns and ask a trusted adult for help."],
+              ["🧍", "My body", "Learn the names of body parts. Your body belongs to you. No one should ask you to keep unsafe touching a secret. Tell a trusted adult if something feels wrong."],
+              ["🌳", "Care for nature", "Put rubbish in a bin, save water, care for plants and never play with fire or dangerous objects."],
+              ["🔢", "Numbers and shapes", "Count everyday objects. Find circles, squares, triangles and rectangles around your home and school."],
+            ].map(([emoji, title, description]) => (
+              <article key={title} className="rounded-2xl bg-[#F4FAF6] p-4">
+                <span className="text-4xl">{emoji}</span><h3 className="mt-2 font-black text-slate-900">{title}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {tab === "play" && (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["🔤", "Letters and sounds", "Meet every letter from A to Z.", () => setTab("alphabet")],
             ["🎵", "Sing and dance", "Original songs made for little learners.", () => setTab("songs")],
             ["🇿🇲", "Our Zambia", "Learn about our anthem and national pride.", () => setTab("zambia")],
+            ["🌟", "Little life lessons", "Safety, kindness, hygiene and caring for nature.", () => setTab("discover")],
             ["🔢", "Numbers", "Count, clap and recognise numbers.", () => { setSelectedSong(KIDS_SONGS[0]); setTab("songs"); }],
             ["🫧", "Healthy habits", "Learn to wash hands and stay clean.", () => { setSelectedSong(KIDS_SONGS[1]); setTab("songs"); }],
             ["🌈", "Colours and days", "Notice colours and remember the days.", () => { setSelectedSong(KIDS_SONGS[2]); setTab("songs"); }],
@@ -277,7 +325,7 @@ export function PrimaryKidsWorld({
             <p className="mt-1 text-sm text-slate-600">{selectedSong.description}</p>
             <div className="mt-5 space-y-3">
               {selectedSong.lyrics.map((line, index) => (
-                <p key={line} className={`rounded-xl px-3 py-2 text-base font-extrabold transition-all ${(selectedSong as typeof selectedSong & {activeLine?:number}).activeLine === index ? "bg-[#FFE09B] text-[#6B3D17] scale-[1.02]" : "bg-white/75 text-slate-700"}`}>{line}</p>
+                <p key={line} className={`rounded-xl px-3 py-2 text-base font-extrabold transition-all ${selectedSong.activeLine === index ? "bg-[#FFE09B] text-[#6B3D17] scale-[1.02]" : "bg-white/75 text-slate-700"}`}>{line}</p>
               ))}
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
