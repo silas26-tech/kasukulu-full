@@ -3355,11 +3355,13 @@ export default function App() {
         isALevel={effectiveProfile.grade === "A-Level"}
         isAdmin={isAdmin}
         current={
-          appView === "studio"
-            ? rightTab === "lesson"
-              ? "lessons"
-              : "studio"
-            : appView
+          appView === "gce"
+            ? "other"
+            : appView === "studio"
+              ? rightTab === "lesson"
+                ? "lessons"
+                : "studio"
+              : appView
         }
         onGo={(target: BottomNavTarget) => {
           if (target === "profile") {
