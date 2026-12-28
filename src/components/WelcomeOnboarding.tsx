@@ -89,6 +89,7 @@ export function WelcomeOnboarding({
   const [paceConfirmed, setPaceConfirmed] = useState(false);
   const [pathwayConfirmed, setPathwayConfirmed] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [gceAttemptConfirmed, setGceAttemptConfirmed] = useState(false);
   const [district, setDistrict] = useState(initialProfile.district ?? "");
   const [languageAid, setLanguageAid] = useState<LanguageAid>(
     initialProfile.languageAid
@@ -149,6 +150,10 @@ export function WelcomeOnboarding({
     }
     if (!paceConfirmed) {
       setNameError("Please choose how your tutor should teach you.");
+      return;
+    }
+    if (gce.enabled && grade === "Grade 12" && !gceAttemptConfirmed) {
+      setNameError("Please confirm whether this is your first GCE attempt or a rewrite.");
       return;
     }
     if (gce.enabled && grade === "Grade 12" && gce.subjects.length < 1) {
@@ -605,7 +610,10 @@ export function WelcomeOnboarding({
                                   key={v}
                                   type="button"
                                   aria-pressed={gce.attempt === v}
-                                  onClick={() => setGce((g) => ({ ...g, attempt: v }))}
+                                  onClick={() => {
+                                      setGceAttemptConfirmed(true);
+                                      setGce((g) => ({ ...g, attempt: v }));
+                                    }}
                                   className={`py-1.5 rounded-lg text-xs font-medium border ${gce.attempt === v ? "bg-white border-amber-500 text-slate-900" : "border-transparent bg-amber-100 text-slate-700"}`}
                                 >
                                   {label}
