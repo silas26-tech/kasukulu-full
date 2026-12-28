@@ -2282,6 +2282,7 @@ async function startServer() {
         'For each part give a plain-English "title" (at most 10 words) and a useful "blurb" stating the knowledge and skill the learner will gain. Avoid generic titles such as "Introduction" unless it is a genuine syllabus section.',
         topic.keyTerms?.length ? `Syllabus key terms: ${topic.keyTerms.join(", ")}.` : "",
         topic.summary ? `Topic summary: ${topic.summary}` : "",
+        topic.learningPoints?.length ? `CDC syllabus learning points to teach fully: ${topic.learningPoints.join("; ")}.` : "",
       ]
         .filter(Boolean)
         .join("\n");
