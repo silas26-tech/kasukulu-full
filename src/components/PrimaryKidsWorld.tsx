@@ -32,7 +32,7 @@ const KIDS_SONGS: KidsSong[] = [
     title: "Let's Count Together",
     emoji: "🔢",
     description: "Count from one to ten with a happy beat.",
-    lyrics: ["One, two, three, come count with me!", "Four, five, six, as happy as can be!", "Seven, eight, nine, ten!", "Let's count them all again!"],
+    lyrics: ["One… two… three…", "Four… five… six…", "Seven… eight… nine…", "Ten! Let’s count again!"],
     notes: [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.5],
   },
   {
@@ -149,6 +149,20 @@ const ANTHEM_VERSES = [
   ["Praise be to God,", "Praise be, praise be, praise be,", "Bless our great nation,", "Zambia, Zambia, Zambia,", "Free men we stand", "Under the flag of our land,", "Zambia-praise to thee.", "All one, strong and free."],
 ];
 
+function speakKidsWords(text: string) {
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-GB";
+  utterance.rate = 0.78;
+  utterance.pitch = 1.16;
+  utterance.volume = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const preferredVoice = voices.find((voice) => /^en(-GB|-US)?/i.test(voice.lang) && /female|samantha|serena|libby|aria/i.test(voice.name))
+    ?? voices.find((voice) => /^en(-GB|-US)?/i.test(voice.lang));
+  if (preferredVoice) utterance.voice = preferredVoice;
+  window.speechSynthesis.speak(utterance);
+}
+
 function useKidsMelody() {
   const contextRef = useRef<AudioContext | null>(null);
   const timersRef = useRef<number[]>([]);
@@ -158,6 +172,7 @@ function useKidsMelody() {
   const stop = () => {
     timersRef.current.forEach(window.clearTimeout);
     timersRef.current = [];
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setPlaying(false);
     setActiveIndex(-1);
     if (contextRef.current && contextRef.current.state === "running") {
@@ -165,7 +180,7 @@ function useKidsMelody() {
     }
   };
 
-  const play = async (notes: number[], onIndex?: (index: number) => void) => {
+  const play = async (notes: number[], onIndex?: (index: number) => void, stepSeconds = 0.9) => {
     stop();
     const AudioContextClass = window.AudioContext;
     if (!AudioContextClass) return;
@@ -173,7 +188,7 @@ function useKidsMelody() {
     contextRef.current = context;
     if (context.state === "suspended") await context.resume();
     const startAt = context.currentTime + 0.08;
-    const step = 0.34;
+    const step = stepSeconds;
     notes.forEach((frequency, index) => {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
@@ -265,7 +280,7 @@ export function PrimaryKidsWorld({
     setLetterIndex(-1);
     // A simple public-domain Twinkle-style melody, paced for children to sing each letter.
     const notes = [261.63, 261.63, 392, 392, 440, 440, 392, 349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63, 392, 392, 349.23, 349.23, 329.63, 329.63, 293.66, 392, 392, 349.23, 349.23, 329.63];
-    void melody.play(notes, setLetterIndex);
+    void melody.play(notes, (index) => { setLetterIndex(index); speakKidsWords(LETTERS[index]); }, 0.82);
   };
 
   const playSong = (song: KidsSong) => {
@@ -273,7 +288,8 @@ export function PrimaryKidsWorld({
     void melody.play(song.notes, (index) => {
       const lineIndex = Math.min(song.lyrics.length - 1, Math.floor(index / 3));
       setSelectedSong((current) => current.id === song.id ? { ...current, activeLine: lineIndex } : current);
-    });
+      if (index % 3 === 0) speakKidsWords(song.lyrics[lineIndex]);
+    }, 0.9);
   };
 
   return (
@@ -397,7 +413,7 @@ export function PrimaryKidsWorld({
         <section className="grid gap-4 lg:grid-cols-[.8fr_1.2fr]">
           <div className="space-y-2">
             <h2 className="px-1 text-xl font-black text-slate-900">Little Learners Music 🎧</h2>
-            <p className="px-1 text-sm text-slate-600">Happy, gentle songs for children—not the adult study playlist.</p>
+            <p className="px-1 text-sm text-slate-600">Slow, gentle songs with a clear voice so little learners can listen and sing along.</p>
             {KIDS_SONGS.map((song) => (
               <button key={song.id} type="button" onClick={() => playSong(song)} className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-all ${selectedSong.id === song.id ? "border-[#F2B64C] bg-[#FFF5D9]" : "border-white bg-white"}`}>
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#EAF7EF] text-2xl">{song.emoji}</span>
@@ -416,7 +432,7 @@ export function PrimaryKidsWorld({
               ))}
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              <button type="button" onClick={() => playSong(selectedSong)} className="inline-flex items-center gap-2 rounded-2xl bg-[#287345] px-4 py-3 font-black text-white"><Play className="h-4 w-4" /> Play tune</button>
+              <button type="button" onClick={() => playSong(selectedSong)} className="inline-flex items-center gap-2 rounded-2xl bg-[#287345] px-4 py-3 font-black text-white"><Play className="h-4 w-4" /> Sing with music</button>
               {melody.playing && <button type="button" onClick={melody.stop} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 font-black text-slate-700"><Pause className="h-4 w-4" /> Stop</button>}
               <button type="button" onClick={() => setSelectedSong(KIDS_SONGS[0])} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 font-black text-slate-700"><RotateCcw className="h-4 w-4" /> Reset</button>
             </div>
