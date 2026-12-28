@@ -588,7 +588,7 @@ export function AdminDashboard({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
               <h2 className="text-base font-semibold text-slate-900">
-                Saved learner profiles by grade
+                Recent saved learner profiles by grade
               </h2>
               {loadingLearners ? (
                 <p className="text-sm text-slate-500">Loading the learner directory…</p>
@@ -606,7 +606,7 @@ export function AdminDashboard({
                   ))}
                 </div>
               )}
-              <p className="text-[11px] text-slate-500">This directory lists saved learner profiles (up to 500). Registered-account totals above are independently reconciled against Firebase Authentication every 30 seconds. Incomplete accounts remain in Authentication and are never automatically deleted.</p>
+              <p className="text-[11px] text-slate-500">This directory shows the 500 most recently updated saved profiles, so new completions appear first. The account totals above cover all learner Authentication accounts. Incomplete accounts remain in Authentication and are never automatically deleted.</p>
             </div>
 
             <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
