@@ -1519,6 +1519,16 @@ async function startServer() {
         pageToken = page.pageToken;
       } while (pageToken);
 
+      const validGrades = new Set([
+        "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6",
+        "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12", "A-Level",
+      ]);
+      const validLanguages = new Set([
+        "English Only", "English + Bemba", "English + Nyanja", "English + Tonga",
+        "English + Lozi", "English + Kaonde", "English + Luvale", "English + Lunda",
+        "English + French", "English + Swahili",
+      ]);
+      const validPaces = new Set(["Step-by-step", "Exam Revision", "Challenge Me"]);
       const isCompleteProfile = (profile: Record<string, unknown> | undefined) => {
         if (!profile) return false;
         const fullName = typeof profile.name === "string" ? profile.name.trim() : "";
@@ -1528,20 +1538,20 @@ async function startServer() {
         const province = typeof profile.province === "string" ? profile.province.trim() : "";
         const languageAid = typeof profile.languageAid === "string" ? profile.languageAid.trim() : "";
         const pace = typeof profile.pace === "string" ? profile.pace.trim() : "";
-        return fullName.split(/\s+/).filter(Boolean).length >= 2 &&
-          school.length >= 2 && district.length >= 2 && grade.length > 0 &&
-          province.length >= 2 && languageAid.length > 0 && pace.length > 0;
+        return fullName.split(/\\s+/).filter(Boolean).length >= 2 &&
+          school.length >= 2 && district.length >= 2 && validGrades.has(grade) &&
+          province.length >= 2 && validLanguages.has(languageAid) && validPaces.has(pace);
       };
       const missingProfileFields = (profile: Record<string, unknown> | undefined) => {
         const missing: string[] = [];
         const fullName = typeof profile?.name === "string" ? profile.name.trim() : "";
-        if (fullName.split(/\s+/).filter(Boolean).length < 2) missing.push("Full names");
+        if (fullName.split(/\\s+/).filter(Boolean).length < 2) missing.push("Full names");
         if (typeof profile?.school !== "string" || profile.school.trim().length < 2) missing.push("School");
         if (typeof profile?.district !== "string" || profile.district.trim().length < 2) missing.push("District");
-        if (typeof profile?.grade !== "string" || !profile.grade.trim()) missing.push("Grade");
+        if (typeof profile?.grade !== "string" || !validGrades.has(profile.grade.trim())) missing.push("Grade");
         if (typeof profile?.province !== "string" || profile.province.trim().length < 2) missing.push("Province");
-        if (typeof profile?.languageAid !== "string" || !profile.languageAid.trim()) missing.push("Language preference");
-        if (typeof profile?.pace !== "string" || !profile.pace.trim()) missing.push("Tutor pace");
+        if (typeof profile?.languageAid !== "string" || !validLanguages.has(profile.languageAid.trim())) missing.push("Language preference");
+        if (typeof profile?.pace !== "string" || !validPaces.has(profile.pace.trim())) missing.push("Tutor pace");
         return missing;
       };
 
