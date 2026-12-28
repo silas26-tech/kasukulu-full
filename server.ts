@@ -1473,7 +1473,7 @@ async function startServer() {
   };
 
   // Admin-only reconciliation of Firebase Authentication accounts and learner profiles.
-  // Only aggregate counts are returned; account phone numbers and profile data never leave the server.
+  // Only aggregate counts and masked account hints are returned; full account identifiers and profile data stay on the server.
   app.get("/api/admin/learner-stats", async (req, res) => {
     try {
       const { admin, decoded } = await verifyAdminRequest(req);
