@@ -2268,7 +2268,7 @@ async function startServer() {
         return;
       }
       if (!(await requireMonthlyTopicAccess(req, res, topic.id))) return;
-      const cacheKey = `parts3|${topic.id}`;
+      const cacheKey = `parts4|${topic.id}`;
       const cached = readJsonFromDisk(cacheKey);
       if (cached && Array.isArray(cached.parts)) {
         refundAllowance(req);
@@ -2322,7 +2322,7 @@ async function startServer() {
           seen.add(p.title.toLowerCase());
           return true;
         })
-        .slice(0, 6);
+        .slice(0, 10);
       if (parts.length < 2) {
         refundAllowance(req);
         res.status(502).json({ error: "Could not split this topic into parts. Please try again." });
