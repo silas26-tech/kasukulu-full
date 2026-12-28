@@ -179,7 +179,8 @@ export function PrimaryKidsWorld({
 
   const playAlphabet = () => {
     setLetterIndex(-1);
-    const notes = LETTERS.map((_, i) => 392 * Math.pow(2, (i % 7) / 12));
+    // A simple public-domain Twinkle-style melody, paced for children to sing each letter.
+    const notes = [261.63, 261.63, 392, 392, 440, 440, 392, 349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63, 392, 392, 349.23, 349.23, 329.63, 329.63, 293.66, 392, 392, 349.23, 349.23, 329.63];
     void melody.play(notes, setLetterIndex);
   };
 
