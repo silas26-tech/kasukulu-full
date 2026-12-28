@@ -362,6 +362,7 @@ export default function App() {
   }, []);
 
   const handleAdminSignOut = async () => {
+    setAdminPreviewGrade(null);
     setAdminSession(false);
     setIsAdmin(false);
     await signOutLearner();
@@ -2492,7 +2493,7 @@ export default function App() {
       >
         {appView === "gce" ? (
           <GceHub
-            grade={profile.grade}
+            grade={effectiveProfile.grade}
             onOpenPractice={(tab) => {
               setRightTab(tab);
               setAppView("studio");
