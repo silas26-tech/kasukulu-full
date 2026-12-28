@@ -2173,7 +2173,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F5F8F2] text-[#30412B] selection:bg-emerald-200">
       <ChristmasGreeting />
       {/* GCE candidates use a standalone wing with no school-wing navigation. */}
-      {appView !== "gce" && <>
+      {String(appView) !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
       <header
         className={`sticky top-0 z-30 bg-[#176D2E] text-white border-b border-[#145C29]/30 shadow-[0_4px_18px_rgba(20,108,44,0.24)] ${
@@ -2422,13 +2422,13 @@ export default function App() {
                       (wing.view === "gce" && appView === "gce") ||
                       (wing.view === "alevel" && appView === "alevel") ||
                       (wing.view === "kids" && appView === "kids") ||
-                      (wing.view === "home" && appView !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade)
+                      (wing.view === "home" && String(appView) !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade)
                     }
                     className={`rounded-lg px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition-colors ${
                       ((wing.view === "gce" && appView === "gce") ||
                        (wing.view === "alevel" && appView === "alevel") ||
                        (wing.view === "kids" && appView === "kids") ||
-                       (wing.view === "home" && appView !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade))
+                       (wing.view === "home" && String(appView) !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade))
                         ? "bg-white text-emerald-900 shadow-sm"
                         : "text-white/90 hover:bg-white/15"
                     }`}
@@ -3350,7 +3350,7 @@ export default function App() {
       />
 
       <SignInModal />
-      {!examActive && appView !== "gce" && (
+      {!examActive && String(appView) !== "gce" && (
       <BottomNav
         isALevel={effectiveProfile.grade === "A-Level"}
         isAdmin={isAdmin}
@@ -3394,7 +3394,7 @@ export default function App() {
           onClose={finishTour}
           onStart={() => {
             finishTour();
-            if (appView !== "gce" && profile.grade !== "A-Level") navigateAppView("studio", "lesson");
+            if (String(appView) !== "gce" && profile.grade !== "A-Level") navigateAppView("studio", "lesson");
           }}
         />
       )}
