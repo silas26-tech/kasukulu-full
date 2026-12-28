@@ -392,18 +392,19 @@ export default function App() {
       .then((cloud) => {
         if (cancelled) return;
         cloudUidRef.current = uid;
+        const cloudProfile = cloud?.profile ?? {};
         const merged: LearnerProfile = cloud
           ? { ...DEFAULT_PROFILE, ...cloud.profile }
           : latestRef.current.profile;
-        const fullName = String(merged.name ?? "").trim();
+        const fullName = String(cloudProfile.name ?? "").trim();
         const profileComplete =
           fullName.split(/\s+/).filter(Boolean).length >= 2 &&
-          String(merged.school ?? "").trim().length >= 2 &&
-          String(merged.district ?? "").trim().length >= 2 &&
-          String(merged.grade ?? "").trim().length > 0 &&
-          String(merged.province ?? "").trim().length >= 2 &&
-          String(merged.languageAid ?? "").trim().length > 0 &&
-          String(merged.pace ?? "").trim().length > 0;
+          String(cloudProfile.school ?? "").trim().length >= 2 &&
+          String(cloudProfile.district ?? "").trim().length >= 2 &&
+          String(cloudProfile.grade ?? "").trim().length > 0 &&
+          String(cloudProfile.province ?? "").trim().length >= 2 &&
+          String(cloudProfile.languageAid ?? "").trim().length > 0 &&
+          String(cloudProfile.pace ?? "").trim().length > 0;
 
         if (cloud && profileComplete) {
           // Only a complete cloud profile grants entry to the learning area.
