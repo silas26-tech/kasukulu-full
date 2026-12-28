@@ -2268,7 +2268,7 @@ async function startServer() {
         return;
       }
       if (!(await requireMonthlyTopicAccess(req, res, topic.id))) return;
-      const cacheKey = `parts2|${topic.id}`;
+      const cacheKey = `parts3|${topic.id}`;
       const cached = readJsonFromDisk(cacheKey);
       if (cached && Array.isArray(cached.parts)) {
         refundAllowance(req);
@@ -2277,14 +2277,14 @@ async function startServer() {
       }
       const ai = getAiClient();
       const prompt = [
-        `Split the ECZ ${topic.grade} ${topic.subject} topic "${topic.title}" into 3 to 6 small parts for a Zambian learner.`,
-        "Each part must be ONE idea or ONE sub-topic that can be learned in about 8 minutes, listed in the order they should be taught: the easiest and most basic first, and each part must build only on the parts before it, so a learner never meets an idea before they have learned what it needs. Choose and word the parts around what ECZ exam questions on this topic actually ask. Together the parts must cover what the ECZ syllabus and exams ask on this topic. Do not repeat a part. If the title joins several areas (for example 'Banking, Insurance, Advertising & Warehousing'), give each area its own part, and split a big area into two parts if needed.",
-        'For each part give a "title" (at most 8 words, plain English) and a "blurb" (one short sentence saying what the learner will be able to do after it).',
+        `Map the FULL ECZ ${topic.grade} ${topic.subject} syllabus topic "${topic.title}" into enough teachable parts to cover every examinable sub-topic. Usually 4–10 parts; use more if the syllabus scope genuinely requires it and fewer only if the topic is narrow.`,
+        "Build a complete sequence from prerequisites to advanced application. Identify every distinct syllabus area, process, skill, classification and application in the supplied summary and key terms. Do not merge unrelated areas into one vague part or leave examinable areas out. For broad compound titles, give each named area its own part. Order parts as a good classroom teacher would teach them; each should be achievable in one focused 10–15 minute lesson.",
+        'For each part give a plain-English "title" (at most 10 words) and a useful "blurb" stating the knowledge and skill the learner will gain. Avoid generic titles such as "Introduction" unless it is a genuine syllabus section.',
         topic.keyTerms?.length ? `Syllabus key terms: ${topic.keyTerms.join(", ")}.` : "",
         topic.summary ? `Topic summary: ${topic.summary}` : "",
       ]
         .filter(Boolean)
-        .join("\n");
+        .join("\\n");
       const response = await generateFast(
         ai,
         {
@@ -2307,7 +2307,7 @@ async function startServer() {
             },
           },
         },
-        900
+        1800
       );
       const parsed = parseModelJson(response.text);
       const seen = new Set<string>();
