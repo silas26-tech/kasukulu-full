@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gradeLabel } from "./data/curriculum";
 import { zlangNote } from "./utils/zlang";
 import {
@@ -75,15 +75,15 @@ import { getDeviceId } from "./utils/deviceId";
 import { getResume } from "./utils/resume";
 import { readJson } from "./utils/readJson";
 import { HomeHub, type HomeDestination } from "./components/HomeHub";
-import { PracticalHub } from "./components/PracticalHub";
+const PracticalHub = lazy(() => import("./components/PracticalHub").then((module) => ({ default: module.PracticalHub })));
 import { useDailyReminder } from "./components/ReminderCard";
-import { PastPapersPanel } from "./components/PastPapersPanel";
-import { SubjectsPanel } from "./components/SubjectsPanel";
-import { CompetitionDashboard } from "./components/CompetitionDashboard";
-import { ChallengesAcademy } from "./components/ChallengesAcademy";
-import { ALevelWing } from "./components/ALevelWing";
-import { AdminDashboard } from "./components/AdminDashboard";
-import { GceHub } from "./components/GceHub";
+const PastPapersPanel = lazy(() => import("./components/PastPapersPanel").then((module) => ({ default: module.PastPapersPanel })));
+const SubjectsPanel = lazy(() => import("./components/SubjectsPanel").then((module) => ({ default: module.SubjectsPanel })));
+const CompetitionDashboard = lazy(() => import("./components/CompetitionDashboard").then((module) => ({ default: module.CompetitionDashboard })));
+const ChallengesAcademy = lazy(() => import("./components/ChallengesAcademy").then((module) => ({ default: module.ChallengesAcademy })));
+const ALevelWing = lazy(() => import("./components/ALevelWing").then((module) => ({ default: module.ALevelWing })));
+const AdminDashboard = lazy(() => import("./components/AdminDashboard").then((module) => ({ default: module.AdminDashboard })));
+const GceHub = lazy(() => import("./components/GceHub").then((module) => ({ default: module.GceHub })));
 import { GCE_EVENT, loadGce, saveGce } from "./utils/gce";
 import {
   RightStudyPanel,
@@ -95,7 +95,7 @@ import {
   type StudyTrackId,
 } from "./utils/studyMusicEngine";
 import { StudyMusicBar } from "./components/StudyMusicBar";
-import { StudyCalendarView } from "./components/StudyCalendarView";
+const StudyCalendarView = lazy(() => import("./components/StudyCalendarView").then((module) => ({ default: module.StudyCalendarView })));
 import { SnapModal, type SnapData } from "./components/SnapModal";
 import {
   loadStudyCalendar,
@@ -112,6 +112,7 @@ import { loadCloudAccount, saveCloudAccount } from "./utils/cloudProfile";
 import { pullAndMerge, shouldReloadAfterSync, startAutoSync } from "./utils/cloudSync";
 import { checkAdminSession, isUserAdmin, setAdminSession } from "./utils/adminAuth";
 
+// Large learning wings are downloaded only when a learner opens them.
 const PROFILE_STORAGE_KEY = "lubuto_learner_profile_v1";
 const PROGRESS_STORAGE_KEY = "lubuto_study_progress_v1";
 const ONBOARDED_STORAGE_KEY = "kasukulu_onboarded_v1";
@@ -2124,6 +2125,7 @@ export default function App() {
   };
 
   return (
+    <Suspense fallback={<div className="min-h-[45vh] flex items-center justify-center text-sm font-medium text-emerald-800" role="status">Opening your learning space…</div>}>
     <div className="min-h-screen flex flex-col bg-[#F5F8F2] text-[#30412B] selection:bg-emerald-200">
       <ChristmasGreeting />
       {/* GCE candidates use a standalone wing with no school-wing navigation. */}
@@ -3327,5 +3329,6 @@ export default function App() {
         }}
       />
     </div>
+    </Suspense>
   );
 }
