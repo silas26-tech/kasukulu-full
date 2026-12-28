@@ -191,7 +191,7 @@ export function AdminDashboard({
             completedProfiles: Number(payload.completedProfiles) || 0,
             incompleteProfiles: Number(payload.incompleteProfiles) || 0,
             incompleteAccounts: Array.isArray(payload.incompleteAccounts)
-              ? payload.incompleteAccounts.map((account: any) => ({
+              ? payload.incompleteAccounts.map((account: { uidSuffix?: unknown; phoneHint?: unknown; createdAt?: unknown; missingFields?: unknown }) => ({
                   uidSuffix: String(account.uidSuffix ?? ""),
                   phoneHint: String(account.phoneHint ?? "Phone not available"),
                   createdAt: typeof account.createdAt === "string" ? account.createdAt : undefined,
@@ -569,7 +569,7 @@ export function AdminDashboard({
                   <div key={account.uidSuffix + account.phoneHint} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-800">
-                        <span>Phone ending {account.phoneHint.replace(/^.*?(\d{4})$/, "$1")}</span>
+                        <span>{account.phoneHint.startsWith("••••") ? `Phone ending ${account.phoneHint.slice(-4)}` : account.phoneHint}</span>
                         <span className="text-slate-400 font-normal">Account …{account.uidSuffix}</span>
                         {account.createdAt && (
                           <span className="text-slate-500 font-normal">Created {new Date(account.createdAt).toLocaleDateString()}</span>
