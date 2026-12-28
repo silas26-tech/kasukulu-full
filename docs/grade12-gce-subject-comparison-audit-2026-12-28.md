@@ -38,18 +38,18 @@ Topic counts below are Kasukulu Grade 12 topic records, not official syllabus to
 | Additional Mathematics | 4030 | 9 | Extended algebra, functions, trigonometry, vectors, differentiation/integration, probability and mathematical reasoning. | Partial |
 | Biology | 5090 | 32 | Diagrams, graphs and keys; structure-function links; genetics, homeostasis, reproduction, plant responses, germination and practical application. | Partial |
 | Chemistry | 5070 | 11 | Mole concept and calculations, acids/bases/salts, chromatography, organic chemistry, practical observations and correct chemical terminology. | Partial |
-| Physics | 5054 | 10 | Optics, electrical wiring/resistance, graph analysis including half-life, calculations, units and practical interpretation. | Partial |
+| Physics | 5054 | 11 | Optics, electrical wiring/resistance, graph analysis including half-life, calculations, units and practical interpretation. | Partial |
 | Science | 5124 | 8 | Combined Physics/Chemistry scope; motion, forces, energy, heat, waves, electricity, reactions, materials, separation and practical/data skills. | Partial |
-| Agricultural Science | 5037 | 8 | Soil processes/fertility, crop growth, livestock, farm management, nitrogen cycle, fieldwork and practical investigation. | Partial |
-| Civic Education | 2030 | 10 | Zambian Constitution and citizenship, culture of peace, mediation/negotiation, culture/values/norms and evidence-based civic essays. | Partial |
+| Agricultural Science | 5037 | 9 | Soil processes/fertility, crop growth, livestock, farm management, nitrogen cycle, fieldwork and practical investigation. | Partial |
+| Civic Education | 2030 | 11 | Zambian Constitution and citizenship, culture of peace, mediation/negotiation, culture/values/norms and evidence-based civic essays. | Partial |
 | History | 2167 | 9 | Chronology, historical sources/evidence and reliability, colonialism, nationalism, Federation, independence and supported historical arguments. | Partial |
 | Geography | 2218 | 8 | Mapwork, fieldwork, data/graph interpretation, physical and human geography, environmental management and case-study application. | Partial |
 | Religious Education | 2044 | 8 | Religious beliefs and practices, scriptural knowledge/interpretation, ethics, comparison and application to contemporary life. | Partial |
 | Religious Education | 2046 | 8 | Christian religious knowledge, biblical interpretation, ethics, comparison of beliefs/practices and application to contemporary life. | Partial |
-| Commerce | 7100 | 7 | Production and environment, business units, stock exchange, aids to trade, home/international trade and business documents/procedures. | Partial |
+| Commerce | 7100 | 8 | Production and environment, business units, stock exchange, aids to trade, home/international trade and business documents/procedures. | Partial |
 | Principles of Accounts | 7110 | 12 | Adjustments (depreciation, provisions, accruals), non-profit accounts, trial-balance limitations, doubtful debts, financial statements and clear workings. | Partial |
 | Computer Studies | 7010 | 9 | Operating systems, SDLC, data representation, databases/SQL, flowcharts, logic circuits, binary, programming and practical spreadsheet work. | Partial |
-| Art and Design | 6010 | 8 | History of Art, Design on Paper, Crafts, observation, still life, living figure, colour composition and entrepreneurship; strengthen perspective and craft technique. | Partial |
+| Art and Design | 6010 | 9 | History of Art, Design on Paper, Crafts, observation, still life, living figure, colour composition and entrepreneurship; strengthen perspective and craft technique. | Partial |
 | Musical Arts Education | 6020 | 8 | Listening/analysis, notation, rhythm, melody/harmony, Zambian music, composition, arranging and performance. | Partial |
 | Design and Technology | 6045 | 8 | Design process, technical drawing, materials/processes, workshop practice, structures/mechanisms, control systems and product evaluation. | Partial |
 | Fashion and Fabrics | 6050 | 8 | Fibres/fabrics, design, pattern drafting, garment construction, stitches/seams, fitting, finishing and textile care. | Partial |
@@ -59,7 +59,7 @@ Topic counts below are Kasukulu Grade 12 topic records, not official syllabus to
 
 ## Findings and required next verification stage
 
-- The current catalogue contains **331 Grade 12 topic records across 33 subject labels** and **33 GCE entries**.
+- The current catalogue contains **336 Grade 12 topic records across 33 subject labels** and **33 GCE entries**.
 - The 2026 ECZ timetable code/paper-code baseline is checked by `scripts/audit-grade12-gce.ts`. The 2027 registration limit is checked as nine subjects.
 - The 2025 ECZ performance report confirms the examination emphasis above and identifies recurring learning gaps. For example, it specifically flags transformations/calculus/graphs/statistics in Mathematics; constitutional provisions, culture of peace and cultural concepts in Civic Education; stock exchange/business units in Commerce; adjustments and non-profit accounts in Principles of Accounts; and diagram/graph/key interpretation in Biology.
 - The report also confirms that Biology and Agricultural Science include practical/field-project assessment, and that Physics/Chemistry/Science assess experimental skills through school-based assessment. Kasukulu practical and fieldwork pathways must therefore be checked as well as lesson titles.
