@@ -39,6 +39,7 @@ import {
   signInWithGoogle,
   signOutLearner,
   subscribeToAuth,
+  getKasukuluAuthHeaders,
 } from "../firebase";
 import { isUserAdmin, setAdminSession, PRIMARY_ADMIN_EMAIL } from "../utils/adminAuth";
 import type { CompetitionLeaderboardEntry } from "../data/competitions";
@@ -77,6 +78,20 @@ export function AdminDashboard({
   const [learnerEntries, setLearnerEntries] = useState<LearnerDirectoryEntry[]>([]);
   const [loadingLearners, setLoadingLearners] = useState(false);
   const [learnerDirectoryError, setLearnerDirectoryError] = useState<string | null>(null);
+  const [accountStats, setAccountStats] = useState<{
+    registeredAccounts: number;
+    completedProfiles: number;
+    incompleteProfiles: number;
+    incompleteAccounts: Array<{
+      uidSuffix: string;
+      phoneHint: string;
+      createdAt?: string;
+      missingFields: string[];
+    }>;
+    checkedAt?: string;
+  } | null>(null);
+  const [accountStatsLoading, setAccountStatsLoading] = useState(false);
+  const [accountStatsError, setAccountStatsError] = useState<string | null>(null);
   const [learnerSearch, setLearnerSearch] = useState("");
   const [selectedWingId, setSelectedWingId] = useState<string | null>(null);
   const learnerGradeCounts = learnerEntries.reduce<Record<string, number>>((counts, learner) => {
@@ -142,6 +157,66 @@ export function AdminDashboard({
       }
     );
     return () => unsubscribe();
+  }, [authReady, firebaseUser, isAdmin]);
+
+  useEffect(() => {
+    if (!authReady || !firebaseUser || !isAdmin) {
+      setAccountStats(null);
+      setAccountStatsLoading(false);
+      setAccountStatsError(null);
+      return;
+    }
+
+    let cancelled = false;
+    const refreshAccountStats = async () => {
+      setAccountStatsLoading(true);
+      try {
+        const headers = await getKasukuluAuthHeaders();
+        const response = await fetch("/api/admin/learner-stats", {
+          method: "GET",
+          headers,
+          cache: "no-store",
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(
+            typeof payload.error === "string"
+              ? payload.error
+              : "Account statistics could not be loaded."
+          );
+        }
+        if (!cancelled) {
+          setAccountStats({
+            registeredAccounts: Number(payload.registeredAccounts) || 0,
+            completedProfiles: Number(payload.completedProfiles) || 0,
+            incompleteProfiles: Number(payload.incompleteProfiles) || 0,
+            incompleteAccounts: Array.isArray(payload.incompleteAccounts)
+              ? payload.incompleteAccounts.map((account: { uidSuffix?: unknown; phoneHint?: unknown; createdAt?: unknown; missingFields?: unknown }) => ({
+                  uidSuffix: String(account.uidSuffix ?? ""),
+                  phoneHint: String(account.phoneHint ?? "Phone not available"),
+                  createdAt: typeof account.createdAt === "string" ? account.createdAt : undefined,
+                  missingFields: Array.isArray(account.missingFields) ? account.missingFields.map(String) : [],
+                }))
+              : [],
+            checkedAt: typeof payload.checkedAt === "string" ? payload.checkedAt : undefined,
+          });
+          setAccountStatsError(null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setAccountStatsError(error instanceof Error ? error.message : "Account statistics could not be loaded.");
+        }
+      } finally {
+        if (!cancelled) setAccountStatsLoading(false);
+      }
+    };
+
+    void refreshAccountStats();
+    const timer = window.setInterval(() => void refreshAccountStats(), 30000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, [authReady, firebaseUser, isAdmin]);
 
   const handleAdminSignIn = async () => {
@@ -408,11 +483,27 @@ export function AdminDashboard({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Learner Profiles (up to 500)</span>
+                <span>Registered Accounts</span>
                 <Users className="w-4 h-4 text-emerald-700" />
               </div>
-              <div className="text-3xl font-bold text-slate-900 tabular-nums">{loadingLearners ? "…" : learnerEntries.length}</div>
-              <div className="text-xs text-slate-600">{learnerDirectoryError ? "Directory access needs attention." : "Saved profiles returned by the current Firestore query."}</div>
+              <div className="text-3xl font-bold text-slate-900 tabular-nums">{accountStatsLoading && !accountStats ? "…" : accountStats?.registeredAccounts ?? "—"}</div>
+              <div className="text-xs text-slate-600">All Firebase Authentication accounts, counted securely on the server.</div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+              <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>Completed Profiles</span>
+                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+              </div>
+              <div className="text-3xl font-bold text-slate-900 tabular-nums">{accountStatsLoading && !accountStats ? "…" : accountStats?.completedProfiles ?? "—"}</div>
+              <div className="text-xs text-slate-600">Registered accounts with all required learner details saved.</div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+              <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>Incomplete Registrations</span>
+                <ShieldAlert className="w-4 h-4 text-amber-600" />
+              </div>
+              <div className="text-3xl font-bold text-slate-900 tabular-nums">{accountStatsLoading && !accountStats ? "…" : accountStats?.incompleteProfiles ?? "—"}</div>
+              <div className="text-xs text-slate-600">Accounts that still need a complete profile. No accounts are deleted.</div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
@@ -457,10 +548,47 @@ export function AdminDashboard({
             </div>
           </div>
 
+          {accountStatsError && (
+            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+              Account totals could not be refreshed: {accountStatsError}
+            </div>
+          )}
+          {accountStats && accountStats.incompleteAccounts.length > 0 && (
+            <section className="rounded-2xl border border-amber-200 bg-white p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">Incomplete Registrations</h2>
+                  <p className="text-xs text-slate-600">These accounts are kept intact. Ask the learners to sign in again and finish the missing details.</p>
+                </div>
+                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
+                  {accountStats.incompleteAccounts.length} need attention
+                </span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {accountStats.incompleteAccounts.map((account) => (
+                  <div key={account.uidSuffix + account.phoneHint} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-800">
+                        <span>{account.phoneHint.startsWith("••••") ? `Phone ending ${account.phoneHint.slice(-4)}` : account.phoneHint}</span>
+                        <span className="text-slate-400 font-normal">Account …{account.uidSuffix}</span>
+                        {account.createdAt && (
+                          <span className="text-slate-500 font-normal">Created {new Date(account.createdAt).toLocaleDateString()}</span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-amber-800">
+                        Missing: {account.missingFields.length ? account.missingFields.join(", ") : "Learner profile"}
+                      </p>
+                    </div>
+                    <span className="text-[11px] text-slate-500">No deletion action available</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
               <h2 className="text-base font-semibold text-slate-900">
-                Saved learner profiles by grade
+                Recent saved learner profiles by grade
               </h2>
               {loadingLearners ? (
                 <p className="text-sm text-slate-500">Loading the learner directory…</p>
@@ -478,7 +606,7 @@ export function AdminDashboard({
                   ))}
                 </div>
               )}
-              <p className="text-[11px] text-slate-500">Counts reflect the profiles returned by the current directory query, which is capped at 500. They are not a count of currently online learners or necessarily the total number of accounts.</p>
+              <p className="text-[11px] text-slate-500">This directory shows the 500 most recently updated saved profiles, so new completions appear first. The account totals above cover all learner Authentication accounts. Incomplete accounts remain in Authentication and are never automatically deleted.</p>
             </div>
 
             <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">

@@ -18,6 +18,7 @@ import {
   getFirestore,
   limit,
   onSnapshot,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -329,7 +330,7 @@ export function listenToLearnerDirectory(
   onError: (err: Error) => void
 ): () => void {
   const path = "learners";
-  const q = query(collection(db, path), limit(500));
+  const q = query(collection(db, path), orderBy("updatedAt", "desc"), limit(500));
   const unsubscribe = onSnapshot(
     q,
     (snapshot) => {

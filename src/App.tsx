@@ -278,6 +278,8 @@ export default function App() {
   });
   const [isReturningLearner, setIsReturningLearner] = useState<boolean>(hasOnboarded);
   const [profile, setProfile] = useState<LearnerProfile>(loadProfile);
+  // Admin wing preview is session-only and never overwrites the administrator's learner profile.
+  const [adminPreviewGrade, setAdminPreviewGrade] = useState<GradeLevel | null>(null);
   const [progress, setProgress] = useState<StudyProgress>(loadProgress);
   const progressForCurrentPackage = useMemo<StudyProgress>(() => ({
     ...progress,
@@ -317,6 +319,7 @@ export default function App() {
   >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(loadProfile().grade) ? "kids" : "home"));
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => checkAdminSession());
+  const activeGrade = isAdmin && adminPreviewGrade ? adminPreviewGrade : profile.grade;
 
   useEffect(() => {
     if (appView === "kids" && !/^Grade [1-4]$/.test(profile.grade) && !isAdmin) {
@@ -344,9 +347,6 @@ export default function App() {
     return () => window.removeEventListener(GCE_EVENT, syncGceWing);
   }, [hasOnboarded, profile.grade, isAdmin]);
 
-  useEffect(() => {
-    if (isAdmin && appView === "gce") setAppView("home");
-  }, [isAdmin, appView]);
 
   useEffect(() => {
     const unsub = subscribeToAuth((user) => {
@@ -362,6 +362,7 @@ export default function App() {
   }, []);
 
   const handleAdminSignOut = async () => {
+    setAdminPreviewGrade(null);
     setAdminSession(false);
     setIsAdmin(false);
     await signOutLearner();
@@ -382,14 +383,32 @@ export default function App() {
       return;
     }
     if (cloudUidRef.current === uid) return;
+    // The administrator uses a separate verified Google identity and does not need a learner profile.
+    if (isUserAdmin(firebaseUser)) {
+      cloudUidRef.current = uid;
+      return;
+    }
     let cancelled = false;
     loadCloudAccount(uid)
       .then((cloud) => {
         if (cancelled) return;
         cloudUidRef.current = uid;
-        if (cloud) {
-          // This account already has a profile: use it on this phone.
-          const merged: LearnerProfile = { ...DEFAULT_PROFILE, ...cloud.profile };
+        const cloudProfile = cloud?.profile ?? {};
+        const merged: LearnerProfile = cloud
+          ? { ...DEFAULT_PROFILE, ...cloud.profile }
+          : { ...DEFAULT_PROFILE, name: "", school: "", district: "" };
+        const fullName = String(cloudProfile.name ?? "").trim();
+        const profileComplete =
+          fullName.split(/\s+/).filter(Boolean).length >= 2 &&
+          String(cloudProfile.school ?? "").trim().length >= 2 &&
+          String(cloudProfile.district ?? "").trim().length >= 2 &&
+          String(cloudProfile.grade ?? "").trim().length > 0 &&
+          String(cloudProfile.province ?? "").trim().length >= 2 &&
+          String(cloudProfile.languageAid ?? "").trim().length > 0 &&
+          String(cloudProfile.pace ?? "").trim().length > 0;
+
+        if (cloud && profileComplete) {
+          // Only a complete cloud profile grants entry to the learning area.
           setProfile(merged);
           try {
             localStorage.setItem(ONBOARDED_STORAGE_KEY, "true");
@@ -401,13 +420,29 @@ export default function App() {
           setIsReturningLearner(true);
           setHasOnboarded(true);
           setAppView(merged.grade === "A-Level" ? "alevel" : loadGce().enabled && merged.grade === "Grade 12" ? "gce" : "home");
-        } else if (latestRef.current.hasOnboarded) {
-          // First sign-in for a learner who already set up on this phone: keep their profile.
-          void saveCloudAccount(uid, latestRef.current.profile, latestRef.current.tutorId).catch(() => {});
+        } else {
+          // New accounts and legacy/incomplete profiles must finish registration first.
+          setProfile(merged);
+          setIsReturningLearner(false);
+          setHasOnboarded(false);
+          try {
+            localStorage.removeItem(ONBOARDED_STORAGE_KEY);
+          } catch {
+            // ignore storage errors
+          }
         }
       })
       .catch(() => {
-        // Offline or not allowed yet: the app keeps working from this phone.
+        // Fail closed: without checking the saved cloud profile, do not grant a new session access.
+        if (cancelled) return;
+        cloudUidRef.current = null;
+        setIsReturningLearner(false);
+        setHasOnboarded(false);
+        try {
+          localStorage.removeItem(ONBOARDED_STORAGE_KEY);
+        } catch {
+          // ignore storage errors
+        }
       });
     return () => {
       cancelled = true;
@@ -491,9 +526,7 @@ export default function App() {
   const effectiveProfile: LearnerProfile =
     appView === "alevel"
       ? { ...profile, grade: "A-Level" }
-      : profile.grade === "A-Level"
-      ? { ...profile, grade: "Grade 12" }
-      : profile;
+      : { ...profile, grade: activeGrade === "A-Level" ? "Grade 12" : activeGrade };
 
   const [activeTopic, setActiveTopic] = useState<SyllabusTopic | null>(() => {
     const initialGrade = loadProfile().grade;
@@ -1290,10 +1323,10 @@ export default function App() {
       topicOverride?: SyllabusTopic | null
     ) => {
       const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
-      if (nextView === "kids" && !/^Grade [1-4]$/.test(profile.grade)) return;
+      if (nextView === "kids" && !isAdmin && !/^Grade [1-4]$/.test(activeGrade)) return;
       // GCE learners stay in their dedicated wing, but verified admins must retain dashboard access.
       if (dedicatedGce && !isAdmin && nextView !== "gce") return;
-      if (nextView === "gce" && !(profile.grade === "Grade 12" && loadGce().enabled)) return;
+      if (nextView === "gce" && !isAdmin && !(activeGrade === "Grade 12" && loadGce().enabled)) return;
       const crossingWings =
         (appView === "alevel" && nextView !== "alevel") ||
         (appView !== "alevel" && nextView === "alevel");
@@ -1331,7 +1364,7 @@ export default function App() {
             ECZ_SCHOOL_TUTORS[0];
           setSelectedTutorId(schoolTutor.id);
           const schoolGrade =
-            profile.grade === "A-Level" ? "Grade 12" : profile.grade;
+            activeGrade === "A-Level" ? "Grade 12" : activeGrade;
           if (topicOverride !== undefined) {
             setActiveTopic(topicOverride);
           } else {
@@ -1354,7 +1387,7 @@ export default function App() {
       }
       setAppView(nextView);
     },
-    [appView, callStatus, isAdmin, profile.grade, selectedTutorId, stopLiveCall, stopTtsPlayback]
+    [activeGrade, appView, callStatus, isAdmin, selectedTutorId, stopLiveCall, stopTtsPlayback]
   );
 
   // The phone's Back button steps back through the screens the learner opened
@@ -2140,7 +2173,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F5F8F2] text-[#30412B] selection:bg-emerald-200">
       <ChristmasGreeting />
       {/* GCE candidates use a standalone wing with no school-wing navigation. */}
-      {appView !== "gce" && <>
+      {String(appView) !== "gce" && <>
       {/* Three-Zone Top Bar Contract */}
       <header
         className={`sticky top-0 z-30 bg-[#176D2E] text-white border-b border-[#145C29]/30 shadow-[0_4px_18px_rgba(20,108,44,0.24)] ${
@@ -2154,7 +2187,7 @@ export default function App() {
             href="#home"
             onClick={(e) => {
               e.preventDefault();
-              navigateAppView(profile.grade === "A-Level" ? "alevel" : "home");
+              navigateAppView(effectiveProfile.grade === "A-Level" ? "alevel" : "home");
             }}
             className="flex items-center gap-2.5 group cursor-pointer whitespace-nowrap shrink-0"
           >
@@ -2192,7 +2225,7 @@ export default function App() {
               />
               <span>Home</span>
             </button>
-            {/^Grade [1-4]$/.test(profile.grade) && (
+            {(isAdmin || /^Grade [1-4]$/.test(activeGrade)) && (
               <button
                 type="button"
                 onClick={() => navigateAppView("kids")}
@@ -2318,7 +2351,7 @@ export default function App() {
               />
               <span>Challenges</span>
             </button>
-            {profile.grade === "A-Level" && (
+            {(isAdmin || activeGrade === "A-Level") && (
             <button
               type="button"
               onClick={() => navigateAppView("alevel", "blackboard")}
@@ -2349,6 +2382,61 @@ export default function App() {
                 />
                 <span>Admin</span>
               </button>
+            )}
+            {isAdmin && (
+              <div className="inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 p-1 ml-1">
+                <span className="hidden xl:inline px-2 text-[10px] font-bold uppercase tracking-wider text-emerald-100">Wing preview</span>
+                {([
+                  { label: "Primary", grade: "Grade 1" as GradeLevel, view: "kids" as const },
+                  { label: "Secondary", grade: "Grade 10" as GradeLevel, view: "home" as const },
+                  { label: "Grade 12", grade: "Grade 12" as GradeLevel, view: "home" as const },
+                  { label: "GCE", grade: "Grade 12" as GradeLevel, view: "gce" as const },
+                  { label: "A-Level", grade: "A-Level" as GradeLevel, view: "alevel" as const },
+                ]).map((wing) => (
+                  <button
+                    key={wing.label}
+                    type="button"
+                    onClick={() => {
+                      setAdminPreviewGrade(wing.grade);
+                      if (wing.grade !== "A-Level") {
+                        const schoolTutor = ECZ_SCHOOL_TUTORS[0];
+                        setSelectedTutorId(schoolTutor.id);
+                        setActiveTopic(
+                          ECZ_SCHOOL_TOPICS.find(
+                            (topic) => topic.tutorId === schoolTutor.id && topic.grade === wing.grade
+                          ) ?? ECZ_SCHOOL_TOPICS.find((topic) => topic.grade === wing.grade) ?? null
+                        );
+                      }
+                      if (wing.view === "gce") {
+                        setAppView("gce");
+                      } else if (wing.view === "alevel") {
+                        navigateAppView("alevel", "blackboard");
+                      } else if (wing.view === "kids") {
+                        navigateAppView("kids");
+                      } else {
+                        navigateAppView("home");
+                      }
+                    }}
+                    aria-label={`Preview ${wing.label} wing`}
+                    aria-pressed={
+                      (wing.view === "gce" && appView === "gce") ||
+                      (wing.view === "alevel" && appView === "alevel") ||
+                      (wing.view === "kids" && appView === "kids") ||
+                      (wing.view === "home" && String(appView) !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade)
+                    }
+                    className={`rounded-lg px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition-colors ${
+                      ((wing.view === "gce" && appView === "gce") ||
+                       (wing.view === "alevel" && appView === "alevel") ||
+                       (wing.view === "kids" && appView === "kids") ||
+                       (wing.view === "home" && String(appView) !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade))
+                        ? "bg-white text-emerald-900 shadow-sm"
+                        : "text-white/90 hover:bg-white/15"
+                    }`}
+                  >
+                    {wing.label}
+                  </button>
+                ))}
+              </div>
             )}
           </nav>
 
@@ -2413,7 +2501,7 @@ export default function App() {
       >
         {appView === "gce" ? (
           <GceHub
-            grade={profile.grade}
+            grade={effectiveProfile.grade}
             onOpenPractice={(tab) => {
               setRightTab(tab);
               setAppView("studio");
@@ -2422,6 +2510,11 @@ export default function App() {
             isAdmin={isAdmin}
             onOpenAdmin={() => navigateAppView("admin")}
             onExitGce={() => {
+              if (isAdmin) {
+                setAdminPreviewGrade("Grade 12");
+                setAppView("home");
+                return;
+              }
               const current = loadGce();
               saveGce({ ...current, enabled: false });
               setAppView("home");
@@ -2574,7 +2667,7 @@ export default function App() {
             topics={effectiveProfile.grade === "A-Level"
               ? A_LEVEL_TOPICS
               : ECZ_SCHOOL_TOPICS.filter((topic) => topic.grade === effectiveProfile.grade)}
-            onBackHome={() => navigateAppView(profile.grade === "A-Level" ? "alevel" : "home")}
+            onBackHome={() => navigateAppView(effectiveProfile.grade === "A-Level" ? "alevel" : "home")}
           />
         ) : appView === "calendar" ? (
           <StudyCalendarView
@@ -3257,16 +3350,18 @@ export default function App() {
       />
 
       <SignInModal />
-      {!examActive && appView !== "gce" && (
+      {!examActive && String(appView) !== "gce" && (
       <BottomNav
-        isALevel={profile.grade === "A-Level"}
+        isALevel={effectiveProfile.grade === "A-Level"}
         isAdmin={isAdmin}
         current={
-          appView === "studio"
-            ? rightTab === "lesson"
-              ? "lessons"
-              : "studio"
-            : appView
+          appView === "gce"
+            ? "other"
+            : appView === "studio"
+              ? rightTab === "lesson"
+                ? "lessons"
+                : "studio"
+              : appView
         }
         onGo={(target: BottomNavTarget) => {
           if (target === "profile") {
@@ -3301,7 +3396,7 @@ export default function App() {
           onClose={finishTour}
           onStart={() => {
             finishTour();
-            if (appView !== "gce" && profile.grade !== "A-Level") navigateAppView("studio", "lesson");
+            if (String(appView) !== "gce" && profile.grade !== "A-Level") navigateAppView("studio", "lesson");
           }}
         />
       )}
