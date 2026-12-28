@@ -314,7 +314,7 @@ export default function App() {
     | "alevel"
     | "gce"
     | "admin"
-  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-7]$/.test(loadProfile().grade) ? "kids" : "home"));
+  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(loadProfile().grade) ? "kids" : "home"));
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
@@ -1283,7 +1283,7 @@ export default function App() {
       topicOverride?: SyllabusTopic | null
     ) => {
       const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
-      if (nextView === "kids" && !/^Grade [1-7]$/.test(profile.grade)) return;
+      if (nextView === "kids" && !/^Grade [1-4]$/.test(profile.grade)) return;
       // GCE learners stay in their dedicated wing, but verified admins must retain dashboard access.
       if (dedicatedGce && !isAdmin && nextView !== "gce") return;
       if (nextView === "gce" && !(profile.grade === "Grade 12" && loadGce().enabled)) return;
@@ -2106,7 +2106,7 @@ export default function App() {
           }
           setIsReturningLearner(false);
           setHasOnboarded(true);
-            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : /^Grade [1-7]$/.test(newProfile.grade) ? "kids" : "home");
+            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(newProfile.grade) ? "kids" : "home");
           }}
         />
       </>
@@ -2185,7 +2185,7 @@ export default function App() {
               />
               <span>Home</span>
             </button>
-            {/^Grade [1-7]$/.test(profile.grade) && (
+            {/^Grade [1-4]$/.test(profile.grade) && (
               <button
                 type="button"
                 onClick={() => navigateAppView("kids")}
@@ -2371,7 +2371,7 @@ export default function App() {
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 
-      {!/^Grade [1-7]$/.test(profile.grade) && (
+      {!/^Grade [1-4]$/.test(profile.grade) && (
         <>
         <div className="sm:hidden border-b border-emerald-100 bg-[#E9F1E3] px-4 py-2">
           <button
