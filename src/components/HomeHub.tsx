@@ -68,6 +68,7 @@ interface HomeHubProps {
   onOpenCompetitions: () => void;
   onOpenCalendar: () => void;
   onOpenVideos: () => void;
+  onOpenKidsWorld?: () => void;
   onStartScheduledStudy: (tutorId: string, topicNote?: string) => void;
   onOpenProfile: () => void;
   onContinueTopic: (topic: SyllabusTopic) => void;
@@ -82,6 +83,7 @@ export function HomeHub({
   onOpenCompetitions,
   onOpenCalendar,
   onOpenVideos,
+  onOpenKidsWorld,
   onStartScheduledStudy,
   onOpenProfile,
   onContinueTopic,
@@ -104,6 +106,7 @@ export function HomeHub({
       // ignore
     }
   };
+  const isPrimaryLearner = /^Grade [1-7]$/.test(profile.grade);
   const tiles: Array<{
     id: string;
     label: string;
