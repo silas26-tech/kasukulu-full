@@ -51,8 +51,8 @@ for (const subject of GCE_SUBJECTS) {
   subjectCodes.add(subject.code);
 
   const topicCount = getGceSubjectTopicCount(subject.name, GRADE12_ECZ_TOPICS);
-  if (topicCount === 0) {
-    failures.push(`GCE subject ${subject.name} (${subject.code}) has no Grade 12 topic records.`);
+  if (topicCount < 3) {
+    failures.push(`GCE subject ${subject.name} (${subject.code}) has only ${topicCount} Grade 12 topic records; at least three are required for a usable revision outline.`);
   }
   if (!subject.paperCodes.length) failures.push(`GCE subject ${subject.name} has no paper-code reference.`);
 }
