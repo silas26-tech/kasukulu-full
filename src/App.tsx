@@ -84,6 +84,7 @@ const ChallengesAcademy = lazy(() => import("./components/ChallengesAcademy").th
 const ALevelWing = lazy(() => import("./components/ALevelWing").then((module) => ({ default: module.ALevelWing })));
 const AdminDashboard = lazy(() => import("./components/AdminDashboard").then((module) => ({ default: module.AdminDashboard })));
 const GceHub = lazy(() => import("./components/GceHub").then((module) => ({ default: module.GceHub })));
+const PrimaryKidsWorld = lazy(() => import("./components/PrimaryKidsWorld").then((module) => ({ default: module.PrimaryKidsWorld })));
 import { GCE_EVENT, loadGce, saveGce } from "./utils/gce";
 import {
   RightStudyPanel,
@@ -309,6 +310,7 @@ export default function App() {
     | "competitions"
     | "calendar"
     | "videos"
+    | "kids"
     | "alevel"
     | "gce"
     | "admin"
@@ -1274,12 +1276,14 @@ export default function App() {
         | "alevel"
         | "gce"
         | "admin"
-        | "videos",
+        | "videos"
+        | "kids",
       nextTab?: StudyTab,
       tutorIdOverride?: string,
       topicOverride?: SyllabusTopic | null
     ) => {
       const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
+      if (nextView === "kids" && !/^Grade [1-7]$/.test(profile.grade)) return;
       // GCE learners stay in their dedicated wing, but verified admins must retain dashboard access.
       if (dedicatedGce && !isAdmin && nextView !== "gce") return;
       if (nextView === "gce" && !(profile.grade === "Grade 12" && loadGce().enabled)) return;
@@ -2181,6 +2185,16 @@ export default function App() {
               />
               <span>Home</span>
             </button>
+            {/^Grade [1-7]$/.test(profile.grade) && (
+              <button
+                type="button"
+                onClick={() => navigateAppView("kids")}
+                className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${appView === "kids" ? "bg-[#FFF0C6] text-[#78451D] font-extrabold shadow-sm" : "bg-white/15 text-white font-bold hover:bg-white/25"}`}
+              >
+                <span aria-hidden="true">🌈</span>
+                <span>Kids World</span>
+              </button>
+            )}
             {profile.grade !== "A-Level" && (
               <button
                 type="button"
@@ -2402,6 +2416,13 @@ export default function App() {
               setAppView("home");
             }}
           />
+        ) : appView === "kids" ? (
+          <PrimaryKidsWorld
+            learnerName={effectiveProfile.name}
+            grade={effectiveProfile.grade}
+            onBackHome={() => navigateAppView("home")}
+            onOpenClassroom={() => navigateAppView("subjects")}
+          />
         ) : appView === "admin" ? (
           <AdminDashboard
             profile={effectiveProfile}
@@ -2520,6 +2541,7 @@ export default function App() {
             onOpenCompetitions={() => navigateAppView("competitions")}
             onOpenCalendar={() => navigateAppView("calendar")}
             onOpenVideos={() => navigateAppView("videos")}
+            onOpenKidsWorld={() => navigateAppView("kids")}
             onStartScheduledStudy={(tutorId, topicNote) => {
               if (A_LEVEL_TUTORS.some((t) => t.id === tutorId)) {
                 handleSelectTutor(tutorId);
