@@ -224,7 +224,9 @@ export function PrimaryKidsWorld({
   const [tab, setTab] = useState<KidsTab>("play");
   const [selectedSong, setSelectedSong] = useState<KidsSong>(KIDS_SONGS[0]);
   const [anthemError, setAnthemError] = useState(false);
-  const [storyIndex, setStoryIndex] = useState(0);\n  const [storyPage, setStoryPage] = useState(0);\n  const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
+  const [storyIndex, setStoryIndex] = useState(0);
+  const [storyPage, setStoryPage] = useState(0);
+  const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
   const [storySpeaking, setStorySpeaking] = useState(false);
   const [storyPaused, setStoryPaused] = useState(false);
   const storyUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -310,6 +312,7 @@ export function PrimaryKidsWorld({
           ["play", "Play", "🧩"],
           ["alphabet", "ABC to Z", "🔤"],
           ["songs", "Music", "🎵"],
+          ["stories", "Story Time", "📖"],
           ["zambia", "Zambia", "🇿🇲"],
           ["discover", "Discover", "🌟"],
         ] as const).map(([id, label, emoji]) => (
@@ -344,7 +347,8 @@ export function PrimaryKidsWorld({
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["🔤", "Letters and sounds", "Meet every letter from A to Z.", () => setTab("alphabet")],
-            ["🎵", "Sing and dance", "Original songs made for little learners.", () => setTab("songs")],\n            ["📖", "Story time", "Enjoy short Zambian stories and answer a question.", () => { setStoryPage(0); setStoryAnswer(null); setTab("stories"); }],
+            ["🎵", "Sing and dance", "Original songs made for little learners.", () => setTab("songs")],
+            ["📖", "Story time", "Enjoy short Zambian stories and answer a question.", () => { setStoryPage(0); setStoryAnswer(null); setTab("stories"); }],
             ["🇿🇲", "Our Zambia", "Learn about our anthem and national pride.", () => setTab("zambia")],
             ["🌟", "Little life lessons", "Safety, kindness, hygiene and caring for nature.", () => setTab("discover")],
             ["🔢", "Numbers", "Count, clap and recognise numbers.", () => { setSelectedSong(KIDS_SONGS[0]); setTab("songs"); }],
