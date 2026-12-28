@@ -19,6 +19,8 @@ const requiredExamSupportTopics = [
   "g12-agri-nitrogen-cycle-soil-fertility", "g12-art-perspective-basketry-techniques",
   "g12-physics-optics-resistance-circuits",
 ];
+// Subject coverage is separately compared with the official ECZ 2025 School Certificate Performance Analysis Report.
+// This checks examination-focus support; it does not certify full CDC syllabus coverage.
 // Paper-code baseline checked against the official 2026 ECZ School Certificate/GCE timetable.
 // ECZ had not yet published a 2027 timetable at the time of this audit.
 const official2026PaperCodes: Record<string, { code: string; papers: string[] }> = {
