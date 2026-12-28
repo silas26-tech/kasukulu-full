@@ -395,7 +395,7 @@ export default function App() {
         const cloudProfile = cloud?.profile ?? {};
         const merged: LearnerProfile = cloud
           ? { ...DEFAULT_PROFILE, ...cloud.profile }
-          : latestRef.current.profile;
+          : { ...DEFAULT_PROFILE, name: "", school: "", district: "" };
         const fullName = String(cloudProfile.name ?? "").trim();
         const profileComplete =
           fullName.split(/\s+/).filter(Boolean).length >= 2 &&
