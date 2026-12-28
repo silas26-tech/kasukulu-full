@@ -9,7 +9,7 @@ export interface LessonPart {
   blurb: string;
 }
 
-const PARTS_PREFIX = "kasukulu_parts_v2:";
+const PARTS_PREFIX = "kasukulu_parts_v3:";
 const DONE_KEY = "kasukulu_parts_done_v1";
 
 export function partsStorageKey(topic: SyllabusTopic): string {
