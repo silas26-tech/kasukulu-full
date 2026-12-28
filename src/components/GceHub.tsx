@@ -24,9 +24,9 @@ import { GCE_EVENT, loadGce, saveGce, type GceDetails } from "../utils/gce";
 const CHECKLIST: { id: string; text: string }[] = [
   { id: "subjects", text: "Choose the subjects you will write" },
   { id: "centre", text: "Find an examination centre near you" },
-  { id: "id", text: "Get your identity document ready (confirm accepted documents with ECZ)" },
+  { id: "id", text: "Prepare your National Registration Card (NRC) or valid passport" },
   { id: "fee", text: "Confirm the current entry fee and payment process with ECZ" },
-  { id: "register", text: "Register with ECZ before the published deadline" },
+  { id: "register", text: "Contact a registered GCE examination centre; the centre enters your details in ECZ OCRS" },
   { id: "slip", text: "Collect and check your examination slip" },
   { id: "papers", text: "Complete at least three practice papers for each subject" },
   { id: "mock", text: "Sit a timed mock examination" },
@@ -43,7 +43,9 @@ const GCE_PRACTICAL_GUIDE_KEYS: Record<string, string> = {
 };
 
 const WHAT_GCE_ASKS: string[] = [
-  "GCE is the ECZ examination route for private candidates. The Grade 12 learning catalogue in Kasukulu is used as the starting point for revision.",
+  "GCE is the ECZ examination route for private candidates. A candidate must be entered through a registered examination centre; the centre confirms the entry with ECZ. The Grade 12 learning catalogue in Kasukulu supports subject revision.",
+  "The 2027 ECZ registration guidelines require an NRC or valid passport. A GCE candidate may enter one or more subjects, up to a maximum of nine.",
+  "GCE results may be accumulated across GCE sittings under ECZ rules. School Certificate and GCE results are separate and cannot be combined.",
   "Paper structure and question formats differ by subject. Check the current ECZ syllabus and examination instructions for the papers you are entering.",
   "Pay close attention to command words such as state, define, describe, explain, calculate and discuss.",
   "In Mathematics and Sciences, show the method and intermediate working where required; do not rely on a final answer alone.",
@@ -132,7 +134,7 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
               <GraduationCap className="h-7 w-7 text-emerald-800" /> GCE Wing
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-slate-600">
-              Prepare for your ECZ General Certificate of Education as a private candidate with a subject-based study plan, guided revision, practice papers and mock exams.
+              Prepare for your ECZ General Certificate of Education as a private candidate with up to nine selected subjects, a subject-based study plan, guided revision, practice papers and mock exams. Registration is completed through a registered examination centre.
             </p>
           </div>
           <div className="rounded-2xl border border-emerald-100 bg-white px-4 py-3 sm:min-w-36">
