@@ -82,6 +82,12 @@ export function AdminDashboard({
     registeredAccounts: number;
     completedProfiles: number;
     incompleteProfiles: number;
+    incompleteAccounts: Array<{
+      uidSuffix: string;
+      phoneHint: string;
+      createdAt?: string;
+      missingFields: string[];
+    }>;
     checkedAt?: string;
   } | null>(null);
   const [accountStatsLoading, setAccountStatsLoading] = useState(false);
@@ -184,6 +190,14 @@ export function AdminDashboard({
             registeredAccounts: Number(payload.registeredAccounts) || 0,
             completedProfiles: Number(payload.completedProfiles) || 0,
             incompleteProfiles: Number(payload.incompleteProfiles) || 0,
+            incompleteAccounts: Array.isArray(payload.incompleteAccounts)
+              ? payload.incompleteAccounts.map((account: any) => ({
+                  uidSuffix: String(account.uidSuffix ?? ""),
+                  phoneHint: String(account.phoneHint ?? "Phone not available"),
+                  createdAt: typeof account.createdAt === "string" ? account.createdAt : undefined,
+                  missingFields: Array.isArray(account.missingFields) ? account.missingFields.map(String) : [],
+                }))
+              : [],
             checkedAt: typeof payload.checkedAt === "string" ? payload.checkedAt : undefined,
           });
           setAccountStatsError(null);
@@ -538,6 +552,38 @@ export function AdminDashboard({
             <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
               Account totals could not be refreshed: {accountStatsError}
             </div>
+          )}
+          {accountStats && accountStats.incompleteAccounts.length > 0 && (
+            <section className="rounded-2xl border border-amber-200 bg-white p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">Incomplete Registrations</h2>
+                  <p className="text-xs text-slate-600">These accounts are kept intact. Ask the learners to sign in again and finish the missing details.</p>
+                </div>
+                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
+                  {accountStats.incompleteAccounts.length} need attention
+                </span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {accountStats.incompleteAccounts.map((account) => (
+                  <div key={account.uidSuffix + account.phoneHint} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-800">
+                        <span>Phone ending {account.phoneHint.replace(/^.*?(\d{4})$/, "$1")}</span>
+                        <span className="text-slate-400 font-normal">Account …{account.uidSuffix}</span>
+                        {account.createdAt && (
+                          <span className="text-slate-500 font-normal">Created {new Date(account.createdAt).toLocaleDateString()}</span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-amber-800">
+                        Missing: {account.missingFields.length ? account.missingFields.join(", ") : "Learner profile"}
+                      </p>
+                    </div>
+                    <span className="text-[11px] text-slate-500">No deletion action available</span>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
