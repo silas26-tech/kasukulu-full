@@ -2411,6 +2411,19 @@ async function startServer() {
       const baseInstruction = buildTutorSystemInstruction(tutor, profile, topic);
       const focusTitle = safeCustom || topic?.title || tutor.subjectFocus;
       const nSections = safePart ? 4 : 6;
+      const isCbcForm = ["Grade 8", "Grade 9", "Grade 10", "Grade 11"].includes(profile.grade);
+      const subjectExamGuidance: Record<string, string> = {
+        "Mathematics I": "ECZ 2026 Mathematics I uses scenario-based multi-step real-life items, calculations, graphs, diagrams and reasoning. Full paper: Sections A and B, four compulsory A items and one chosen from two B items; 100 marks, 2 hours 30 minutes.",
+        "Mathematics II": "ECZ 2026 Mathematics II uses scenario-based multi-step real-life items, calculations, graphs, diagrams and reasoning. Full paper: Sections A and B, four compulsory A items and one chosen from two B items; 100 marks, 2 hours 30 minutes.",
+        "Physics": "ECZ 2026 Physics uses six compulsory scenario-based semi-structured and open-ended items. Use diagrams, graphs, tables, sub-items, scientific reasoning, calculations with units, data interpretation and investigations.",
+        "Biology": "ECZ 2026 Biology uses four compulsory scenario-based semi-structured and essay-type items. Include practical/investigative skills: observations, recording data, labelled diagrams, inferences, conclusions and application of biological principles.",
+        "Agricultural Science": "ECZ 2026 Agricultural Science uses five compulsory scenario-based semi-structured and essay items about real-life agricultural problems. Use farm contexts, interpretation, practical decisions and justified recommendations.",
+        "Chemistry": "ECZ 2026 Chemistry practice should use real-life scenarios, semi-structured questions, calculations, practical/investigative contexts, observations, data interpretation and extended explanations."
+      };
+      const assessmentGuidance = isCbcForm
+        ? (subjectExamGuidance[topic?.subject ?? ""] ?? "Use the relevant subject construct and Elements of Construct in the ECZ 2026 Assessment Schemes. Prefer authentic scenarios, subject-specific skills, data/diagram interpretation and applied tasks. Balance remembering, understanding, applying and higher-order thinking.")
+        : "This learner is not in the Form 1–4 cohort. Do not apply the 2026 Form 1–4 assessment structure. Use the applicable legacy Grade-level teaching syllabus and ECZ specimen/assessment scheme.";
+
 
       // Writing a lesson can take a minute or more. Many hosts cut a request that
       // sends nothing for ~100 seconds, so answer right away and keep the line alive
@@ -2442,6 +2455,7 @@ async function startServer() {
           'ECZ PRACTICE: give 3 "eczExamples" with different command words and mark values, increasing in difficulty. Include realistic structured sub-parts such as (a), (b)(i), (b)(ii) when suitable. Give model answers with enough detail to earn the stated marks.',
           \`ECZ CHECKLIST: give "mustKnow" as 6–10 concrete things a learner should be able to explain, do, calculate, draw or identify. Give "examTip" as one practical mark-winning instruction.\${topic?.keyTerms?.length ? \` Supplied syllabus key terms: \${topic.keyTerms.join(", ")}. Cover every relevant one.\` : ""}\`,
           "EXERCISE: create a balanced examination-style practice set based only on the material taught. Include exactly 6 MCQs with four plausible options, one correct answer and a teaching explanation; test understanding and application, not just recall. Include exactly 3 written/structured questions with varied demand and a total range of 12–18 marks. Use realistic classroom and ECZ-style scenarios, data, short case studies, calculations, diagram/graph/map interpretation or practical planning when relevant. Structure with sub-parts (a), (b)(i), (b)(ii) where natural. Mix recall, understanding, application and higher-order reasoning. Every written question must have maxMarks, markingPoints as an array of short strings with mark values embedded (for example 'Correct definition (1 mark)'), and a concise full-mark modelAnswer. For calculations show formula, substitution, working and units; for explanation show cause/effect; for comparison give paired points. Do not force irrelevant question types.",
+          `ECZ SUBJECT-SPECIFIC EXAM FORMAT: ${assessmentGuidance} Any short MCQ self-check is formative revision only, not a substitute for the official paper structure.`,
           WRITING_RULES,
         ].join("\n"),
         config: {
