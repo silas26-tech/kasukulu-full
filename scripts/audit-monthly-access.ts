@@ -59,7 +59,7 @@ assert.ok(topicDrillRoute.includes("requireMonthlyTopicAccess"), "Topic drills m
 assert.ok(partsRoute.indexOf("requireMonthlyTopicAccess") < partsRoute.indexOf("readJsonFromDisk"), "Lesson-part access must be checked before serving cached content.");
 assert.ok(quizRoute.includes("requireMonthlyTopicAccess"), "Topic quizzes must enforce monthly topic access.");
 assert.ok(mockRoute.includes("getMonthlyTopicAccess") && mockRoute.includes("unlockedTopics"), "Mock papers must use only currently released topics.");
-assert.ok(mockRoute.includes('"mock-v2"') && mockRoute.includes("unlockedTopics.map"), "Mock-paper cache keys must include the released topic set.");
+assert.ok(mockRoute.includes('"mock-v3"') && mockRoute.includes("unlockedTopics.map"), "Mock-paper cache keys must include the released topic set.");
 assert.ok(practiceRoute.includes("requireMonthlyTopicAccess"), "Weak-spot practice must enforce monthly topic access.");
 const paperAccessStart = serverSource.indexOf("async function hasPaidPaperAccess");
 const paperAccessEnd = serverSource.indexOf("function deviceOrAccountKey", paperAccessStart);
