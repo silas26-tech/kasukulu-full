@@ -668,7 +668,7 @@ export function WelcomeOnboarding({
                   )}
                 </div>
 
-                <label className="block">
+                <div className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
                     Province <span className="text-red-600">*</span>
                   </span>
@@ -695,7 +695,7 @@ export function WelcomeOnboarding({
                     />
                     I confirm this is my current province.
                   </label>
-                </label>
+                </div>
                 <label className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
                     District
@@ -719,7 +719,7 @@ export function WelcomeOnboarding({
                     <h2 className="text-sm font-bold text-slate-900">A-Level pathway and subject choices</h2>
                     <p className="text-xs text-slate-700 mt-1">The first national A-Level intake starts in February 2027. Select your specialisation, then choose four subjects from its subject list.</p>
                   </div>
-                  <label className="block">
+                  <div className="block">
                     <span className="block text-xs font-semibold text-slate-800 mb-1">Choose one of the 12 Ministry-announced pathways <span className="text-red-600">*</span></span>
                     <select
                       value={aLevelPathwayId}
@@ -741,7 +741,7 @@ export function WelcomeOnboarding({
                       />
                       I confirm this is my intended A-Level pathway.
                     </label>
-                  </label>
+                  </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-slate-800">Choose exactly four subjects</span>
                     <span className="text-xs font-bold tabular-nums text-emerald-800">{aLevelSubjects.length}/4 selected</span>
