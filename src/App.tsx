@@ -280,7 +280,6 @@ export default function App() {
   const [profile, setProfile] = useState<LearnerProfile>(loadProfile);
   // Admin wing preview is session-only and never overwrites the administrator's learner profile.
   const [adminPreviewGrade, setAdminPreviewGrade] = useState<GradeLevel | null>(null);
-  const activeGrade = isAdmin && adminPreviewGrade ? adminPreviewGrade : profile.grade;
   const [progress, setProgress] = useState<StudyProgress>(loadProgress);
   const progressForCurrentPackage = useMemo<StudyProgress>(() => ({
     ...progress,
@@ -320,6 +319,7 @@ export default function App() {
   >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(loadProfile().grade) ? "kids" : "home"));
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => checkAdminSession());
+  const activeGrade = isAdmin && adminPreviewGrade ? adminPreviewGrade : profile.grade;
 
   useEffect(() => {
     if (appView === "kids" && !/^Grade [1-4]$/.test(profile.grade) && !isAdmin) {
