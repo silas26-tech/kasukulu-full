@@ -316,6 +316,8 @@ export default function App() {
     | "admin"
   >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(loadProfile().grade) ? "kids" : "home"));
 
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => checkAdminSession());
+
   useEffect(() => {
     if (appView === "kids" && !/^Grade [1-4]$/.test(profile.grade) && !isAdmin) {
       setAppView("home");
@@ -332,7 +334,6 @@ export default function App() {
   useEffect(() => {
     clearChallengeFromUrl();
   }, []);
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => checkAdminSession());
 
   useEffect(() => {
     const syncGceWing = () => {
