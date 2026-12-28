@@ -1,0 +1,338 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  Headphones,
+  Music2,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Star,
+  Volume2,
+} from "lucide-react";
+
+type KidsTab = "play" | "alphabet" | "songs" | "zambia";
+
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const LETTER_WORDS = [
+  ["A", "Apple", "🍎"], ["B", "Ball", "⚽"], ["C", "Cat", "🐱"],
+  ["D", "Drum", "🥁"], ["E", "Elephant", "🐘"], ["F", "Fish", "🐟"],
+  ["G", "Goat", "🐐"], ["H", "House", "🏠"], ["I", "Ice", "🧊"],
+  ["J", "Juice", "🧃"], ["K", "Kite", "🪁"], ["L", "Lion", "🦁"],
+  ["M", "Mango", "🥭"], ["N", "Nest", "🪺"], ["O", "Orange", "🍊"],
+  ["P", "Pencil", "✏️"], ["Q", "Queen", "👑"], ["R", "Rabbit", "🐇"],
+  ["S", "Sun", "☀️"], ["T", "Tree", "🌳"], ["U", "Umbrella", "☂️"],
+  ["V", "Van", "🚐"], ["W", "Water", "💧"], ["X", "Xylophone", "🎼"],
+  ["Y", "Yo-yo", "🪀"], ["Z", "Zebra", "🦓"],
+];
+
+const KIDS_SONGS = [
+  {
+    id: "count",
+    title: "Let's Count Together",
+    emoji: "🔢",
+    description: "Count from one to ten with a happy beat.",
+    lyrics: ["One, two, three, come count with me!", "Four, five, six, as happy as can be!", "Seven, eight, nine, ten!", "Let's count them all again!"],
+    notes: [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.5],
+  },
+  {
+    id: "wash",
+    title: "Wash, Wash, Wash Your Hands",
+    emoji: "🫧",
+    description: "A cheerful song about clean hands.",
+    lyrics: ["Wash, wash, wash your hands,", "Make them nice and clean.", "Front and back and in between,", "The cleanest hands you've seen!"],
+    notes: [392, 440, 523.25, 587.33, 523.25, 440, 392, 523.25, 587.33, 659.25, 587.33, 523.25],
+  },
+  {
+    id: "colours",
+    title: "Colours All Around",
+    emoji: "🌈",
+    description: "Find colours in the world around you.",
+    lyrics: ["Red like a flower, yellow like the sun,", "Blue like the sky, learning is fun!", "Green like the grass where butterflies play,", "Colours are all around us every day!"],
+    notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 587.33, 659.25, 523.25],
+  },
+  {
+    id: "days",
+    title: "Seven Days of the Week",
+    emoji: "📅",
+    description: "Remember all seven days in order.",
+    lyrics: ["Monday, Tuesday, Wednesday too,", "Thursday, Friday, here comes the weekend!", "Saturday, Sunday, time to play,", "Seven days make every week!"],
+    notes: [392, 440, 493.88, 523.25, 587.33, 659.25, 698.46, 659.25, 587.33, 523.25, 440, 392],
+  },
+  {
+    id: "zambia",
+    title: "Beautiful Zambia",
+    emoji: "🇿🇲",
+    description: "An original little song celebrating home.",
+    lyrics: ["Zambia, our home, so lovely and bright,", "Rivers and forests, sunshine and light.", "We learn and we help, together we grow,", "One Zambia, one nation, wherever we go!"],
+    notes: [523.25, 587.33, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 698.46, 783.99],
+  },
+];
+
+const ANTHEM_AUDIO = "https://www.cabinet.gov.zm/newsite/wp-content/uploads/2024/01/Zambian-Anthem-Vocal.mp3";
+const ANTHEM_VERSES = [
+  ["Stand and sing of Zambia, proud and free,", "Land of work and joy in unity,", "Victors in the struggle for the right,", "We've won freedom's fight.", "All one, strong and free."],
+  ["Africa is our own motherland,", "Fashion'd with and blessed by God's good hand,", "Let us all her people join as one,", "Brothers under the sun.", "All one, strong and free."],
+  ["One land and one nation is our cry,", "Dignity and peace 'neath Zambia's sky,", "Like our noble eagle in its flight,", "Zambia-praise to thee.", "All one, strong and free."],
+  ["Praise be to God,", "Praise be, praise be, praise be,", "Bless our great nation,", "Zambia, Zambia, Zambia,", "Free men we stand", "Under the flag of our land,", "Zambia-praise to thee.", "All one, strong and free."],
+];
+
+function useKidsMelody() {
+  const contextRef = useRef<AudioContext | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const [playing, setPlaying] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  const stop = () => {
+    timersRef.current.forEach(window.clearTimeout);
+    timersRef.current = [];
+    setPlaying(false);
+    setActiveIndex(-1);
+    if (contextRef.current && contextRef.current.state === "running") {
+      void contextRef.current.suspend();
+    }
+  };
+
+  const play = async (notes: number[], onIndex?: (index: number) => void) => {
+    stop();
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    const context = contextRef.current ?? new AudioContextClass();
+    contextRef.current = context;
+    if (context.state === "suspended") await context.resume();
+    const startAt = context.currentTime + 0.08;
+    const step = 0.34;
+    notes.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, startAt + index * step);
+      gain.gain.exponentialRampToValueAtTime(0.11, startAt + index * step + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + index * step + 0.29);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startAt + index * step);
+      oscillator.stop(startAt + index * step + 0.3);
+      const timer = window.setTimeout(() => {
+        setActiveIndex(index);
+        onIndex?.(index);
+      }, index * step * 1000);
+      timersRef.current.push(timer);
+    });
+    const endTimer = window.setTimeout(() => {
+      setPlaying(false);
+      setActiveIndex(-1);
+      timersRef.current = [];
+      void context.suspend();
+    }, notes.length * step * 1000 + 100);
+    timersRef.current.push(endTimer);
+    setPlaying(true);
+  };
+
+  useEffect(() => () => {
+    timersRef.current.forEach(window.clearTimeout);
+    if (contextRef.current) void contextRef.current.close();
+  }, []);
+
+  return { play, stop, playing, activeIndex };
+}
+
+export function PrimaryKidsWorld({
+  learnerName,
+  grade,
+  onBackHome,
+  onOpenClassroom,
+}: {
+  learnerName: string;
+  grade: string;
+  onBackHome: () => void;
+  onOpenClassroom: () => void;
+}) {
+  const [tab, setTab] = useState<KidsTab>("play");
+  const [selectedSong, setSelectedSong] = useState(KIDS_SONGS[0]);
+  const [anthemError, setAnthemError] = useState(false);
+  const [letterIndex, setLetterIndex] = useState(-1);
+  const melody = useKidsMelody();
+
+  const playAlphabet = () => {
+    setLetterIndex(-1);
+    const notes = LETTERS.map((_, i) => 392 * Math.pow(2, (i % 7) / 12));
+    void melody.play(notes, setLetterIndex);
+  };
+
+  const playSong = (song: (typeof KIDS_SONGS)[number]) => {
+    setSelectedSong(song);
+    void melody.play(song.notes, (index) => {
+      const lineIndex = Math.min(song.lyrics.length - 1, Math.floor(index / 3));
+      setSelectedSong((current) => current.id === song.id ? { ...current, activeLine: lineIndex } as typeof current : current);
+    });
+  };
+
+  return (
+    <div className="min-h-[75vh] space-y-5 pb-8">
+      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FFCE59] via-[#FF9F54] to-[#F47C7C] p-5 sm:p-8 text-[#4B351C] shadow-xl">
+        <div aria-hidden="true" className="absolute -right-8 -top-10 h-44 w-44 rounded-full bg-white/25 blur-sm" />
+        <div aria-hidden="true" className="absolute -bottom-12 left-1/3 h-40 w-40 rounded-full bg-[#FFF1A8]/50 blur-2xl" />
+        <div className="relative flex items-center justify-between gap-3">
+          <button type="button" onClick={onBackHome} className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-2 text-sm font-extrabold text-[#71451D] shadow-sm">
+            <ArrowLeft className="h-4 w-4" /> Home
+          </button>
+          <span className="rounded-full bg-white/70 px-3 py-1.5 text-xs font-black text-[#71451D]">{grade}</span>
+        </div>
+        <div className="relative mt-5 grid items-center gap-5 md:grid-cols-[1.3fr_.7fr]">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[.2em] text-[#87511D]">Kasukulu Kids World</p>
+            <h1 className="mt-2 text-4xl font-black leading-tight sm:text-6xl">Hello, {learnerName || "little star"}! 🌟</h1>
+            <p className="mt-3 max-w-xl text-base font-bold leading-relaxed text-[#65421F]">Let's sing, play, discover and learn together. Every little step makes you shine!</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setTab("alphabet")} className="rounded-2xl bg-white px-4 py-3 text-sm font-black text-[#A14D20] shadow-md transition-transform hover:-translate-y-0.5">🔤 Sing ABC to Z</button>
+              <button type="button" onClick={() => setTab("songs")} className="rounded-2xl bg-[#286B42] px-4 py-3 text-sm font-black text-white shadow-md transition-transform hover:-translate-y-0.5">🎵 Children's songs</button>
+            </div>
+          </div>
+          <div className="relative mx-auto flex h-48 w-full max-w-xs items-center justify-center">
+            <div className="absolute h-40 w-40 animate-pulse rounded-full bg-white/45" />
+            <div className="relative grid h-36 w-36 place-items-center rounded-[2.5rem] border-4 border-white/80 bg-gradient-to-br from-[#6FD5E8] to-[#438FDC] text-7xl shadow-2xl">🦁</div>
+            <span className="absolute right-4 top-1 text-4xl animate-bounce">⭐</span>
+            <span className="absolute bottom-2 left-2 text-4xl animate-bounce [animation-delay:300ms]">🎈</span>
+            <span className="absolute bottom-0 right-2 text-3xl">🌈</span>
+          </div>
+        </div>
+      </section>
+
+      <nav aria-label="Kids World sections" className="grid grid-cols-4 gap-2">
+        {([
+          ["play", "Play", "🧩"],
+          ["alphabet", "ABC to Z", "🔤"],
+          ["songs", "Music", "🎵"],
+          ["zambia", "Zambia", "🇿🇲"],
+        ] as const).map(([id, label, emoji]) => (
+          <button key={id} type="button" onClick={() => { melody.stop(); setTab(id); }} className={`rounded-2xl border-2 px-2 py-3 text-center text-xs sm:text-sm font-black shadow-sm transition-all ${tab === id ? "border-[#F59B36] bg-[#FFF0C6] text-[#78451D]" : "border-white bg-white text-slate-700 hover:border-[#F7C76C]"}`}>
+            <span className="block text-2xl">{emoji}</span><span>{label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {tab === "play" && (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["🔤", "Letters and sounds", "Meet every letter from A to Z.", () => setTab("alphabet")],
+            ["🎵", "Sing and dance", "Original songs made for little learners.", () => setTab("songs")],
+            ["🇿🇲", "Our Zambia", "Learn about our anthem and national pride.", () => setTab("zambia")],
+            ["🔢", "Numbers", "Count, clap and recognise numbers.", () => { setSelectedSong(KIDS_SONGS[0]); setTab("songs"); }],
+            ["🫧", "Healthy habits", "Learn to wash hands and stay clean.", () => { setSelectedSong(KIDS_SONGS[1]); setTab("songs"); }],
+            ["🌈", "Colours and days", "Notice colours and remember the days.", () => { setSelectedSong(KIDS_SONGS[2]); setTab("songs"); }],
+          ].map(([emoji, title, description, action]) => (
+            <button key={String(title)} type="button" onClick={action as () => void} className="rounded-3xl border border-white bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
+              <span className="text-4xl">{emoji as string}</span>
+              <h2 className="mt-3 text-lg font-black text-slate-900">{title as string}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">{description as string}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-black text-[#287345]">Let's go <ChevronRight className="h-4 w-4" /></span>
+            </button>
+          ))}
+          <button type="button" onClick={onOpenClassroom} className="rounded-3xl border border-[#B9E7C8] bg-[#E8F8ED] p-5 text-left shadow-sm">
+            <BookOpen className="h-9 w-9 text-[#287345]" />
+            <h2 className="mt-3 text-lg font-black text-slate-900">My Classroom</h2>
+            <p className="mt-1 text-sm text-slate-600">Open your normal school lessons and exercises.</p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-black text-[#287345]">Learn more <ChevronRight className="h-4 w-4" /></span>
+          </button>
+        </section>
+      )}
+
+      {tab === "alphabet" && (
+        <section className="rounded-3xl border border-white bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 className="text-2xl font-black text-slate-900">The Alphabet Song 🎶</h2><p className="text-sm text-slate-600">Follow the letters and sing along from A to Z.</p></div>
+            <button type="button" onClick={playAlphabet} className="inline-flex items-center gap-2 rounded-2xl bg-[#F49A36] px-4 py-3 font-black text-white shadow-sm"><Play className="h-5 w-5" /> Play ABC song</button>
+          </div>
+          <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {LETTER_WORDS.map(([letter, word, emoji], index) => (
+              <div key={letter} className={`rounded-2xl border-2 p-2 text-center transition-all ${letterIndex === index ? "scale-105 border-[#F29A36] bg-[#FFF0C6] shadow-md" : "border-slate-100 bg-[#F8FBFF]"}`}>
+                <div className="text-2xl font-black text-[#277144] sm:text-3xl">{letter}</div>
+                <div className="text-2xl">{emoji}</div>
+                <div className="text-[10px] font-bold text-slate-600 sm:text-xs">{word}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F2F8FF] p-3">
+            <p className="text-sm font-bold text-slate-700">{letterIndex >= 0 ? `Now singing: ${LETTERS[letterIndex]}` : "Ready? Tap play and sing each letter aloud!"}</p>
+            {melody.playing && <button type="button" onClick={melody.stop} className="rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-700"><Pause className="mr-1 inline h-4 w-4" /> Stop</button>}
+          </div>
+        </section>
+      )}
+
+      {tab === "songs" && (
+        <section className="grid gap-4 lg:grid-cols-[.8fr_1.2fr]">
+          <div className="space-y-2">
+            <h2 className="px-1 text-xl font-black text-slate-900">Little Learners Music 🎧</h2>
+            <p className="px-1 text-sm text-slate-600">Happy, gentle songs for children—not the adult study playlist.</p>
+            {KIDS_SONGS.map((song) => (
+              <button key={song.id} type="button" onClick={() => playSong(song)} className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-all ${selectedSong.id === song.id ? "border-[#F2B64C] bg-[#FFF5D9]" : "border-white bg-white"}`}>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#EAF7EF] text-2xl">{song.emoji}</span>
+                <span className="min-w-0 flex-1"><span className="block font-black text-slate-900">{song.title}</span><span className="block text-xs text-slate-600">{song.description}</span></span>
+                <Play className="h-5 w-5 shrink-0 text-[#287345]" />
+              </button>
+            ))}
+          </div>
+          <div className="rounded-3xl border border-white bg-gradient-to-br from-[#E7F8F0] to-[#FFF3D8] p-5 shadow-sm sm:p-7">
+            <div className="flex items-center justify-between gap-3"><span className="text-4xl">{selectedSong.emoji}</span><span className="rounded-full bg-white/80 px-3 py-1 text-xs font-black text-[#287345]">Kasukulu original</span></div>
+            <h3 className="mt-3 text-2xl font-black text-slate-900">{selectedSong.title}</h3>
+            <p className="mt-1 text-sm text-slate-600">{selectedSong.description}</p>
+            <div className="mt-5 space-y-3">
+              {selectedSong.lyrics.map((line, index) => (
+                <p key={line} className={`rounded-xl px-3 py-2 text-base font-extrabold transition-all ${(selectedSong as typeof selectedSong & {activeLine?:number}).activeLine === index ? "bg-[#FFE09B] text-[#6B3D17] scale-[1.02]" : "bg-white/75 text-slate-700"}`}>{line}</p>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button type="button" onClick={() => playSong(selectedSong)} className="inline-flex items-center gap-2 rounded-2xl bg-[#287345] px-4 py-3 font-black text-white"><Play className="h-4 w-4" /> Play tune</button>
+              {melody.playing && <button type="button" onClick={melody.stop} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 font-black text-slate-700"><Pause className="h-4 w-4" /> Stop</button>}
+              <button type="button" onClick={() => setSelectedSong(KIDS_SONGS[0])} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 font-black text-slate-700"><RotateCcw className="h-4 w-4" /> Reset</button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {tab === "zambia" && (
+        <section className="space-y-4">
+          <div className="rounded-3xl border border-[#E9D7A4] bg-gradient-to-br from-[#FFF8DF] to-white p-5 shadow-sm sm:p-7">
+            <div className="flex items-center gap-3"><span className="text-4xl">🇿🇲</span><div><p className="text-xs font-black uppercase tracking-widest text-[#8A6420]">Our country, our pride</p><h2 className="text-2xl font-black text-slate-900">Zambia's National Anthem</h2></div></div>
+            <p className="mt-2 text-sm text-slate-600">Listen respectfully, follow the words and learn what unity means.</p>
+            <audio controls preload="none" className="mt-4 w-full" onError={() => setAnthemError(true)}>
+              <source src={ANTHEM_AUDIO} type="audio/mpeg" />
+            </audio>
+            {anthemError && <p className="mt-2 text-xs text-amber-800">The official audio could not load. You can still read and practise the words below.</p>}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {ANTHEM_VERSES.map((verse, index) => (
+                <article key={index} className="rounded-2xl bg-white/90 p-4">
+                  <h3 className="mb-2 font-black text-[#287345]">{index === 3 ? "Chorus" : `Verse ${index + 1}`}</h3>
+                  {verse.map((line) => <p key={line} className="text-sm font-semibold leading-relaxed text-slate-700">{line}</p>)}
+                </article>
+              ))}
+            </div>
+            <p className="mt-4 text-xs text-slate-500">Official lyrics and vocal recording: Office of the Cabinet, Government of Zambia.</p>
+            <a href="https://www.cabinet.gov.zm/newsite/?page_id=809" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-[#287345] underline">Check the official national anthem page <ChevronRight className="h-4 w-4" /></a>
+          </div>
+          <div className="rounded-3xl border border-white bg-white p-5 shadow-sm">
+            <h3 className="text-xl font-black text-slate-900">A few things to learn about Zambia</h3>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["🦅", "National bird", "African fish eagle"],
+                ["🌳", "National tree", "Zambezi teak"],
+                ["💧", "Famous waterfall", "Victoria Falls"],
+                ["🤝", "National motto", "One Zambia, One Nation"],
+              ].map(([emoji, label, value]) => <div key={label} className="rounded-2xl bg-[#F5FAF6] p-3 text-center"><div className="text-3xl">{emoji}</div><p className="mt-1 text-xs font-bold text-slate-500">{label}</p><p className="text-sm font-black text-slate-800">{value}</p></div>)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#286B42] p-4 text-white">
+        <div><p className="font-black">Keep learning, little star! ⭐</p><p className="text-xs text-white/85">You can visit My Classroom whenever you're ready.</p></div>
+        <button type="button" onClick={onOpenClassroom} className="rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#286B42]">My Classroom <ChevronRight className="ml-1 inline h-4 w-4" /></button>
+      </footer>
+    </div>
+  );
+}
