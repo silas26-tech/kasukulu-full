@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import type { User } from "firebase/auth";
 import { accountLabel, subscribeToAuth } from "../firebase";
+import { saveCloudAccount } from "../utils/cloudProfile";
 import { SignInPanel } from "./SignInPanel";
 import {
   A_LEVEL_TUTORS,
@@ -82,6 +83,12 @@ export function WelcomeOnboarding({
   const [school, setSchool] = useState(initialProfile.school ?? "");
   const [grade, setGrade] = useState<GradeLevel>(initialProfile.grade);
   const [province, setProvince] = useState(initialProfile.province);
+  const [provinceConfirmed, setProvinceConfirmed] = useState(false);
+  const [gradeConfirmed, setGradeConfirmed] = useState(false);
+  const [languageConfirmed, setLanguageConfirmed] = useState(false);
+  const [paceConfirmed, setPaceConfirmed] = useState(false);
+  const [pathwayConfirmed, setPathwayConfirmed] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [district, setDistrict] = useState(initialProfile.district ?? "");
   const [languageAid, setLanguageAid] = useState<LanguageAid>(
     initialProfile.languageAid
@@ -112,8 +119,9 @@ export function WelcomeOnboarding({
   const visibleSignupTutors =
     grade === "A-Level" ? A_LEVEL_TUTORS : ECZ_SCHOOL_TUTORS;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingProfile) return;
     const cleanName = name.trim();
     if (cleanName.split(/\s+/).filter(Boolean).length < 2) {
       setNameError("Please enter your full names (at least first name and surname).");
@@ -127,12 +135,40 @@ export function WelcomeOnboarding({
       setNameError("Please enter your district.");
       return;
     }
+    if (!gradeConfirmed) {
+      setNameError("Please confirm your learning level and grade.");
+      return;
+    }
+    if (!provinceConfirmed) {
+      setNameError("Please select and confirm your province.");
+      return;
+    }
+    if (!languageConfirmed) {
+      setNameError("Please choose your preferred language support.");
+      return;
+    }
+    if (!paceConfirmed) {
+      setNameError("Please choose how your tutor should teach you.");
+      return;
+    }
+    if (gce.enabled && grade === "Grade 12" && gce.subjects.length < 1) {
+      setNameError("Please select at least one GCE examination subject.");
+      return;
+    }
+    if (gce.enabled && grade === "Grade 12" && !gce.registered) {
+      setNameError("Please tell us whether you have registered with ECZ.");
+      return;
+    }
     if (!user) {
       setAccountError(true);
       return;
     }
     if (!agreed) {
       setAgreeError(true);
+      return;
+    }
+    if (grade === "A-Level" && !pathwayConfirmed) {
+      setNameError("Please confirm your A-Level pathway.");
       return;
     }
     if (grade === "A-Level" && aLevelSubjects.length !== 4) {
@@ -149,18 +185,29 @@ export function WelcomeOnboarding({
         intake: "February 2027",
       }));
     }
-    onComplete(
-      {
-        name: cleanName,
-        school: school.trim(),
-        grade,
-        province,
-        district: district.trim(),
-        languageAid,
-        pace,
-      },
-      tutorId
-    );
+    const completedProfile: LearnerProfile = {
+      name: cleanName,
+      school: school.trim(),
+      grade,
+      province,
+      district: district.trim(),
+      languageAid,
+      pace,
+    };
+    setSavingProfile(true);
+    try {
+      // Persist the completed profile before granting access to the study area.
+      await saveCloudAccount(user.uid, completedProfile, tutorId);
+      onComplete(completedProfile, tutorId);
+    } catch (error) {
+      setNameError(
+        error instanceof Error
+          ? `We could not save your learner profile. Check your connection and try again. ${error.message}`
+          : "We could not save your learner profile. Check your connection and try again."
+      );
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   return (
@@ -453,6 +500,7 @@ export function WelcomeOnboarding({
                           type="button"
                           aria-pressed={active}
                           onClick={() => {
+                            setGradeConfirmed(true);
                             if (o.key === "alevel") {
                               setGrade("A-Level");
                               if (!A_LEVEL_TUTORS.some((t) => t.id === tutorId)) setTutorId(A_LEVEL_TUTORS[0].id);
@@ -489,6 +537,7 @@ export function WelcomeOnboarding({
                           key={g}
                           type="button"
                           onClick={() => {
+                            setGradeConfirmed(true);
                             setGrade(g);
                             if (g === "A-Level") {
                               if (!A_LEVEL_TUTORS.some((t) => t.id === tutorId)) {
@@ -532,6 +581,7 @@ export function WelcomeOnboarding({
                             if (e.target.checked) {
                               setSchool("Private Candidate");
                               setGrade("Grade 12");
+                              setGradeConfirmed(true);
                             } else if (school === "Private Candidate") {
                               setSchool("");
                             }
@@ -620,11 +670,14 @@ export function WelcomeOnboarding({
 
                 <label className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Province
+                    Province <span className="text-red-600">*</span>
                   </span>
                   <select
                     value={province}
-                    onChange={(e) => setProvince(e.target.value)}
+                    onChange={(e) => {
+                      setProvince(e.target.value);
+                      setProvinceConfirmed(true);
+                    }}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   >
                     {ZAMBIAN_PROVINCES.map((prov) => (
@@ -658,10 +711,11 @@ export function WelcomeOnboarding({
                     <p className="text-xs text-slate-700 mt-1">The first national A-Level intake starts in February 2027. Select your specialisation, then choose four subjects from its subject list.</p>
                   </div>
                   <label className="block">
-                    <span className="block text-xs font-semibold text-slate-800 mb-1">Choose one of the 12 Ministry-announced pathways</span>
+                    <span className="block text-xs font-semibold text-slate-800 mb-1">Choose one of the 12 Ministry-announced pathways <span className="text-red-600">*</span></span>
                     <select
                       value={aLevelPathwayId}
                       onChange={(e) => {
+                        setPathwayConfirmed(true);
                         setALevelPathwayId(e.target.value);
                         setALevelSubjects([]);
                       }}
@@ -723,7 +777,10 @@ export function WelcomeOnboarding({
                       <button
                         key={lang}
                         type="button"
-                        onClick={() => setLanguageAid(lang)}
+                        onClick={() => {
+                          setLanguageAid(lang);
+                          setLanguageConfirmed(true);
+                        }}
                         className={`py-2 px-3 rounded-xl border text-xs font-medium text-left transition-colors ${
                           active
                             ? "border-emerald-700 bg-emerald-50 text-emerald-950"
@@ -739,7 +796,7 @@ export function WelcomeOnboarding({
 
               <div>
                 <span className="block text-sm font-medium text-slate-700 mb-2">
-                  How Should Your Tutor Pace Lessons?
+                  How Should Your Tutor Pace Lessons? <span className="text-red-600">*</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {PACES.map((item) => {
@@ -748,7 +805,10 @@ export function WelcomeOnboarding({
                       <button
                         key={item.value}
                         type="button"
-                        onClick={() => setPace(item.value)}
+                        onClick={() => {
+                          setPace(item.value);
+                          setPaceConfirmed(true);
+                        }}
                         className={`rounded-xl border p-3 text-left transition-colors ${
                           active
                             ? "border-emerald-700 bg-emerald-50"
@@ -850,9 +910,10 @@ export function WelcomeOnboarding({
               <div className="pt-2 flex items-center justify-end">
                 <button
                   type="submit"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition-colors whitespace-nowrap min-h-[48px] cursor-pointer"
+                  disabled={savingProfile}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition-colors whitespace-nowrap min-h-[48px] cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                 >
-                  <span>Enter Study Studio</span>
+                  <span>{savingProfile ? "Saving your profile…" : "Complete Registration & Enter"}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
