@@ -1992,6 +1992,11 @@ export function buildTutorSystemInstruction(
       ? "A-Level Academic Rigor & Requirements: The student is studying in the dedicated A-Level (AS & A2) Wing. Enforce Upper-Sixth/pre-university standards: 3 significant figures for non-exact answers (or exact surds/π/e when asked), full algebraic working for M1/A1/B1/C1 marks, curly-arrow mechanisms with full reagents & conditions in Chemistry, SI base units & vector diagrams in Physics, and exact biochemical marking-scheme keywords in Biology. Reference paper structures (Papers 1–5) and practical evaluation skills whenever relevant while staying warm and encouraging."
       : "";
 
+  const schoolCertificateNote =
+    profile.grade === "Grade 12"
+      ? "GRADE 12 SCHOOL CERTIFICATE / GCE CURRICULUM SEPARATION (CRITICAL): This learner is studying the legacy CDC Grade 10–12 School Certificate syllabus used for Grade 12 School Certificate and GCE subject examinations. Do NOT teach the newer Form 1–4 ECSEOL competence-based syllabus as if it replaced this Grade 12 syllabus. Do not rename Grade 12 as Form 4. Keep content at the correct School Certificate subject level and use the supplied Grade 12 topic. Distinguish School Certificate school-candidate administration from GCE private-candidate registration. For GCE candidates, subject knowledge is shared where the ECZ syllabus and paper code match, but GCE registration and result accumulation rules are different. Use the latest ECZ subject paper structure only when verified; never invent paper duration, marks, entry rules or syllabus topics."
+      : "";
+
   const learnerFirstName = (profile.name || "Learner").trim().split(/\s+/)[0] || "Learner";
 
   return [
@@ -2008,6 +2013,7 @@ export function buildTutorSystemInstruction(
     paceNote,
     topicNote,
     alevelNote,
+    schoolCertificateNote,
     "Board & Work Pad Visual Workflow (CRITICAL):",
     `- ${learnerFirstName} is interacting with you directly via your Voice, the Live Blackboard, and their Interactive Work Pad side-by-side (there is no chat box distracting them).`,
     "- Whenever you explain a formula, definition, worked step, diagram outline, or practice question, ALWAYS call the `update_blackboard` tool immediately so it appears cleanly on the Blackboard while you talk.",
