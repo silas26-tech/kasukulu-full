@@ -4,6 +4,7 @@ import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts"
 import { CHEMISTRY_FORM_TOPICS } from "../src/data/chemistryFormSyllabus.ts";
 import { GEOGRAPHY_FORM_TOPICS } from "../src/data/geographyFormSyllabus.ts";
 import { CIVIC_EDUCATION_FORM_TOPICS } from "../src/data/civicEducationFormSyllabus.ts";
+import { RELIGIOUS_EDUCATION_FORM_TOPICS } from "../src/data/religiousEducationFormSyllabus.ts";
 import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/data/moreSubjectsSyllabus.ts";
@@ -65,7 +66,7 @@ for (const topic of MATHEMATICS_FORM_TOPICS) {
 }
 
 // Subject topic files must provide specific learning points rather than generic placeholders.
-for (const [subjectName, records] of [["Mathematics I", MATHEMATICS_FORM_TOPICS], ["Chemistry", CHEMISTRY_FORM_TOPICS], ["Geography", GEOGRAPHY_FORM_TOPICS], ["Civic Education", CIVIC_EDUCATION_FORM_TOPICS]] as const) {
+for (const [subjectName, records] of [["Mathematics I", MATHEMATICS_FORM_TOPICS], ["Chemistry", CHEMISTRY_FORM_TOPICS], ["Geography", GEOGRAPHY_FORM_TOPICS], ["Civic Education", CIVIC_EDUCATION_FORM_TOPICS], ["Religious Education", RELIGIOUS_EDUCATION_FORM_TOPICS]] as const) {
   for (const topic of records) {
     if (!topic.summary || /study the official .* syllabus topic|study .* as presented in the 2024/i.test(topic.summary)) {
       failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" still has a generic placeholder summary.");
