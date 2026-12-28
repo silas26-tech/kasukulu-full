@@ -62,7 +62,11 @@ export function ChallengesAcademy({ profile }: { profile: LearnerProfile }) {
   const [revealed, setRevealed] = useState(false);
   const [scores, setScores] = useState(loadScores);
   const [showGuide, setShowGuide] = useState(false);
-  const [mockHistory, setMockHistory] = useState<MockResult[]>(loadMockHistory);\n  const [mockActive, setMockActive] = useState(false);\n  const [mockFinished, setMockFinished] = useState(false);\n  const [mockSeconds, setMockSeconds] = useState(8 * 60);\n  const [mockAnswers, setMockAnswers] = useState<Record<string, number>>({});
+  const [mockHistory, setMockHistory] = useState<MockResult[]>(loadMockHistory);
+  const [mockActive, setMockActive] = useState(false);
+  const [mockFinished, setMockFinished] = useState(false);
+  const [mockSeconds, setMockSeconds] = useState(8 * 60);
+  const [mockAnswers, setMockAnswers] = useState<Record<string, number>>({});
   const [mockSaved, setMockSaved] = useState(false);\n\n  const mockQuestions = useMemo(() => QUESTIONS.filter(q => q.level === level), [level]);\n  const mockCorrect = mockQuestions.filter(q => mockAnswers[q.id] === q.answer).length;\n  const mockAttempted = mockQuestions.filter(q => mockAnswers[q.id] !== undefined).length;\n  const totalMockCorrect = mockHistory.reduce((sum, item) => sum + item.correct, 0);\n  const totalMockQuestions = mockHistory.reduce((sum, item) => sum + item.total, 0);\n  const averageMockAccuracy = totalMockQuestions ? Math.round(totalMockCorrect / totalMockQuestions * 100) : 0;\n\n  useEffect(() => {\n    if (!mockActive || mockFinished) return;\n    const timer = window.setInterval(() => setMockSeconds(seconds => {\n      if (seconds <= 1) { setMockActive(false); setMockFinished(true); return 0; }\n      return seconds - 1;\n    }), 1000);\n    return () => window.clearInterval(timer);\n  }, [mockActive, mockFinished]);\n\n  useEffect(() => {
     if (!mockFinished || mockSaved) return;
     const result: MockResult = { date: new Date().toISOString(), subject: "Mixed subjects", level, correct: mockCorrect, total: mockQuestions.length, secondsUsed: 8 * 60 - mockSeconds };
