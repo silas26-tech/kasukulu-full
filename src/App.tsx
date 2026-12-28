@@ -2398,6 +2398,15 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       setAdminPreviewGrade(wing.grade);
+                      if (wing.grade !== "A-Level") {
+                        const schoolTutor = ECZ_SCHOOL_TUTORS[0];
+                        setSelectedTutorId(schoolTutor.id);
+                        setActiveTopic(
+                          ECZ_SCHOOL_TOPICS.find(
+                            (topic) => topic.tutorId === schoolTutor.id && topic.grade === wing.grade
+                          ) ?? ECZ_SCHOOL_TOPICS.find((topic) => topic.grade === wing.grade) ?? null
+                        );
+                      }
                       if (wing.view === "gce") {
                         setAppView("gce");
                       } else if (wing.view === "alevel") {
@@ -2405,7 +2414,6 @@ export default function App() {
                       } else if (wing.view === "kids") {
                         navigateAppView("kids");
                       } else {
-                        setSelectedTutorId(ECZ_SCHOOL_TUTORS[0].id);
                         navigateAppView("home");
                       }
                     }}
