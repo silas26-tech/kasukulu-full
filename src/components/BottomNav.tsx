@@ -24,7 +24,7 @@ export type BottomNavTarget =
   | "competitions"
   | "admin"
   | "videos"
-  | "profile";
+  | "kids"\n  | "profile";
 
 type Props = {
   isALevel: boolean;
