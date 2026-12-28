@@ -397,7 +397,7 @@ export default function App() {
           : latestRef.current.profile;
         const fullName = String(merged.name ?? "").trim();
         const profileComplete =
-          fullName.split(/\\s+/).filter(Boolean).length >= 2 &&
+          fullName.split(/\s+/).filter(Boolean).length >= 2 &&
           String(merged.school ?? "").trim().length >= 2 &&
           String(merged.district ?? "").trim().length >= 2 &&
           String(merged.grade ?? "").trim().length > 0 &&
