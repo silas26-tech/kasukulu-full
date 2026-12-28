@@ -754,6 +754,7 @@ function toPublicName(full: string): string {
 
 interface AdminHandles {
   verifyIdToken: (token: string) => Promise<{ uid: string; email?: string; email_verified?: boolean; phone_number?: string; firebase?: { sign_in_provider?: string } }>;
+  listUsers: (maxResults?: number, pageToken?: string) => Promise<{ users: Array<{ uid: string }>; pageToken?: string }>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any;
   serverTimestamp: () => unknown;
@@ -783,6 +784,7 @@ async function getAdmin(): Promise<AdminHandles | null> {
     const auth = authMod.getAuth(app);
     adminHandles = {
       verifyIdToken: (token) => auth.verifyIdToken(token),
+      listUsers: (maxResults, pageToken) => auth.listUsers(maxResults, pageToken),
       db: storeMod.getFirestore(app, cfg.firestoreDatabaseId),
       serverTimestamp: () => storeMod.FieldValue.serverTimestamp(),
       increment: (value) => storeMod.FieldValue.increment(value),
@@ -1462,6 +1464,69 @@ async function startServer() {
       return { admin, decoded: null };
     }
   };
+
+  // Admin-only reconciliation of Firebase Authentication accounts and learner profiles.
+  // Only aggregate counts are returned; account phone numbers and profile data never leave the server.
+  app.get("/api/admin/learner-stats", async (req, res) => {
+    try {
+      const { admin, decoded } = await verifyAdminRequest(req);
+      if (!admin) {
+        res.status(503).json({ error: "Secure account statistics are unavailable until Firebase Admin credentials are configured." });
+        return;
+      }
+      if (!decoded) {
+        res.status(403).json({ error: "Administrator authentication is required." });
+        return;
+      }
+
+      const accountUids = new Set<string>();
+      let pageToken: string | undefined;
+      do {
+        const page = await admin.listUsers(1000, pageToken);
+        for (const account of page.users) accountUids.add(account.uid);
+        pageToken = page.pageToken;
+      } while (pageToken);
+
+      const profileSnapshot = await admin.db.collection("learners").get();
+      const profilesByUid = new Map<string, Record<string, unknown>>();
+      for (const document of profileSnapshot.docs) {
+        const data = document.data() as Record<string, unknown>;
+        const profile = data.profile;
+        if (profile && typeof profile === "object" && !Array.isArray(profile)) {
+          profilesByUid.set(document.id, profile as Record<string, unknown>);
+        }
+      }
+
+      const isCompleteProfile = (profile: Record<string, unknown> | undefined) => {
+        if (!profile) return false;
+        const fullName = typeof profile.name === "string" ? profile.name.trim() : "";
+        const school = typeof profile.school === "string" ? profile.school.trim() : "";
+        const district = typeof profile.district === "string" ? profile.district.trim() : "";
+        const grade = typeof profile.grade === "string" ? profile.grade.trim() : "";
+        const province = typeof profile.province === "string" ? profile.province.trim() : "";
+        const languageAid = typeof profile.languageAid === "string" ? profile.languageAid.trim() : "";
+        const pace = typeof profile.pace === "string" ? profile.pace.trim() : "";
+        return fullName.split(/\\s+/).filter(Boolean).length >= 2 &&
+          school.length >= 2 && district.length >= 2 && grade.length > 0 &&
+          province.length > 0 && languageAid.length > 0 && pace.length > 0;
+      };
+
+      let completedProfiles = 0;
+      for (const uid of accountUids) {
+        if (isCompleteProfile(profilesByUid.get(uid))) completedProfiles += 1;
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.json({
+        registeredAccounts: accountUids.size,
+        completedProfiles,
+        incompleteProfiles: Math.max(0, accountUids.size - completedProfiles),
+        checkedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.warn("Admin learner stats failed:", formatErrorMessage(err));
+      res.status(500).json({ error: "Could not reconcile learner accounts and profiles. Please try again." });
+    }
+  });
 
   app.post("/api/orders", async (req, res) => {
     try {
