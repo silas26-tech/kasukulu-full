@@ -1506,7 +1506,7 @@ async function startServer() {
         const province = typeof profile.province === "string" ? profile.province.trim() : "";
         const languageAid = typeof profile.languageAid === "string" ? profile.languageAid.trim() : "";
         const pace = typeof profile.pace === "string" ? profile.pace.trim() : "";
-        return fullName.split(/\\s+/).filter(Boolean).length >= 2 &&
+        return fullName.split(/\s+/).filter(Boolean).length >= 2 &&
           school.length >= 2 && district.length >= 2 && grade.length > 0 &&
           province.length > 0 && languageAid.length > 0 && pace.length > 0;
       };
