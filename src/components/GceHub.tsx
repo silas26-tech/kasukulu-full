@@ -227,6 +227,9 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
 
   return (
     <section aria-label="GCE Wing" className="relative overflow-hidden rounded-3xl border border-emerald-300 bg-gradient-to-br from-[#E9F1E3] via-[#F5F8F2] to-[#D5E4CA] p-5 sm:p-7 text-slate-900 shadow-[0_22px_55px_rgba(77,115,56,0.20)] space-y-5">
+      <div className="relative z-10 rounded-2xl border border-emerald-100 bg-white/90 p-3 text-xs leading-relaxed text-slate-700">
+        <strong>Registration reminder:</strong> The 2027 ECZ guidelines require an NRC or valid passport. Your entry must be made through a registered GCE examination centre. Kasukulu is a revision platform, not an ECZ registration portal. <a href="https://www.exams-council.org.zm/wp-content/uploads/2026/11/2027-GUIDELINES-AND-REGULATIONS-ON-CANDIDATE-REGISTRATION.pdf" target="_blank" rel="noreferrer" className="font-bold text-emerald-800 underline">Read ECZ 2027 registration guidelines</a>.
+      </div>
       <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/70 bg-white/90 p-3 shadow-sm">
         <div>
           <p className="text-xs font-bold text-slate-900">GCE candidate workspace</p>
