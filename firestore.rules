@@ -45,6 +45,7 @@ service cloud.firestore {
         && profile.keys().hasAll(['name', 'grade', 'province', 'languageAid', 'pace'])
         && profile.name is string
         && profile.name.size() >= 2
+        && profile.name.matches('.*[ ]+.*')
         && profile.name.size() <= 60
         && profile.grade in [
           'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6',
@@ -218,11 +219,11 @@ service cloud.firestore {
         && request.auth.uid == uid
         && isValidLearnerAccount(incoming(), true);
 
-      // Profile edits and grade changes remain owner-only. School/district may be
-      // absent on older accounts, so legacy profiles can still be updated safely.
-      allow update: if isSignedIn()
+      // Every profile write must keep the full registration record complete.
+      // Legacy/incomplete accounts are routed through the required onboarding form.
+      allow update: if isVerifiedUser()
         && request.auth.uid == uid
-        && isValidLearnerAccount(incoming(), false);
+        && isValidLearnerAccount(incoming(), true);
     }
 
 
