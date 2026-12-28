@@ -100,6 +100,7 @@ function convert(spec: Spec): SyllabusTopic[] {
         title: t.title,
         summary: t.summary,
         keyTerms: [t.unit ?? t.component ?? spec.subject, formName],
+        learningPoints: t.keyPoints?.filter((point) => typeof point === "string" && point.trim()) ?? [],
         starterPrompt: `Teach me "${t.title}" from the ${formName} ${spec.subject} syllabus. Start simply and give me an example.`,
       });
     }
