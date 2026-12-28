@@ -382,14 +382,31 @@ export default function App() {
       return;
     }
     if (cloudUidRef.current === uid) return;
+    // The administrator uses a separate verified Google identity and does not need a learner profile.
+    if (isUserAdmin(firebaseUser)) {
+      cloudUidRef.current = uid;
+      return;
+    }
     let cancelled = false;
     loadCloudAccount(uid)
       .then((cloud) => {
         if (cancelled) return;
         cloudUidRef.current = uid;
-        if (cloud) {
-          // This account already has a profile: use it on this phone.
-          const merged: LearnerProfile = { ...DEFAULT_PROFILE, ...cloud.profile };
+        const merged: LearnerProfile = cloud
+          ? { ...DEFAULT_PROFILE, ...cloud.profile }
+          : latestRef.current.profile;
+        const fullName = String(merged.name ?? "").trim();
+        const profileComplete =
+          fullName.split(/\\s+/).filter(Boolean).length >= 2 &&
+          String(merged.school ?? "").trim().length >= 2 &&
+          String(merged.district ?? "").trim().length >= 2 &&
+          String(merged.grade ?? "").trim().length > 0 &&
+          String(merged.province ?? "").trim().length >= 2 &&
+          String(merged.languageAid ?? "").trim().length > 0 &&
+          String(merged.pace ?? "").trim().length > 0;
+
+        if (cloud && profileComplete) {
+          // Only a complete cloud profile grants entry to the learning area.
           setProfile(merged);
           try {
             localStorage.setItem(ONBOARDED_STORAGE_KEY, "true");
@@ -401,9 +418,16 @@ export default function App() {
           setIsReturningLearner(true);
           setHasOnboarded(true);
           setAppView(merged.grade === "A-Level" ? "alevel" : loadGce().enabled && merged.grade === "Grade 12" ? "gce" : "home");
-        } else if (latestRef.current.hasOnboarded) {
-          // First sign-in for a learner who already set up on this phone: keep their profile.
-          void saveCloudAccount(uid, latestRef.current.profile, latestRef.current.tutorId).catch(() => {});
+        } else {
+          // New accounts and legacy/incomplete profiles must finish registration first.
+          setProfile(merged);
+          setIsReturningLearner(false);
+          setHasOnboarded(false);
+          try {
+            localStorage.removeItem(ONBOARDED_STORAGE_KEY);
+          } catch {
+            // ignore storage errors
+          }
         }
       })
       .catch(() => {
