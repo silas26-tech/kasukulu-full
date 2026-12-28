@@ -316,6 +316,12 @@ export default function App() {
     | "admin"
   >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(loadProfile().grade) ? "kids" : "home"));
 
+  useEffect(() => {
+    if (appView === "kids" && !/^Grade [1-4]$/.test(profile.grade) && !isAdmin) {
+      setAppView("home");
+    }
+  }, [appView, profile.grade, isAdmin]);
+
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
   // A friend's challenge opened from a WhatsApp link (?c=...).
