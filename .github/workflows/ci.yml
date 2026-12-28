@@ -36,6 +36,9 @@ jobs:
 
       - name: Curriculum data audit
         run: npm run audit:curriculum
+      - name: Grade 12 and GCE curriculum audit
+        run: npm run audit:grade12-gce
+
       - name: Monthly access regression audit
         run: npm run audit:access
 
