@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { Download, Smartphone, X } from "lucide-react";
+import { Download, Smartphone, X, BookOpen, Wifi } from "lucide-react";
 
 import {
   clearSavedInstallPrompt,
@@ -14,15 +14,13 @@ import {
 export function PWAInstallButton() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(getSavedInstallPrompt);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [device, setDevice] = useState<"ios" | "android" | "desktop">("desktop");
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     setIsInstalled(isAppInstalled());
-
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
+    const ua = window.navigator.userAgent.toLowerCase();
+    setDevice(/iphone|ipad|ipod/.test(ua) ? "ios" : /android/.test(ua) ? "android" : "desktop");
 
     const sync = () => {
       setDeferredPrompt(getSavedInstallPrompt());
@@ -33,20 +31,33 @@ export function PWAInstallButton() {
     return subscribeInstallPrompt(sync);
   }, []);
 
+  useEffect(() => {
+    if (!showModal) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowModal(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showModal]);
+
   if (Capacitor.isNativePlatform() || isInstalled) return null;
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        setIsInstalled(true);
-        setDeferredPrompt(null);
-        clearSavedInstallPrompt();
+      try {
+        await deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+          setIsInstalled(true);
+          setDeferredPrompt(null);
+          clearSavedInstallPrompt();
+          return;
+        }
+      } catch {
+        // If the browser declines to show its native prompt, show clear manual steps.
       }
-    } else {
-      setShowModal(true);
     }
+    setShowModal(true);
   };
 
   return (
@@ -54,81 +65,96 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={handleInstallClick}
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        title="Install Kasukulu App on your device"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#287A34] hover:bg-[#226B2D] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        title="Install Kasukulu on your device"
       >
-        <Download className="w-3.5 h-3.5 text-amber-300" />
-        <span>Install App</span>
+        <Download className="w-4 h-4" />
+        <span>Install Kasukulu</span>
       </button>
 
       {showModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-sm p-0 sm:p-4"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setShowModal(false); }}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-emerald-700" />
-                <h3 className="text-base font-semibold text-slate-900">
-                  Install Kasukulu App
-                </h3>
+          <section
+            className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#F8FBF5] border border-[#DCE8D7] p-5 sm:p-6 shadow-2xl space-y-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="kasukulu-install-title"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img src="/pwa-192x192.png" alt="" className="h-14 w-14 rounded-2xl shadow-sm" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#56804A]">Your learning app</p>
+                  <h2 id="kasukulu-install-title" className="text-xl font-extrabold text-[#30412B]">Install Kasukulu</h2>
+                  <p className="text-xs text-[#687761] mt-0.5">Add it to your home screen for easy access.</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
-                aria-label="Close modal"
+                className="p-2 text-slate-500 hover:text-slate-800 hover:bg-white rounded-xl"
+                aria-label="Close install instructions"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {isIOS ? (
-              <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  To install Kasukulu on your iPhone or iPad:
-                </p>
-                <ol className="list-decimal pl-4 space-y-1.5">
-                  <li>
-                    Tap the <strong className="text-slate-900">Share</strong> button <span className="inline-block px-1.5 py-0.5 bg-slate-100 rounded font-mono text-[11px]">⎋ / ⬆</span> in your Safari browser toolbar.
-                  </li>
-                  <li>
-                    Scroll down and tap <strong className="text-slate-900">Add to Home Screen</strong> <span className="inline-block px-1.5 py-0.5 bg-slate-100 rounded font-mono text-[11px]">➕</span>.
-                  </li>
-                  <li>
-                    Tap <strong className="text-slate-900">Add</strong> in the top right corner.
-                  </li>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-white border border-[#E3EBDD] p-3">
+                <BookOpen className="w-5 h-5 text-[#31883B] mb-2" />
+                <p className="text-xs font-bold text-[#30412B]">One-tap access</p>
+                <p className="text-[11px] text-[#71806B] mt-1">Open Kasukulu from your home screen.</p>
+              </div>
+              <div className="rounded-2xl bg-white border border-[#E3EBDD] p-3">
+                <Wifi className="w-5 h-5 text-[#31883B] mb-2" />
+                <p className="text-xs font-bold text-[#30412B]">Study on the go</p>
+                <p className="text-[11px] text-[#71806B] mt-1">Previously saved papers can be available offline.</p>
+              </div>
+            </div>
+
+            {device === "ios" ? (
+              <div className="space-y-3 text-sm text-[#52634D] leading-relaxed">
+                <p className="font-bold text-[#30412B]">On iPhone or iPad</p>
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Open this page in <strong>Safari</strong>.</li>
+                  <li>Tap the <strong>Share</strong> icon in Safari.</li>
+                  <li>Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
                 </ol>
               </div>
+            ) : device === "android" ? (
+              <div className="space-y-3 text-sm text-[#52634D] leading-relaxed">
+                <p className="font-bold text-[#30412B]">On your Android phone</p>
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Open Kasukulu in <strong>Chrome</strong> or your preferred supported browser.</li>
+                  <li>Tap the browser menu <strong>⋮</strong> at the top.</li>
+                  <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                  <li>Confirm. Kasukulu will appear with your other apps.</li>
+                </ol>
+                <p className="text-xs text-[#71806B]">If you opened Kasukulu inside WhatsApp or Facebook, use the menu to open it in Chrome first.</p>
+              </div>
             ) : (
-              <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  To install Kasukulu from your Android or desktop browser:
-                </p>
-                <ol className="list-decimal pl-4 space-y-1.5">
-                  <li>
-                    Open your browser menu (<strong className="text-slate-900">⋮</strong> or <strong className="text-slate-900">⋯</strong>) in the top right.
-                  </li>
-                  <li>
-                    Select <strong className="text-slate-900">Install app</strong> or <strong className="text-slate-900">Add to Home screen</strong>.
-                  </li>
-                  <li>
-                    Confirm to add Kasukulu to your device. Some saved lessons and papers may be available offline; live tutors, account sync and new content need an internet connection.
-                  </li>
+              <div className="space-y-3 text-sm text-[#52634D] leading-relaxed">
+                <p className="font-bold text-[#30412B]">On your computer</p>
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Use Chrome or Microsoft Edge.</li>
+                  <li>Select the install icon in the address bar, or open the browser menu.</li>
+                  <li>Choose <strong>Install Kasukulu</strong> and confirm.</li>
                 </ol>
               </div>
             )}
 
+            <p className="text-[11px] leading-relaxed text-[#71806B]">Installation is free. New lessons, live tutors and account synchronisation still need an internet connection.</p>
             <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-[#287A34] text-white text-sm font-bold hover:bg-[#226B2D] transition-colors"
             >
-              Got It
+              Okay, understood
             </button>
-          </div>
+          </section>
         </div>
       )}
     </>
