@@ -2186,7 +2186,7 @@ export default function App() {
             href="#home"
             onClick={(e) => {
               e.preventDefault();
-              navigateAppView(profile.grade === "A-Level" ? "alevel" : "home");
+              navigateAppView(effectiveProfile.grade === "A-Level" ? "alevel" : "home");
             }}
             className="flex items-center gap-2.5 group cursor-pointer whitespace-nowrap shrink-0"
           >
@@ -2398,7 +2398,6 @@ export default function App() {
                     onClick={() => {
                       setAdminPreviewGrade(wing.grade);
                       if (wing.view === "gce") {
-                        saveGce({ ...loadGce(), enabled: true });
                         setAppView("gce");
                       } else if (wing.view === "alevel") {
                         navigateAppView("alevel", "blackboard");
@@ -2659,7 +2658,7 @@ export default function App() {
             topics={effectiveProfile.grade === "A-Level"
               ? A_LEVEL_TOPICS
               : ECZ_SCHOOL_TOPICS.filter((topic) => topic.grade === effectiveProfile.grade)}
-            onBackHome={() => navigateAppView(profile.grade === "A-Level" ? "alevel" : "home")}
+            onBackHome={() => navigateAppView(effectiveProfile.grade === "A-Level" ? "alevel" : "home")}
           />
         ) : appView === "calendar" ? (
           <StudyCalendarView
@@ -3344,7 +3343,7 @@ export default function App() {
       <SignInModal />
       {!examActive && appView !== "gce" && (
       <BottomNav
-        isALevel={profile.grade === "A-Level"}
+        isALevel={effectiveProfile.grade === "A-Level"}
         isAdmin={isAdmin}
         current={
           appView === "studio"
