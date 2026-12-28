@@ -15,6 +15,9 @@ const requiredExamSupportTopics = [
   "g12-computer-sql-databases", "g12-poa-partnership-accounts",
   "g12-poa-nonprofit-accounts", "g12-poa-trial-balance-limitations",
   "g12-civic-constitution", "g12-civic-peace-conflict", "g12-history-evidence-essay",
+  "g12-commerce-stock-exchange-business-units", "g12-civic-culture-values-institutions",
+  "g12-agri-nitrogen-cycle-soil-fertility", "g12-art-perspective-basketry-techniques",
+  "g12-physics-optics-resistance-circuits",
 ];
 // Paper-code baseline checked against the official 2026 ECZ School Certificate/GCE timetable.
 // ECZ had not yet published a 2027 timetable at the time of this audit.
