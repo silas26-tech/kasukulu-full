@@ -27,6 +27,7 @@ const CHECKLIST: { id: string; text: string }[] = [
   { id: "id", text: "Prepare your National Registration Card (NRC) or valid passport" },
   { id: "fee", text: "Confirm the current entry fee and payment process with ECZ" },
   { id: "register", text: "Contact a registered GCE examination centre; the centre enters your details in ECZ OCRS" },
+  { id: "practical-centre", text: "If entering a practical subject, confirm the centre has the required facilities for School Based Assessment" },
   { id: "slip", text: "Collect and check your examination slip" },
   { id: "papers", text: "Complete at least three practice papers for each subject" },
   { id: "mock", text: "Sit a timed mock examination" },
