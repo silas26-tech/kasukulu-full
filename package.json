@@ -11,6 +11,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "audit:curriculum": "tsx scripts/audit-curriculum.ts",
+    "audit:grade12-gce": "tsx scripts/audit-grade12-gce.ts",
     "audit:access": "tsx scripts/audit-monthly-access.ts",
     "cap:sync": "cap sync",
     "android:open": "cap open android"
