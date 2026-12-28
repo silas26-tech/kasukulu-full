@@ -1,5 +1,8 @@
 import { CBC_FORM_TOPICS, ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
 import { CBC_FORM_TO_GRADE, CBC_SUBJECTS, CBC_OFFICIAL_SYLLABUS_SOURCES, CBC_SPECIAL_EDUCATION_SUBJECTS } from "../src/data/cbcCurriculum.ts";
+import { BIOLOGY_FORM_1_TO_4_TOPICS } from "../src/data/biologyFormSyllabus.ts";
+import { PHYSICS_FORM_1_TO_4_TOPICS } from "../src/data/physicsFormSyllabus.ts";
+import { HISTORY_FORM_TOPICS } from "../src/data/historyFormSyllabus.ts";
 import { MATHEMATICS_FORM_TOPICS } from "../src/data/mathematicsFormSyllabus.ts";
 import { CHEMISTRY_FORM_TOPICS } from "../src/data/chemistryFormSyllabus.ts";
 import { GEOGRAPHY_FORM_TOPICS } from "../src/data/geographyFormSyllabus.ts";
