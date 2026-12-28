@@ -9,7 +9,6 @@ import { COMMERCE_FORM_TOPICS } from "../src/data/commerceFormSyllabus.ts";
 import { MATHEMATICS_II_FORM_TOPICS, FOOD_AND_NUTRITION_FORM_TOPICS, HOSPITALITY_MANAGEMENT_FORM_TOPICS, TRAVEL_AND_TOURISM_FORM_TOPICS, COMPUTER_SCIENCE_FORM_TOPICS } from "../src/data/additionalCbcFormSyllabus.ts";
 import { ICT_FORM_1_TO_4_TOPICS } from "../src/data/ictFormSyllabus.ts";
 import { FASHION_TOPICS, PE_TOPICS, MUSIC_TOPICS, FRENCH_TOPICS } from "../src/data/moreSubjectsSyllabus.ts";
-import { COMMERCE_FORM_TOPICS } from "../src/data/commerceFormSyllabus.ts";
 import { PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS } from "../src/data/principlesOfAccountsFormSyllabus.ts";
 import { ZAMBIAN_LANGUAGES_FORM_TOPICS } from "../src/data/zambianLanguagesFormSyllabus.ts";
 import { LITERATURE_FORM_TOPICS } from "../src/data/literatureFormSyllabus.ts";
@@ -67,7 +66,7 @@ for (const topic of MATHEMATICS_FORM_TOPICS) {
 }
 
 // Subject topic files must provide specific learning points rather than generic placeholders.
-for (const [subjectName, records] of [["Mathematics I", MATHEMATICS_FORM_TOPICS], ["Chemistry", CHEMISTRY_FORM_TOPICS], ["Geography", GEOGRAPHY_FORM_TOPICS], ["Civic Education", CIVIC_EDUCATION_FORM_TOPICS], ["Religious Education", RELIGIOUS_EDUCATION_FORM_TOPICS], ["Commerce", COMMERCE_FORM_TOPICS]] as const) {
+for (const [subjectName, records] of [["Mathematics I", MATHEMATICS_FORM_TOPICS], ["Chemistry", CHEMISTRY_FORM_TOPICS], ["Geography", GEOGRAPHY_FORM_TOPICS], ["Civic Education", CIVIC_EDUCATION_FORM_TOPICS], ["Religious Education", RELIGIOUS_EDUCATION_FORM_TOPICS], ["Commerce", COMMERCE_FORM_TOPICS], ["Principles of Accounts", PRINCIPLES_OF_ACCOUNTS_FORM_TOPICS]] as const) {
   for (const topic of records) {
     if (!topic.summary || /study the official .* syllabus topic|study .* as presented in the 2024/i.test(topic.summary)) {
       failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" still has a generic placeholder summary.");
@@ -76,6 +75,26 @@ for (const [subjectName, records] of [["Mathematics I", MATHEMATICS_FORM_TOPICS]
       failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" needs at least three topic-specific learning points.");
     }
     if ((topic.keyPoints ?? []).some((point) => /understand the main concepts and terminology|investigate relevant examples and applications|apply the knowledge and skills in practical or real-life contexts/i.test(point))) {
+      failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" contains generic filler learning points.");
+    }
+  }
+}
+
+
+// Science, language, ICT and history topic files must not regress to generic filler.
+for (const [subjectName, records] of [
+  ["Biology", BIOLOGY_FORM_1_TO_4_TOPICS],
+  ["Physics", PHYSICS_FORM_1_TO_4_TOPICS],
+  ["History", HISTORY_FORM_TOPICS],
+  ["English Language", ENGLISH_FORM_1_TO_4_TOPICS],
+  ["ICT", ICT_FORM_1_TO_4_TOPICS],
+] as const) {
+  for (const topic of records) {
+    if (!topic.summary?.trim()) failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" has no summary.");
+    if (!Array.isArray(topic.keyPoints) || topic.keyPoints.length < 2) {
+      failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" needs at least two topic-specific learning points.");
+    }
+    if ((topic.keyPoints ?? []).some((point) => /explain the key ideas and terminology|apply the .* procedures to practical business examples|interpret the records or results and communicate conclusions clearly|understand the main concepts and terminology|apply the knowledge and skills in practical or real-life contexts/i.test(point))) {
       failures.push(subjectName + " " + topic.form + " \"" + topic.title + "\" contains generic filler learning points.");
     }
   }
