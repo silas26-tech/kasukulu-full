@@ -164,10 +164,12 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
                 {availableSubjects.map((subject) => {
                   const checked = draftSubjects.includes(subject.name);
                   const atLimit = draftSubjects.length >= GCE_MAX_EXAM_SUBJECTS && !checked;
+                  const topicSubject = subject.topicSubject ?? subject.name;
+                  const topicCount = ECZ_TOPICS.filter((topic) => topic.grade === "Grade 12" && topic.subject === topicSubject).length;
                   return (
                     <label key={subject.id} className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${checked ? "border-emerald-200 bg-white/35 text-slate-900" : "border-emerald-100 bg-white text-slate-700 hover:border-white/30"} ${atLimit ? "opacity-50" : ""}`}>
                       <input type="checkbox" checked={checked} disabled={atLimit} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject.name) : prev.length < GCE_MAX_EXAM_SUBJECTS ? [...prev, subject.name] : prev)} className="mt-0.5 h-4 w-4 accent-emerald-600" />
-                      <span className="min-w-0 flex-1"><span className="block">{subject.name}</span><span className="block text-[10px] text-slate-500">ECZ {subject.code} · {subject.syllabusStatus === "partial" ? "Kasukulu topics available — syllabus audit pending" : "Kasukulu lessons not yet built"}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block">{subject.name}</span><span className="block text-[10px] text-slate-500">ECZ {subject.code} · {topicCount > 0 ? `${topicCount} revision topics · detailed syllabus cross-check underway` : "Topic outline not yet available"}</span></span>
                     </label>
                   );
                 })}
@@ -245,7 +247,9 @@ export function GceHub({ grade, progress, isAdmin = false, onOpenAdmin, onExitGc
                 {availableSubjects.map((subject) => {
                   const checked = draftSubjects.includes(subject.name);
                   const atLimit = draftSubjects.length >= GCE_MAX_EXAM_SUBJECTS && !checked;
-                  return <label key={subject.id} className={checked ? "flex cursor-pointer items-start gap-2 rounded-xl border border-emerald-200 bg-white/35 px-3 py-2.5 text-sm" : "flex cursor-pointer items-start gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm"}><input type="checkbox" checked={checked} disabled={atLimit} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject.name) : prev.length < GCE_MAX_EXAM_SUBJECTS ? [...prev, subject.name] : prev)} className="mt-0.5 h-4 w-4 accent-emerald-600" /><span><span className="block">{subject.name}</span><span className="block text-[10px] text-slate-500">ECZ {subject.code} · {subject.syllabusStatus === "partial" ? "Syllabus audit pending" : "Lessons not yet built"}</span></span></label>;
+                  const topicSubject = subject.topicSubject ?? subject.name;
+                  const topicCount = ECZ_TOPICS.filter((topic) => topic.grade === "Grade 12" && topic.subject === topicSubject).length;
+                  return <label key={subject.id} className={checked ? "flex cursor-pointer items-start gap-2 rounded-xl border border-emerald-200 bg-white/35 px-3 py-2.5 text-sm" : "flex cursor-pointer items-start gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm"}><input type="checkbox" checked={checked} disabled={atLimit} onChange={() => setDraftSubjects((prev) => checked ? prev.filter((s) => s !== subject.name) : prev.length < GCE_MAX_EXAM_SUBJECTS ? [...prev, subject.name] : prev)} className="mt-0.5 h-4 w-4 accent-emerald-600" /><span><span className="block">{subject.name}</span><span className="block text-[10px] text-slate-500">ECZ {subject.code} · {topicCount > 0 ? `${topicCount} revision topics · detailed syllabus cross-check underway` : "Topic outline not yet available"}</span></span></label>;
                 })}
               </div>
             </fieldset>
