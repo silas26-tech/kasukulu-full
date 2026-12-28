@@ -754,7 +754,7 @@ function toPublicName(full: string): string {
 
 interface AdminHandles {
   verifyIdToken: (token: string) => Promise<{ uid: string; email?: string; email_verified?: boolean; phone_number?: string; firebase?: { sign_in_provider?: string } }>;
-  listUsers: (maxResults?: number, pageToken?: string) => Promise<{ users: Array<{ uid: string }>; pageToken?: string }>;
+  listUsers: (maxResults?: number, pageToken?: string) => Promise<{ users: Array<{ uid: string; email?: string }>; pageToken?: string }>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any;
   serverTimestamp: () => unknown;
