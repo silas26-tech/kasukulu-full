@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gradeLabel } from "../data/curriculum";
 import {
   AlertCircle,
@@ -37,19 +37,19 @@ import {
   type TutorPersona,
   type WeaknessItem,
 } from "../data/curriculum";
-import { WeeklyProgressChart } from "./WeeklyProgressChart";
-import { WritingPad } from "./WritingPad";
-import { WrittenAnswerPad } from "./WrittenAnswerPad";
+const WeeklyProgressChart = lazy(() => import("./WeeklyProgressChart").then((m) => ({ default: m.WeeklyProgressChart })));
+const WritingPad = lazy(() => import("./WritingPad").then((m) => ({ default: m.WritingPad })));
+const WrittenAnswerPad = lazy(() => import("./WrittenAnswerPad").then((m) => ({ default: m.WrittenAnswerPad })));
 
-import { MonthlyTestsPanel } from "./MonthlyTestsPanel";
-import { StudyFlashcards } from "./StudyFlashcards";
-import { LessonPanel } from "./LessonPanel";
-import { ExamPanel } from "./ExamPanel";
-import { TopicDrill } from "./TopicDrill";
-import { Calculator } from "./Calculator";
+const MonthlyTestsPanel = lazy(() => import("./MonthlyTestsPanel").then((m) => ({ default: m.MonthlyTestsPanel })));
+const StudyFlashcards = lazy(() => import("./StudyFlashcards").then((m) => ({ default: m.StudyFlashcards })));
+const LessonPanel = lazy(() => import("./LessonPanel").then((m) => ({ default: m.LessonPanel })));
+const ExamPanel = lazy(() => import("./ExamPanel").then((m) => ({ default: m.ExamPanel })));
+const TopicDrill = lazy(() => import("./TopicDrill").then((m) => ({ default: m.TopicDrill })));
+const Calculator = lazy(() => import("./Calculator").then((m) => ({ default: m.Calculator })));
 import { subjectUsesCalculator } from "../data/calculatorSubjects";
 import type { Challenge } from "../utils/challenge";
-import { StudyWeaknessesPanel } from "./StudyWeaknessesPanel";
+const StudyWeaknessesPanel = lazy(() => import("./StudyWeaknessesPanel").then((m) => ({ default: m.StudyWeaknessesPanel })));
 
 export type StudyTab =
   | "calculator"
@@ -358,6 +358,7 @@ export function RightStudyPanel({
       </div>
 
       <div className="flex-1 p-5 sm:p-6">
+        <Suspense fallback={<div className="py-8 text-center text-sm text-slate-500">Opening your study tool…</div>}>
         {isBoardAndPadActive && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT: Live Study Blackboard */}
@@ -1135,6 +1136,7 @@ export function RightStudyPanel({
             onClearAllWeaknesses={onClearAllWeaknesses}
           />
         )}
+        </Suspense>
       </div>
     </section>
   );
