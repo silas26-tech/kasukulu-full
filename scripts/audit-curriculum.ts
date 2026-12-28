@@ -334,6 +334,19 @@ for (const [grade, count] of [...counts.entries()].sort(([a], [b]) => a.localeCo
   console.log(`  ${grade}: ${count} topics`);
 }
 
+const cbcContentGaps = CBC_FORM_TOPICS.filter((topic) =>
+  !topic.learningPoints?.length ||
+  /study .* as presented in the 2024|study the official .* syllabus topic/i.test(topic.summary)
+);
+console.log(`CBC topic learning-content coverage: ${CBC_FORM_TOPICS.length - cbcContentGaps.length}/${CBC_FORM_TOPICS.length} topics have explicit learning points and non-generic summaries.`);
+if (cbcContentGaps.length) {
+  console.warn("CBC topic content still needing detailed CDC learning-point review:");
+  for (const topic of cbcContentGaps.slice(0, 80)) {
+    console.warn("  - " + topic.grade + " · " + topic.subject + " · " + topic.title);
+  }
+  if (cbcContentGaps.length > 80) console.warn("  - ...and " + (cbcContentGaps.length - 80) + " more.");
+}
+
 console.log(`CBC Form 1–4 topic records: ${CBC_FORM_TOPICS.length}`);
 for (const subject of CBC_SUBJECTS) {
   const aliases = subject.topicSubjects ?? [subject.name];
