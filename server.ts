@@ -754,14 +754,20 @@ function toPublicName(full: string): string {
 
 interface AdminHandles {
   verifyIdToken: (token: string) => Promise<{ uid: string; email?: string; email_verified?: boolean; phone_number?: string; firebase?: { sign_in_provider?: string } }>;
-  listUsers: (maxResults?: number, pageToken?: string) => Promise<{ users: Array<{ uid: string; email?: string }>; pageToken?: string }>;
+  listUsers: (maxResults?: number, pageToken?: string) => Promise<{ users: Array<{ uid: string; email?: string; phoneNumber?: string; metadata?: { creationTime?: string } }>; pageToken?: string }>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any;
   serverTimestamp: () => unknown;
   increment: (value: number) => unknown;
 }
 let adminHandles: AdminHandles | null | undefined;
-let learnerStatsCache: { expiresAt: number; registeredAccounts: number; completedProfiles: number; incompleteProfiles: number } | null = null;
+let learnerStatsCache: {
+  expiresAt: number;
+  registeredAccounts: number;
+  completedProfiles: number;
+  incompleteProfiles: number;
+  incompleteAccounts: Array<{ uidSuffix: string; phoneHint: string; createdAt?: string; missingFields: string[] }>;
+} | null = null;
 
 /** Loads firebase-admin only when needed. Returns null if it is not installed or not configured. */
 async function getAdmin(): Promise<AdminHandles | null> {
@@ -1486,6 +1492,7 @@ async function startServer() {
           registeredAccounts: learnerStatsCache.registeredAccounts,
           completedProfiles: learnerStatsCache.completedProfiles,
           incompleteProfiles: learnerStatsCache.incompleteProfiles,
+          incompleteAccounts: learnerStatsCache.incompleteAccounts,
           checkedAt: new Date().toISOString(),
         });
         return;
@@ -1495,14 +1502,19 @@ async function startServer() {
         ["razeensilas@gmail.com", ...(process.env.ADMIN_EMAILS || "").split(",")]
           .map((email) => email.trim().toLowerCase()).filter(Boolean)
       );
-      const accountUids = new Set<string>();
+      const accountRecords = new Map<string, { phoneHint: string; createdAt?: string }>();
       let pageToken: string | undefined;
       do {
         const page = await admin.listUsers(1000, pageToken);
         for (const account of page.users) {
-          if (!account.email || !adminEmails.has(account.email.toLowerCase())) {
-            accountUids.add(account.uid);
-          }
+          if (account.email && adminEmails.has(account.email.toLowerCase())) continue;
+          const rawPhone = account.phoneNumber ||
+            (account.email?.endsWith("@phone.kasukulu.app") ? account.email.split("@")[0] : "");
+          const digits = String(rawPhone).replace(/\D/g, "");
+          accountRecords.set(account.uid, {
+            phoneHint: digits ? "•••• " + digits.slice(-4) : "Phone not available",
+            createdAt: account.metadata?.creationTime,
+          });
         }
         pageToken = page.pageToken;
       } while (pageToken);
@@ -1520,36 +1532,61 @@ async function startServer() {
           school.length >= 2 && district.length >= 2 && grade.length > 0 &&
           province.length >= 2 && languageAid.length > 0 && pace.length > 0;
       };
+      const missingProfileFields = (profile: Record<string, unknown> | undefined) => {
+        const missing: string[] = [];
+        const fullName = typeof profile?.name === "string" ? profile.name.trim() : "";
+        if (fullName.split(/\s+/).filter(Boolean).length < 2) missing.push("Full names");
+        if (typeof profile?.school !== "string" || profile.school.trim().length < 2) missing.push("School");
+        if (typeof profile?.district !== "string" || profile.district.trim().length < 2) missing.push("District");
+        if (typeof profile?.grade !== "string" || !profile.grade.trim()) missing.push("Grade");
+        if (typeof profile?.province !== "string" || profile.province.trim().length < 2) missing.push("Province");
+        if (typeof profile?.languageAid !== "string" || !profile.languageAid.trim()) missing.push("Language preference");
+        if (typeof profile?.pace !== "string" || !profile.pace.trim()) missing.push("Tutor pace");
+        return missing;
+      };
 
       const learnerCollection = admin.db.collection("learners");
-      const uids = Array.from(accountUids);
+      const uids = Array.from(accountRecords.keys());
+      const incompleteAccounts: Array<{ uidSuffix: string; phoneHint: string; createdAt?: string; missingFields: string[] }> = [];
       let completedProfiles = 0;
       // Read only documents belonging to real Auth accounts; chunk requests to stay bounded.
       for (let index = 0; index < uids.length; index += 300) {
         const refs = uids.slice(index, index + 300).map((uid) => learnerCollection.doc(uid));
         const documents = refs.length ? await admin.db.getAll(...refs) : [];
         for (const document of documents) {
-          if (!document.exists) continue;
-          const data = document.data() as Record<string, unknown>;
-          const profile = data?.profile;
-          if (profile && typeof profile === "object" && !Array.isArray(profile) &&
-              isCompleteProfile(profile as Record<string, unknown>)) {
+          const record = accountRecords.get(document.id);
+          if (!record) continue;
+          const data = document.exists ? document.data() as Record<string, unknown> : {};
+          const rawProfile = data?.profile;
+          const profile = rawProfile && typeof rawProfile === "object" && !Array.isArray(rawProfile)
+            ? rawProfile as Record<string, unknown>
+            : undefined;
+          if (isCompleteProfile(profile)) {
             completedProfiles += 1;
+          } else {
+            incompleteAccounts.push({
+              uidSuffix: document.id.slice(-6),
+              phoneHint: record.phoneHint,
+              createdAt: record.createdAt,
+              missingFields: missingProfileFields(profile),
+            });
           }
         }
       }
 
       learnerStatsCache = {
         expiresAt: Date.now() + 15000,
-        registeredAccounts: accountUids.size,
+        registeredAccounts: accountRecords.size,
         completedProfiles,
-        incompleteProfiles: Math.max(0, accountUids.size - completedProfiles),
+        incompleteProfiles: incompleteAccounts.length,
+        incompleteAccounts,
       };
       res.setHeader("Cache-Control", "no-store");
       res.json({
         registeredAccounts: learnerStatsCache.registeredAccounts,
         completedProfiles: learnerStatsCache.completedProfiles,
         incompleteProfiles: learnerStatsCache.incompleteProfiles,
+        incompleteAccounts: learnerStatsCache.incompleteAccounts,
         checkedAt: new Date().toISOString(),
       });
     } catch (err) {
