@@ -2023,6 +2023,11 @@ async function startServer() {
         profile.grade === "A-Level" ? "Zambian A-Level" : `ECZ ${profile.grade}`;
       const isMaths = /math/i.test(topic.subject);
       const system = `You are ${tutor.name}, a kind and fair ${examName} ${topic.subject} teacher. Use very simple English that a Zambian learner can understand. Write maths with plain symbols (÷, ×, x², √, fractions like 3/4) and no markdown.`;
+      const curriculumBoundary = topic.grade === "Grade 12"
+        ? "CURRICULUM BOUNDARY: Grade 12 uses the legacy CDC Grade 10–12 School Certificate syllabus. Do not substitute Form 1–4 ECSEOL CBC content. Teach only the supplied Grade 12 topic and its syllabus scope. GCE candidates share subject learning only where ECZ syllabus and paper code match; registration and certification pathways remain separate."
+        : topic.grade === "A-Level"
+        ? "CURRICULUM BOUNDARY: Teach the dedicated A-Level syllabus only; do not mix in School Certificate or Form 1–4 content."
+        : "CURRICULUM BOUNDARY: Teach the selected grade curriculum only.";
       const clean = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
       if (body.mode === "check") {
@@ -2045,7 +2050,7 @@ async function startServer() {
               "Return JSON: score (whole number from 0 to the total), feedback (1 or 2 kind sentences about what they did well and the main mistake), steps (the complete correct solution as 3 to 8 separate short lines, ONE step per line, each showing what to do and the working, the last line is the final answer), tip (one short exam tip for this kind of question).",
             ].join("\n\n"),
             config: {
-              systemInstruction: system,
+              systemInstruction: `${system} ${curriculumBoundary}`,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
