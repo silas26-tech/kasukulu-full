@@ -278,6 +278,9 @@ export default function App() {
   });
   const [isReturningLearner, setIsReturningLearner] = useState<boolean>(hasOnboarded);
   const [profile, setProfile] = useState<LearnerProfile>(loadProfile);
+  // Admin wing preview is session-only and never overwrites the administrator's learner profile.
+  const [adminPreviewGrade, setAdminPreviewGrade] = useState<GradeLevel | null>(null);
+  const activeGrade = isAdmin && adminPreviewGrade ? adminPreviewGrade : profile.grade;
   const [progress, setProgress] = useState<StudyProgress>(loadProgress);
   const progressForCurrentPackage = useMemo<StudyProgress>(() => ({
     ...progress,
@@ -344,9 +347,6 @@ export default function App() {
     return () => window.removeEventListener(GCE_EVENT, syncGceWing);
   }, [hasOnboarded, profile.grade, isAdmin]);
 
-  useEffect(() => {
-    if (isAdmin && appView === "gce") setAppView("home");
-  }, [isAdmin, appView]);
 
   useEffect(() => {
     const unsub = subscribeToAuth((user) => {
@@ -525,9 +525,7 @@ export default function App() {
   const effectiveProfile: LearnerProfile =
     appView === "alevel"
       ? { ...profile, grade: "A-Level" }
-      : profile.grade === "A-Level"
-      ? { ...profile, grade: "Grade 12" }
-      : profile;
+      : { ...profile, grade: activeGrade === "A-Level" ? "Grade 12" : activeGrade };
 
   const [activeTopic, setActiveTopic] = useState<SyllabusTopic | null>(() => {
     const initialGrade = loadProfile().grade;
@@ -1324,10 +1322,10 @@ export default function App() {
       topicOverride?: SyllabusTopic | null
     ) => {
       const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
-      if (nextView === "kids" && !/^Grade [1-4]$/.test(profile.grade)) return;
+      if (nextView === "kids" && !isAdmin && !/^Grade [1-4]$/.test(activeGrade)) return;
       // GCE learners stay in their dedicated wing, but verified admins must retain dashboard access.
       if (dedicatedGce && !isAdmin && nextView !== "gce") return;
-      if (nextView === "gce" && !(profile.grade === "Grade 12" && loadGce().enabled)) return;
+      if (nextView === "gce" && !isAdmin && !(activeGrade === "Grade 12" && loadGce().enabled)) return;
       const crossingWings =
         (appView === "alevel" && nextView !== "alevel") ||
         (appView !== "alevel" && nextView === "alevel");
@@ -1365,7 +1363,7 @@ export default function App() {
             ECZ_SCHOOL_TUTORS[0];
           setSelectedTutorId(schoolTutor.id);
           const schoolGrade =
-            profile.grade === "A-Level" ? "Grade 12" : profile.grade;
+            activeGrade === "A-Level" ? "Grade 12" : activeGrade;
           if (topicOverride !== undefined) {
             setActiveTopic(topicOverride);
           } else {
@@ -1388,7 +1386,7 @@ export default function App() {
       }
       setAppView(nextView);
     },
-    [appView, callStatus, isAdmin, profile.grade, selectedTutorId, stopLiveCall, stopTtsPlayback]
+    [activeGrade, appView, callStatus, isAdmin, selectedTutorId, stopLiveCall, stopTtsPlayback]
   );
 
   // The phone's Back button steps back through the screens the learner opened
@@ -2226,7 +2224,7 @@ export default function App() {
               />
               <span>Home</span>
             </button>
-            {/^Grade [1-4]$/.test(profile.grade) && (
+            {(isAdmin || /^Grade [1-4]$/.test(activeGrade)) && (
               <button
                 type="button"
                 onClick={() => navigateAppView("kids")}
@@ -2352,7 +2350,7 @@ export default function App() {
               />
               <span>Challenges</span>
             </button>
-            {profile.grade === "A-Level" && (
+            {(isAdmin || activeGrade === "A-Level") && (
             <button
               type="button"
               onClick={() => navigateAppView("alevel", "blackboard")}
@@ -2383,6 +2381,54 @@ export default function App() {
                 />
                 <span>Admin</span>
               </button>
+            )}
+            {isAdmin && (
+              <div className="inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 p-1 ml-1">
+                <span className="hidden xl:inline px-2 text-[10px] font-bold uppercase tracking-wider text-emerald-100">Wing preview</span>
+                {([
+                  { label: "Primary", grade: "Grade 1" as GradeLevel, view: "kids" as const },
+                  { label: "Secondary", grade: "Grade 10" as GradeLevel, view: "home" as const },
+                  { label: "Grade 12", grade: "Grade 12" as GradeLevel, view: "home" as const },
+                  { label: "GCE", grade: "Grade 12" as GradeLevel, view: "gce" as const },
+                  { label: "A-Level", grade: "A-Level" as GradeLevel, view: "alevel" as const },
+                ]).map((wing) => (
+                  <button
+                    key={wing.label}
+                    type="button"
+                    onClick={() => {
+                      setAdminPreviewGrade(wing.grade);
+                      if (wing.view === "gce") {
+                        saveGce({ ...loadGce(), enabled: true });
+                        setAppView("gce");
+                      } else if (wing.view === "alevel") {
+                        navigateAppView("alevel", "blackboard");
+                      } else if (wing.view === "kids") {
+                        navigateAppView("kids");
+                      } else {
+                        setSelectedTutorId(ECZ_SCHOOL_TUTORS[0].id);
+                        navigateAppView("home");
+                      }
+                    }}
+                    aria-label={`Preview ${wing.label} wing`}
+                    aria-pressed={
+                      (wing.view === "gce" && appView === "gce") ||
+                      (wing.view === "alevel" && appView === "alevel") ||
+                      (wing.view === "kids" && appView === "kids") ||
+                      (wing.view === "home" && appView !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade)
+                    }
+                    className={`rounded-lg px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition-colors ${
+                      ((wing.view === "gce" && appView === "gce") ||
+                       (wing.view === "alevel" && appView === "alevel") ||
+                       (wing.view === "kids" && appView === "kids") ||
+                       (wing.view === "home" && appView !== "gce" && appView !== "alevel" && appView !== "kids" && activeGrade === wing.grade))
+                        ? "bg-white text-emerald-900 shadow-sm"
+                        : "text-white/90 hover:bg-white/15"
+                    }`}
+                  >
+                    {wing.label}
+                  </button>
+                ))}
+              </div>
             )}
           </nav>
 
@@ -2456,6 +2502,11 @@ export default function App() {
             isAdmin={isAdmin}
             onOpenAdmin={() => navigateAppView("admin")}
             onExitGce={() => {
+              if (isAdmin) {
+                setAdminPreviewGrade("Grade 12");
+                setAppView("home");
+                return;
+              }
               const current = loadGce();
               saveGce({ ...current, enabled: false });
               setAppView("home");
