@@ -2284,7 +2284,7 @@ async function startServer() {
         topic.summary ? `Topic summary: ${topic.summary}` : "",
       ]
         .filter(Boolean)
-        .join("\\n");
+        .join("\n");
       const response = await generateFast(
         ai,
         {
