@@ -107,7 +107,7 @@ for (const subject of GCE_SUBJECTS) {
 const grade12Subjects = new Set(GRADE12_ECZ_TOPICS.map((topic) => topic.subject));
 console.log(`Grade 12 / GCE audit: ${GRADE12_ECZ_TOPICS.length} Grade 12 topic records across ${grade12Subjects.size} topic subject labels; ${GCE_SUBJECTS.length} GCE entries.`);
 console.log(`GCE subject names, codes and paper codes are checked against the official 2026 ECZ timetable baseline (${Object.keys(official2026PaperCodes).length} entries).`);
-console.log(`Syllabus-content status: ${GCE_SUBJECTS.filter((subject) => subject.syllabusStatus !== "verified").length} of ${GCE_SUBJECTS.length} GCE subjects remain explicitly marked as awaiting full subject-by-subject syllabus verification; topic-count checks do not certify full syllabus coverage.`);
+console.log(`Syllabus-content status: ${GCE_SUBJECTS.filter((subject) => subject.syllabusStatus === "partial").length} of ${GCE_SUBJECTS.length} GCE subjects remain explicitly marked as awaiting full subject-by-subject syllabus verification; topic-count checks do not certify full syllabus coverage.`);
 for (const subject of GCE_SUBJECTS) {
   const count = getGceSubjectTopicCount(subject.name, GRADE12_ECZ_TOPICS);
   console.log(`  ${subject.name} (${subject.code}): ${count} topics`);
