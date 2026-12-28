@@ -314,7 +314,7 @@ export default function App() {
     | "alevel"
     | "gce"
     | "admin"
-  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : "home"));
+  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-7]$/.test(loadProfile().grade) ? "kids" : "home"));
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
@@ -2106,7 +2106,7 @@ export default function App() {
           }
           setIsReturningLearner(false);
           setHasOnboarded(true);
-            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : "home");
+            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : /^Grade [1-7]$/.test(newProfile.grade) ? "kids" : "home");
           }}
         />
       </>
@@ -2371,30 +2371,34 @@ export default function App() {
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 
-      <div className="sm:hidden border-b border-emerald-100 bg-[#E9F1E3] px-4 py-2">
-        <button
-          type="button"
-          onClick={() => setMusicBarOpenOnPhone((v) => !v)}
-          aria-expanded={musicBarOpenOnPhone}
-          className="text-xs font-bold text-emerald-900 cursor-pointer"
-        >
-          {musicBarOpenOnPhone ? "Hide study music ▴" : "Study music ▾"}
-        </button>
-      </div>
-      <div className={musicBarOpenOnPhone ? "block" : "hidden sm:block"}>
-      <StudyMusicBar
-        musicEnabled={musicPrefs.enabled}
-        isPlaying={isMusicPlaying}
-        inLiveVoiceClass={inLiveVoiceClass}
-        isRecordingClip={isRecordingClip}
-        isDucked={speakingId !== null}
-        trackId={musicPrefs.trackId}
-        volume={musicPrefs.volume}
-        onToggleMusic={handleToggleStudyMusic}
-        onSelectTrack={handleSelectStudyTrack}
-        onVolumeChange={handleStudyVolumeChange}
-      />
-      </div>
+      {!/^Grade [1-7]$/.test(profile.grade) && (
+        <>
+        <div className="sm:hidden border-b border-emerald-100 bg-[#E9F1E3] px-4 py-2">
+          <button
+            type="button"
+            onClick={() => setMusicBarOpenOnPhone((v) => !v)}
+            aria-expanded={musicBarOpenOnPhone}
+            className="text-xs font-bold text-emerald-900 cursor-pointer"
+          >
+            {musicBarOpenOnPhone ? "Hide study music ▴" : "Study music ▾"}
+          </button>
+        </div>
+        <div className={musicBarOpenOnPhone ? "block" : "hidden sm:block"}>
+        <StudyMusicBar
+          musicEnabled={musicPrefs.enabled}
+          isPlaying={isMusicPlaying}
+          inLiveVoiceClass={inLiveVoiceClass}
+          isRecordingClip={isRecordingClip}
+          isDucked={speakingId !== null}
+          trackId={musicPrefs.trackId}
+          volume={musicPrefs.volume}
+          onToggleMusic={handleToggleStudyMusic}
+          onSelectTrack={handleSelectStudyTrack}
+          onVolumeChange={handleStudyVolumeChange}
+        />
+        </div>
+        </>
+      )}
 
       <main
         id="studio"
