@@ -39,6 +39,53 @@ service cloud.firestore {
             || isPhonePinAccount());
     }
 
+    function isValidLearnerProfile(profile, requireSchoolAndDistrict) {
+      return profile is map
+        && profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'district', 'languageAid', 'pace'])
+        && profile.keys().hasAll(['name', 'grade', 'province', 'languageAid', 'pace'])
+        && profile.name is string
+        && profile.name.size() >= 2
+        && profile.name.size() <= 60
+        && profile.grade in [
+          'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6',
+          'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12',
+          'A-Level'
+        ]
+        && profile.province is string
+        && profile.province.size() >= 2
+        && profile.province.size() <= 40
+        && profile.languageAid in [
+          'English Only', 'English + Bemba', 'English + Nyanja', 'English + Tonga',
+          'English + Lozi', 'English + Kaonde', 'English + Luvale', 'English + Lunda',
+          'English + French', 'English + Swahili'
+        ]
+        && profile.pace in ['Step-by-step', 'Exam Revision', 'Challenge Me']
+        && (
+          ('school' in profile
+            && profile.school is string
+            && profile.school.size() <= 100
+            && (!requireSchoolAndDistrict || profile.school.size() >= 2))
+          || (!('school' in profile) && !requireSchoolAndDistrict)
+        )
+        && (
+          ('district' in profile
+            && profile.district is string
+            && profile.district.size() <= 60
+            && (!requireSchoolAndDistrict || profile.district.size() >= 2))
+          || (!('district' in profile) && !requireSchoolAndDistrict)
+        );
+    }
+
+    function isValidLearnerAccount(data, requireSchoolAndDistrict) {
+      return data.keys().hasAll(['profile', 'tutorId', 'updatedAt'])
+        && data.keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
+        && isValidLearnerProfile(data.profile, requireSchoolAndDistrict)
+        && data.tutorId is string
+        && data.tutorId.size() >= 1
+        && data.tutorId.size() <= 40
+        && data.updatedAt == request.time;
+    }
+
     // Server-enforced admin check (cannot be faked from the browser).
     // Keep this email in sync with PRIMARY_ADMIN_EMAIL in src/utils/adminAuth.ts.
     function isAdmin() {
@@ -160,31 +207,22 @@ service cloud.firestore {
 
     // Each learner's own saved profile (name, grade, level). Only that learner can read or change it.
     match /learners/{uid} {
-      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      // A learner can read only their own profile; the verified admin can view the directory.
+      allow get: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow list: if isAdmin();
       allow delete: if isSignedIn() && request.auth.uid == uid;
-      // New profiles require a unique phone/PIN account or a verified identity.
-      // A phone+PIN synthetic email is not accepted as proof of phone ownership.
+
+      // New profiles must contain the complete onboarding details.
+      // The phone/PIN identity is unique in Firebase Auth, but is not phone ownership proof.
       allow create: if isVerifiedUser()
         && request.auth.uid == uid
-        && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
-        && incoming().profile is map
-        && incoming().profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'district', 'languageAid', 'pace'])
-        && incoming().profile.name is string && incoming().profile.name.size() >= 2 && incoming().profile.name.size() <= 60
-        && incoming().profile.school is string && incoming().profile.school.size() >= 2 && incoming().profile.school.size() <= 100
-        && incoming().profile.grade is string && incoming().profile.grade.size() <= 20
-        && incoming().profile.province is string && incoming().profile.province.size() >= 2 && incoming().profile.province.size() <= 40
-        && incoming().profile.district is string && incoming().profile.district.size() >= 2 && incoming().profile.district.size() <= 60
-        && incoming().tutorId is string && incoming().tutorId.size() <= 40;
-      // Existing phone+PIN learners may still update their own already-created profile.
+        && isValidLearnerAccount(incoming(), true);
+
+      // Profile edits and grade changes remain owner-only. School/district may be
+      // absent on older accounts, so legacy profiles can still be updated safely.
       allow update: if isSignedIn()
         && request.auth.uid == uid
-        && incoming().keys().hasOnly(['profile', 'tutorId', 'updatedAt'])
-        && incoming().profile is map
-        && incoming().profile.keys().hasOnly(['name', 'school', 'grade', 'province', 'district', 'languageAid', 'pace'])
-        && incoming().profile.name is string && incoming().profile.name.size() <= 60
-        && incoming().profile.grade is string && incoming().profile.grade.size() <= 20
-        && (!('district' in incoming().profile) || (incoming().profile.district is string && incoming().profile.district.size() <= 60))
-        && incoming().tutorId is string && incoming().tutorId.size() <= 40;
+        && isValidLearnerAccount(incoming(), false);
     }
 
 
