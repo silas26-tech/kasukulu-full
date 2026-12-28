@@ -431,7 +431,16 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Offline or not allowed yet: the app keeps working from this phone.
+        // Fail closed: without checking the saved cloud profile, do not grant a new session access.
+        if (cancelled) return;
+        cloudUidRef.current = null;
+        setIsReturningLearner(false);
+        setHasOnboarded(false);
+        try {
+          localStorage.removeItem(ONBOARDED_STORAGE_KEY);
+        } catch {
+          // ignore storage errors
+        }
       });
     return () => {
       cancelled = true;
