@@ -8,7 +8,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-type KidsTab = "play" | "alphabet" | "songs" | "zambia" | "discover";
+type KidsTab = "play" | "alphabet" | "songs" | "stories" | "zambia" | "discover";
 type KidsSong = { id: string; title: string; emoji: string; description: string; lyrics: string[]; notes: number[]; activeLine?: number };
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -89,6 +89,54 @@ const KIDS_SONGS: KidsSong[] = [
     lyrics: ["Zambia, our home, so lovely and bright,", "Rivers and forests, sunshine and light.", "We learn and we help, together we grow,", "One Zambia, one nation, wherever we go!"],
     notes: [523.25, 587.33, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 698.46, 783.99],
   },
+];
+
+const KIDS_STORIES = [
+  {
+    id: "sharing",
+    title: "Chipo Shares Her Mango",
+    emoji: "🥭",
+    lesson: "Sharing and kindness",
+    pages: [
+      "Chipo had one ripe mango in her school bag. At break time, her friend Bwalya looked hungry.",
+      "Chipo washed the mango, cut it into two pieces with help from her teacher, and shared one piece with Bwalya.",
+      "Bwalya smiled and said, “Thank you!” They enjoyed their snack and played together. Chipo felt happy because kindness made the day brighter."
+    ],
+    question: "What did Chipo do when she noticed her friend was hungry?",
+    answers: ["She hid the mango.", "She shared the mango.", "She threw the mango away."],
+    correct: 1,
+    explanation: "Chipo shared her mango. Sharing what we can helps us show kindness to others."
+  },
+  {
+    id: "water",
+    title: "The Little Water Saver",
+    emoji: "💧",
+    lesson: "Taking care of water",
+    pages: [
+      "Kunda was brushing his teeth. He left the tap running while he brushed.",
+      "His sister reminded him, “We should close the tap while brushing. Water is precious!”",
+      "Kunda closed the tap, finished brushing and rinsed with a little water. He learnt that small actions can save water."
+    ],
+    question: "What should Kunda do while brushing his teeth?",
+    answers: ["Leave the tap running.", "Close the tap.", "Play with the water."],
+    correct: 1,
+    explanation: "Closing the tap while brushing helps save clean water."
+  },
+  {
+    id: "road",
+    title: "Tandi Crosses Safely",
+    emoji: "🚦",
+    lesson: "Road safety",
+    pages: [
+      "Tandi was walking with her aunt. They reached a busy road near the shops.",
+      "Tandi stopped at the edge and held her aunt's hand. They looked both ways and listened carefully.",
+      "They waited until it was safe, then crossed together at a safe crossing place. Tandi remembered never to run into the road."
+    ],
+    question: "Who should a young child cross a busy road with?",
+    answers: ["A trusted grown-up.", "Alone while running.", "While looking at a phone."],
+    correct: 0,
+    explanation: "A young child should cross with a trusted grown-up at a safe place."
+  }
 ];
 
 const ANTHEM_AUDIO = "https://www.cabinet.gov.zm/newsite/wp-content/uploads/2024/01/Zambian-Anthem-Vocal.mp3";
@@ -173,7 +221,7 @@ export function PrimaryKidsWorld({
 }) {
   const [tab, setTab] = useState<KidsTab>("play");
   const [selectedSong, setSelectedSong] = useState<KidsSong>(KIDS_SONGS[0]);
-  const [anthemError, setAnthemError] = useState(false);
+  const [anthemError, setAnthemError] = useState(false);\n  const [storyIndex, setStoryIndex] = useState(0);\n  const [storyPage, setStoryPage] = useState(0);\n  const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
   const [letterIndex, setLetterIndex] = useState(-1);
   const melody = useKidsMelody();
 
@@ -223,7 +271,7 @@ export function PrimaryKidsWorld({
         </div>
       </section>
 
-      <nav aria-label="Kids World sections" className="grid grid-cols-4 gap-2">
+      <nav aria-label="Kids World sections" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {([
           ["play", "Play", "🧩"],
           ["alphabet", "ABC to Z", "🔤"],
@@ -262,7 +310,7 @@ export function PrimaryKidsWorld({
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["🔤", "Letters and sounds", "Meet every letter from A to Z.", () => setTab("alphabet")],
-            ["🎵", "Sing and dance", "Original songs made for little learners.", () => setTab("songs")],
+            ["🎵", "Sing and dance", "Original songs made for little learners.", () => setTab("songs")],\n            ["📖", "Story time", "Enjoy short Zambian stories and answer a question.", () => { setStoryPage(0); setStoryAnswer(null); setTab("stories"); }],
             ["🇿🇲", "Our Zambia", "Learn about our anthem and national pride.", () => setTab("zambia")],
             ["🌟", "Little life lessons", "Safety, kindness, hygiene and caring for nature.", () => setTab("discover")],
             ["🔢", "Numbers", "Count, clap and recognise numbers.", () => { setSelectedSong(KIDS_SONGS[0]); setTab("songs"); }],
@@ -335,6 +383,41 @@ export function PrimaryKidsWorld({
               <button type="button" onClick={() => setSelectedSong(KIDS_SONGS[0])} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 font-black text-slate-700"><RotateCcw className="h-4 w-4" /> Reset</button>
             </div>
           </div>
+        </section>
+      )}
+
+      {tab === "stories" && (
+        <section className="rounded-3xl border border-white bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="text-xs font-black uppercase tracking-widest text-[#287345]">Read • Think • Answer</p><h2 className="text-2xl font-black text-slate-900">Little Story Corner 📖</h2><p className="text-sm text-slate-600">Short stories with lessons children can use at home and school.</p></div>
+            <span className="rounded-full bg-[#E8F8ED] px-3 py-2 text-xs font-black text-[#287345]">3 stories</span>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {KIDS_STORIES.map((story, index) => <button key={story.id} type="button" onClick={() => { setStoryIndex(index); setStoryPage(0); setStoryAnswer(null); }} className={`rounded-2xl px-3 py-2 text-sm font-bold ${storyIndex === index ? "bg-[#287345] text-white" : "bg-[#F2F8F4] text-slate-700"}`}>{story.emoji} {story.title}</button>)}
+          </div>
+          <article className="mt-4 rounded-3xl bg-gradient-to-br from-[#FFF4D7] to-[#F0FAF3] p-5 sm:p-7">
+            <div className="text-5xl">{KIDS_STORIES[storyIndex].emoji}</div>
+            <h3 className="mt-3 text-xl font-black text-slate-900">{KIDS_STORIES[storyIndex].title}</h3>
+            <p className="mt-1 text-xs font-black uppercase tracking-wide text-[#287345]">Today we learn: {KIDS_STORIES[storyIndex].lesson}</p>
+            <p className="mt-5 min-h-28 text-lg font-semibold leading-relaxed text-slate-800">{KIDS_STORIES[storyIndex].pages[storyPage]}</p>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <span className="text-xs font-bold text-slate-500">Part {storyPage + 1} of {KIDS_STORIES[storyIndex].pages.length}</span>
+              <div className="flex gap-2">
+                {storyPage > 0 && <button type="button" onClick={() => setStoryPage((p) => p - 1)} className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700">Back</button>}
+                {storyPage < KIDS_STORIES[storyIndex].pages.length - 1 ? <button type="button" onClick={() => setStoryPage((p) => p + 1)} className="rounded-xl bg-[#287345] px-4 py-2 text-sm font-black text-white">Next part <ChevronRight className="ml-1 inline h-4 w-4" /></button> : <button type="button" onClick={() => { setStoryPage(0); setStoryAnswer(null); }} className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700"><RotateCcw className="mr-1 inline h-4 w-4" /> Read again</button>}
+              </div>
+            </div>
+          </article>
+          {storyPage === KIDS_STORIES[storyIndex].pages.length - 1 && (
+            <div className="mt-4 rounded-2xl border border-[#CDEBD5] bg-[#F5FBF6] p-4">
+              <h4 className="font-black text-slate-900">Let's see what you remember!</h4>
+              <p className="mt-2 font-bold text-slate-700">{KIDS_STORIES[storyIndex].question}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {KIDS_STORIES[storyIndex].answers.map((answer, index) => <button key={answer} type="button" onClick={() => setStoryAnswer(index)} className={`rounded-xl border px-3 py-3 text-left text-sm font-bold ${storyAnswer === index ? "border-[#287345] bg-[#E5F6EA] text-[#205C36]" : "border-white bg-white text-slate-700"}`}>{answer}</button>)}
+              </div>
+              {storyAnswer !== null && <p className={`mt-3 rounded-xl p-3 text-sm font-semibold ${storyAnswer === KIDS_STORIES[storyIndex].correct ? "bg-[#DDF5E4] text-[#205C36]" : "bg-[#FFF0D8] text-[#805018]"}`}>{storyAnswer === KIDS_STORIES[storyIndex].correct ? "Wonderful! That's correct. ⭐ " : "Good try! Let's remember the story. "} {KIDS_STORIES[storyIndex].explanation}</p>}
+            </div>
+          )}
         </section>
       )}
 
