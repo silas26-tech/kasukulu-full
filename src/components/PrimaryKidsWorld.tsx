@@ -6,6 +6,8 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Volume2,
+  Square,
 } from "lucide-react";
 
 type KidsTab = "play" | "alphabet" | "songs" | "stories" | "zambia" | "discover";
@@ -221,8 +223,40 @@ export function PrimaryKidsWorld({
 }) {
   const [tab, setTab] = useState<KidsTab>("play");
   const [selectedSong, setSelectedSong] = useState<KidsSong>(KIDS_SONGS[0]);
-  const [anthemError, setAnthemError] = useState(false);\n  const [storyIndex, setStoryIndex] = useState(0);\n  const [storyPage, setStoryPage] = useState(0);\n  const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
+  const [anthemError, setAnthemError] = useState(false);
+  const [storyIndex, setStoryIndex] = useState(0);\n  const [storyPage, setStoryPage] = useState(0);\n  const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
+  const [storySpeaking, setStorySpeaking] = useState(false);
+  const [storyPaused, setStoryPaused] = useState(false);
+  const storyUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [letterIndex, setLetterIndex] = useState(-1);
+
+  const stopStoryNarration = () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    storyUtteranceRef.current = null;
+    setStorySpeaking(false);
+    setStoryPaused(false);
+  };
+
+  const readStoryPage = () => {
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    stopStoryNarration();
+    const utterance = new SpeechSynthesisUtterance(KIDS_STORIES[storyIndex].pages[storyPage]);
+    utterance.lang = "en-GB";
+    utterance.rate = 0.88;
+    utterance.pitch = 1.08;
+    utterance.onstart = () => { setStorySpeaking(true); setStoryPaused(false); };
+    utterance.onend = () => { setStorySpeaking(false); setStoryPaused(false); storyUtteranceRef.current = null; };
+    utterance.onerror = () => { setStorySpeaking(false); setStoryPaused(false); storyUtteranceRef.current = null; };
+    storyUtteranceRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  useEffect(() => {
+    stopStoryNarration();
+    return () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
+  }, [storyIndex, storyPage]);
   const melody = useKidsMelody();
 
   const playAlphabet = () => {
@@ -400,6 +434,12 @@ export function PrimaryKidsWorld({
             <h3 className="mt-3 text-xl font-black text-slate-900">{KIDS_STORIES[storyIndex].title}</h3>
             <p className="mt-1 text-xs font-black uppercase tracking-wide text-[#287345]">Today we learn: {KIDS_STORIES[storyIndex].lesson}</p>
             <p className="mt-5 min-h-28 text-lg font-semibold leading-relaxed text-slate-800">{KIDS_STORIES[storyIndex].pages[storyPage]}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={readStoryPage} className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-black text-[#287345] shadow-sm"><Volume2 className="h-4 w-4" /> Read aloud</button>
+              {storySpeaking && <button type="button" onClick={() => { window.speechSynthesis.pause(); setStoryPaused(true); }} disabled={storyPaused} className="rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-700 disabled:opacity-50">Pause</button>}
+              {storySpeaking && storyPaused && <button type="button" onClick={() => { window.speechSynthesis.resume(); setStoryPaused(false); }} className="rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-700">Resume</button>}
+              {storySpeaking && <button type="button" onClick={stopStoryNarration} className="inline-flex items-center gap-1 rounded-xl bg-[#FCE8E5] px-3 py-2 text-sm font-bold text-[#9A3428]"><Square className="h-3 w-3" /> Stop</button>}
+            </div>
             <div className="mt-4 flex items-center justify-between gap-3">
               <span className="text-xs font-bold text-slate-500">Part {storyPage + 1} of {KIDS_STORIES[storyIndex].pages.length}</span>
               <div className="flex gap-2">
