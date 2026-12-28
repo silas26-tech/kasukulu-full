@@ -1,7 +1,21 @@
 import { GRADE12_ECZ_TOPICS, TUTORS } from "../src/data/curriculum.ts";
-import { GCE_SUBJECTS, getGceSubjectTopicCount } from "../src/data/gceSubjects.ts";
+import { GCE_SUBJECTS, GCE_MAX_EXAM_SUBJECTS, getGceSubjectTopicCount } from "../src/data/gceSubjects.ts";
 
 const failures: string[] = [];
+const requiredExamSupportTopics = [
+  "g12-maths-transformations", "g12-maths-calculus-graphs", "g12-maths-normal-line",
+  "g12-maths-mensuration-earth", "g12-maths-statistics-reasoning",
+  "g12-biology-diagrams-graphs-keys", "g12-biology-homeostasis",
+  "g12-biology-reproduction-cycle", "g12-biology-genetics-crosses",
+  "g12-biology-tropisms-germination", "g12-chem-electrochemistry",
+  "g12-chem-redox-ionic", "g12-chem-reaction-energy",
+  "g12-physics-graphs-half-life", "g12-physics-refraction",
+  "g12-physics-static-electricity", "g12-english-report-writing",
+  "g12-english-relative-pronouns", "g12-computer-flowcharts-logic",
+  "g12-computer-sql-databases", "g12-poa-partnership-accounts",
+  "g12-poa-nonprofit-accounts", "g12-poa-trial-balance-limitations",
+  "g12-civic-constitution", "g12-civic-peace-conflict", "g12-history-evidence-essay",
+];
 const tutorIds = new Set(TUTORS.map((tutor) => tutor.id));
 const topicIds = new Set<string>();
 const subjectIds = new Set<string>();
@@ -16,6 +30,18 @@ for (const topic of GRADE12_ECZ_TOPICS) {
   }
   if (!topic.keyTerms.length) failures.push(`Grade 12 topic has no key terms: ${topic.id}`);
   if (!tutorIds.has(topic.tutorId)) failures.push(`Unknown tutor ${topic.tutorId} on Grade 12 topic ${topic.id}`);
+}
+
+for (const requiredId of requiredExamSupportTopics) {
+  if (!GRADE12_ECZ_TOPICS.some((topic) => topic.id === requiredId)) {
+    failures.push("Missing ECZ examiner-feedback support topic: " + requiredId);
+  }
+}
+if (GCE_SUBJECTS.length === 0 || GCE_SUBJECTS.some((subject) => !subject.code || !subject.paperCodes.length)) {
+  failures.push("GCE catalogue must have subject and paper-code references.");
+}
+if (GCE_SUBJECTS.length && GCE_MAX_EXAM_SUBJECTS !== 9) {
+  failures.push("GCE entry maximum must match the current ECZ 2027 registration guideline (nine subjects).");
 }
 
 for (const subject of GCE_SUBJECTS) {
