@@ -2387,7 +2387,7 @@ async function startServer() {
         }
       }
       const cacheKey = [
-        "v14",
+        "v15",
         topicId ? "" : tutorId,
         profile?.grade ?? "",
         profile?.languageAid ?? "",
@@ -2409,7 +2409,7 @@ async function startServer() {
       const topic = ECZ_TOPICS.find((t) => t.id === topicId) ?? null;
       const baseInstruction = buildTutorSystemInstruction(tutor, profile, topic);
       const focusTitle = safeCustom || topic?.title || tutor.subjectFocus;
-      const nSections = safePart ? 3 : 4;
+      const nSections = safePart ? 4 : 6;
 
       // Writing a lesson can take a minute or more. Many hosts cut a request that
       // sends nothing for ~100 seconds, so answer right away and keep the line alive
@@ -2428,23 +2428,25 @@ async function startServer() {
       const lessonPayload: GenerateContentPayload = {
         contents: [
           safePart
-            ? `Write a short lesson on ONE small part of an ECZ topic. Topic: "${focusTitle}". Teach ONLY this part: "${safePart}", for a ${profile.grade} Zambian learner (${profile.pace} pace) following the ECZ syllabus. It should take a learner about 6 to 8 minutes. Do NOT teach the other parts of the topic. If you need an idea from another part, mention it in one short sentence and move on. Start with simple definitions, then show the kind of examples ECZ asks about in exams.`
-            : `Write a short, focused lesson on ONE single topic: "${focusTitle}" for a ${profile.grade} Zambian learner (${profile.pace} pace) following the ECZ syllabus. It should take a learner about 10 to 12 minutes to read and work through. Teach ONLY this one topic. Do NOT wander into other topics, other chapters or the wider syllabus. If the topic title is very broad, choose its single most important idea and teach only that. If you need an idea from another topic, mention it in one short sentence and move on.`,
-          "TEACHING STYLE (ALL SUBJECTS): use simple, direct English suited to the learner’s grade. Define every essential syllabus keyword before relying on it. Explain keywords in numbered bullet points in the order they are needed. Keep sentences short and use accurate subject vocabulary. Do not add unrelated background.",
-          `STRUCTURE: write a 2-sentence introduction. Then exactly ${nSections} short sections in learning order. Each section must contain: a clear heading; a focused 45–65 word explanation; one ECZ-style worked question in "example"; 2–4 concise numbered "exampleSteps"; one keyPoint; one checkQuestion with a suitable mark allocation; and its short checkAnswer. Show formula, substitution, working and units where relevant. For essay-based subjects, show a brief answer structure. Include a common mistake only when useful. Use a relevant Zambian context where natural; do not force one into every subject.`,
-          "ORDER: begin with the simplest prerequisite. Explain each new word, symbol, rule or method before using it. Each section must build on the previous one. Do not repeat explanations or skip steps.",
-          "ECZ EXAM SKILLS (ALL SUBJECTS): teach learners to identify the command word and marks, then give the right type and number of points. Define = precise meaning; state/name = brief fact; list = separate items; describe = what happens/what it is like; explain = reason and effect; compare = paired similarities/differences; distinguish = clear difference; calculate = formula, substitution, working and units; discuss = developed points and a supported conclusion. Adapt examples and answer methods to the subject. Never claim generated questions are actual past-paper questions or official marking schemes.",
-          "SUMMARY: give exactly 3 short takeaways.",
-          'KEYWORDS: give "definitions" as 4–6 essential syllabus keywords in the order first needed. Each meaning must be one accurate, simple sentence. Include relevant supplied syllabus key terms; omit obscure or unrelated terms.',
-          'ECZ PRACTICE: give exactly 2 short "eczExamples", easiest first, using suitable ECZ command words and marks. Give concise model answers showing the points or steps that earn marks.',
-          `ECZ CHECKLIST: give "mustKnow" as 4–5 concise, accurate items and "examTip" as one practical sentence about earning marks.${topic?.keyTerms?.length ? ` Syllabus key terms: ${topic.keyTerms.join(", ")}.` : ""}`,
-          "EXERCISE: write exactly 3 MCQs (4 options, one correct answer, concise explanation) and exactly 1 written question worth 2–4 marks. Test only what was taught. Give specific, subject-accurate marking points and a concise full-mark model answer. For calculations show formula, substitution, working and units; for explanations give reason and effect.",
+            ? \`Prepare a COMPLETE, classroom-quality lesson for this ONE syllabus sub-topic: "\${safePart}" within "\${focusTitle}", for a \${profile.grade} Zambian learner. Cover every examinable learning point belonging to this sub-topic without drifting into other parts. Aim for a thorough 10–15 minute study session.\`
+            : \`Prepare a COMPLETE, classroom-quality lesson for the ECZ syllabus topic "\${focusTitle}" for a \${profile.grade} Zambian learner. Cover the full examinable scope of this topic at this grade; do not reduce a broad topic to only its easiest idea. Aim for a thorough 20–30 minute lesson.\`,
+          "CURRICULUM ACCURACY: use the supplied grade, subject, topic title, topic summary and syllabus key terms as the boundary. Teach only knowledge appropriate to this grade and syllabus. Do not invent syllabus objectives, examination rules, official paper formats, or claim a question is from an actual ECZ paper. Where a syllabus detail is uncertain, do not fabricate a specific ECZ requirement.",
+          "TEACH LIKE A GOOD PHYSICAL CLASSROOM TEACHER: begin by activating prior knowledge with a short starter question; explain the new idea in learner-friendly language; introduce correct academic vocabulary; demonstrate on the board; ask short oral/check-for-understanding questions; address likely misconceptions; then let the learner try independently. Use familiar Zambian examples where they genuinely help. Explain difficult words before using them.",
+          "KEY KNOWLEDGE: include all important definitions, facts, principles, rules, classifications, characteristics, causes, effects, functions, processes, advantages, disadvantages, applications, formulae, units, diagrams or practical skills that belong to this topic and grade. Include only categories relevant to the subject. Do not omit supplied syllabus key terms. Explain relationships and why/how, not just lists.",
+          \`STRUCTURE: write a 2–3 sentence introduction and exactly \${nSections} substantial sections in logical teaching sequence. Each section must have a clear heading, a detailed 80–120 word explanation (more if a difficult process needs it), one worked/classroom example, 3–6 numbered exampleSteps where appropriate, one keyPoint, one checkQuestion with marks, and a correct checkAnswer. For calculations show formula, symbol meanings, substitution, each working step, final answer and units. For languages show a model and explain the technique. For humanities show evidence, cause/effect, chronology or structured argument. For practical/science topics explain apparatus/materials, safety, method, observations, results and conclusion where relevant. For map, graph or diagram work explain how to read, draw, label and interpret it where relevant.\`,
+          "CLASSROOM DEPTH: include a practical demonstration, short learner activity, discussion prompt, or observation task where the subject allows. Explain what a teacher would expect in a notebook or written response. Add common errors and how to correct them where useful. Ensure a learner studying independently can follow every step.",
+          "ECZ EXAM SKILLS: teach command words and response expectations in context: define, state/name, list, identify, describe, explain, compare, distinguish, calculate, draw, label, interpret, suggest, discuss and evaluate. Match answer depth to marks. For structured responses, number points and show workings. For calculations award method steps as well as final answer. For essays, use coherent introduction, developed paragraphs and conclusion. Adapt to the subject and level; do not force irrelevant command words.",
+          "SUMMARY: give 4–6 concise revision takeaways covering the full lesson.",
+          'KEYWORDS: give "definitions" as 6–10 essential topic-specific syllabus keywords in teaching order. Each meaning must be accurate and understandable at this grade. Include all supplied relevant syllabus key terms.',
+          'ECZ PRACTICE: give 3 "eczExamples" with different command words and mark values, increasing in difficulty. Include realistic structured sub-parts such as (a), (b)(i), (b)(ii) when suitable. Give model answers with enough detail to earn the stated marks.',
+          \`ECZ CHECKLIST: give "mustKnow" as 6–10 concrete things a learner should be able to explain, do, calculate, draw or identify. Give "examTip" as one practical mark-winning instruction.\${topic?.keyTerms?.length ? \` Supplied syllabus key terms: \${topic.keyTerms.join(", ")}. Cover every relevant one.\` : ""}\`,
+          "EXERCISE: create a balanced examination-style practice set based only on the material taught. Include exactly 6 MCQs with four plausible options, one correct answer and a teaching explanation; test understanding and application, not just recall. Include exactly 3 written/structured questions with varied demand and a total range of 12–18 marks. Use realistic classroom and ECZ-style scenarios, data, short case studies, calculations, diagram/graph/map interpretation or practical planning when relevant. Structure with sub-parts (a), (b)(i), (b)(ii) where natural. Mix recall, understanding, application and higher-order reasoning. Every written question must have maxMarks, markingPoints as an array of short strings with mark values embedded (for example 'Correct definition (1 mark)'), and a concise full-mark modelAnswer. For calculations show formula, substitution, working and units; for explanation show cause/effect; for comparison give paired points. Do not force irrelevant question types.",
           WRITING_RULES,
         ].join("\n"),
         config: {
           systemInstruction: baseInstruction,
           responseMimeType: "application/json",
-          maxOutputTokens: 6200,
+          maxOutputTokens: 9800,
           responseSchema: {
             type: Type.OBJECT,
             properties: {
@@ -2506,7 +2508,7 @@ async function startServer() {
                   properties: {
                     question: { type: Type.STRING },
                     maxMarks: { type: Type.INTEGER },
-                    markingPoints: { type: Type.ARRAY, items: { type: Type.OBJECT, properties: { criterion: { type: Type.STRING }, marks: { type: Type.INTEGER } }, required: ["criterion", "marks"] } },
+                    markingPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
                     modelAnswer: { type: Type.STRING },
                   },
                   required: ["question", "maxMarks", "markingPoints", "modelAnswer"],
@@ -2610,13 +2612,13 @@ async function startServer() {
           markingPoints: (Array.isArray(q?.markingPoints) ? q.markingPoints : [])
             .map((m: unknown) => str(m, 300))
             .filter(Boolean)
-            .slice(0, 6),
-          modelAnswer: str(q?.modelAnswer, 1200),
+            .slice(0, 8),
+          modelAnswer: str(q?.modelAnswer, 1800),
         }))
         .filter((q: { question: string }) => q.question)
         .slice(0, 5);
 
-      if (sections.length < 3 || mcq.length < 3 || written.length < 1) {
+      if (sections.length < 3 || mcq.length < 5 || written.length < 2) {
         if (heartbeat) clearInterval(heartbeat);
         refundAllowance(req);
         res.end(
