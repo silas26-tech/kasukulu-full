@@ -48,6 +48,19 @@ function checkFormScope(
   }
 }
 
+// Mathematics I topic records must carry actual CDC learning points, not generic filler.
+for (const topic of MATHEMATICS_FORM_TOPICS) {
+  if (!topic.summary || /study the official .* syllabus topic/i.test(topic.summary)) {
+    failures.push("Mathematics I " + topic.form + " \"" + topic.title + "\" still has a generic placeholder summary.");
+  }
+  if (!Array.isArray(topic.keyPoints) || topic.keyPoints.length < 3) {
+    failures.push("Mathematics I " + topic.form + " \"" + topic.title + "\" needs at least three topic-specific learning points.");
+  }
+  if ((topic.keyPoints ?? []).some((point) => /explain the main concepts|apply the topic knowledge|demonstrate the knowledge/i.test(point))) {
+    failures.push("Mathematics I " + topic.form + " \"" + topic.title + "\" contains generic filler learning points.");
+  }
+}
+
 checkFormScope("Mathematics I", MATHEMATICS_FORM_TOPICS, {
   "Form 1": ["Numbers", "Integers", "Approximations and Estimation", "Sets", "Algebra", "Matrices", "Angles", "Trigonometry", "Statistics"],
   "Form 2": ["Coordinate Geometry", "Relations and Functions", "Algebra", "Polygons", "Systems of Equations", "Travel Graphs", "Financial Arithmetic"],
