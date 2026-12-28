@@ -93,6 +93,8 @@ export interface SyllabusTopic {
   title: string;
   summary: string;
   keyTerms: string[];
+  /** Syllabus-specific learning points paraphrased from CDC topic sub-topics and competences. */
+  learningPoints?: string[];
   starterPrompt: string;
 }
 
