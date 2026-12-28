@@ -8,3 +8,7 @@ coverage/
 !.env.example
 dev-dist/
 untitled*.tsx
+
+# Native Android developer configuration (Firebase client values and local SDK paths)
+android-native/local.properties
+android-native/.gradle/
