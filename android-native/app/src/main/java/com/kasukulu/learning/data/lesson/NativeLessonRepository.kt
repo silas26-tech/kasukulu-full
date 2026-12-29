@@ -175,7 +175,30 @@ class NativeLessonRepository(context: Context) {
             .put("tutorId", tutorId)
             .put("profile", profile)
             .put("topicId", topic.id)
-            .put("customTopic", "")
+            .put(
+                "customTopic",
+                buildString {
+                    append("NATIVE PRIMARY CBC TOPIC\n")
+                    append("Grade: ${topic.grade}\nSubject: ${topic.subject}\n")
+                    append("Topic: ${topic.title}\n")
+                    append("Syllabus summary: ${topic.summary}\n")
+                    append("Key terms: ${topic.keyTerms.joinToString(", ")}\n")
+                    if (topic.learningPoints.isNotEmpty()) {
+                        append("Learning points: ${topic.learningPoints.joinToString("; ")}\n")
+                    }
+                    append("Learner level: age-appropriate primary education.\n")
+                    append("Teach from the supplied topic specification; do not substitute a different topic. ")
+                    append("Explain every key term in order, use a familiar Zambian example, check understanding ")
+                    append("before moving on, and finish with short practice and feedback. ")
+                    if (topic.grade in setOf("Grade 1", "Grade 2", "Grade 3")) {
+                        append("Use short sentences, concrete objects, songs, stories, pictures and guided play. ")
+                        append("Avoid senior-secondary terminology and avoid assuming independent internet research.")
+                    } else {
+                        append("Use clear upper-primary explanations, worked examples, diagrams described in words, ")
+                        append("and progressively harder questions appropriate to the grade.")
+                    }
+                }
+            )
             .put("part", part)
 
         val base = BuildConfig.API_BASE_URL.trimEnd('/')
