@@ -176,3 +176,8 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - The ECZ 2026 EPSC Assessment Schemes publication carries an ECZ copyright notice and prohibits reproduction or transmission without written permission.
 - Use the document to understand constructs, elements of construct, assessment weightings, test design and competency coverage. Write new Kasukulu questions and scenarios in original wording.
 - Do not copy ECZ exemplar items, full question wording, tables or answer keys into the app without permission. The same caution applies to ECSEOL assessment schemes and SBA guides.
+
+
+- ECZ's 2025 transition newsletter further states that ordinary-level GCE examinations continue under the 2013 curriculum through 2028; the first GCE examination based on the 2023 curriculum is planned for 2029:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/04/Newsletter_July-to-December-2025.pdf
+- Therefore, the current GCE subject catalogue is kept separate from the new Zambian A-Level pathway catalogue. Do not mix 2027 GCE subject codes with the new Forms 5–6 A-Level pathway and subject combinations.
