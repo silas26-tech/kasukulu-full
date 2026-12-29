@@ -93,3 +93,12 @@ The native app now opens a learner home dashboard after the existing account and
 - My Progress separates existing Firebase progress records from device-local native lessons, exam attempts and answers. Native exam/lesson progress is not yet written into the Firebase progress document.
 - Firebase Android registration is prepared in `docs/NATIVE_ANDROID_FIREBASE_SETUP.md`; the app still needs to be registered in the existing Firebase project and configured with its Android App ID and signing fingerprints.
 - The installable APK and real-device release test remain a later milestone.
+
+
+## Firebase identity and GCE separation
+
+- Native phone/PIN sign-in reuses the existing synthetic-email Firebase identity and UID; it does not send SMS or create a duplicate identity.
+- Native sign-up is available. After Firebase Auth creates the account, full name, school, province, district and grade are mandatory before the learner dashboard opens.
+- The native learner repository reads the private `kasukulu_gce_v1` sync record. A Grade 12 account with GCE enabled is routed to the standalone GCE wing, and its classroom, exams and practicals are filtered to the candidate's selected subjects.
+- GCE subject-specific exam papers are enabled only where the existing exam service has an exact matching Grade 12 subject label. Other selected GCE subjects are shown as pending rather than mapped to an unrelated paper.
+- The current Firebase setup still requires the Android app registration and the owner to publish the reviewed Firestore rules updates.
