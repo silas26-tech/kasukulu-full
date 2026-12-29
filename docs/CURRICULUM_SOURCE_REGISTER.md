@@ -15,7 +15,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
   - Zambian Languages
   - Mathematics and Science (integrated learning area)
   - Creative and Technology Studies (integrated learning area)
-- The native app currently shows these learning areas but does not expose the old, unreviewed Primary topic draft as a verified CBC syllabus. Grade-specific topic extraction and teacher review remain required.
+- Native topic navigation now includes 36 grade-labelled records (12 per grade) across the four learner-facing cards. Records are paraphrased from the CDC 2024 source; they are not complete subtopic-by-subtopic syllabus transcriptions or teacher-approved lesson plans.
 
 ### Upper Primary: Grades 4–6
 
@@ -156,6 +156,16 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 
 - Official source: Ministry of Education / Curriculum Development Centre, *Lower Primary Education Syllabi, Grades 1–3* (2024), Ministry-hosted PDF: https://www.edu.gov.zm/wp-content/uploads/2025/04/LOWER-PRIMARY-SYLLABI-GRADE-1-3-FINAL-CAMERA-REDY-1.pdf
 - The syllabus defines three learning areas: Literacy and Language (English and Zambian Languages as independent subjects), integrated Mathematics and Science, and integrated Creative and Technology Studies. The app keeps the four learner-facing cards while retaining the two integrated learning areas.
-- Added 36 paraphrased, grade-labelled topic navigation records: 9 per grade, covering English Language (3), Zambian Languages (3), Mathematics and Science (3), and Creative and Technology Studies (3) in each of Grades 1, 2 and 3.
+- Added 36 paraphrased, grade-labelled topic navigation records: 12 per grade, covering English Language (3), Zambian Languages (3), Mathematics and Science (3), and Creative and Technology Studies (3) in each of Grades 1, 2 and 3.
 - Grade 1 records focus on foundational oral language, letter-sound awareness, sorting/counting, body/health and creative expression. Grade 2 progresses to extended family/community vocabulary, reading and writing, set membership/place value, measurement and practical craft. Grade 3 progresses to story summary and connected writing, set relationships and number operations, water-cycle investigation, hand-tool safety, first aid awareness and making with local materials.
 - The records are navigation groupings paraphrased from grade-specific syllabus content, not complete lesson scripts or a claim that every detailed subtopic has been imported. Lessons should use gradual release, play, songs, stories, manipulatives and supervised hands-on learning appropriate to the age group.
+
+
+## Primary readiness work: lesson delivery, practical learning and age separation
+
+- Native lesson requests now send the grade, subject, topic title, syllabus summary, key terms and learning points as the explicit custom-topic specification. This prevents the new native CDC topic IDs from depending solely on the older web topic registry.
+- Primary lesson instructions request child-appropriate pacing: Grades 1–3 use short sentences, concrete objects, songs, stories, pictures and guided play; Grades 4–6 use clear explanations, worked examples and progressively harder questions. The server response still needs runtime testing with authenticated learner accounts.
+- The native My Practicals library now includes primary grade-aware supplementary activities for language, counting and observation, science, measurement, design, arts, home economics and community mapping. Lower-primary activities avoid hazardous tools and require adult supervision where relevant. Upper-primary activities are also supplementary, not official ECZ SBA.
+- Kids World is limited to Grades 1–3 for learner navigation; admins can still preview it. This keeps the younger-child experience away from older primary grades.
+- Grade 7 remains a separate legacy/transition catalogue. It is not merged into the new Grades 1–6 CBC catalogue. A subject-by-subject teacher review against the currently applicable Grade 7/transition guidance remains a release checklist item; the existing Grade 7 records are not being relabelled as 2024 CBC.
+- Primary teacher validation is still required for exact grade-by-grade scope, local language selection and all practical procedures before describing the wing as fully teacher-certified.
