@@ -36,7 +36,9 @@ import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.practicals.NativePracticalLogEntry
 import com.kasukulu.learning.data.practicals.NativePracticalRepository
 import kotlinx.coroutines.launch
-import java.time.LocalDate
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 private val PracticalInk = Color(0xFF173A2D)
@@ -99,7 +101,7 @@ fun NativePracticalScreen(
                             val entries = (logbooks[id] ?: emptyList()) + NativePracticalLogEntry(
                                 id = UUID.randomUUID().toString(),
                                 activity = currentGuide.title,
-                                date = LocalDate.now().toString(),
+                                date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
                                 status = "planned"
                             )
                             saveEntries(id, entries)
