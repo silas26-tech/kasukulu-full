@@ -45,10 +45,10 @@ fun NativeClassroomScreen(
     val grade = learner.grade
     var selectedSubject by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
     var selectedTopicId by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
-    val subjects = if (learner.wing == "GCE") {
-        NativeGceSubjects.selected(learner.gceSubjects).map { it.name }
-    } else {
-        NativeCurriculum.subjectsFor(grade)
+    val subjects = when (learner.wing) {
+        "GCE" -> NativeGceSubjects.selected(learner.gceSubjects).map { it.name }
+        "A-Level" -> NativeALevelPathways.officialSubjects
+        else -> NativeCurriculum.subjectsFor(grade)
     }
     val selectedTopic = NativeCurriculum.topics.firstOrNull { it.id == selectedTopicId }
 
