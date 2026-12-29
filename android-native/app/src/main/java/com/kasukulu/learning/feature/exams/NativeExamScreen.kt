@@ -159,7 +159,7 @@ fun NativeExamScreen(
         answers[index] == paper.questions[index].correctIndex
     } ?: 0
     val accuracy = if (paper != null && paper.questions.isNotEmpty()) score * 100 / paper.questions.size else 0
-    val supportedSubjects = NativeExamSubjects.subjectsFor(learner.grade)
+    val supportedSubjects = if (learner.grade == "Grade 9" && learner.wing != "GCE") emptyList() else NativeExamSubjects.subjectsFor(learner.grade)
     val choices = if (learner.wing == "GCE") {
         NativeGceSubjects.selected(learner.gceSubjects).mapNotNull { gce ->
             gce.examSubject?.takeIf { it in supportedSubjects }?.let { ExamSubjectChoice(gce.name, it) }
@@ -362,7 +362,7 @@ fun NativeExamScreen(
                 choices.isNotEmpty() -> {
                     OutlinedButton(onClick = onBack) { Text("Back home") }
                     Text("Exams & Tests", color = ExamInk, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("${learner.wing} · ${learner.grade} · ECZ-style mock examinations", color = ExamMuted, fontSize = 13.sp)
+                    Text(if (learner.grade == "Grade 9") "${learner.wing} · Form 2 · internal assessment practice" else "${learner.wing} · ${learner.grade} · ECZ-style mock examinations", color = ExamMuted, fontSize = 13.sp)
                     Text("Choose a subject to prepare a timed mock paper. Access is checked by Kasukulu's existing monthly topic rules.", color = ExamMuted, fontSize = 13.sp, lineHeight = 20.sp)
                     choices.forEach { choice ->
                         Card(
@@ -404,6 +404,7 @@ fun NativeExamScreen(
                             Text("Exam papers are being aligned", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             Text(
                                 when {
+                                    learner.grade == "Grade 9" -> "The ECZ Junior Secondary School Leaving Examination was discontinued from 2026. We will connect Form 2 internal assessment practice to the current CBC subject catalogue; this screen will not present the discontinued Grade 9 public examination."
                                     learner.wing == "GCE" -> "Your selected GCE subjects are loaded from your synced candidate profile, but none currently match the existing Grade 12 mock-paper service. The GCE paper mapping is being completed without substituting unrelated subjects."
                                     learner.grade == "A-Level" -> "The current exam endpoint still uses older Cambridge subject codes. Native A-Level papers will be enabled after the new Zambian pathway and subject assessment mapping is confirmed."
                                     learner.grade in setOf("Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6") -> "Primary CBC exam papers are being aligned to the 2026 EPSC assessment schemes and current grade-specific syllabus topics."
