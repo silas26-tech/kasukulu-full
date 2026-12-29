@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
+import com.kasukulu.learning.feature.classroom.NativeClassroomScreen
 
 private val Green = Color(0xFF45C98F)
 private val Ink = Color(0xFF173A2D)
@@ -127,6 +128,8 @@ fun LearnerHomeScreen(
                     Text("Sign out")
                 }
             }
+        } else if (selected == "My Classroom") {
+            NativeClassroomScreen(grade = learner.grade, onBack = { selected = "Home" })
         } else {
             val destination = destinations.firstOrNull { it.title == selected }
             Column(
