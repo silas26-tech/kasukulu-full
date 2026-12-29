@@ -226,6 +226,32 @@ fun NativeClassroomScreen(
                 }
                 subjects.isNotEmpty() -> {
                     Text("Choose a subject", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    if (grade == "Grade 7") {
+                        Spacer(Modifier.height(10.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F4F1)),
+                            shape = RoundedCornerShape(18.dp)
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("Legacy Grade 7 curriculum", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text("Kept separate for learners following the previous school structure. The current CBC primary level covers Grades 1–6; source-verified Grade 4–6 topics appear in their own grade sections.", color = ClassroomMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                            }
+                        }
+                    }
+                    if (learner.wing == "GCE") {
+                        Spacer(Modifier.height(10.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                            shape = RoundedCornerShape(18.dp)
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("Your private-candidate subjects", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("Only the subjects selected in your GCE setup are shown here. Subject-specific topic packs are labelled when their source review is incomplete.", color = ClassroomInk, fontSize = 13.sp, lineHeight = 19.sp)
+                            }
+                        }
+                    }
                     if (grade == "A-Level") {
                         Spacer(Modifier.height(12.dp))
                         Card(
