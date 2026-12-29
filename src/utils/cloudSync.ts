@@ -176,11 +176,11 @@ export function startAutoSync(uid: string): () => void {
   const timer = window.setInterval(() => void push(), 45_000);
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", () => void push());
-  window.addEventListener("kasukulu-gce-updated", onGceUpdated);
+  window.addEventListener("kasukulu:gce-changed", onGceUpdated);
   return () => {
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", onHide);
-    window.removeEventListener("kasukulu-gce-updated", onGceUpdated);
+    window.removeEventListener("kasukulu:gce-changed", onGceUpdated);
   };
 }
 
