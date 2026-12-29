@@ -1358,7 +1358,7 @@ object NativePrimaryCurriculumTopics {
         subject = "Zambian Languages",
         title = title,
         summary = summary,
-        keyTerms = terms.split("; ").map(String::trim),
+        keyTerms = terms.split("; ").map { it.trim() },
         starterPrompt = prompt,
         sourceStatus = "CDC_2024_TOPIC_IMPORTED",
         tutorId = "bwalya"
