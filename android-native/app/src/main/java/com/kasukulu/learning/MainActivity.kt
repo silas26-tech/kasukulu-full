@@ -44,6 +44,7 @@ import com.kasukulu.learning.data.auth.PhonePinAuthError
 import com.kasukulu.learning.data.auth.PhonePinAuthRepository
 import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.learner.LearnerAccountRepository
+import com.kasukulu.learning.feature.home.LearnerHomeScreen
 import kotlinx.coroutines.launch
 
 private val KasukuluGreen = Color(0xFF45C98F)
@@ -243,34 +244,7 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 Text("Account ID: ${user.uid}", color = KasukuluInk, fontSize = 12.sp)
             } else {
-                val learner = account!!
-                Text("Welcome, ${learner.name}!", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
-                Spacer(Modifier.height(8.dp))
-                Text("${learner.wing} wing · ${learner.grade}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = KasukuluInk)
-                Spacer(Modifier.height(18.dp))
-                AccountDetail("School", learner.school)
-                AccountDetail("District", learner.district)
-                AccountDetail("Province", learner.province)
-                AccountDetail("Learning support", learner.languageAid)
-                AccountDetail("Learning pace", learner.pace)
-                Spacer(Modifier.height(18.dp))
-                Text("Your saved learning progress", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
-                Spacer(Modifier.height(8.dp))
-                AccountDetail("Study sessions", learner.sessionsCompleted.toString())
-                AccountDetail("Questions answered", learner.quizAnswered.toString())
-                AccountDetail("Correct answers", learner.quizCorrect.toString())
-                AccountDetail("Topics studied", learner.topicsStudied.toString())
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Your existing account and cloud records have been read. Nothing was overwritten.",
-                    color = Color(0xFF52665B),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp
-                )
-            }
-            Spacer(Modifier.height(24.dp))
-            Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                Text("Sign out")
+                LearnerHomeScreen(learner = account!!, onSignOut = onSignOut)
             }
         }
     }
