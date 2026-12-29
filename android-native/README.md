@@ -28,7 +28,7 @@ KASUKULU_GOOGLE_WEB_CLIENT_ID=your-existing-web-oauth-client-id
 
 The Firebase client API key is not a server secret, but keep local configuration out of commits. Never put Gemini keys, Firebase Admin service-account credentials, payment credentials, or other server secrets in this project or an APK.
 
-The app intentionally starts without Firebase if local configuration is absent, so the native shell can be built before Firebase Console setup is complete. Authentication must not be enabled until the native Android app is registered and the existing phone/PIN account flow has been implemented and tested.
+The app intentionally starts without Firebase if local configuration is absent, so the native shell can be built before Firebase Console setup is complete. The first native sign-in screen is implemented for existing phone/PIN accounts only. It uses the exact synthetic-email mapping in the web app, does not create users or send SMS, and does not write Firestore. Registration, profile completion and Google sign-in remain future milestones.
 
 ## Migration rules
 
