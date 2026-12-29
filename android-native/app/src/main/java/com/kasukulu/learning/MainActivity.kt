@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseUser
 import com.kasukulu.learning.data.auth.PhonePinAuthError
 import com.kasukulu.learning.data.auth.PhonePinAuthRepository
+import com.kasukulu.learning.data.learner.LearnerAccount
+import com.kasukulu.learning.data.learner.LearnerAccountRepository
 import kotlinx.coroutines.launch
 
 private val KasukuluGreen = Color(0xFF45C98F)
@@ -194,30 +197,90 @@ private fun PhonePinSignInScreen(
 
 @Composable
 private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
+    val accountRepository = remember { LearnerAccountRepository() }
+    var account by remember(user.uid) { mutableStateOf<LearnerAccount?>(null) }
+    var loading by remember(user.uid) { mutableStateOf(true) }
+    var errorMessage by remember(user.uid) { mutableStateOf<String?>(null) }
+    var reload by remember(user.uid) { mutableStateOf(0) }
+
+    LaunchedEffect(user.uid, reload) {
+        loading = true
+        errorMessage = null
+        try {
+            account = accountRepository.load(user.uid)
+        } catch (_: Exception) {
+            errorMessage = "We signed you in, but could not load your learner records. Check your connection and try again."
+        } finally {
+            loading = false
+        }
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text("Kasukulu", fontSize = 36.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
-            Spacer(Modifier.height(20.dp))
-            Text("You are signed in.", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
-            Spacer(Modifier.height(8.dp))
-            Text("Your existing Firebase learner identity is active on this device.", color = KasukuluInk)
-            Spacer(Modifier.height(18.dp))
-            Text("Account ID", fontWeight = FontWeight.SemiBold, color = KasukuluInk)
-            Text(user.uid, color = KasukuluInk)
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "Next: connect your existing learner profile and progress, then open the correct learning wing.",
-                color = KasukuluInk,
-                lineHeight = 22.sp
-            )
+            Spacer(Modifier.height(14.dp))
+            if (loading) {
+                CircularProgressIndicator()
+                Spacer(Modifier.height(12.dp))
+                Text("Loading your learner profile and saved progress…", color = KasukuluInk)
+            } else if (errorMessage != null) {
+                Text("Your account is signed in", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
+                Spacer(Modifier.height(10.dp))
+                Text(errorMessage!!, color = Color(0xFFB3261E), lineHeight = 22.sp)
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = { reload++ }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+            } else if (account == null || account?.profileComplete != true) {
+                Text("Your account is connected", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Your Firebase account is recognised, but your learner profile is missing or incomplete. We will guide you through completing the required school and learning details before opening your classroom.",
+                    color = KasukuluInk,
+                    lineHeight = 22.sp
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("Account ID: ${user.uid}", color = KasukuluInk, fontSize = 12.sp)
+            } else {
+                val learner = account!!
+                Text("Welcome, ${learner.name}!", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
+                Spacer(Modifier.height(8.dp))
+                Text("${learner.wing} wing · ${learner.grade}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = KasukuluInk)
+                Spacer(Modifier.height(18.dp))
+                AccountDetail("School", learner.school)
+                AccountDetail("District", learner.district)
+                AccountDetail("Province", learner.province)
+                AccountDetail("Learning support", learner.languageAid)
+                AccountDetail("Learning pace", learner.pace)
+                Spacer(Modifier.height(18.dp))
+                Text("Your saved learning progress", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
+                Spacer(Modifier.height(8.dp))
+                AccountDetail("Study sessions", learner.sessionsCompleted.toString())
+                AccountDetail("Questions answered", learner.quizAnswered.toString())
+                AccountDetail("Correct answers", learner.quizCorrect.toString())
+                AccountDetail("Topics studied", learner.topicsStudied.toString())
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Your existing account and cloud records have been read. Nothing was overwritten.",
+                    color = Color(0xFF52665B),
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
+                )
+            }
             Spacer(Modifier.height(24.dp))
             Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Text("Sign out")
             }
         }
+    }
+}
+
+@Composable
+private fun AccountDetail(label: String, value: String) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Text(label, fontSize = 12.sp, color = Color(0xFF52665B))
+        Text(value.ifBlank { "Not provided" }, fontSize = 16.sp, color = KasukuluInk, fontWeight = FontWeight.Medium)
     }
 }
 
