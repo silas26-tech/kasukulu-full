@@ -31,6 +31,26 @@ data class NativeMockPaper(
     val questions: List<NativeExamQuestion>
 )
 
+data class NativeWrittenPracticeQuestion(
+    val question: String,
+    val commandWord: String,
+    val marks: Int,
+    val markingPoints: List<String>,
+    val modelAnswer: String,
+    val topic: String
+)
+
+data class NativeWrittenPracticeSet(
+    val subject: String,
+    val variant: Int,
+    val questions: List<NativeWrittenPracticeQuestion>
+)
+
+data class NativeWrittenRun(
+    val answers: Map<Int, String> = emptyMap(),
+    val submitted: Boolean = false
+)
+
 data class NativeExamRun(
     val answers: Map<Int, Int> = emptyMap(),
     val submitted: Boolean = false,
@@ -89,6 +109,130 @@ class NativeExamRepository(context: Context) {
             } else throw error
         }
     }
+
+    suspend fun loadWrittenPractice(learner: LearnerAccount, subject: String, variant: Int): NativeWrittenPracticeSet {
+        if (!NativeExamSubjects.subjectsFor(learner.grade).contains(subject)) {
+            throw IllegalArgumentException("Written practice is not available for this subject and grade.")
+        }
+        val key = writtenPaperKey(learner, subject, variant)
+        val cached = preferences.getString(key, null)
+        val user = try {
+            FirebaseAuth.getInstance(FirebaseApp.getInstance("kasukulu")).currentUser
+        } catch (_: Exception) {
+            null
+        }
+        if (user?.uid != learner.uid) throw IllegalStateException("Your Kasukulu account could not be verified. Please sign in again.")
+        val token = try { user.getIdToken(false).await()?.token } catch (_: Exception) { null }?.takeIf { it.isNotBlank() }
+        if (token.isNullOrBlank()) {
+            if (!cached.isNullOrBlank()) cachedWrittenSet(cached, variant.coerceIn(0, 2))?.let { return it }
+            throw IllegalStateException("Your Kasukulu session could not be verified. Please sign in again.")
+        }
+        return try {
+            val response = withContext(Dispatchers.IO) {
+                postWrittenPractice(learner, subject, variant.coerceIn(0, 2), token)
+            }
+            val set = parseWrittenSet(response, subject, variant.coerceIn(0, 2))
+            preferences.edit().putString(
+                key,
+                JSONObject().put("cachedAt", System.currentTimeMillis()).put("payload", response).toString()
+            ).apply()
+            set
+        } catch (error: IOException) {
+            if (!cached.isNullOrBlank()) cachedWrittenSet(cached, variant.coerceIn(0, 2))
+                ?: throw IllegalStateException("Connect to the internet to verify access and refresh written practice.")
+            else throw error
+        }
+    }
+
+    fun loadWrittenRun(learner: LearnerAccount, subject: String, variant: Int): NativeWrittenRun {
+        val raw = preferences.getString(writtenRunKey(learner, subject, variant), null) ?: return NativeWrittenRun()
+        return try {
+            val json = JSONObject(raw)
+            val answerJson = json.optJSONObject("answers") ?: JSONObject()
+            val answers = mutableMapOf<Int, String>()
+            answerJson.keys().forEach { key -> key.toIntOrNull()?.let { answers[it] = answerJson.optString(key) } }
+            NativeWrittenRun(answers, json.optBoolean("submitted", false))
+        } catch (_: Exception) { NativeWrittenRun() }
+    }
+
+    fun saveWrittenRun(learner: LearnerAccount, subject: String, variant: Int, run: NativeWrittenRun) {
+        val answers = JSONObject()
+        run.answers.forEach { (index, answer) -> answers.put(index.toString(), answer) }
+        preferences.edit().putString(
+            writtenRunKey(learner, subject, variant),
+            JSONObject().put("answers", answers).put("submitted", run.submitted).toString()
+        ).apply()
+    }
+
+    private fun postWrittenPractice(learner: LearnerAccount, subject: String, variant: Int, token: String): JSONObject {
+        val profile = JSONObject()
+            .put("name", learner.name)
+            .put("grade", learner.grade)
+            .put("school", learner.school)
+            .put("province", learner.province)
+            .put("district", learner.district)
+            .put("languageAid", learner.languageAid)
+            .put("pace", learner.pace)
+        val body = JSONObject().put("profile", profile).put("subject", subject).put("variant", variant)
+        val base = BuildConfig.API_BASE_URL.trimEnd('/')
+        if (!base.startsWith("https://")) throw IllegalStateException("Kasukulu's exam service must use HTTPS.")
+        val connection = URL("$base/api/tutor/written-practice").openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 20_000
+            connection.readTimeout = 120_000
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("X-Kasukulu-Auth", token)
+            connection.setRequestProperty("X-Kasukulu-Device", deviceId())
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val response = try { JSONObject(text) } catch (_: Exception) {
+                JSONObject().put("error", "The written-practice service returned an unreadable response.")
+            }
+            if (status !in 200..299 || response.has("error")) {
+                throw IllegalStateException(response.optString("error").ifBlank { "Written practice could not be prepared." })
+            }
+            if (response.optJSONArray("questions")?.length()?.let { it > 0 } != true) {
+                throw IllegalStateException("The written-practice set contains no questions.")
+            }
+            return response
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun parseWrittenSet(json: JSONObject, subject: String, variant: Int): NativeWrittenPracticeSet {
+        val array = json.optJSONArray("questions") ?: throw IllegalStateException("No written questions were returned.")
+        val questions = (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val question = item.optString("question")
+            val marks = item.optInt("marks", 0)
+            val points = item.optJSONArray("markingPoints").orEmptyStrings()
+            if (question.isBlank() || marks <= 0 || points.isEmpty()) return@mapNotNull null
+            NativeWrittenPracticeQuestion(
+                question = question,
+                commandWord = item.optString("commandWord"),
+                marks = marks,
+                markingPoints = points,
+                modelAnswer = item.optString("modelAnswer"),
+                topic = item.optString("topic")
+            )
+        }
+        if (questions.isEmpty()) throw IllegalStateException("The written-practice set did not contain usable questions.")
+        return NativeWrittenPracticeSet(subject, variant, questions)
+    }
+
+    private fun cachedWrittenSet(raw: String, variant: Int): NativeWrittenPracticeSet? = try {
+        val wrapper = JSONObject(raw)
+        val cachedAt = wrapper.optLong("cachedAt", 0L)
+        val maxOfflineAgeMs = 24L * 60L * 60L * 1000L
+        if (cachedAt <= 0L || System.currentTimeMillis() - cachedAt > maxOfflineAgeMs) null
+        else wrapper.optJSONObject("payload")?.let { parseWrittenSet(it, it.optString("subject"), variant) }
+    } catch (_: Exception) { null }
 
     fun loadRun(learner: LearnerAccount, subject: String, variant: Int): NativeExamRun {
         val raw = preferences.getString(runKey(learner, subject, variant), null) ?: return NativeExamRun()
@@ -230,6 +374,12 @@ class NativeExamRepository(context: Context) {
 
     private fun paperKey(learner: LearnerAccount, subject: String, variant: Int) =
         "paper:${learner.uid}:${learner.grade}:$subject:$variant"
+
+    private fun writtenPaperKey(learner: LearnerAccount, subject: String, variant: Int) =
+        "written-paper:${learner.uid}:${learner.grade}:$subject:$variant"
+
+    private fun writtenRunKey(learner: LearnerAccount, subject: String, variant: Int) =
+        "written-run:${learner.uid}:${learner.grade}:$subject:$variant"
 
     private fun runKey(learner: LearnerAccount, subject: String, variant: Int) =
         "run:${learner.uid}:${learner.grade}:$subject:$variant"
