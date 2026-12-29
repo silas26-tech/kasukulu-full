@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.practicals.NativePracticalLogEntry
 import com.kasukulu.learning.data.practicals.NativePracticalRepository
+import com.kasukulu.learning.feature.gce.NativeGceSubjects
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,7 +52,14 @@ fun NativePracticalScreen(
     repository: NativePracticalRepository,
     onBack: () -> Unit
 ) {
-    val info = remember(learner.grade) { NativePracticalCurriculum.infoFor(learner.grade) }
+    val baseInfo = remember(learner.grade) { NativePracticalCurriculum.infoFor(learner.grade) }
+    val info = if (learner.wing == "GCE") {
+        val selected = NativeGceSubjects.selected(learner.gceSubjects)
+        baseInfo.copy(
+            title = "GCE candidate · practical revision",
+            subjects = baseInfo.subjects.filter { subject -> selected.any { it.name == subject || it.topicSubject == subject } }
+        )
+    } else baseInfo
     var selectedSubject by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedGuideId by rememberSaveable { mutableStateOf<String?>(null) }
     var logbooks by remember(learner.uid) { mutableStateOf<Map<String, List<NativePracticalLogEntry>>>(emptyMap()) }
