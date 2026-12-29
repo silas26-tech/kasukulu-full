@@ -8,7 +8,9 @@ data class NativeSyllabusTopic(
     val title: String,
     val summary: String,
     val keyTerms: List<String>,
-    val starterPrompt: String
+    val starterPrompt: String,
+    val learningPoints: List<String> = emptyList(),
+    val sourceStatus: String = "LEGACY_REVIEW"
 )
 
 object NativeCurriculum {
@@ -55,14 +57,39 @@ object NativeCurriculum {
         NativeSyllabusTopic("alevel-cs-algorithms", "A-Level", "Computer Science", "Data Structures, Queues, Stacks & Big-O Notation", "Linear and circular queues, stacks (LIFO), binary search trees, hash tables, Dijkstra's shortest path algorithm, and Big-O time complexity.", listOf("Stack LIFO", "Queue FIFO", "Binary Tree", "Big-O O(n log n)"), "Dr. Chisanga, explain how a Stack operates using push and pop operations with a programming example."),
         NativeSyllabusTopic("alevel-econ-macro", "A-Level", "Economics", "Elasticity, Market Failure & Monetary Policy", "Price & income elasticity of demand, externalities and merit/demerit goods, AD/AS analysis, inflation, and central bank interest rates.", listOf("PED & YED", "Externalities", "Aggregate Demand", "Monetary Policy"), "Explain how positive and negative externalities cause market failure with diagrams."),
         NativeSyllabusTopic("alevel-acc-ratios", "A-Level", "Accounting", "Limited Company Statements, Cash Flows & Investment Ratios", "IAS 7 cash flow statements, marginal vs absorption costing, break-even analysis, ROCE, gearing, and P/E investment ratios.", listOf("IAS 7 Cash Flow", "Absorption Costing", "ROCE", "Break-Even Point"), "Walk me through calculating ROCE, current ratio, and operating cash flow for a limited company.")
-    )
+    ) + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
 
-    fun subjectsFor(grade: String): List<String> = topics
-        .filter { it.grade == grade }
-        .map { it.subject }
-        .distinct()
-        .sorted()
+    fun subjectsFor(grade: String): List<String> {
+        val topicSubjects = topics.filter { it.grade == grade }.map { it.subject }
+        val primarySubjects = NativePrimaryCurriculum.subjectsFor(grade)
+        val aLevelSubjects = if (grade == "A-Level") NativeALevelPathways.subjectsFor() else emptyList()
+        return (topicSubjects + primarySubjects + aLevelSubjects).distinct().sorted()
+    }
 
-    fun topicsFor(grade: String, subject: String): List<NativeSyllabusTopic> = topics
-        .filter { it.grade == grade && it.subject == subject }
+    fun topicsFor(grade: String, subject: String): List<NativeSyllabusTopic> {
+        if (grade == "A-Level" && subject == "Mathematics") {
+            val mathematicsSubjects = setOf(
+                "Pure Mathematics",
+                "Mathematics (Mechanics)",
+                "Mathematics (Statistics)",
+                "Further Mathematics"
+            )
+            return topics.filter { it.grade == grade && it.subject in mathematicsSubjects }
+        }
+        return topics.filter { it.grade == grade && it.subject == subject }
+    }
+
+    fun subjectStatus(grade: String, subject: String): String = when {
+        NativePrimaryCurriculum.statusFor(grade, subject) == "SOURCE_PENDING" ->
+            "Official learning area · detailed topic pack awaiting verification"
+        grade in setOf("Grade 8", "Grade 9", "Grade 10", "Grade 11") ->
+            "CBC topic catalogue · scope checked against CDC syllabus"
+        grade == "A-Level" && topicsFor(grade, subject).isNotEmpty() ->
+            "A-Level topic pack · detailed Ministry syllabus review pending"
+        grade == "A-Level" ->
+            "Official A-Level subject · topic pack not yet connected"
+        grade == "Grade 7" || grade == "Grade 12" ->
+            "Legacy syllabus catalogue · transition review required"
+        else -> "Syllabus content being prepared"
+    }
 }
