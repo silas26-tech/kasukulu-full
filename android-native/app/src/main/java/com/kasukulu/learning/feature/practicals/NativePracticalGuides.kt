@@ -9,7 +9,8 @@ data class NativePracticalGuide(
     val steps: List<String>,
     val record: List<String>,
     val questions: List<String>,
-    val safety: List<String>
+    val safety: List<String>,
+    val grades: Set<String> = emptySet()
 )
 
 /** Supplementary practical activities ported from Kasukulu's existing practical guide library. */
@@ -18,8 +19,8 @@ object NativePracticalGuides {
         listOf(part01(), part02(), part03(), primaryGuides()).flatten()
     }
 
-    fun guidesFor(subject: String): List<NativePracticalGuide> =
-        guides.filter { it.subject == subject }
+    fun guidesFor(subject: String, grade: String? = null): List<NativePracticalGuide> =
+        guides.filter { it.subject == subject && (grade == null || it.grades.isEmpty() || grade in it.grades) }
 
     private fun part01(): List<NativePracticalGuide> = listOf(
         NativePracticalGuide("biology-01", "Biology", "Food tests", "Test common food samples for starch, reducing sugar, protein and fats.", listOf("Small food samples (bread, potato, milk or groundnuts)", "Iodine solution", "Benedict's solution", "Biuret reagents", "clear test tubes or small containers", "Dropper and water"), listOf("Label a clean container for each food sample.", "Prepare a small amount of each sample with water; crush solid foods.", "For starch, add a few drops of iodine and note any blue-black colour.", "For reducing sugar, add Benedict's solution and warm the sample in a hot-water bath under teacher supervision; note the colour change.", "For protein, use the Biuret test as demonstrated by the teacher and record the colour.", "For fats, use the safe paper-spot test or the method demonstrated by the teacher."), listOf("Food sample", "Test carried out", "Initial colour/appearance", "Final observation", "Nutrient indicated"), listOf("Which sample contained starch?", "What evidence indicated reducing sugar?", "Why should a separate dropper or clean container be used for each reagent?"), listOf("Wear eye protection and follow the teacher's instructions for reagents.", "Never taste laboratory samples.", "Only the teacher should handle heating and chemical disposal.")),
