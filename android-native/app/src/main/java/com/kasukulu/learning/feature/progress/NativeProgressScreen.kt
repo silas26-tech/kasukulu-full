@@ -82,6 +82,11 @@ fun NativeProgressScreen(
                 ProgressMetric("Papers submitted", exams.papersSubmitted.toString(), Modifier.weight(1f))
             }
             ProgressMetric("Exam answers saved", exams.answersSaved.toString(), Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                ProgressMetric("Written sets", exams.writtenSetsStarted.toString(), Modifier.weight(1f))
+                ProgressMetric("Written sets reviewed", exams.writtenSetsSubmitted.toString(), Modifier.weight(1f))
+            }
+            ProgressMetric("Written responses saved", exams.writtenAnswersSaved.toString(), Modifier.fillMaxWidth())
             ProgressCard(
                 "Your saved work",
                 "Kept on this device",
