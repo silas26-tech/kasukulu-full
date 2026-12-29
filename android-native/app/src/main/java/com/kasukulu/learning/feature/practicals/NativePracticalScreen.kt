@@ -115,7 +115,7 @@ fun NativePracticalScreen(
                     OutlinedButton(onClick = { selectedSubject = null }) { Text("Back to practical subjects") }
                     Text(selectedSubject!!, color = PracticalInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Choose a practical guide", color = PracticalMuted, fontSize = 14.sp)
-                    NativePracticalGuides.guidesFor(selectedSubject!!).forEach { guide ->
+                    NativePracticalGuides.guidesFor(selectedSubject!!, learner.grade).forEach { guide ->
                         Card(
                             modifier = Modifier.fillMaxWidth().clickable { selectedGuideId = guide.id },
                             colors = CardDefaults.cardColors(containerColor = Color.White),
