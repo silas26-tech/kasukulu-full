@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kasukulu.learning.data.learner.LearnerAccount
+import com.kasukulu.learning.feature.gce.NativeGceSubjects
 
 private val ClassroomInk = Color(0xFF173A2D)
 private val ClassroomGreen = Color(0xFF45C98F)
@@ -36,13 +38,18 @@ private val ClassroomMuted = Color(0xFF587064)
 
 @Composable
 fun NativeClassroomScreen(
-    grade: String,
+    learner: LearnerAccount,
     onBack: () -> Unit,
     onStartLesson: (NativeSyllabusTopic) -> Unit
 ) {
-    var selectedSubject by rememberSaveable(grade) { mutableStateOf<String?>(null) }
-    var selectedTopicId by rememberSaveable(grade) { mutableStateOf<String?>(null) }
-    val subjects = NativeCurriculum.subjectsFor(grade)
+    val grade = learner.grade
+    var selectedSubject by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
+    var selectedTopicId by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
+    val subjects = if (learner.wing == "GCE") {
+        NativeGceSubjects.selected(learner.gceSubjects).map { it.name }
+    } else {
+        NativeCurriculum.subjectsFor(grade)
+    }
     val selectedTopic = NativeCurriculum.topics.firstOrNull { it.id == selectedTopicId }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF5FAF6)) {
@@ -56,7 +63,7 @@ fun NativeClassroomScreen(
             }
             Spacer(Modifier.height(14.dp))
             Text("My Classroom", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = ClassroomInk)
-            Text("$grade · Your syllabus learning space", color = ClassroomMuted, fontSize = 14.sp)
+            Text("${learner.wing} · $grade · Your syllabus learning space", color = ClassroomMuted, fontSize = 14.sp)
             Spacer(Modifier.height(18.dp))
 
             when {
@@ -114,7 +121,8 @@ fun NativeClassroomScreen(
                     )
                 }
                 selectedSubject != null -> {
-                    val topics = NativeCurriculum.topicsFor(grade, selectedSubject!!)
+                    val topicSubject = if (learner.wing == "GCE") NativeGceSubjects.findByName(selectedSubject!!)?.topicSubject ?: selectedSubject!! else selectedSubject!!
+                    val topics = NativeCurriculum.topicsFor(grade, topicSubject)
                     Text(selectedSubject!!, color = ClassroomInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
                     if (topics.isEmpty()) {
@@ -127,7 +135,7 @@ fun NativeClassroomScreen(
                                 Text("Topic pack not connected yet", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    NativeCurriculum.subjectStatus(grade, selectedSubject!!),
+                                    NativeCurriculum.subjectStatus(grade, topicSubject),
                                     color = ClassroomInk,
                                     lineHeight = 21.sp
                                 )
@@ -223,10 +231,15 @@ fun NativeClassroomScreen(
                         shape = RoundedCornerShape(18.dp)
                     ) {
                         Column(Modifier.padding(18.dp)) {
-                            Text("Your grade's syllabus pack is being connected", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(
+                                if (learner.wing == "GCE") "Complete your GCE subject selection" else "Your grade's syllabus pack is being connected",
+                                color = ClassroomInk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                "We are keeping the curriculum separate by grade and pathway. This prevents older Form topics from being shown as the current CBC syllabus. No topics have been invented for this grade.",
+                                if (learner.wing == "GCE") "No GCE subjects were found in your synced candidate profile. Open the GCE setup in Kasukulu, choose your subjects and sign in again after your settings sync." else "We are keeping the curriculum separate by grade and pathway. This prevents older Form topics from being shown as the current CBC syllabus. No topics have been invented for this grade.",
                                 color = ClassroomInk,
                                 lineHeight = 22.sp
                             )
