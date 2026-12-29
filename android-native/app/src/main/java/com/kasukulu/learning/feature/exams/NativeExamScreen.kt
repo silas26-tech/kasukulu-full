@@ -413,6 +413,11 @@ fun NativeExamScreen(
                                 fontSize = 14.sp,
                                 lineHeight = 21.sp
                             )
+                            if (learner.wing == "GCE") {
+                                unsupportedGceSubjects.forEach { gce ->
+                                    Text("• ${gce.name} — subject-specific mock mapping pending", color = ExamMuted, fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
                 }
