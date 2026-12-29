@@ -79,6 +79,31 @@ object NativeCurriculum {
         return topics.filter { it.grade == grade && it.subject == subject }
     }
 
+    fun tutorFor(subject: String, grade: String): String = when {
+        grade == "A-Level" && subject in setOf("Pure Mathematics", "Mathematics (Mechanics)", "Mathematics (Statistics)", "Further Mathematics") -> "kaluba"
+        grade == "A-Level" && subject == "Physics" -> "sibanda"
+        subject in setOf("Mathematics", "Mathematics I", "Mathematics II") -> "chanda"
+        subject == "Additional Mathematics" -> "daka"
+        subject == "Physics" -> "phiri"
+        subject == "Biology" -> "mwansa"
+        subject == "Chemistry" -> "lungu"
+        subject == "Agricultural Science" -> "sakala"
+        subject == "English Language" -> "banda"
+        subject == "Zambian Languages" || subject == "Zambian Language" -> "bwalya"
+        subject == "History" -> "zulu"
+        subject == "Geography" -> "ngandu"
+        subject == "Civic Education" || subject == "Physical Education" || subject == "Music" || subject == "Music Arts" -> "janety"
+        subject == "Religious Education" || subject == "Religious Studies" -> "mwila"
+        subject == "Literature in English" -> "mumba"
+        subject == "ICT" || subject == "Computer Science" -> "chisanga"
+        subject == "Social Studies" -> "makungu"
+        subject == "Commerce" || subject == "Economics" || subject == "Business Studies" || subject == "Travel and Tourism" -> "zimba"
+        subject == "Principles of Accounts" || subject == "Accounting" -> "mulenga"
+        subject == "Integrated Science" -> "mwansa"
+        subject in setOf("Art and Design", "Design and Technology", "Design and Technology Studies", "Fashion and Fabrics", "Food and Nutrition", "Hospitality Management", "Expressive Arts", "Creative & Technology Studies", "Technology Studies") -> "njovu"
+        else -> ""
+    }
+
     fun subjectStatus(grade: String, subject: String): String = when {
         NativePrimaryCurriculum.statusFor(grade, subject) == "SOURCE_PENDING" ->
             "Official learning area · detailed topic pack awaiting verification"
