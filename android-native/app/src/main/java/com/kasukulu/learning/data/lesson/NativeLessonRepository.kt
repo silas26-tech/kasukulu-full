@@ -88,7 +88,7 @@ class NativeLessonRepository(context: Context) {
         }?.takeIf { it.isNotBlank() }
 
         if (token.isNullOrBlank()) {
-            if (!cached.isNullOrBlank()) return parseLesson(JSONObject(cached))
+            if (!cached.isNullOrBlank()) cachedLesson(cached)?.let { return it }
             throw IllegalStateException("Your Kasukulu session could not be verified. Please sign in again.")
         }
 
@@ -96,11 +96,13 @@ class NativeLessonRepository(context: Context) {
             val response = withContext(Dispatchers.IO) {
                 postLesson(learner, topic, part, token)
             }
-            preferences.edit().putString(key, response.toString()).apply()
+            preferences.edit().putString(key, JSONObject().put("cachedAt", System.currentTimeMillis()).put("payload", response).toString()).apply()
             parseLesson(response)
         } catch (error: IOException) {
             if (!cached.isNullOrBlank()) {
-                parseLesson(JSONObject(cached))
+                cachedLesson(cached) ?: throw IllegalStateException(
+                    "Connect to the internet to verify access and refresh this lesson."
+                )
             } else {
                 throw error
             }
@@ -208,6 +210,19 @@ class NativeLessonRepository(context: Context) {
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun cachedLesson(raw: String): NativeLesson? = try {
+        val wrapper = JSONObject(raw)
+        val cachedAt = wrapper.optLong("cachedAt", 0L)
+        val maxOfflineAgeMs = 24L * 60L * 60L * 1000L
+        if (cachedAt <= 0L || System.currentTimeMillis() - cachedAt > maxOfflineAgeMs) {
+            null
+        } else {
+            wrapper.optJSONObject("payload")?.let(::parseLesson)
+        }
+    } catch (_: Exception) {
+        null
     }
 
     private fun deviceId(): String {
