@@ -44,11 +44,13 @@ class LearnerAccountRepository {
         val district = profile.district.trim()
         val province = profile.province.trim()
         val grade = profile.grade.trim()
-        require(name.length in 2..80) { "Enter your full name." }
+        require(name.length in 2..80 && name.trim().split(Regex("\\s+")).size >= 2) { "Enter your first name and surname." }
         require(school.length in 2..120) { "Enter your school name." }
         require(district.length in 2..80) { "Enter your district." }
         require(province in ZambianProfileOptions.provinces) { "Choose your province." }
         require(grade in ZambianProfileOptions.grades) { "Choose your learning level." }
+        require(profile.languageAid in ZambianProfileOptions.languages) { "Choose your language support." }
+        require(profile.pace in ZambianProfileOptions.paces) { "Choose your preferred learning pace." }
 
         firestore.collection("learners").document(uid).set(
             mapOf(
