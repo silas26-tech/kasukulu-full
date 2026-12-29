@@ -109,7 +109,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 | Level | What is connected | Status |
 |---|---|---|
 | Grades 1–3 | Four official learning-area cards | Official combined CDC syllabus located; grade-specific topic import and review pending |
-| Grades 4–6 | Eight official subject cards | Grade 4–6 Zambian Languages (143 topics) and Expressive Arts (37 topics) connected from their own CDC 2024 syllabus sections; six other learning areas still pending |
+| Grades 4–6 | Eight official subject cards | Zambian Languages (143), Expressive Arts (37) and English Language (32) connected from their own CDC 2024 syllabus sections; five other learning areas still pending |
 | Grade 7 | Existing legacy catalogue | Transition review required |
 | Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
 | Grade 12 | Existing legacy catalogue | Keep separate; review required |
@@ -133,3 +133,12 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - Coverage follows each grade's own syllabus section and preserves the integrated learning area (visual art, music, physical education, recreation, swimming, practical crafts and entrepreneurship).
 - The Grade 6 detailed tables label the patterns and crafts sections 6.10 and 6.11, followed by lettering/poster work and entrepreneurship; the import follows the detailed tables rather than inconsistent contents-page numbering.
 - Records are marked CDC_2024_TOPIC_IMPORTED. They are topic catalogue entries, not complete lesson notes, practical assessment rubrics or teacher-reviewed activity packs.
+
+
+## Grade 4–6 English Language import (CDC 2024)
+
+- Official source: Curriculum Development Centre, Ministry of Education, *English Language Primary School Syllabus Grade 4–6*, 2024, CDC Digital Library resource 251: https://library.cdcrepository.info/resource.php?id=251
+- Imported 32 paraphrased topic catalogue entries: Grade 4 = 10, Grade 5 = 11, Grade 6 = 11.
+- Entries are organised around the syllabus's four components: Listening and Speaking, Reading, Writing and Structure. Each grade has its own progression, with more advanced independent reading, argument, debate and extended composition in Grade 6.
+- Records are marked CDC_2024_TOPIC_IMPORTED. They are topic navigation records, not complete lesson notes, copyrighted source reproductions, or ECZ-marked assessments.
+- The syllabus recommends communicative and task-based language teaching, with a balanced programme across the four components; future lesson generation should preserve that balance.
