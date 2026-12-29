@@ -24,8 +24,18 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - Technology Studies (2024), Ministry/CDC:
   https://www.edu.gov.zm/wp-content/uploads/2025/04/TECHNOLOGY-STUDIES-UPPER-PRIMARY.pdf
 - The Lower Primary syllabus explains the transition to separate upper-primary subjects: English Language, Zambian Language, Mathematics, Science, Social Studies, Technology Studies, Home Economics and Expressive Arts.
-- The Ministry's current New Curriculum page says Primary documents will be added soon; the Directorate's Finalised Syllabi index currently lists Lower Primary, Expressive Arts Upper Primary and Technology Studies Upper Primary, but not final upper-primary PDFs for the other standalone subjects.
-- Only Expressive Arts and Technology Studies have been sourced into this register as current upper-primary official PDFs. The other upper-primary topic packs must be checked against their matching final Ministry syllabi before learner-facing publication. Native catalogue cards are visible, but currently show a clear pending-content status.
+- The CDC Digital Library's Primary Education syllabus collection now lists 12 primary syllabus resources, including the 2024 Lower Primary syllabus and Grade 4–6 subject syllabi. The older Ministry New Curriculum landing page still says primary documents will be added soon; for primary syllabus availability, use the CDC's maintained library catalogue as the current source register.
+- Grade 4–6 official syllabus records located in the CDC library:
+  - English Language: https://library.cdcrepository.info/resource.php?id=251
+  - Zambian Languages: https://library.cdcrepository.info/resource.php?id=256
+  - Mathematics: https://library.cdcrepository.info/resource.php?id=253
+  - Science: https://library.cdcrepository.info/resource.php?id=254
+  - Social Studies: https://library.cdcrepository.info/resource.php?id=255
+  - Technology Studies: https://library.cdcrepository.info/resource.php?id=246
+  - Expressive Arts: https://library.cdcrepository.info/resource.php?id=252
+  - Home Economics and Hospitality (catalogued under Hospitality Management): https://library.cdcrepository.info/resource.php?id=273
+- Lower Primary Grades 1–3 combined syllabus: https://library.cdcrepository.info/resource.php?id=239. It provides the grade-band source for the integrated learning areas listed above. The syllabus includes grade-specific content that must be transcribed carefully; do not treat a combined grade-band PDF as proof that a grade/topic mapping has already been imported.
+- The native app now marks all official primary learning areas/subjects as SOURCE_FOUND. This means an authoritative source document has been located, not that every grade-specific topic has been transcribed, teacher-reviewed or made learner-ready. Topic packs remain pending until extraction, grade mapping and quality review are complete.
 
 ## Ordinary Level CBC: Forms 1–4
 
@@ -91,8 +101,8 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 
 | Level | What is connected | Status |
 |---|---|---|
-| Grades 1–3 | Four official learning-area cards | Topic packs pending source-by-source review |
-| Grades 4–6 | Eight official subject cards | Expressive Arts and Technology Studies sources identified; other topic packs pending |
+| Grades 1–3 | Four official learning-area cards | Official combined CDC syllabus located; grade-specific topic import and review pending |
+| Grades 4–6 | Eight official subject cards | Official CDC syllabus resources located for all eight learning areas/subjects; grade-specific topic import and review pending |
 | Grade 7 | Existing legacy catalogue | Transition review required |
 | Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
 | Grade 12 | Existing legacy catalogue | Keep separate; review required |
