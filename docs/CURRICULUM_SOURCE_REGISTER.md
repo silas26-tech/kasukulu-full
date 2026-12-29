@@ -142,3 +142,12 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - Entries are organised around the syllabus's four components: Listening and Speaking, Reading, Writing and Structure. Each grade has its own progression, with more advanced independent reading, argument, debate and extended composition in Grade 6.
 - Records are marked CDC_2024_TOPIC_IMPORTED. They are topic navigation records, not complete lesson notes, copyrighted source reproductions, or ECZ-marked assessments.
 - The syllabus recommends communicative and task-based language teaching, with a balanced programme across the four components; future lesson generation should preserve that balance.
+
+
+## Grade 4–6 Mathematics, Science, Social Studies, Technology Studies and Home Economics imports (CDC 2024)
+
+- Official sources: CDC Digital Library 2024 upper-primary syllabus records: Mathematics (resource 253, https://library.cdcrepository.info/resource.php?id=253), Science (254, https://library.cdcrepository.info/resource.php?id=254), Social Studies (255, https://library.cdcrepository.info/resource.php?id=255), Technology Studies (246, https://library.cdcrepository.info/resource.php?id=246), and Home Economics and Hospitality (273, https://library.cdcrepository.info/resource.php?id=273).
+- Added 45 paraphrased, grade-labelled topic navigation records: 9 Mathematics, 9 Science, 9 Social Studies, 9 Technology Studies and 9 Home Economics records, with three records per subject per grade (Grades 4, 5 and 6).
+- The records are learning-area navigation groupings, not verbatim syllabus reproduction, full lesson notes, or teacher-validated practical assessment packs. Each grade has separately authored progression prompts; do not treat the identical record count as proof that each grade has identical syllabus scope.
+- Home Economics is represented as one learner-facing subject while its source syllabus includes Food and Nutrition, Hospitality Management, Travel and Tourism, and Needlework and Crafts strands. The app should retain those strands in lessons and practical activities rather than flattening them into generic theory.
+- Source content should be checked by a Zambian primary teacher before the catalogue is described as fully teacher-validated.
