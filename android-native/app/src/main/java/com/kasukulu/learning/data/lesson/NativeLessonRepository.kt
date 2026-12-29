@@ -77,7 +77,9 @@ class NativeLessonRepository(context: Context) {
                 .currentUser?.getIdToken(false)?.await()?.token
         } catch (_: Exception) {
             null
-        }
+        }?.takeIf { it.isNotBlank() } ?: throw IllegalStateException(
+            "Your Kasukulu session could not be verified. Please sign in again."
+        )
 
         return try {
             val response = withContext(Dispatchers.IO) {
@@ -185,7 +187,7 @@ class NativeLessonRepository(context: Context) {
                     "The lesson could not be prepared. Please try again."
                 })
             }
-            if (response.optJSONArray("sections")?.length() == 0 ||
+            if (response.optJSONArray("sections")?.length()?.let { it > 0 } != true ||
                 response.optJSONArray("mcq") == null ||
                 response.optJSONArray("written") == null
             ) {
