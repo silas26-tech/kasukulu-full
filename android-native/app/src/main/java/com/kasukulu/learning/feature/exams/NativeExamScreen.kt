@@ -18,6 +18,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,8 @@ import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.exams.NativeExamRepository
 import com.kasukulu.learning.data.exams.NativeExamRun
 import com.kasukulu.learning.data.exams.NativeMockPaper
+import com.kasukulu.learning.data.exams.NativeWrittenPracticeSet
+import com.kasukulu.learning.data.exams.NativeWrittenRun
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -53,6 +56,9 @@ fun NativeExamScreen(
     var selectedSubject by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedVariant by rememberSaveable { mutableStateOf(0) }
     var activePaper by remember { mutableStateOf<NativeMockPaper?>(null) }
+    var activeWrittenSet by remember { mutableStateOf<NativeWrittenPracticeSet?>(null) }
+    var writtenAnswers by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var writtenSubmitted by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var answers by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
@@ -67,6 +73,7 @@ fun NativeExamScreen(
         loading = true
         error = null
         activePaper = null
+        activeWrittenSet = null
         scope.launch {
             try {
                 activePaper = repository.loadMock(learner, subject, variant)
@@ -76,6 +83,36 @@ fun NativeExamScreen(
                 loading = false
             }
         }
+    }
+
+    fun startWritten(subject: String, variant: Int) {
+        selectedSubject = subject
+        selectedVariant = variant
+        loading = true
+        error = null
+        activePaper = null
+        activeWrittenSet = null
+        scope.launch {
+            try {
+                activeWrittenSet = repository.loadWrittenPractice(learner, subject, variant)
+            } catch (failure: Exception) {
+                error = failure.message ?: "Written practice could not be prepared."
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    LaunchedEffect(activeWrittenSet?.subject, activeWrittenSet?.variant) {
+        val set = activeWrittenSet ?: return@LaunchedEffect
+        val saved = repository.loadWrittenRun(learner, set.subject, set.variant)
+        writtenAnswers = saved.answers
+        writtenSubmitted = saved.submitted
+    }
+
+    LaunchedEffect(activeWrittenSet?.subject, activeWrittenSet?.variant, writtenAnswers, writtenSubmitted) {
+        val set = activeWrittenSet ?: return@LaunchedEffect
+        repository.saveWrittenRun(learner, set.subject, set.variant, NativeWrittenRun(writtenAnswers, writtenSubmitted))
     }
 
     LaunchedEffect(activePaper?.subject, activePaper?.variant) {
@@ -113,6 +150,7 @@ fun NativeExamScreen(
     }
 
     val paper = activePaper
+    val writtenSet = activeWrittenSet
     val score = paper?.questions?.indices?.count { index ->
         answers[index] == paper.questions[index].correctIndex
     } ?: 0
@@ -125,6 +163,58 @@ fun NativeExamScreen(
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             when {
+                writtenSet != null -> {
+                    OutlinedButton(onClick = { activeWrittenSet = null }) { Text("Back to subject") }
+                    Text("${writtenSet.subject} · Written practice ${writtenSet.variant + 1}", color = ExamInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Write your answers first. Then compare them with the marking guide and model answer.", color = ExamMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                    writtenSet.questions.forEachIndexed { index, question ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Question ${index + 1} · ${question.marks} marks", color = ExamMuted, fontSize = 12.sp)
+                                Text(question.question, color = ExamInk, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp)
+                                Text("Command word: ${question.commandWord} · Topic: ${question.topic}", color = ExamMuted, fontSize = 12.sp)
+                                OutlinedTextField(
+                                    value = writtenAnswers[index].orEmpty(),
+                                    onValueChange = { if (!writtenSubmitted) writtenAnswers = writtenAnswers + (index to it) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = !writtenSubmitted,
+                                    minLines = 4,
+                                    label = { Text("Your written answer") }
+                                )
+                                if (writtenSubmitted) {
+                                    Text("Marking guide", color = ExamInk, fontWeight = FontWeight.Bold)
+                                    question.markingPoints.forEach { point -> Text("• $point", color = ExamInk, fontSize = 13.sp, lineHeight = 19.sp) }
+                                    if (question.modelAnswer.isNotBlank()) {
+                                        Text("Model answer", color = ExamInk, fontWeight = FontWeight.Bold)
+                                        Text(question.modelAnswer, color = ExamInk, fontSize = 14.sp, lineHeight = 21.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (!writtenSubmitted) {
+                        Button(onClick = { writtenSubmitted = true }, modifier = Modifier.fillMaxWidth()) { Text("Show marking guide") }
+                    } else {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)), shape = RoundedCornerShape(16.dp)) {
+                            Text(
+                                "Self-check your response against the marking points. Written answers are saved on this device; they are not automatically graded.",
+                                color = ExamInk,
+                                modifier = Modifier.padding(16.dp),
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { writtenAnswers = emptyMap(); writtenSubmitted = false },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Try these questions again") }
+                    }
+                }
+
                 paper != null -> {
                     OutlinedButton(onClick = { activePaper = null; error = null }) { Text("Back to paper selection") }
                     Text("${paper.subject} · Paper ${paper.variant + 1}", color = ExamInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
@@ -209,6 +299,7 @@ fun NativeExamScreen(
                     OutlinedButton(onClick = { selectedSubject = null; error = null }) { Text("Back to subjects") }
                     Text(selectedSubject!!, color = ExamInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Choose a mock paper", color = ExamMuted, fontSize = 14.sp)
+                    Text("Multiple-choice mock papers", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     (0..2).forEach { variant ->
                         Card(
                             modifier = Modifier.fillMaxWidth().clickable { startPaper(selectedSubject!!, variant) },
@@ -222,6 +313,26 @@ fun NativeExamScreen(
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text("Mock paper ${variant + 1}", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                     Text("Timed · original questions · answer explanations", color = ExamMuted, fontSize = 12.sp)
+                                }
+                                Text("›", color = ExamGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("Written-answer practice", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    (0..2).forEach { variant ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth().clickable { startWritten(selectedSubject!!, variant) },
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(17.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("Written set ${variant + 1}", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Text("5 questions · marking points · model answers", color = ExamMuted, fontSize = 12.sp)
                                 }
                                 Text("›", color = ExamGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             }
