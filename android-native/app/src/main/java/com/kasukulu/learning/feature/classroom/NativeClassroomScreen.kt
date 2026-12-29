@@ -37,7 +37,8 @@ private val ClassroomMuted = Color(0xFF587064)
 @Composable
 fun NativeClassroomScreen(
     grade: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onStartLesson: (NativeSyllabusTopic) -> Unit
 ) {
     var selectedSubject by rememberSaveable(grade) { mutableStateOf<String?>(null) }
     var selectedTopicId by rememberSaveable(grade) { mutableStateOf<String?>(null) }
@@ -99,11 +100,17 @@ fun NativeClassroomScreen(
                         }
                     }
                     Spacer(Modifier.height(18.dp))
+                    Button(
+                        onClick = { onStartLesson(selectedTopic) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Start lesson")
+                    }
                     Text(
-                        "This topic is connected to the native syllabus catalogue. The full AI lesson, exercise and saved-work flow is the next classroom integration.",
+                        "Lessons use Kasukulu's existing authenticated tutor service. Generated lessons and your exercise answers are cached on this device.",
                         color = ClassroomMuted,
-                        fontSize = 13.sp,
-                        lineHeight = 19.sp
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
                     )
                 }
                 selectedSubject != null -> {
