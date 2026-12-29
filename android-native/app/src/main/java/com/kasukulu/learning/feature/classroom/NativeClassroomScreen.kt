@@ -54,6 +54,7 @@ fun NativeClassroomScreen(
         else -> NativeCurriculum.subjectsFor(grade)
     }
     val selectedTopic = NativeCurriculum.topics.firstOrNull { it.id == selectedTopicId }
+        ?: NativePrimaryCurriculumTopics.topics.firstOrNull { it.id == selectedTopicId }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF5FAF6)) {
         Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
