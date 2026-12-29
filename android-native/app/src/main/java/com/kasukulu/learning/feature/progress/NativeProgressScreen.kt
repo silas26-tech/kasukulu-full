@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.lesson.NativeLessonRepository
 import com.kasukulu.learning.data.exams.NativeExamRepository
+import com.kasukulu.learning.data.practicals.NativePracticalRepository
 
 private val ProgressInk = Color(0xFF173A2D)
 private val ProgressMuted = Color(0xFF587064)
@@ -35,10 +36,12 @@ fun NativeProgressScreen(
     learner: LearnerAccount,
     lessonRepository: NativeLessonRepository,
     examRepository: NativeExamRepository,
+    practicalRepository: NativePracticalRepository,
     onBack: () -> Unit
 ) {
     val local = lessonRepository.localStudySummary(learner.uid)
     val exams = examRepository.localSummary(learner.uid)
+    val practicals = practicalRepository.localSummary(learner.uid)
     val accuracy = if (learner.quizAnswered > 0) {
         (learner.quizCorrect * 100) / learner.quizAnswered
     } else 0
@@ -87,6 +90,18 @@ fun NativeProgressScreen(
                 ProgressMetric("Written sets reviewed", exams.writtenSetsSubmitted.toString(), Modifier.weight(1f))
             }
             ProgressMetric("Written responses saved", exams.writtenAnswersSaved.toString(), Modifier.fillMaxWidth())
+            Text("Practical logbook", color = ProgressInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                ProgressMetric("Subjects with entries", practicals.subjectsWithEntries.toString(), Modifier.weight(1f))
+                ProgressMetric("Logbook entries", practicals.totalEntries.toString(), Modifier.weight(1f))
+            }
+            if (practicals.pendingSyncSubjects > 0) {
+                ProgressCard(
+                    "Logbook sync pending",
+                    practicals.pendingSyncSubjects.toString(),
+                    "Some practical logbook entries are saved on this device and will retry syncing when the connection is available."
+                )
+            }
             ProgressCard(
                 "Your saved work",
                 "Kept on this device",
