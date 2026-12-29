@@ -155,6 +155,7 @@ private fun PhonePinSignInScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
             )
             if (createAccount) {
+                Text("New accounts must complete full name, school, province, district and grade before the learner dashboard opens.", color = KasukuluInk, fontSize = 12.sp, lineHeight = 18.sp)
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = confirmPin,

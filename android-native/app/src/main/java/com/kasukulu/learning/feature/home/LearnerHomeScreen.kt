@@ -199,7 +199,7 @@ fun LearnerHomeScreen(
                 }
             }
         } else if (selected == "My Classroom") {
-            NativeClassroomScreen(grade = learner.grade, onBack = { selected = "Home" }, onStartLesson = startLesson)
+            NativeClassroomScreen(learner = learner, onBack = { selected = "Home" }, onStartLesson = startLesson)
         } else if (selected == "My Practicals") {
             NativePracticalScreen(learner = learner, repository = practicalRepository, onBack = { selected = "Home" })
         } else if (selected == "Exams & Tests") {
