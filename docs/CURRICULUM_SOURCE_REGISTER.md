@@ -109,7 +109,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 | Level | What is connected | Status |
 |---|---|---|
 | Grades 1–3 | Four official learning-area cards | Official combined CDC syllabus located; grade-specific topic import and review pending |
-| Grades 4–6 | Eight EPSC assessment subject areas | ECZ 2026 assessment schemes and SBA guidance are available; the public Ministry New Curriculum page still says Primary syllabi documents will be added soon. Use EPSC for assessment alignment, not as a substitute for missing CDC teaching syllabi. |
+| Grades 4–6 | Eight official CDC syllabus subjects | The CDC Digital Library now lists all eight upper-primary syllabus PDFs. Grade 4–6 Zambian Languages has 143 topic records imported; the other seven subject packs still need transcription and review. |
 | Grade 7 | Existing legacy catalogue | Transition review required |
 | Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
 | Grade 12 | Existing legacy catalogue | Keep separate; review required |
@@ -132,7 +132,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 
 - Ministry New Curriculum downloads page:
   https://www.edu.gov.zm/?page_id=8082
-  - The current public page lists Primary documents as “Documents Will be added soon”.
+  - The older Ministry landing page still says Primary documents will be added soon, but the maintained CDC Digital Library has since published the Primary syllabus PDFs below. Use the CDC Digital Library as the current source of truth for Primary syllabus availability.
   - It lists finalized Form 1–6 syllabi separately.
 - Ministry Directorate of Curriculum Development:
   https://www.edu.gov.zm/?page_id=1142
@@ -145,7 +145,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - ECZ 2026 EPSC SBA Guidelines:
   https://www.exams-council.org.zm/wp-content/uploads/2026/11/EPSC-SBA-Guidelines.pdf
   - Use with the assessment schemes when designing supplementary practice and teacher-facing SBA guidance.
-- Source boundary: the EPSC assessment schemes are not the full CDC teaching syllabi. Until the Ministry publishes the missing Primary teaching syllabi, do not mark inferred grade-by-grade topic lists as fully verified. Use the ECZ schemes for assessment competencies and test design, and keep any additional topic import labelled source-pending or review-required.
+- Source boundary: the EPSC assessment schemes are assessment blueprints, not a replacement for the full CDC teaching syllabi. Use the CDC syllabus PDFs below for topic transcription; use EPSC schemes for assessment competencies and test design. Keep each topic import labelled with its source and review status.
 
 ### Current ECZ examination transition
 
@@ -168,7 +168,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
   - First intake begins February 2027.
   - Learners may register for a maximum of four subjects based on approved subject combinations.
   - The Ministry names 12 specialist areas, listed in the A-Level section above.
-- Source boundary: the announcement names the 12 specialist areas and the four-subject maximum, but the public announcement does not publish the complete approved subject-combination matrix or all final subject-specific teaching syllabi. Keep pathway labels visible, but do not invent subject combinations or reuse old Cambridge A-Level topic packs as the new Zambian syllabus.
+- The Ministry announcement does not publish the complete approved subject-combination matrix. However, the CDC Digital Library lists 26 new Zambian A-Level subject syllabi, dated 19 August 2026, across its first three syllabus search pages. Subject-specific syllabi are therefore available; the native topic packs must be transcribed and checked against those PDFs. Keep the approved combination matrix pending, and do not reuse old Cambridge topic packs as the new Zambian A-Level syllabus.
 
 
 ### Copyright and question-writing boundary
@@ -181,3 +181,26 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - ECZ's 2025 transition newsletter further states that ordinary-level GCE examinations continue under the 2013 curriculum through 2028; the first GCE examination based on the 2023 curriculum is planned for 2029:
   https://www.exams-council.org.zm/wp-content/uploads/2026/04/Newsletter_July-to-December-2025.pdf
 - Therefore, the current GCE subject catalogue is kept separate from the new Zambian A-Level pathway catalogue. Do not mix 2027 GCE subject codes with the new Forms 5–6 A-Level pathway and subject combinations.
+
+
+### CDC Digital Library — exact Primary syllabus resources
+
+The CDC Digital Library identifies itself as an open-access CBC repository maintained by the Curriculum Development Centre, Ministry of Education. Its syllabus catalogue was checked on 29 December 2026:
+
+- Lower Primary Syllabi (Grades 1–3): https://library.cdcrepository.info/resource.php?id=239
+- English Language, Grades 4–6: https://library.cdcrepository.info/resource.php?id=251
+- Expressive Arts, Grades 4–6: https://library.cdcrepository.info/resource.php?id=252
+- Mathematics, Grades 4–6: https://library.cdcrepository.info/resource.php?id=253
+- Science, Grades 4–6: https://library.cdcrepository.info/resource.php?id=254
+- Social Studies, Grades 4–6: https://library.cdcrepository.info/resource.php?id=255
+- Zambian Languages, Grades 4–6: https://library.cdcrepository.info/resource.php?id=256
+- Technology Studies, Grades 4–6: https://library.cdcrepository.info/resource.php?id=246
+- Home Economics and Hospitality, Grades 4–6: https://library.cdcrepository.info/resource.php?id=273
+
+The eight upper-primary subject resources above match the current Primary learning-area structure. Import each subject and grade from its own PDF; do not copy topic sequences across grades or substitute the EPSC assessment scheme for the teaching syllabus. The lower-primary PDF is a combined syllabus resource and must be separated by grade/learning area during transcription.
+
+### CDC Digital Library — new Zambian A-Level syllabi
+
+The CDC Digital Library's A-Level syllabus catalogue was checked on 29 December 2026. It lists 26 subject syllabus PDFs uploaded 19 August 2026 across search pages 1–3. Subject labels include Textile Design and Technology, Zambian Languages, Religious Studies, Physics, Physical Education, Literature in Zambian Languages, Literature in English, History, Geography, French Language and Literature, Food and Nutrition, English Language, Design and Technology, Civic Education, Chemistry, Biology, Art and Design, Computer Science, Agricultural Science, Musical Art, Economics, Business Studies, Accounting, Travel and Tourism, Mathematics and Hospitality Management.
+
+Use these CDC A-Level PDFs as the source for new A-Level topic transcription. The Ministry's 12 specialist pathway areas and maximum-four-subject rule remain separate from the 26 subject syllabi. The approved subject-combination matrix has not yet been located in the public sources checked, so do not claim that any arbitrary four subjects form an approved combination.
