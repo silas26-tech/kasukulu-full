@@ -237,7 +237,7 @@ service cloud.firestore {
           'biology', 'chemistry', 'physics', 'agricultural_science', 'geography',
           'computer_studies', 'art_and_design', 'musical_arts_education',
           'design_and_technology', 'fashion_and_fabrics', 'food_and_nutrition',
-          'home_management', 'physical_education'
+          'home_management', 'physical_education', 'hospitality_management', 'travel_and_tourism'
         ]
         && request.resource.data.keys().hasOnly(['entries', 'updatedAt'])
         && request.resource.data.entries is list
