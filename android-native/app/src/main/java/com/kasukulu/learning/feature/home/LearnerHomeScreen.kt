@@ -205,7 +205,7 @@ fun LearnerHomeScreen(
         } else if (selected == "Exams & Tests") {
             NativeExamScreen(learner = learner, repository = examRepository, onBack = { selected = "Home" })
         } else if (selected == "My Progress") {
-            NativeProgressScreen(learner = learner, lessonRepository = lessonRepository, onBack = { selected = "Home" })
+            NativeProgressScreen(learner = learner, lessonRepository = lessonRepository, examRepository = examRepository, onBack = { selected = "Home" })
         } else {
             val destination = destinations.firstOrNull { it.title == selected }
             Column(
