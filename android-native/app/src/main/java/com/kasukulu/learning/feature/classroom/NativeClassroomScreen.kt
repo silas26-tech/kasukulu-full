@@ -168,10 +168,15 @@ fun NativeClassroomScreen(
                             shape = RoundedCornerShape(18.dp)
                         ) {
                             Column(Modifier.padding(16.dp)) {
-                                Text("12 A-Level pathways", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("12 specialist areas named by the Ministry", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 Spacer(Modifier.height(6.dp))
                                 NativeALevelPathways.pathways.forEach { pathway ->
                                     Text("• $pathway", color = ClassroomInk, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                Text("Five broad framework clusters", color = ClassroomInk, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                NativeALevelPathways.broadClusters.forEach { cluster ->
+                                    Text("• $cluster", color = ClassroomMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 Text(
