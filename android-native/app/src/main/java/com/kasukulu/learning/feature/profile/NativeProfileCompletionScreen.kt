@@ -70,20 +70,20 @@ fun NativeProfileCompletionScreen(
                 color = Color(0xFF52665B), fontSize = 14.sp, lineHeight = 21.sp
             )
             OutlinedTextField(
-                value = name, onValueChange = { name = it; validation = null },
+                value = name, onValueChange = { if (it.length <= 60) name = it; validation = null },
                 modifier = Modifier.fillMaxWidth(), label = { Text("Full name") },
                 placeholder = { Text("First name and surname") }, singleLine = true,
                 enabled = !isSaving, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
             )
             OutlinedTextField(
-                value = school, onValueChange = { school = it; validation = null },
+                value = school, onValueChange = { if (it.length <= 100) school = it; validation = null },
                 modifier = Modifier.fillMaxWidth(), label = { Text("Full school name") },
                 placeholder = { Text("e.g. Garneton Combined School") }, singleLine = true,
                 enabled = !isSaving, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
             )
             ProfileDropdown("Province", province, ZambianProfileOptions.provinces, !isSaving) { province = it; validation = null }
             OutlinedTextField(
-                value = district, onValueChange = { district = it; validation = null },
+                value = district, onValueChange = { if (it.length <= 60) district = it; validation = null },
                 modifier = Modifier.fillMaxWidth(), label = { Text("District") },
                 placeholder = { Text("Enter your district") }, singleLine = true,
                 enabled = !isSaving, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
