@@ -94,7 +94,7 @@ class NativeLessonRepository(context: Context) {
         part: String,
         token: String?
     ): JSONObject {
-        val tutorId = NativeCurriculum.tutorFor(topic.subject)
+        val tutorId = NativeCurriculum.tutorFor(topic.subject, topic.grade)
         if (tutorId.isBlank()) throw IllegalStateException("A tutor has not yet been assigned to this subject.")
 
         val profile = JSONObject()
