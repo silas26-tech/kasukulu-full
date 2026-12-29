@@ -66,7 +66,7 @@ class NativeExamRepository(context: Context) {
             null
         }?.takeIf { it.isNotBlank() }
         if (token.isNullOrBlank()) {
-            if (!cached.isNullOrBlank()) cachedPaper(cached)?.let { return it }
+            if (!cached.isNullOrBlank()) cachedPaper(cached, variant.coerceIn(0, 2))?.let { return it }
             throw IllegalStateException("Your Kasukulu session could not be verified. Please sign in again.")
         }
 
@@ -82,7 +82,7 @@ class NativeExamRepository(context: Context) {
             paper
         } catch (error: IOException) {
             if (!cached.isNullOrBlank()) {
-                cachedPaper(cached) ?: throw IllegalStateException(
+                cachedPaper(cached, variant.coerceIn(0, 2)) ?: throw IllegalStateException(
                     "Connect to the internet to verify access and refresh this mock paper."
                 )
             } else throw error
@@ -204,12 +204,12 @@ class NativeExamRepository(context: Context) {
         return NativeMockPaper(subject, json.optInt("durationMinutes", 20), variant, questions)
     }
 
-    private fun cachedPaper(raw: String): NativeMockPaper? = try {
+    private fun cachedPaper(raw: String, variant: Int): NativeMockPaper? = try {
         val wrapper = JSONObject(raw)
         val cachedAt = wrapper.optLong("cachedAt", 0L)
         val maxOfflineAgeMs = 24L * 60L * 60L * 1000L
         if (cachedAt <= 0L || System.currentTimeMillis() - cachedAt > maxOfflineAgeMs) null
-        else wrapper.optJSONObject("payload")?.let { parsePaper(it, it.optString("subject"), 0) }
+        else wrapper.optJSONObject("payload")?.let { parsePaper(it, it.optString("subject"), variant) }
     } catch (_: Exception) {
         null
     }
