@@ -60,7 +60,10 @@ data class NativeExamRun(
 data class NativeExamLocalSummary(
     val papersStarted: Int,
     val papersSubmitted: Int,
-    val answersSaved: Int
+    val answersSaved: Int,
+    val writtenSetsStarted: Int,
+    val writtenSetsSubmitted: Int,
+    val writtenAnswersSaved: Int
 )
 
 class NativeExamRepository(context: Context) {
@@ -263,6 +266,9 @@ class NativeExamRepository(context: Context) {
         var started = 0
         var submitted = 0
         var answers = 0
+        var writtenStarted = 0
+        var writtenSubmitted = 0
+        var writtenAnswers = 0
         all.forEach { (key, value) ->
             if (key.startsWith(prefix) && value is String) {
                 started++
@@ -273,9 +279,18 @@ class NativeExamRepository(context: Context) {
                 } catch (_: Exception) {
                     // Ignore invalid local run records.
                 }
+            } else if (key.startsWith("written-run:$uid:") && value is String) {
+                writtenStarted++
+                try {
+                    val json = JSONObject(value)
+                    writtenAnswers += json.optJSONObject("answers")?.length() ?: 0
+                    if (json.optBoolean("submitted")) writtenSubmitted++
+                } catch (_: Exception) {
+                    // Ignore invalid written-practice records.
+                }
             }
         }
-        return NativeExamLocalSummary(started, submitted, answers)
+        return NativeExamLocalSummary(started, submitted, answers, writtenStarted, writtenSubmitted, writtenAnswers)
     }
 
     private fun postMock(
