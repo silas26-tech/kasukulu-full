@@ -42,9 +42,11 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 
 - 2023 Zambia Education Curriculum Framework (CDC Digital Library):
   https://library.cdcrepository.info/general-resource.php?id=1
-- Ministry A-Level announcement (December 2026):
+- Ministry A-Level announcement (December 2026), naming 12 specialist areas:
   https://www.edu.gov.zm/?p=10772
-- The 2023 framework describes five broad A-Level pathway clusters and lists 26 subjects. The Ministry's December 2026 announcement names 12 specialist pathways:
+- ZNBC report (30 November 2026) describing the five broad A-Level clusters and cautioning against treating unconfirmed circulating lists as final:
+  https://znbc.co.zm/?p=16755
+- The 2023 framework describes five broad A-Level pathway clusters and lists 26 subjects. The Ministry's December 2026 announcement names 12 specialist areas. ZNBC's 30 November report still describes five broad clusters. The native catalogue therefore keeps the five clusters and 12 announced specialist areas separate; it does not assume an unissued mapping between them:
   1. Natural Sciences
   2. Agricultural Science
   3. Computer Science
@@ -57,7 +59,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
   10. Travel and Tourism
   11. Textile Design and Technology
   12. Nutrition and Food Technology
-- The native app records all 12 announced pathway names and the 26 subjects listed in the framework. It does not invent subject-to-pathway combinations. Those combinations must follow the latest approved Ministry guidance and the subjects actually offered by a school.
+- The native app records the 12 specialist areas named in the Ministry announcement, the five broad framework clusters and the 26 subjects listed in the framework. It does not invent cluster mappings or subject-to-pathway combinations. Those combinations must follow the latest approved Ministry guidance and the subjects actually offered by a school.
 - Existing Kasukulu A-Level topic modules currently provide 188 draft topics in 10 subject labels. Their status is REVIEW_REQUIRED until checked against the corresponding final A-Level teaching syllabi. The other official A-Level subject cards remain visible with “topic pack not yet connected”.
 - A-Level must remain separate from Grade 12 and Forms 1–4.
 
