@@ -34,7 +34,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - New Curriculum page:
   https://www.edu.gov.zm/?page_id=8082
 - Kasukulu maps Form 1 to Grade 8, Form 2 to Grade 9, Form 3 to Grade 10 and Form 4 to Grade 11. This is the existing app's storage/display mapping; Forms remain the curriculum labels.
-- Native Form catalogue: 961 topic records across 26 subjects, ported from the existing web app's learner-facing buildFormSyllabusTopics() feed.
+- Native Form catalogue: 961 topic records across 26 subjects, ported from the existing web app's learner-facing buildFormSyllabusTopics() feed (Grade 8: 288; Grade 9: 249; Grade 10: 233; Grade 11: 191).
 - Inclusion rule: only the 26 subjects marked scope-checked in src/data/cbcCurriculum.ts are included. Their summaries and learning points are Kasukulu learner-friendly explanations; this is a scope/topic catalogue, not a copy of the Ministry PDF.
 - Native status label: “CBC topic catalogue · scope checked against CDC syllabus”.
 - This scope check is not a claim that every lesson, exercise, practical or assessment item is complete.
