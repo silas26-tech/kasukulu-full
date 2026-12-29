@@ -76,3 +76,8 @@ After an existing phone/PIN account signs in, the Android app now reads that sam
 - This milestone is read-only. It does not create or modify learner documents, merge device-local progress, or alter Firestore rules.
 
 This is the first real connection of the native signed-in identity to existing learner records. It is not yet the full classroom or profile-completion flow. Before enabling learner writes, add schema-compatible profile completion and a conflict-safe progress sync implementation, then verify it against the current Firestore rules.
+
+
+## Implemented: first native learner home and navigation shell
+
+The native app now opens a learner home dashboard after the existing account and profile load succeeds. It shows the learner's name, saved grade and derived wing, school, and cloud progress summary. The home offers clear destinations for My Classroom, Exams & Tests, My Practicals and My Progress. This is a navigation/UI milestone only: those feature destinations currently explain which module is next and do not pretend that the full classroom, exam or practical engines are already native. Learners see only the wing derived from their own stored grade; the dashboard does not offer cross-wing switching.
