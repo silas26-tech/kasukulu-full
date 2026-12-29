@@ -24,6 +24,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 - Technology Studies (2024), Ministry/CDC:
   https://www.edu.gov.zm/wp-content/uploads/2025/04/TECHNOLOGY-STUDIES-UPPER-PRIMARY.pdf
 - The Lower Primary syllabus explains the transition to separate upper-primary subjects: English Language, Zambian Language, Mathematics, Science, Social Studies, Technology Studies, Home Economics and Expressive Arts.
+- The Ministry's current New Curriculum page says Primary documents will be added soon; the Directorate's Finalised Syllabi index currently lists Lower Primary, Expressive Arts Upper Primary and Technology Studies Upper Primary, but not final upper-primary PDFs for the other standalone subjects.
 - Only Expressive Arts and Technology Studies have been sourced into this register as current upper-primary official PDFs. The other upper-primary topic packs must be checked against their matching final Ministry syllabi before learner-facing publication. Native catalogue cards are visible, but currently show a clear pending-content status.
 
 ## Ordinary Level CBC: Forms 1–4
