@@ -17,7 +17,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-data class NativeLocalStudySummary(\n    val cachedLessons: Int,\n    val savedExercises: Int,\n    val mcqAnswers: Int,\n    val writtenAnswers: Int\n)\n\ndata class NativeLessonSection(
+data class NativeLocalStudySummary(
+    val cachedLessons: Int,
+    val savedExercises: Int,
+    val mcqAnswers: Int,
+    val writtenAnswers: Int
+)
+
+data class NativeLessonSection(
     val heading: String,
     val explanation: String,
     val example: String,
