@@ -61,3 +61,14 @@ The current account and profile integration is read-only. It does not create, up
 - Never place Gemini keys, Firebase Admin service-account JSON, payment credentials or other server secrets in the Android app.
 - Register release signing fingerprints separately before enabling production Google sign-in.
 - Firebase registration does not itself finish native registration, profile completion, Google sign-in or learner-data sync. Those remain separate milestones.
+
+
+## Existing learner sync data used by native GCE
+
+The web GCE setup was previously stored only in browser local storage. The native integration now syncs the existing `kasukulu_gce_v1` record through the learner's private `learner_data/{uid}.sync` map. The record includes the enabled flag, selected subject IDs, attempt type and exam date. A timestamp is used so the latest saved GCE setup wins when devices sync.
+
+After the web update is deployed, an existing GCE learner should sign in to the web app while online once so their current GCE setup can be uploaded. The native app then reads the same record and identifies the learner as being in the standalone GCE wing. It shows only their selected subjects; subjects without an exact current exam-service mapping are labelled pending rather than substituted.
+
+The repository's updated `firestore.rules` adds the `kasukulu_gce_v1` key to the existing owner-only sync allowlist and raises the maximum sync-key count from 11 to 12. It does not broaden who can read or write learner data. The same rules file also includes the two practical logbook subject IDs documented in `docs/NATIVE_PRACTICALS.md`.
+
+Review and publish the updated rules in the existing Firebase project before expecting GCE settings or the two additional practical logbooks to sync. The code changes do not publish rules automatically.
