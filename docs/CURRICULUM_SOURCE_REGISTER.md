@@ -169,3 +169,10 @@ This register separates official curriculum structure, Kasukulu topic catalogues
   - Learners may register for a maximum of four subjects based on approved subject combinations.
   - The Ministry names 12 specialist areas, listed in the A-Level section above.
 - Source boundary: the announcement names the 12 specialist areas and the four-subject maximum, but the public announcement does not publish the complete approved subject-combination matrix or all final subject-specific teaching syllabi. Keep pathway labels visible, but do not invent subject combinations or reuse old Cambridge A-Level topic packs as the new Zambian syllabus.
+
+
+### Copyright and question-writing boundary
+
+- The ECZ 2026 EPSC Assessment Schemes publication carries an ECZ copyright notice and prohibits reproduction or transmission without written permission.
+- Use the document to understand constructs, elements of construct, assessment weightings, test design and competency coverage. Write new Kasukulu questions and scenarios in original wording.
+- Do not copy ECZ exemplar items, full question wording, tables or answer keys into the app without permission. The same caution applies to ECSEOL assessment schemes and SBA guides.
