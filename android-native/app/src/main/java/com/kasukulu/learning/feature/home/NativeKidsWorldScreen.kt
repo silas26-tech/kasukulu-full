@@ -1,5 +1,6 @@
 package com.kasukulu.learning.feature.home
 
+import com.kasukulu.learning.R
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
