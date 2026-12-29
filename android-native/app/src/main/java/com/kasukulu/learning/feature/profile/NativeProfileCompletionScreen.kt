@@ -99,7 +99,7 @@ fun NativeProfileCompletionScreen(
             Button(
                 onClick = {
                     val issue = when {
-                        name.trim().length < 2 -> "Enter your full name."
+                        name.trim().split(Regex("\\s+")).size < 2 -> "Enter your first name and surname."
                         school.trim().length < 2 -> "Enter your full school name."
                         province !in ZambianProfileOptions.provinces -> "Choose your province."
                         district.trim().length < 2 -> "Enter your district."
