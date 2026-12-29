@@ -61,3 +61,27 @@ The current account and profile integration is read-only. It does not create, up
 - Never place Gemini keys, Firebase Admin service-account JSON, payment credentials or other server secrets in the Android app.
 - Register release signing fingerprints separately before enabling production Google sign-in.
 - Firebase registration does not itself finish native registration, profile completion, Google sign-in or learner-data sync. Those remain separate milestones.
+
+
+## Existing learner sync data used by native GCE
+
+The web GCE setup is synced under the learner's private `learner_data/{uid}.sync` map as `kasukulu_gce_v1`. It contains the enabled flag, selected subject IDs, attempt type and exam date. A timestamp ensures the latest saved settings win across devices.
+
+After the web update is deployed, an existing GCE learner should sign in to the web app while online once so the current GCE setup is uploaded. The native app then reads that same record and routes the learner to the standalone GCE wing. Only selected subjects are shown; unsupported exam-service mappings are labelled pending rather than replaced with unrelated subjects.
+
+The updated `firestore.rules` adds the GCE key to the existing owner-only sync allowlist and raises the maximum sync-key count from 11 to 12. It does not broaden who can read or write learner data. The same rules file includes the two practical logbook subject IDs documented in `docs/NATIVE_PRACTICALS.md`.
+
+Review and publish the updated rules in the existing Firebase project before expecting GCE settings or the two additional practical logbooks to sync. The code changes do not publish rules automatically.
+
+## Phone/PIN account registration
+
+The native sign-in uses the same SMS-free synthetic-email identity as the existing web app:
+
+- Sign-in reuses the existing Firebase Authentication user and UID.
+- New account creation uses Firebase Email/Password authentication with the normalized Zambian phone number mapped to the existing `@phone.kasukulu.app` identity format.
+- Keep the Email/Password provider enabled in Firebase Authentication. This is the provider used by existing phone/PIN accounts; the native app does not send SMS.
+- A duplicate phone number is rejected as an existing account; the learner is directed to sign in instead of creating a second identity.
+- After account creation, full name, school, province, district and grade are mandatory before the dashboard opens. The profile is saved to the same UID's `learners/{uid}` document using the existing profile fields.
+- Incomplete profiles remain sign-in capable but cannot enter the learner dashboard until completed. No Auth user or learner record is automatically deleted.
+
+GCE candidate settings are selected in the existing GCE setup and synced privately to the same learner UID. A Grade 12 account is shown in the standalone GCE wing only when its synced GCE profile is enabled.
