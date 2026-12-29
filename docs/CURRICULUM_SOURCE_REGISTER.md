@@ -109,7 +109,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 | Level | What is connected | Status |
 |---|---|---|
 | Grades 1–3 | Four official learning-area cards | Official combined CDC syllabus located; grade-specific topic import and review pending |
-| Grades 4–6 | Eight official subject cards | Official CDC syllabus resources located for all eight learning areas/subjects; grade-specific topic import and review pending |
+| Grades 4–6 | Eight EPSC assessment subject areas | ECZ 2026 assessment schemes and SBA guidance are available; the public Ministry New Curriculum page still says Primary syllabi documents will be added soon. Use EPSC for assessment alignment, not as a substitute for missing CDC teaching syllabi. |
 | Grade 7 | Existing legacy catalogue | Transition review required |
 | Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
 | Grade 12 | Existing legacy catalogue | Keep separate; review required |
@@ -124,3 +124,48 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 5. Mark records SCOPE_CHECKED, REVIEW_REQUIRED or SOURCE_PENDING; never mark draft content as verified.
 6. Cross-check assessment content separately against ECZ assessment schemes.
 7. Keep a subject visible with a pending message rather than showing invented or legacy topics.
+
+
+## Additional official source verification — 29 December 2026
+
+### Primary Grades 1–6
+
+- Ministry New Curriculum downloads page:
+  https://www.edu.gov.zm/?page_id=8082
+  - The current public page lists Primary documents as “Documents Will be added soon”.
+  - It lists finalized Form 1–6 syllabi separately.
+- Ministry Directorate of Curriculum Development:
+  https://www.edu.gov.zm/?page_id=1142
+  - Lists Lower Primary syllabi for Grades 1–3, plus selected Upper Primary syllabi (Expressive Arts and Technology Studies).
+  - Also lists Form 1–6 teaching manuals for a number of subjects.
+- ECZ 2026 EPSC Assessment Schemes:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/EPSC-Assessment-Schemes.pdf
+  - This is an official assessment source aligned to CDC syllabi. It provides constructs, elements of construct, test design, test content and exemplar items/tasks for English Language, Zambian Languages, Mathematics, Science, Social Studies, Technology Studies, Home Economics and Hospitality, and Expressive Arts.
+  - EPSC assessment is 30% SBA (Grades 4 and 5) and 70% final examination (Grade 6).
+- ECZ 2026 EPSC SBA Guidelines:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/EPSC-SBA-Guidelines.pdf
+  - Use with the assessment schemes when designing supplementary practice and teacher-facing SBA guidance.
+- Source boundary: the EPSC assessment schemes are not the full CDC teaching syllabi. Until the Ministry publishes the missing Primary teaching syllabi, do not mark inferred grade-by-grade topic lists as fully verified. Use the ECZ schemes for assessment competencies and test design, and keep any additional topic import labelled source-pending or review-required.
+
+### Current ECZ examination transition
+
+- ECZ 2027 candidate registration guidelines:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/2027-GUIDELINES-AND-REGULATIONS-ON-CANDIDATE-REGISTRATION.pdf
+  - GCE candidates may enter for up to nine subjects.
+  - Subjects with a practical component should be entered only at centres with facilities to conduct the practical as School Based Assessment.
+- ECZ notice on Junior Secondary School Leaving:
+  https://www.exams-council.org.zm/grade-9/
+  - The Junior Secondary School Leaving Examination is no longer conducted effective 2026; the last examination was in 2025.
+- ECZ 2025 newsletter on the curriculum transition:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/04/Newsletter_July-to-December-2025.pdf
+  - Explains the end of Grade 9 internal/external examinations and the move to Forms under the 2023 framework.
+- Implementation rule: Grade 9/Form 2 practice may still support school learning, but Kasukulu must not label it as preparation for a current Grade 9 public leaving examination.
+
+### New Zambian A-Level
+
+- Ministry A-Level announcement:
+  https://www.edu.gov.zm/?p=10772
+  - First intake begins February 2027.
+  - Learners may register for a maximum of four subjects based on approved subject combinations.
+  - The Ministry names 12 specialist areas, listed in the A-Level section above.
+- Source boundary: the announcement names the 12 specialist areas and the four-subject maximum, but the public announcement does not publish the complete approved subject-combination matrix or all final subject-specific teaching syllabi. Keep pathway labels visible, but do not invent subject combinations or reuse old Cambridge A-Level topic packs as the new Zambian syllabus.
