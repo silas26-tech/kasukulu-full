@@ -2146,7 +2146,7 @@ export default function App() {
           }
           setIsReturningLearner(false);
           setHasOnboarded(true);
-            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(newProfile.grade) ? "kids" : "home");
+            setAppView(newProfile.grade === "A-Level" ? "alevel" : loadGce().enabled && newProfile.grade === "Grade 12" ? "gce" : /^Grade [1-3]$/.test(newProfile.grade) ? "kids" : "home");
           }}
         />
       </>
