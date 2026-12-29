@@ -23,22 +23,32 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
+import com.kasukulu.learning.data.lesson.NativeLesson
+import com.kasukulu.learning.data.lesson.NativeLessonRepository
 import com.kasukulu.learning.feature.classroom.NativeClassroomScreen
+import com.kasukulu.learning.feature.classroom.NativeLessonScreen
+import com.kasukulu.learning.feature.classroom.NativeSyllabusTopic
+import kotlinx.coroutines.launch
 
 private val Green = Color(0xFF45C98F)
 private val Ink = Color(0xFF173A2D)
@@ -64,8 +74,61 @@ fun LearnerHomeScreen(
     onSignOut: () -> Unit
 ) {
     var selected by rememberSaveable { mutableStateOf("Home") }
+    var activeLesson by remember { mutableStateOf<NativeLesson?>(null) }
+    var activeTopic by remember { mutableStateOf<NativeSyllabusTopic?>(null) }
+    var lessonLoading by remember { mutableStateOf(false) }
+    var lessonError by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val lessonRepository = remember(context) { NativeLessonRepository(context) }
+    val scope = rememberCoroutineScope()
+    val startLesson: (NativeSyllabusTopic) -> Unit = { topic ->
+        activeTopic = topic
+        activeLesson = null
+        lessonError = null
+        lessonLoading = true
+        scope.launch {
+            try {
+                activeLesson = lessonRepository.loadLesson(learner, topic)
+            } catch (error: Exception) {
+                lessonError = error.message ?: "Could not prepare this lesson. Please try again."
+            } finally {
+                lessonLoading = false
+            }
+        }
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF5FAF6)) {
-        if (selected == "Home") {
+        if (activeLesson != null && activeTopic != null) {
+            NativeLessonScreen(
+                learner = learner,
+                topic = activeTopic!!,
+                lesson = activeLesson!!,
+                repository = lessonRepository,
+                onBack = { activeLesson = null; activeTopic = null; selected = "My Classroom" }
+            )
+        } else if (selected == "My Classroom" && lessonLoading) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator(color = Green)
+                Spacer(Modifier.height(18.dp))
+                Text("Preparing your lesson...", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Kasukulu is preparing the lesson and examination practice for this topic.", color = Muted, fontSize = 14.sp)
+            }
+        } else if (selected == "My Classroom" && lessonError != null) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("Lesson could not be loaded", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text(lessonError.orEmpty(), color = Muted, fontSize = 14.sp)
+                Spacer(Modifier.height(18.dp))
+                Button(onClick = { activeTopic?.let(startLesson) }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+                OutlinedButton(onClick = { lessonError = null; activeTopic = null; selected = "My Classroom" }, modifier = Modifier.fillMaxWidth()) { Text("Back to classroom") }
+            }
+        } else if (selected == "Home") {
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -129,7 +192,7 @@ fun LearnerHomeScreen(
                 }
             }
         } else if (selected == "My Classroom") {
-            NativeClassroomScreen(grade = learner.grade, onBack = { selected = "Home" })
+            NativeClassroomScreen(grade = learner.grade, onBack = { selected = "Home" }, onStartLesson = startLesson)
         } else {
             val destination = destinations.firstOrNull { it.title == selected }
             Column(
