@@ -61,7 +61,14 @@ object NativeCurriculum {
     ) + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
 
     fun subjectsFor(grade: String): List<String> {
-        val topicSubjects = topics.filter { it.grade == grade }.map { it.subject }
+        val topicSubjects = topics.filter { it.grade == grade }.map { it.subject }.filterNot { subject ->
+            grade == "A-Level" && subject in setOf(
+                "Pure Mathematics",
+                "Mathematics (Mechanics)",
+                "Mathematics (Statistics)",
+                "Further Mathematics"
+            )
+        }
         val primarySubjects = NativePrimaryCurriculum.subjectsFor(grade)
         val aLevelSubjects = if (grade == "A-Level") NativeALevelPathways.subjectsFor() else emptyList()
         return (topicSubjects + primarySubjects + aLevelSubjects).distinct().sorted()
