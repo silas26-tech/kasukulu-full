@@ -121,46 +121,60 @@ fun NativeClassroomScreen(
                     )
                 }
                 selectedSubject != null -> {
-                    val topicSubject = if (learner.wing == "GCE") NativeGceSubjects.findByName(selectedSubject!!)?.topicSubject ?: selectedSubject!! else selectedSubject!!
-                    val topics = NativeCurriculum.topicsFor(grade, topicSubject)
                     Text(selectedSubject!!, color = ClassroomInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
-                    if (topics.isEmpty()) {
+                    if (learner.wing == "A-Level") {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
                             shape = RoundedCornerShape(18.dp)
                         ) {
                             Column(Modifier.padding(18.dp)) {
-                                Text("Topic pack not connected yet", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Text("Official subject reference · syllabus review pending", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    NativeCurriculum.subjectStatus(grade, topicSubject),
+                                    "This subject is listed in the 2023 Zambia Education Curriculum Framework. The Ministry's December 2026 announcement confirms the A-Level pathways and a maximum of four subjects, but the public source does not yet provide the complete approved subject-combination matrix or final subject-specific syllabus. Draft legacy topics are therefore withheld until reviewed.",
                                     color = ClassroomInk,
                                     lineHeight = 21.sp
                                 )
-                                Spacer(Modifier.height(7.dp))
-                                Text(
-                                    "We are keeping this subject visible so the learner can see the correct curriculum structure, but lessons will only appear after its official topic content has been checked and added.",
-                                    color = ClassroomMuted,
-                                    fontSize = 13.sp,
-                                    lineHeight = 19.sp
-                                )
                             }
                         }
-                    } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(topics, key = { it.id }) { topic ->
+                    } else {
+                        val topicSubject = if (learner.wing == "GCE") NativeGceSubjects.findByName(selectedSubject!!)?.topicSubject ?: selectedSubject!! else selectedSubject!!
+                        val topics = NativeCurriculum.topicsFor(grade, topicSubject)
+                        if (topics.isEmpty()) {
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
-                                colors = CardDefaults.cardColors(containerColor = Color.White),
-                                shape = RoundedCornerShape(16.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                                shape = RoundedCornerShape(18.dp)
                             ) {
-                                Column(Modifier.padding(16.dp)) {
-                                    Text(topic.title, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                    Spacer(Modifier.height(5.dp))
-                                    Text(topic.summary, color = ClassroomMuted, fontSize = 13.sp, lineHeight = 19.sp)
-                                    Spacer(Modifier.height(8.dp))
-                                    Text("View topic  ›", color = Color(0xFF18784E), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Column(Modifier.padding(18.dp)) {
+                                    Text("Topic pack not connected yet", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                    Spacer(Modifier.height(7.dp))
+                                    Text(NativeCurriculum.subjectStatus(grade, topicSubject), color = ClassroomInk, lineHeight = 21.sp)
+                                    Spacer(Modifier.height(7.dp))
+                                    Text(
+                                        "We are keeping this subject visible so the learner can see the correct curriculum structure, but lessons will only appear after its official topic content has been checked and added.",
+                                        color = ClassroomMuted,
+                                        fontSize = 13.sp,
+                                        lineHeight = 19.sp
+                                    )
+                                }
+                            }
+                        } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(topics, key = { it.id }) { topic ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
+                                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
+                                    Column(Modifier.padding(16.dp)) {
+                                        Text(topic.title, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                        Spacer(Modifier.height(5.dp))
+                                        Text(topic.summary, color = ClassroomMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                                        Spacer(Modifier.height(8.dp))
+                                        Text("View topic  ›", color = Color(0xFF18784E), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    }
                                 }
                             }
                         }
