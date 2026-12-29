@@ -109,7 +109,7 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 | Level | What is connected | Status |
 |---|---|---|
 | Grades 1–3 | Four official learning-area cards | Official combined CDC syllabus located; grade-specific topic import and review pending |
-| Grades 4–6 | Eight official subject cards | Official CDC syllabus resources located for all eight learning areas/subjects; grade-specific topic import and review pending |
+| Grades 4–6 | Eight official subject cards | Grade 4–6 Zambian Languages (143 topics) and Expressive Arts (37 topics) connected from their own CDC 2024 syllabus sections; six other learning areas still pending |
 | Grade 7 | Existing legacy catalogue | Transition review required |
 | Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
 | Grade 12 | Existing legacy catalogue | Keep separate; review required |
@@ -124,3 +124,12 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 5. Mark records SCOPE_CHECKED, REVIEW_REQUIRED or SOURCE_PENDING; never mark draft content as verified.
 6. Cross-check assessment content separately against ECZ assessment schemes.
 7. Keep a subject visible with a pending message rather than showing invented or legacy topics.
+
+
+## Grade 4–6 Expressive Arts import (CDC 2024)
+
+- Official source: Ministry of Education / Curriculum Development Centre, *Expressive Arts Syllabus, Grade 4–6*, 2024. Ministry-hosted PDF: https://www.edu.gov.zm/wp-content/uploads/2025/04/EXPRESSIVE-ARTS-UPPER-PRIMARY-2.pdf
+- Imported 37 paraphrased topic catalogue entries: Grade 4 = 11, Grade 5 = 13, Grade 6 = 13.
+- Coverage follows each grade's own syllabus section and preserves the integrated learning area (visual art, music, physical education, recreation, swimming, practical crafts and entrepreneurship).
+- The Grade 6 detailed tables label the patterns and crafts sections 6.10 and 6.11, followed by lettering/poster work and entrepreneurship; the import follows the detailed tables rather than inconsistent contents-page numbering.
+- Records are marked CDC_2024_TOPIC_IMPORTED. They are topic catalogue entries, not complete lesson notes, practical assessment rubrics or teacher-reviewed activity packs.
