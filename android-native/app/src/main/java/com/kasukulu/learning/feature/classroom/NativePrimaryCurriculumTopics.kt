@@ -3,8 +3,8 @@ package com.kasukulu.learning.feature.classroom
 /**
  * Grade 4 Zambian Languages topic catalogue transcribed and paraphrased from the
  * CDC 2024 Zambian Languages Primary School Syllabus (Grades 4–6), resource 256.
- * The syllabus is grade-banded, but these records are taken only from its Grade 4 section.
- * Grade 5 and Grade 6 entries are deliberately not inferred from this list.
+ * Each grade's records are transcribed and paraphrased from that grade's own section.
+ * Grade 5 and Grade 6 progressions are not copied from Grade 4.
  */
 object NativePrimaryCurriculumTopics {
     val topics: List<NativeSyllabusTopic> = listOf(
