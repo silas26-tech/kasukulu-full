@@ -64,6 +64,7 @@ fun NativeClassroomScreen(
                     Text(selectedTopic.subject, color = ClassroomMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         when (selectedTopic.sourceStatus) {
+                            "CDC_2024_TOPIC_IMPORTED" -> "CDC 2024 topic catalogue · grade-specific source"
                             "SCOPE_CHECKED" -> "CBC syllabus scope checked"
                             "REVIEW_REQUIRED" -> "Draft topic pack · official syllabus review pending"
                             else -> "Legacy topic pack · transition review required"
