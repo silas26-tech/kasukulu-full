@@ -52,9 +52,14 @@ private val KidsWords = listOf(
 )
 private data class KidsSong(val title: String, val emoji: String, val lines: List<String>)
 private val kidsSongs = listOf(
-    KidsSong("Let's Count Together", "🔢", listOf("One, two, three, let's count together!", "Four, five, six, learning is clever!", "Seven, eight, nine and ten!", "Let's count them all again!")),
-    KidsSong("Beautiful Zambia", "🇿🇲", listOf("Zambia, our home, so lovely and bright,", "Rivers and forests, sunshine and light.", "We learn and help, together we grow,", "One Zambia, one nation, wherever we go!")),
-    KidsSong("Kind Words, Kind Hearts", "💛", listOf("Please and thank you, words we say,", "Kindness makes a brighter day.", "Share a smile and help a friend,", "Kindness is a gift we send!"))
+    KidsSong("Let's Count Together", "🔢", listOf("One, two, three, clap with me!", "Four, five, six, happy as can be!", "Seven, eight, nine, now shout TEN!", "Big smiles! Let's count again!")),
+    KidsSong("Wash, Wash, Wash Your Hands", "🫧", listOf("Wash, wash, wash your hands,", "Make them nice and clean.", "Front and back and in between,", "Sparkly hands for everyone!")),
+    KidsSong("Colours All Around", "🌈", listOf("Red like a flower, yellow like the sun,", "Blue like the sky, learning is fun!", "Green like the grass where butterflies play,", "Colours are all around us every day!")),
+    KidsSong("Seven Days of the Week", "📅", listOf("Monday, Tuesday, Wednesday too,", "Thursday, Friday, we sing with you!", "Saturday, Sunday, time to play,", "Seven happy days make a week!")),
+    KidsSong("Stop, Look and Listen", "🚦", listOf("Stop at the roadside, hold a grown-up's hand,", "Look both ways carefully, just as we planned.", "Listen for the traffic, wait until it's clear,", "Cross with care together, grown-up always near!")),
+    KidsSong("Brush, Brush, Bright Smile", "🪥", listOf("Brush in the morning, brush at night,", "Keep every little tooth so bright.", "Top and bottom, front and back,", "Show your happy, healthy smile!")),
+    KidsSong("Kind Words, Kind Hearts", "💛", listOf("Please and thank you, words we say,", "Kindness makes a brighter day.", "Share a smile and help a friend,", "Kindness is a gift we send!")),
+    KidsSong("Beautiful Zambia", "🇿🇲", listOf("Zambia, our home, so lovely and bright,", "Rivers and forests, sunshine and light.", "We learn and help, together we grow,", "One Zambia, one nation, wherever we go!"))
 )
 private data class KidsStory(val title: String, val emoji: String, val pages: List<String>, val question: String, val answer: String)
 private val kidsStories = listOf(
@@ -84,8 +89,8 @@ fun NativeKidsWorldScreen(
             ttsReady = status == TextToSpeech.SUCCESS
         }.apply {
             language = Locale.UK
-            setSpeechRate(0.78f)
-            setPitch(1.12f)
+            setSpeechRate(0.88f)
+            setPitch(1.20f)
         }
     }
     DisposableEffect(tts) {
@@ -226,7 +231,10 @@ fun NativeKidsWorldScreen(
                         "🚦 Road safety" to "Stop at the roadside. Hold a trusted grown-up's hand. Look both ways and listen before crossing.",
                         "🫧 Keeping clean" to "Wash your hands with soap before eating and after using the toilet. Brush your teeth morning and night.",
                         "💛 Good manners" to "Say please and thank you. Listen, share, take turns and ask a trusted adult for help.",
-                        "🌳 Care for nature" to "Save water, care for plants and put rubbish in a bin."
+                        "🌳 Care for nature" to "Save water, care for plants and put rubbish in a bin.",
+                        "🧍 My body and safety" to "Your body belongs to you. No one should ask you to keep unsafe touching a secret. Tell a trusted grown-up if something makes you uncomfortable.",
+                        "🔢 Numbers and shapes" to "Count toys, fruits and steps. Look for circles, squares, triangles and rectangles around your home and school.",
+                        "🤝 Helping at home" to "Put away your toys, greet people politely and help with safe little jobs. Ask a grown-up before touching hot or sharp things."
                     ).forEach { (title, body) -> KidsInfoCard(title.substringBefore(" "), title.substringAfter(" "), body) }
                 }
                 else -> {
