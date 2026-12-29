@@ -316,13 +316,13 @@ export default function App() {
     | "alevel"
     | "gce"
     | "admin"
-  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-4]$/.test(loadProfile().grade) ? "kids" : "home"));
+  >(() => (loadProfile().grade === "A-Level" ? "alevel" : loadGce().enabled && loadProfile().grade === "Grade 12" ? "gce" : /^Grade [1-3]$/.test(loadProfile().grade) ? "kids" : "home"));
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => checkAdminSession());
   const activeGrade = isAdmin && adminPreviewGrade ? adminPreviewGrade : profile.grade;
 
   useEffect(() => {
-    if (appView === "kids" && !/^Grade [1-4]$/.test(profile.grade) && !isAdmin) {
+    if (appView === "kids" && !/^Grade [1-3]$/.test(profile.grade) && !isAdmin) {
       setAppView("home");
     }
   }, [appView, profile.grade, isAdmin]);
@@ -1323,7 +1323,7 @@ export default function App() {
       topicOverride?: SyllabusTopic | null
     ) => {
       const dedicatedGce = profile.grade === "Grade 12" && loadGce().enabled;
-      if (nextView === "kids" && !isAdmin && !/^Grade [1-4]$/.test(activeGrade)) return;
+      if (nextView === "kids" && !isAdmin && !/^Grade [1-3]$/.test(activeGrade)) return;
       // GCE learners stay in their dedicated wing, but verified admins must retain dashboard access.
       if (dedicatedGce && !isAdmin && nextView !== "gce") return;
       if (nextView === "gce" && !isAdmin && !(activeGrade === "Grade 12" && loadGce().enabled)) return;
@@ -2225,7 +2225,7 @@ export default function App() {
               />
               <span>Home</span>
             </button>
-            {(isAdmin || /^Grade [1-4]$/.test(activeGrade)) && (
+            {(isAdmin || /^Grade [1-3]$/.test(activeGrade)) && (
               <button
                 type="button"
                 onClick={() => navigateAppView("kids")}
@@ -2466,7 +2466,7 @@ export default function App() {
       <PlansModal suppress={examActive} />
       <InviteFriendsModal suppress={examActive} />
 
-      {!/^Grade [1-4]$/.test(profile.grade) && (
+      {!/^Grade [1-3]$/.test(profile.grade) && (
         <>
         <div className="sm:hidden border-b border-emerald-100 bg-[#E9F1E3] px-4 py-2">
           <button
