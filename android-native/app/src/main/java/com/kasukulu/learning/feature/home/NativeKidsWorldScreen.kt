@@ -50,6 +50,13 @@ private val KidsWords = listOf(
     "Umbrella" to "☂️", "Van" to "🚐", "Water" to "💧", "Xylophone" to "🎼",
     "Yo-yo" to "🪀", "Zebra" to "🦓"
 )
+private data class KidsFriend(val name: String, val role: String, val emoji: String, val greeting: String, val lesson: String)
+private val kidsFriends = listOf(
+    KidsFriend("Tandi", "The Curious One", "👧🏾", "Hello, friends! What new thing shall we discover today?", "Tandi leads discovery, everyday knowledge, kindness and asking good questions."),
+    KidsFriend("Kunda", "The Explorer", "👦🏾", "Come on, friends! Let's explore and try something new!", "Kunda leads adventures, safe activities, helping others and learning by doing."),
+    KidsFriend("Tembo", "The Gentle Teacher", "🐘", "Hello, little learners! Let's count and think together.", "Tembo helps with numbers, shapes, patterns and simple problem-solving."),
+    KidsFriend("Piko", "The Little Singer", "🐦", "Tweet-tweet! Are you ready to sing and tell a story?", "Piko leads alphabet sounds, words, songs, rhymes and storytelling.")
+)
 private data class KidsSong(val title: String, val emoji: String, val lines: List<String>)
 private val kidsSongs = listOf(
     KidsSong("Let's Count Together", "🔢", listOf("One, two, three, clap with me!", "Four, five, six, happy as can be!", "Seven, eight, nine, now shout TEN!", "Big smiles! Let's count again!")),
@@ -124,7 +131,7 @@ fun NativeKidsWorldScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf("Play", "ABC", "Music", "Stories", "Zambia", "Discover").forEach { item ->
+                listOf("Play", "Friends", "ABC", "Music", "Stories", "Zambia", "Discover").forEach { item ->
                     val short = if (item == "Stories") "Story" else item
                     OutlinedButton(
                         onClick = { tab = item },
@@ -135,6 +142,36 @@ fun NativeKidsWorldScreen(
             }
 
             when (tab) {
+                "Friends" -> {
+                    Text("Meet your learning friends! 🌟", color = KidsInk, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Four friendly companions will learn, sing and explore with you throughout Kids World.", color = KidsInk, fontSize = 14.sp)
+                    kidsFriends.forEach { friend ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth().clickable { speak(friend.greeting) },
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+                            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                                Text(friend.emoji, fontSize = 42.sp)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(friend.name, color = KidsGreen, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(friend.role, color = KidsInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(friend.lesson, color = KidsInk, fontSize = 13.sp, lineHeight = 19.sp)
+                                    Text("Tap to hear " + friend.name + " say hello 🔊", color = KidsGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE7F8F0)), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Our Kids World promise 💚", color = KidsInk, fontWeight = FontWeight.Bold)
+                            Text("We learn kindly, keep trying, stay safe and help one another.", color = KidsInk, fontSize = 14.sp)
+                            Button(onClick = { speak("We learn kindly, keep trying, stay safe and help one another. Welcome to Kasukulu Kids World!") }, modifier = Modifier.fillMaxWidth()) {
+                                Text("🔊 Hear our promise")
+                            }
+                        }
+                    }
+                }
                 "ABC" -> {
                     Text("The Alphabet A to Z 🔤", color = KidsInk, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Tap a letter to hear its sound and a word.", color = KidsInk, fontSize = 13.sp)
@@ -239,7 +276,7 @@ fun NativeKidsWorldScreen(
                 }
                 else -> {
                     Text("What would you like to do today?", color = KidsInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                    listOf("🔤" to "ABC", "🎵" to "Music", "📖" to "Stories", "🇿🇲" to "Zambia", "🌟" to "Discover").forEach { (emoji, name) ->
+                    listOf("👧🏾" to "Friends", "🔤" to "ABC", "🎵" to "Music", "📖" to "Stories", "🇿🇲" to "Zambia", "🌟" to "Discover").forEach { (emoji, name) ->
                         Card(
                             modifier = Modifier.fillMaxWidth().clickable { tab = name },
                             colors = CardDefaults.cardColors(containerColor = Color.White),
