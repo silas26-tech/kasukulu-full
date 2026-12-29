@@ -50,6 +50,7 @@ import com.kasukulu.learning.data.practicals.NativePracticalRepository
 import com.kasukulu.learning.feature.classroom.NativeClassroomScreen
 import com.kasukulu.learning.feature.classroom.NativeLessonScreen
 import com.kasukulu.learning.feature.classroom.NativeSyllabusTopic
+import com.kasukulu.learning.feature.home.NativeKidsWorldScreen
 import com.kasukulu.learning.feature.practicals.NativePracticalScreen
 import com.kasukulu.learning.feature.exams.NativeExamScreen
 import com.kasukulu.learning.feature.progress.NativeProgressScreen
@@ -88,6 +89,8 @@ fun LearnerHomeScreen(
     val practicalRepository = remember(context) { NativePracticalRepository(context) }
     val examRepository = remember(context) { NativeExamRepository(context) }
     val scope = rememberCoroutineScope()
+    val showKidsWorld = learner.grade.trim().uppercase().let { it == "GRADE 1" || it == "GRADE 2" || it == "GRADE 3" || it == "1" || it == "2" || it == "3" }
+    val visibleDestinations = if (showKidsWorld) destinations + HomeDestination("Kids World", "Songs, stories and playful learning", "🌟", "") else destinations
     val startLesson: (NativeSyllabusTopic) -> Unit = { topic ->
         activeTopic = topic
         activeLesson = null
@@ -170,7 +173,7 @@ fun LearnerHomeScreen(
                     MetricCard("Topics", learner.topicsStudied.toString(), Modifier.weight(1f))
                 }
                 Text("Continue learning", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                destinations.forEach { destination ->
+                visibleDestinations.forEach { destination ->
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selected = destination.title },
                         shape = RoundedCornerShape(18.dp),
@@ -206,6 +209,13 @@ fun LearnerHomeScreen(
             NativeExamScreen(learner = learner, repository = examRepository, onBack = { selected = "Home" })
         } else if (selected == "My Progress") {
             NativeProgressScreen(learner = learner, lessonRepository = lessonRepository, examRepository = examRepository, practicalRepository = practicalRepository, onBack = { selected = "Home" })
+        } else if (selected == "Kids World" && showKidsWorld) {
+            NativeKidsWorldScreen(
+                learnerName = learner.name,
+                grade = learner.grade,
+                onBack = { selected = "Home" },
+                onOpenClassroom = { selected = "My Classroom" }
+            )
         } else {
             val destination = destinations.firstOrNull { it.title == selected }
             Column(
