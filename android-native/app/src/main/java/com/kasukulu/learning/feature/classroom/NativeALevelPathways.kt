@@ -30,34 +30,34 @@ object NativeALevelPathways {
         "Nutrition and Food Technology"
     )
 
-    /** Subjects listed for A-Level in the 2023 Zambia Education Curriculum Framework. */
+    /** CDC Digital Library A-Level syllabus catalogue (26 subjects, added 19 August 2026). */
     val officialSubjects: List<String> = listOf(
-        "Biology",
-        "Physics",
-        "Chemistry",
-        "Agricultural Science",
-        "Computer Science",
-        "Mathematics",
-        "Geography",
-        "Design and Technology",
-        "Fashion and Fabrics",
-        "Food and Nutrition",
-        "Hospitality Management",
-        "Travel and Tourism",
-        "Civic Education",
-        "English Language",
-        "History",
+        "Textile Design and Technology",
+        "Zambian Languages",
         "Religious Studies",
-        "Literature in English",
-        "Zambian Language",
-        "Foreign Language",
-        "Economics",
-        "Commerce",
-        "Accounting",
-        "Business Studies",
+        "Physics",
         "Physical Education",
+        "Literature in Zambian Languages",
+        "Literature in English",
+        "History",
+        "Geography",
+        "French Language and Literature",
+        "Food and Nutrition",
+        "English Language",
+        "Design and Technology",
+        "Civic Education",
+        "Chemistry",
+        "Biology",
         "Art and Design",
-        "Music"
+        "Computer Science",
+        "Agricultural Science",
+        "Musical Art",
+        "Economics",
+        "Business Studies",
+        "Accounting",
+        "Travel and Tourism",
+        "Mathematics",
+        "Hospitality Management"
     )
 
     fun subjectsFor(): List<String> = officialSubjects
