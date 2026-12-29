@@ -72,3 +72,17 @@ After the web update is deployed, an existing GCE learner should sign in to the 
 The repository's updated `firestore.rules` adds the `kasukulu_gce_v1` key to the existing owner-only sync allowlist and raises the maximum sync-key count from 11 to 12. It does not broaden who can read or write learner data. The same rules file also includes the two practical logbook subject IDs documented in `docs/NATIVE_PRACTICALS.md`.
 
 Review and publish the updated rules in the existing Firebase project before expecting GCE settings or the two additional practical logbooks to sync. The code changes do not publish rules automatically.
+
+
+## Phone/PIN account registration
+
+The native sign-in uses the same SMS-free synthetic-email identity as the existing web app:
+
+- Sign-in uses the existing Firebase Authentication user and UID.
+- New account creation uses Firebase Email/Password authentication with the normalized Zambian phone number mapped to the existing `@phone.kasukulu.app` identity format.
+- The Email/Password provider must remain enabled in Firebase Authentication. This is the provider used by the existing phone/PIN accounts; the native app does not send SMS.
+- A duplicate phone number is rejected as an existing account; the app directs the learner to sign in instead of creating another identity.
+- After account creation, the learner must complete full name, school, province, district and grade before the native dashboard opens. The profile is saved to that same UID's `learners/{uid}` document using the existing profile fields.
+- Incomplete profiles remain sign-in capable but cannot enter the learner dashboard until completed. No Auth user or learner record is automatically deleted.
+
+GCE candidate settings are selected in the existing GCE setup and synced privately to the same learner UID. A Grade 12 account is shown in the standalone GCE wing only when its synced GCE profile is enabled.
