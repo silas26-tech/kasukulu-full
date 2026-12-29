@@ -1,7 +1,9 @@
 package com.kasukulu.learning.data.learner
 
 import com.google.firebase.FirebaseApp
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.kasukulu.learning.BuildConfig
 import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
@@ -30,6 +32,39 @@ class LearnerAccountRepository {
             FirebaseApp.getInstance("kasukulu"),
             BuildConfig.FIRESTORE_DATABASE_ID
         )
+    }
+
+    /**
+     * Completes only the signed-in learner's profile. Merge semantics preserve tutor settings,
+     * existing progress documents and any unrelated account fields.
+     */
+    suspend fun saveProfile(uid: String, profile: NativeLearnerProfileDraft) {
+        val name = profile.name.trim()
+        val school = profile.school.trim()
+        val district = profile.district.trim()
+        val province = profile.province.trim()
+        val grade = profile.grade.trim()
+        require(name.length in 2..80) { "Enter your full name." }
+        require(school.length in 2..120) { "Enter your school name." }
+        require(district.length in 2..80) { "Enter your district." }
+        require(province in ZambianProfileOptions.provinces) { "Choose your province." }
+        require(grade in ZambianProfileOptions.grades) { "Choose your learning level." }
+
+        firestore.collection("learners").document(uid).set(
+            mapOf(
+                "profile" to mapOf(
+                    "name" to name,
+                    "school" to school,
+                    "district" to district,
+                    "grade" to grade,
+                    "province" to province,
+                    "languageAid" to profile.languageAid,
+                    "pace" to profile.pace
+                ),
+                "updatedAt" to FieldValue.serverTimestamp()
+            ),
+            SetOptions.merge()
+        ).await()
     }
 
     suspend fun load(uid: String): LearnerAccount {
