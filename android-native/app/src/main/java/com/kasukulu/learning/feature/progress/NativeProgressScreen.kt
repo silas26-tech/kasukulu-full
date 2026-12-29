@@ -53,7 +53,7 @@ fun NativeProgressScreen(
         ) {
             OutlinedButton(onClick = onBack) { Text("Back home") }
             Text("My Progress", color = ProgressInk, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-            Text("${learner.grade} · ${learner.school}", color = ProgressMuted, fontSize = 13.sp)
+            Text("${learner.wing} · ${learner.grade} · ${learner.school}", color = ProgressMuted, fontSize = 13.sp)
             Text("Learning records already synced from your Kasukulu account", color = ProgressMuted, fontSize = 12.sp)
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
