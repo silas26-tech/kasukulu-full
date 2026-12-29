@@ -1,5 +1,5 @@
 // GCE candidates are private candidates who write the ECZ General Certificate of Education
-// (Grade 12 level) outside a normal school class. Their choices are kept on this device.
+// (Grade 12 level) outside a normal school class. Their settings are kept in the learner's private sync record.
 const KEY = "kasukulu_gce_v1";
 
 export interface GceDetails {
