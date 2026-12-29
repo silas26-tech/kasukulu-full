@@ -271,7 +271,7 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
                     profileSaveError = null
                     scope.launch {
                         try {
-                            accountRepository.saveProfile(user.uid, draft)
+                            accountRepository.saveProfile(user.uid, draft, account?.tutorId?.takeIf { it.isNotBlank() } ?: "banda")
                             reload++
                         } catch (error: Exception) {
                             profileSaveError = error.message
