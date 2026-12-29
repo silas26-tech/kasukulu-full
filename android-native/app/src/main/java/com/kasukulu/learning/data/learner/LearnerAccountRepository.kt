@@ -38,22 +38,24 @@ class LearnerAccountRepository {
      * Completes only the signed-in learner's profile. Merge semantics preserve tutor settings,
      * existing progress documents and any unrelated account fields.
      */
-    suspend fun saveProfile(uid: String, profile: NativeLearnerProfileDraft) {
+    suspend fun saveProfile(uid: String, profile: NativeLearnerProfileDraft, tutorId: String = "banda") {
         val name = profile.name.trim()
         val school = profile.school.trim()
         val district = profile.district.trim()
         val province = profile.province.trim()
         val grade = profile.grade.trim()
-        require(name.length in 2..80 && name.trim().split(Regex("\\s+")).size >= 2) { "Enter your first name and surname." }
-        require(school.length in 2..120) { "Enter your school name." }
-        require(district.length in 2..80) { "Enter your district." }
+        require(name.length in 2..60 && name.trim().split(Regex("\\s+")).size >= 2) { "Enter your first name and surname." }
+        require(school.length in 2..100) { "Enter your school name." }
+        require(district.length in 2..60) { "Enter your district." }
         require(province in ZambianProfileOptions.provinces) { "Choose your province." }
         require(grade in ZambianProfileOptions.grades) { "Choose your learning level." }
         require(profile.languageAid in ZambianProfileOptions.languages) { "Choose your language support." }
         require(profile.pace in ZambianProfileOptions.paces) { "Choose your preferred learning pace." }
+        require(tutorId.isNotBlank() && tutorId.length <= 40) { "A default tutor must be assigned." }
 
         firestore.collection("learners").document(uid).set(
             mapOf(
+                "tutorId" to tutorId,
                 "profile" to mapOf(
                     "name" to name,
                     "school" to school,
