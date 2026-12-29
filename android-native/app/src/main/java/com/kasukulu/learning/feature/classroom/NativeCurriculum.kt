@@ -10,7 +10,8 @@ data class NativeSyllabusTopic(
     val keyTerms: List<String>,
     val starterPrompt: String,
     val learningPoints: List<String> = emptyList(),
-    val sourceStatus: String = "LEGACY_REVIEW"
+    val sourceStatus: String = "LEGACY_REVIEW",
+    val tutorId: String = ""
 )
 
 object NativeCurriculum {
@@ -79,9 +80,12 @@ object NativeCurriculum {
         return topics.filter { it.grade == grade && it.subject == subject }
     }
 
-    fun tutorFor(subject: String, grade: String): String = when {
+    fun tutorFor(subject: String, grade: String, explicitTutorId: String = ""): String = explicitTutorId.ifBlank { when {
         grade == "A-Level" && subject in setOf("Pure Mathematics", "Mathematics (Mechanics)", "Mathematics (Statistics)", "Further Mathematics") -> "kaluba"
         grade == "A-Level" && subject == "Physics" -> "sibanda"
+        grade == "A-Level" && subject == "Chemistry" -> "tembo"
+        grade == "A-Level" && subject == "Biology" -> "kangwa"
+        grade == "A-Level" && subject == "Economics" -> "mulenga"
         subject in setOf("Mathematics", "Mathematics I", "Mathematics II") -> "chanda"
         subject == "Additional Mathematics" -> "daka"
         subject == "Physics" -> "phiri"
@@ -102,7 +106,7 @@ object NativeCurriculum {
         subject == "Integrated Science" -> "mwansa"
         subject in setOf("Art and Design", "Design and Technology", "Design and Technology Studies", "Fashion and Fabrics", "Food and Nutrition", "Hospitality Management", "Expressive Arts", "Creative & Technology Studies", "Technology Studies") -> "njovu"
         else -> ""
-    }
+    } }
 
     fun subjectStatus(grade: String, subject: String): String = when {
         NativePrimaryCurriculum.statusFor(grade, subject) == "SOURCE_PENDING" ->
