@@ -13,9 +13,9 @@ This audit covers Primary Grades 1–6 and the separate Grade 7 transition catal
 | Grade 1 | English Language; Zambian Languages; Mathematics and Science; Creative and Technology Studies | 12 | CDC 2024 topic catalogue connected |
 | Grade 2 | English Language; Zambian Languages; Mathematics and Science; Creative and Technology Studies | 12 | CDC 2024 topic catalogue connected |
 | Grade 3 | English Language; Zambian Languages; Mathematics and Science; Creative and Technology Studies | 12 | CDC 2024 topic catalogue connected |
-| Grade 4 | English Language; Zambian Languages; Mathematics; Science; Social Studies; Technology Studies; Home Economics; Expressive Arts | 62 | CDC 2024 topic catalogue connected |
-| Grade 5 | Same eight upper-primary subjects | 72 | CDC 2024 topic catalogue connected |
-| Grade 6 | Same eight upper-primary subjects | 72 | CDC 2024 topic catalogue connected |
+| Grade 4 | English Language; Zambian Languages; Mathematics; Science; Social Studies; Technology Studies; Home Economics; Expressive Arts | 83 | CDC 2024 topic catalogue connected |
+| Grade 5 | Same eight upper-primary subjects | 87 | CDC 2024 topic catalogue connected |
+| Grade 6 | Same eight upper-primary subjects | 87 | CDC 2024 topic catalogue connected |
 
 The Grade 4–6 total above is the catalogue count grouped by source file and grade: Zambian Languages 47/48/48, English 10/11/11, Expressive Arts 11/13/13, and five other subject groupings with 3 records per grade. Verify totals from source files before treating this table as a release metric.
 
