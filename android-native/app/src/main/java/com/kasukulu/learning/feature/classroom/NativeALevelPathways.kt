@@ -1,11 +1,20 @@
 package com.kasukulu.learning.feature.classroom
 
 /**
- * A-Level pathways announced by the Ministry of Education in December 2026.
- * Subject-to-pathway combinations are not inferred here; use the approved Ministry
- * combinations circular when it is published/available.
+ * Specialist pathway areas named in the Ministry of Education's December 2026 announcement.
+ * The 2023 framework separately groups A-Level under five broad clusters. These 12
+ * specialist areas are not assigned to clusters here because final approved combinations
+ * and school-specific offerings must come from Ministry guidance.
  */
 object NativeALevelPathways {
+    val broadClusters: List<String> = listOf(
+        "STEM",
+        "Social Sciences and Languages",
+        "Business Studies",
+        "Physical Education and Sports",
+        "Performing and Creative Arts"
+    )
+
     val pathways: List<String> = listOf(
         "Natural Sciences",
         "Agricultural Science",
