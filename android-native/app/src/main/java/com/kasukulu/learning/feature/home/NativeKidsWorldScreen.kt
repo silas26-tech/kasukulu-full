@@ -1,6 +1,7 @@
 package com.kasukulu.learning.feature.home
 
 import android.speech.tts.TextToSpeech
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,13 +52,6 @@ private val KidsWords = listOf(
     "Queen" to "👑", "Rabbit" to "🐇", "Sun" to "☀️", "Tree" to "🌳",
     "Umbrella" to "☂️", "Van" to "🚐", "Water" to "💧", "Xylophone" to "🎼",
     "Yo-yo" to "🪀", "Zebra" to "🦓"
-)
-private data class KidsFriend(val name: String, val role: String, val emoji: String, val greeting: String, val lesson: String)
-private val kidsFriends = listOf(
-    KidsFriend("Tandi", "The Curious One", "👧🏾", "Hello, friends! What new thing shall we discover today?", "Tandi leads discovery, everyday knowledge, kindness and asking good questions."),
-    KidsFriend("Kunda", "The Explorer", "👦🏾", "Come on, friends! Let's explore and try something new!", "Kunda leads adventures, safe activities, helping others and learning by doing."),
-    KidsFriend("Tembo", "The Gentle Teacher", "🐘", "Hello, little learners! Let's count and think together.", "Tembo helps with numbers, shapes, patterns and simple problem-solving."),
-    KidsFriend("Piko", "The Little Singer", "🐦", "Tweet-tweet! Are you ready to sing and tell a story?", "Piko leads alphabet sounds, words, songs, rhymes and storytelling.")
 )
 private data class KidsSong(val title: String, val emoji: String, val lines: List<String>)
 private val kidsSongs = listOf(
@@ -123,8 +119,14 @@ fun NativeKidsWorldScreen(
                 shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = KidsGold)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("KASUKULU KIDS WORLD ⭐", color = KidsGreen, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Image(
+                        painter = painterResource(id = R.drawable.kunda_and_friends),
+                        contentDescription = "Kunda and Friends Kids World characters",
+                        modifier = Modifier.fillMaxWidth().height(205.dp).background(Color.White, RoundedCornerShape(18.dp)),
+                        contentScale = ContentScale.Fit
+                    )
+                    Text("KUNDA AND FRIENDS ⭐", color = KidsGreen, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Hello, ${learnerName.substringBefore(" ").ifBlank { "little star" }}!", color = KidsInk, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Let's sing, play, discover and learn together!", color = KidsInk, fontSize = 15.sp)
                     Text(grade, color = KidsGreen, fontWeight = FontWeight.Bold)
@@ -145,20 +147,32 @@ fun NativeKidsWorldScreen(
                 "Friends" -> {
                     Text("Meet your learning friends! 🌟", color = KidsInk, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Four friendly companions will learn, sing and explore with you throughout Kids World.", color = KidsInk, fontSize = 14.sp)
-                    kidsFriends.forEach { friend ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth().clickable { speak(friend.greeting) },
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            shape = RoundedCornerShape(20.dp)
-                        ) {
-                            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                                Text(friend.emoji, fontSize = 42.sp)
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(friend.name, color = KidsGreen, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text(friend.role, color = KidsInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Text(friend.lesson, color = KidsInk, fontSize = 13.sp, lineHeight = 19.sp)
-                                    Text("Tap to hear " + friend.name + " say hello 🔊", color = KidsGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(22.dp)
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Image(
+                                painter = painterResource(id = R.drawable.kunda_and_friends),
+                                contentDescription = "Kunda and Friends character group",
+                                modifier = Modifier.fillMaxWidth().height(230.dp).background(Color.White, RoundedCornerShape(16.dp)),
+                                contentScale = ContentScale.Fit
+                            )
+                            Text("Kunda and Friends", color = KidsGreen, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("A happy team of children and animal friends to welcome little learners into stories, songs, discovery and play.", color = KidsInk, fontSize = 14.sp, lineHeight = 20.sp)
+                        }
+                    }
+                    listOf(
+                        "Discover together" to "Ask questions, explore everyday things and learn something new.",
+                        "Learn through play" to "Try safe activities, practise good habits and help one another.",
+                        "Count and think" to "Explore numbers, shapes, patterns and simple problems.",
+                        "Sing and imagine" to "Enjoy alphabet sounds, songs, rhymes and little stories."
+                    ).forEach { (heading, description) ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(heading, color = KidsGreen, fontWeight = FontWeight.ExtraBold)
+                                Text(description, color = KidsInk, fontSize = 13.sp)
                             }
                         }
                     }
