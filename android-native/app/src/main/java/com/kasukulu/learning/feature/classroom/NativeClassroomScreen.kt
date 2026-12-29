@@ -190,7 +190,8 @@ fun NativeClassroomScreen(
                             shape = RoundedCornerShape(18.dp)
                         ) {
                             Column(Modifier.padding(16.dp)) {
-                                Text("12 specialist areas named by the Ministry", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("New Zambian A-Level · maximum four subjects", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("12 specialist areas named by the Ministry", color = ClassroomMuted, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                 Spacer(Modifier.height(6.dp))
                                 NativeALevelPathways.pathways.forEach { pathway ->
                                     Text("• $pathway", color = ClassroomInk, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
@@ -202,7 +203,7 @@ fun NativeClassroomScreen(
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    "Subject combinations are kept separate until the approved Ministry guidance is confirmed.",
+                                    "The 26 framework subjects are listed below for reference. Approved subject combinations and final subject-specific syllabi are still pending, so legacy Cambridge lesson topics are not shown.",
                                     color = ClassroomMuted,
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp
