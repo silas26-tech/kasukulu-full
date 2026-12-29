@@ -219,7 +219,7 @@ fun NativeClassroomScreen(
                                 Text("Official subject reference · syllabus review pending", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    "This subject is listed in the 2023 Zambia Education Curriculum Framework. The Ministry's December 2026 announcement confirms the A-Level pathways and a maximum of four subjects, but the public source does not yet provide the complete approved subject-combination matrix or final subject-specific syllabus. Draft legacy topics are therefore withheld until reviewed.",
+                                    "The CDC Digital Library has published the new Zambian A-Level syllabus for this subject. Kasukulu is transcribing and checking its topic sequence before exposing lessons. The approved subject-combination matrix is still pending, so draft legacy topics remain hidden.",
                                     color = ClassroomInk,
                                     lineHeight = 21.sp
                                 )
@@ -315,7 +315,7 @@ fun NativeClassroomScreen(
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    "The 26 framework subjects are listed below for reference. Approved subject combinations and final subject-specific syllabi are still pending, so legacy Cambridge lesson topics are not shown.",
+                                    "The 26 CDC subject syllabi are available for transcription. The approved subject-combination matrix is still pending; legacy Cambridge topic packs remain hidden until the new Zambian topics are checked.",
                                     color = ClassroomMuted,
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp
@@ -344,7 +344,7 @@ fun NativeClassroomScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(subject, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                        Text(if (learner.wing == "A-Level") "Syllabus review pending" else if (count > 0) "$count syllabus topics" else "Topic pack pending", color = ClassroomMuted, fontSize = 13.sp)
+                                        Text(if (learner.wing == "A-Level") "CDC syllabus available · topic import pending" else if (count > 0) "$count syllabus topics" else "Topic pack pending", color = ClassroomMuted, fontSize = 13.sp)
                                         Text(
                                             NativeCurriculum.subjectStatus(grade, subject),
                                             color = ClassroomMuted,
