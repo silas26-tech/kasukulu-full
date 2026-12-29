@@ -10,11 +10,12 @@ export interface GceDetails {
   community: string;
   registered: "yes" | "not-yet" | "";
   done: string[]; // ticked checklist ids
+  updatedAt: number;
 }
 
 export const GCE_EVENT = "kasukulu:gce-changed";
 
-const EMPTY: GceDetails = { enabled: false, attempt: "first", subjects: [], examDate: "", community: "", registered: "", done: [] };
+const EMPTY: GceDetails = { enabled: false, attempt: "first", subjects: [], examDate: "", community: "", registered: "", done: [], updatedAt: 0 };
 
 export function loadGce(): GceDetails {
   try {
@@ -29,6 +30,7 @@ export function loadGce(): GceDetails {
       community: typeof p.community === "string" ? p.community.slice(0, 100) : "",
       registered: p.registered === "yes" || p.registered === "not-yet" ? p.registered : "",
       done: Array.isArray(p.done) ? p.done.map(String).slice(0, 30) : [],
+      updatedAt: typeof p.updatedAt === "number" && Number.isFinite(p.updatedAt) ? p.updatedAt : 0,
     };
   } catch {
     return { ...EMPTY };
@@ -37,7 +39,7 @@ export function loadGce(): GceDetails {
 
 export function saveGce(d: GceDetails): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(d));
+    localStorage.setItem(KEY, JSON.stringify({ ...d, updatedAt: Date.now() }));
   } catch {
     // storage blocked: the choice lasts until the page is closed
   }
