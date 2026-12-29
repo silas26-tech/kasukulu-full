@@ -259,7 +259,11 @@ fun NativeClassroomScreen(
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(subjects, key = { it }) { subject ->
                             val topicSubject = if (learner.wing == "GCE") NativeGceSubjects.findByName(subject)?.topicSubject ?: subject else subject
-                            val count = NativeCurriculum.topicsFor(grade, topicSubject).size
+                            val count = when {
+                                isPrimary -> NativePrimaryCurriculumTopics.topics.count { it.grade == grade && it.subject == subject }
+                                learner.wing == "A-Level" -> 0
+                                else -> NativeCurriculum.topicsFor(grade, topicSubject).size
+                            }
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable { selectedSubject = subject },
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -271,7 +275,7 @@ fun NativeClassroomScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(subject, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                        Text("$count syllabus topics", color = ClassroomMuted, fontSize = 13.sp)
+                                        Text(if (learner.wing == "A-Level") "Syllabus review pending" else if (count > 0) "$count syllabus topics" else "Topic pack pending", color = ClassroomMuted, fontSize = 13.sp)
                                         Text(
                                             NativeCurriculum.subjectStatus(grade, subject),
                                             color = ClassroomMuted,
