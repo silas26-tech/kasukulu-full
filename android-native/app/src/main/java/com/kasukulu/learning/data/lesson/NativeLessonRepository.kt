@@ -17,7 +17,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-data class NativeLessonSection(
+data class NativeLocalStudySummary(\n    val cachedLessons: Int,\n    val savedExercises: Int,\n    val mcqAnswers: Int,\n    val writtenAnswers: Int\n)\n\ndata class NativeLessonSection(
     val heading: String,
     val explanation: String,
     val example: String,
@@ -223,6 +223,31 @@ class NativeLessonRepository(context: Context) {
         }
     } catch (_: Exception) {
         null
+    }
+
+    fun localStudySummary(uid: String): NativeLocalStudySummary {
+        val all = preferences.all
+        val lessonPrefix = "lesson:${uid}:"
+        val progressPrefix = "progress:${uid}:"
+        val lessonCount = all.keys.count { it.startsWith(lessonPrefix) }
+        var mcqAnswered = 0
+        var writtenAnswered = 0
+        var savedExercises = 0
+        all.forEach { (key, value) ->
+            if (key.startsWith(progressPrefix) && value is String) {
+                try {
+                    val json = JSONObject(value)
+                    val mcq = json.optJSONObject("mcq") ?: JSONObject()
+                    val written = json.optJSONObject("written") ?: JSONObject()
+                    mcqAnswered += mcq.length()
+                    writtenAnswered += written.length()
+                    if (mcq.length() > 0 || written.length() > 0) savedExercises++
+                } catch (_: Exception) {
+                    // Ignore an unreadable local progress record.
+                }
+            }
+        }
+        return NativeLocalStudySummary(lessonCount, savedExercises, mcqAnswered, writtenAnswered)
     }
 
     private fun deviceId(): String {
