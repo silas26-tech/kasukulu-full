@@ -36,3 +36,10 @@ This prevents an older subject list from being presented as the new CBC/A-Level 
 - Written responses are not automatically marked. Learners compare their work against the question-specific marking points and model answer.
 - Native exam results are displayed separately from the existing Firebase progress summary until a safe, versioned cloud-progress write contract is added.
 - Papers cached after a successful access check are available offline for up to 24 hours. Access-denied or other HTTP errors do not fall back to the cached paper.
+
+
+## 2026 transition guard
+
+- Grade 9 is not offered as a current public Junior Secondary School Leaving Examination. ECZ discontinued that examination effective 2026, so the native screen does not generate a Grade 9 public-exam mock. Form 2 internal assessment practice will be connected to the current CBC subject catalogue separately.
+- Forms 1–3 practice must be labelled as supplementary topic/SBA preparation, not as an official ECZ SBA task. Form 4 is the examination year and has no SBA under the current ECSEOL practical-subject guidance.
+- A-Level uses the new Zambian 12 specialist pathway areas and maximum-four-subject rule. Until approved subject combinations and final subject-specific syllabi are published, the native classroom shows framework subject references but withholds legacy Cambridge draft topics and A-Level mock papers.
