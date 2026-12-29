@@ -78,8 +78,8 @@ class PhonePinAuthRepository {
 
 
         fun isStrongNewPin(pin: String): Boolean {
-            if (!pin.matches(Regex("^\\\\d{6}$"))) return false
-            if (Regex("^(\\\\d)\\\\1{5}$").matches(pin)) return false
+            if (pin.length != 6 || pin.any { !it.isDigit() }) return false
+            if (pin.all { it == pin.first() }) return false
             return pin !in setOf("012345", "123456", "654321", "543210")
         }
 
