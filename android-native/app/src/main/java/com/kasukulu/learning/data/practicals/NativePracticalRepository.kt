@@ -136,19 +136,21 @@ class NativePracticalRepository(context: Context) {
         )
     }
 
-    private fun readCache(uid: String): Map<String, List<NativePracticalLogEntry>> = try {
-        val raw = preferences.getString(cacheKey(uid), null) ?: return emptyMap()
-        val json = JSONObject(raw)
-        val result = mutableMapOf<String, List<NativePracticalLogEntry>>()
-        json.keys().forEach { subjectId ->
-            val array = json.optJSONArray(subjectId) ?: return@forEach
-            result[subjectId] = (0 until array.length()).mapNotNull { index ->
-                parseEntry(array.optJSONObject(index)?.toMap())
+    private fun readCache(uid: String): Map<String, List<NativePracticalLogEntry>> {
+        return try {
+            val raw = preferences.getString(cacheKey(uid), null) ?: return emptyMap()
+            val json = JSONObject(raw)
+            val result = mutableMapOf<String, List<NativePracticalLogEntry>>()
+            json.keys().forEach { subjectId ->
+                val array = json.optJSONArray(subjectId) ?: return@forEach
+                result[subjectId] = (0 until array.length()).mapNotNull { index ->
+                    parseEntry(array.optJSONObject(index)?.toMap())
+                }
             }
+            result
+        } catch (_: Exception) {
+            emptyMap()
         }
-        result
-    } catch (_: Exception) {
-        emptyMap()
     }
 
     private fun saveCache(uid: String, logbooks: Map<String, List<NativePracticalLogEntry>>) {
