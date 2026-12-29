@@ -15,7 +15,7 @@ data class NativePracticalGuide(
 /** Supplementary practical activities ported from Kasukulu's existing practical guide library. */
 object NativePracticalGuides {
     val guides: List<NativePracticalGuide> by lazy {
-        listOf(part01(), part02(), part03()).flatten()
+        listOf(part01(), part02(), part03(), primaryGuides()).flatten()
     }
 
     fun guidesFor(subject: String): List<NativePracticalGuide> =
