@@ -58,7 +58,7 @@ object NativeCurriculum {
         NativeSyllabusTopic("alevel-cs-algorithms", "A-Level", "Computer Science", "Data Structures, Queues, Stacks & Big-O Notation", "Linear and circular queues, stacks (LIFO), binary search trees, hash tables, Dijkstra's shortest path algorithm, and Big-O time complexity.", listOf("Stack LIFO", "Queue FIFO", "Binary Tree", "Big-O O(n log n)"), "Dr. Chisanga, explain how a Stack operates using push and pop operations with a programming example."),
         NativeSyllabusTopic("alevel-econ-macro", "A-Level", "Economics", "Elasticity, Market Failure & Monetary Policy", "Price & income elasticity of demand, externalities and merit/demerit goods, AD/AS analysis, inflation, and central bank interest rates.", listOf("PED & YED", "Externalities", "Aggregate Demand", "Monetary Policy"), "Explain how positive and negative externalities cause market failure with diagrams."),
         NativeSyllabusTopic("alevel-acc-ratios", "A-Level", "Accounting", "Limited Company Statements, Cash Flows & Investment Ratios", "IAS 7 cash flow statements, marginal vs absorption costing, break-even analysis, ROCE, gearing, and P/E investment ratios.", listOf("IAS 7 Cash Flow", "Absorption Costing", "ROCE", "Break-Even Point"), "Walk me through calculating ROCE, current ratio, and operating cash flow for a limited company.", emptyList(), "LEGACY_REVIEW", "mulenga")
-    ) + NativePrimaryCurriculumTopics.topics + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
+    ) + NativePrimaryCurriculumTopics.topics + NativePrimaryExpressiveArtsTopics.topics + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
 
     fun subjectsFor(grade: String): List<String> {
         val topicSubjects = topics.filter { it.grade == grade }.map { it.subject }.filterNot { subject ->
@@ -106,7 +106,10 @@ object NativeCurriculum {
         subject == "Civic Education" || subject == "Physical Education" || subject == "Music" || subject == "Music Arts" -> "janety"
         subject == "Religious Education" || subject == "Religious Studies" -> "mwila"
         subject == "Literature in English" -> "mumba"
-        subject == "ICT" || subject == "Computer Science" -> "chisanga"
+        subject in setOf("ICT", "Computer Science", "Computer Studies", "Computer Studies / ICT") -> "chisanga"
+        subject == "French" || subject == "Chinese" -> "banda"
+        subject in setOf("Religious Education 2044", "Religious Education 2046") -> "mwila"
+        subject in setOf("Science", "Combined Science") -> "mwansa"
         subject == "Social Studies" -> "makungu"
         subject == "Commerce" || subject == "Economics" || subject == "Business Studies" || subject == "Travel and Tourism" -> "zimba"
         subject == "Principles of Accounts" || subject == "Accounting" -> "mulenga"
@@ -116,8 +119,18 @@ object NativeCurriculum {
     } }
 
     fun subjectStatus(grade: String, subject: String): String = when {
-        grade == "Grade 4" && subject == "Zambian Languages" ->
+        subject == "Zambian Languages" && grade == "Grade 4" ->
             "CDC 2024 topic catalogue connected · 47 Grade 4 topics"
+        subject == "Zambian Languages" && grade == "Grade 5" ->
+            "CDC 2024 topic catalogue connected · 48 Grade 5 topics"
+        subject == "Zambian Languages" && grade == "Grade 6" ->
+            "CDC 2024 topic catalogue connected · 48 Grade 6 topics"
+        subject == "Expressive Arts" && grade == "Grade 4" ->
+            "CDC 2024 topic catalogue connected · 11 Grade 4 topics"
+        subject == "Expressive Arts" && grade == "Grade 5" ->
+            "CDC 2024 topic catalogue connected · 13 Grade 5 topics"
+        subject == "Expressive Arts" && grade == "Grade 6" ->
+            "CDC 2024 topic catalogue connected · 13 Grade 6 topics"
         NativePrimaryCurriculum.statusFor(grade, subject) == "OFFICIAL_SOURCE_FOUND" ->
             "Official CDC syllabus source located · grade-specific topic import pending"
         NativePrimaryCurriculum.statusFor(grade, subject) == "SOURCE_PENDING" ->
