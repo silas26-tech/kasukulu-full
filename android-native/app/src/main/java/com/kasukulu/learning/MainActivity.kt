@@ -216,6 +216,11 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
         }
     }
 
+    if (!loading && errorMessage == null && account?.profileComplete == true) {
+        LearnerHomeScreen(learner = account!!, onSignOut = onSignOut)
+        return
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
