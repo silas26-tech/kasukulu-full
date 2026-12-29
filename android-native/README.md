@@ -39,3 +39,8 @@ The app intentionally starts without Firebase if local configuration is absent, 
 - Server-side subscription, payment, learner-profile and admin checks remain authoritative.
 - Local browser storage is not automatically imported. A separately tested migration/import path will be designed before moving users.
 - The Capacitor app and web app remain available until native feature parity and release checks pass.
+
+
+## Existing learner records
+
+After phone/PIN sign-in, the preview reads the signed-in UID's existing `learners/{uid}` profile and `learner_data/{uid}` progress snapshot from the existing Firestore database. This first connection is read-only; no profile or progress documents are created, overwritten or migrated. Incomplete profiles are identified rather than filled with guessed information.
