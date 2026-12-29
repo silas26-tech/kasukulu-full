@@ -58,7 +58,7 @@ object NativeCurriculum {
         NativeSyllabusTopic("alevel-cs-algorithms", "A-Level", "Computer Science", "Data Structures, Queues, Stacks & Big-O Notation", "Linear and circular queues, stacks (LIFO), binary search trees, hash tables, Dijkstra's shortest path algorithm, and Big-O time complexity.", listOf("Stack LIFO", "Queue FIFO", "Binary Tree", "Big-O O(n log n)"), "Dr. Chisanga, explain how a Stack operates using push and pop operations with a programming example."),
         NativeSyllabusTopic("alevel-econ-macro", "A-Level", "Economics", "Elasticity, Market Failure & Monetary Policy", "Price & income elasticity of demand, externalities and merit/demerit goods, AD/AS analysis, inflation, and central bank interest rates.", listOf("PED & YED", "Externalities", "Aggregate Demand", "Monetary Policy"), "Explain how positive and negative externalities cause market failure with diagrams."),
         NativeSyllabusTopic("alevel-acc-ratios", "A-Level", "Accounting", "Limited Company Statements, Cash Flows & Investment Ratios", "IAS 7 cash flow statements, marginal vs absorption costing, break-even analysis, ROCE, gearing, and P/E investment ratios.", listOf("IAS 7 Cash Flow", "Absorption Costing", "ROCE", "Break-Even Point"), "Walk me through calculating ROCE, current ratio, and operating cash flow for a limited company.", emptyList(), "LEGACY_REVIEW", "mulenga")
-    ) + NativePrimaryCurriculumTopics.topics + NativePrimaryExpressiveArtsTopics.topics + NativePrimaryEnglishTopics.topics + NativePrimaryUpperTopics.topics + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
+    ) + NativePrimaryCurriculumTopics.topics + NativePrimaryExpressiveArtsTopics.topics + NativePrimaryEnglishTopics.topics + NativePrimaryUpperTopics.topics + NativePrimaryLowerTopics.topics + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
 
     fun subjectsFor(grade: String): List<String> {
         val topicSubjects = topics.filter { it.grade == grade }.map { it.subject }.filterNot { subject ->
@@ -100,6 +100,7 @@ object NativeCurriculum {
         subject == "Chemistry" -> "lungu"
         subject == "Agricultural Science" -> "sakala"
         subject == "English Language" -> "banda"
+        subject == "Mathematics and Science" -> "chanda"
         subject == "Zambian Languages" || subject == "Zambian Language" -> "bwalya"
         subject == "History" -> "zulu"
         subject == "Geography" -> "ngandu"
@@ -110,7 +111,8 @@ object NativeCurriculum {
         subject == "Social Studies" -> "makungu"
         subject == "Commerce" || subject == "Economics" || subject == "Business Studies" || subject == "Travel and Tourism" -> "zimba"
         subject == "Principles of Accounts" || subject == "Accounting" -> "mulenga"
-        subject == "Integrated Science" -> "mwansa"
+        subject == "Integrated Science" || subject == "Mathematics and Science" -> "mwansa"
+        subject == "Creative and Technology Studies" -> "njovu"
         subject in setOf("Art and Design", "Design and Technology", "Design and Technology Studies", "Fashion and Fabrics", "Food and Nutrition", "Hospitality Management", "Expressive Arts", "Creative & Technology Studies", "Technology Studies") -> "njovu"
         else -> ""
     } }
@@ -164,6 +166,30 @@ object NativeCurriculum {
             "CDC 2024 topic catalogue connected · 3 Grade 5 topics"
         subject == "Home Economics" && grade == "Grade 6" ->
             "CDC 2024 topic catalogue connected · 3 Grade 6 topics"
+        subject == "English Language" && grade == "Grade 1" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 1 topics"
+        subject == "English Language" && grade == "Grade 2" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 2 topics"
+        subject == "English Language" && grade == "Grade 3" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 3 topics"
+        subject == "Zambian Languages" && grade == "Grade 1" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 1 topics"
+        subject == "Zambian Languages" && grade == "Grade 2" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 2 topics"
+        subject == "Zambian Languages" && grade == "Grade 3" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 3 topics"
+        subject == "Mathematics and Science" && grade == "Grade 1" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 1 topics"
+        subject == "Mathematics and Science" && grade == "Grade 2" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 2 topics"
+        subject == "Mathematics and Science" && grade == "Grade 3" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 3 topics"
+        subject == "Creative and Technology Studies" && grade == "Grade 1" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 1 topics"
+        subject == "Creative and Technology Studies" && grade == "Grade 2" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 2 topics"
+        subject == "Creative and Technology Studies" && grade == "Grade 3" ->
+            "CDC 2024 topic catalogue connected · 3 Grade 3 topics"
         NativePrimaryCurriculum.statusFor(grade, subject) == "OFFICIAL_SOURCE_FOUND" ->
             "Official CDC syllabus source located · grade-specific topic import pending"
         NativePrimaryCurriculum.statusFor(grade, subject) == "SOURCE_PENDING" ->
