@@ -2,8 +2,8 @@ package com.kasukulu.learning.feature.classroom
 
 /**
  * Official learning-area structure for the 2023 Zambia CBC primary level.
- * These are subject/learning-area entries only; topic content is intentionally not
- * exposed until each primary teaching syllabus is individually transcribed and checked.
+ * Grade-labelled topic catalogues are connected separately from the 2024 CDC
+ * syllabi in NativePrimaryLowerTopics and NativePrimaryUpperTopics.
  */
 object NativePrimaryCurriculum {
     private val lowerPrimary = listOf(
