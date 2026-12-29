@@ -207,7 +207,7 @@ fun NativePracticalScreen(
                     } else {
                         Text("Choose a subject", color = PracticalInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         info.subjects.forEach { subject ->
-                            val count = NativePracticalGuides.guidesFor(subject).size
+                            val count = NativePracticalGuides.guidesFor(subject, learner.grade).size
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable { selectedSubject = subject },
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
