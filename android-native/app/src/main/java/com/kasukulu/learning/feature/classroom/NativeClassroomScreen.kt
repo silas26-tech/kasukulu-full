@@ -199,7 +199,8 @@ fun NativeClassroomScreen(
                     Spacer(Modifier.height(12.dp))
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(subjects, key = { it }) { subject ->
-                            val count = NativeCurriculum.topicsFor(grade, subject).size
+                            val topicSubject = if (learner.wing == "GCE") NativeGceSubjects.findByName(subject)?.topicSubject ?: subject else subject
+                            val count = NativeCurriculum.topicsFor(grade, topicSubject).size
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable { selectedSubject = subject },
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
