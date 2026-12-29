@@ -1,0 +1,239 @@
+package com.kasukulu.learning.feature.classroom
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val ClassroomInk = Color(0xFF173A2D)
+private val ClassroomGreen = Color(0xFF45C98F)
+private val ClassroomMuted = Color(0xFF587064)
+
+@Composable
+fun NativeClassroomScreen(
+    grade: String,
+    onBack: () -> Unit,
+    onStartLesson: (NativeSyllabusTopic) -> Unit
+) {
+    var selectedSubject by rememberSaveable(grade) { mutableStateOf<String?>(null) }
+    var selectedTopicId by rememberSaveable(grade) { mutableStateOf<String?>(null) }
+    val subjects = NativeCurriculum.subjectsFor(grade)
+    val selectedTopic = NativeCurriculum.topics.firstOrNull { it.id == selectedTopicId }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF5FAF6)) {
+        Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+            OutlinedButton(onClick = {
+                if (selectedTopicId != null) selectedTopicId = null
+                else if (selectedSubject != null) selectedSubject = null
+                else onBack()
+            }) {
+                Text(if (selectedTopicId != null) "Back to topics" else if (selectedSubject != null) "Back to subjects" else "Back home")
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("My Classroom", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = ClassroomInk)
+            Text("$grade · Your syllabus learning space", color = ClassroomMuted, fontSize = 14.sp)
+            Spacer(Modifier.height(18.dp))
+
+            when {
+                selectedTopic != null -> {
+                    Text(selectedTopic.subject, color = ClassroomMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        when (selectedTopic.sourceStatus) {
+                            "SCOPE_CHECKED" -> "CBC syllabus scope checked"
+                            "REVIEW_REQUIRED" -> "Draft topic pack · official syllabus review pending"
+                            else -> "Legacy topic pack · transition review required"
+                        },
+                        color = ClassroomMuted,
+                        fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(selectedTopic.title, color = ClassroomInk, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    Text(selectedTopic.summary, color = ClassroomInk, fontSize = 16.sp, lineHeight = 24.sp)
+                    Spacer(Modifier.height(18.dp))
+                    Text("Key terms", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    selectedTopic.keyTerms.forEach { term ->
+                        Text("• $term", color = ClassroomInk, modifier = Modifier.padding(top = 7.dp), fontSize = 15.sp)
+                    }
+                    if (selectedTopic.learningPoints.isNotEmpty()) {
+                        Spacer(Modifier.height(18.dp))
+                        Text("What you will learn", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        selectedTopic.learningPoints.forEach { point ->
+                            Text("• $point", color = ClassroomInk, modifier = Modifier.padding(top = 7.dp), fontSize = 15.sp, lineHeight = 21.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Start thinking", color = ClassroomInk, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(6.dp))
+                            Text(selectedTopic.starterPrompt, color = ClassroomInk, lineHeight = 22.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Button(
+                        onClick = { onStartLesson(selectedTopic) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Start lesson")
+                    }
+                    Text(
+                        "Lessons use Kasukulu's existing authenticated tutor service. Generated lessons and your exercise answers are cached on this device.",
+                        color = ClassroomMuted,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+                }
+                selectedSubject != null -> {
+                    val topics = NativeCurriculum.topicsFor(grade, selectedSubject!!)
+                    Text(selectedSubject!!, color = ClassroomInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    if (topics.isEmpty()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                            shape = RoundedCornerShape(18.dp)
+                        ) {
+                            Column(Modifier.padding(18.dp)) {
+                                Text("Topic pack not connected yet", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Spacer(Modifier.height(7.dp))
+                                Text(
+                                    NativeCurriculum.subjectStatus(grade, selectedSubject!!),
+                                    color = ClassroomInk,
+                                    lineHeight = 21.sp
+                                )
+                                Spacer(Modifier.height(7.dp))
+                                Text(
+                                    "We are keeping this subject visible so the learner can see the correct curriculum structure, but lessons will only appear after its official topic content has been checked and added.",
+                                    color = ClassroomMuted,
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp
+                                )
+                            }
+                        }
+                    } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(topics, key = { it.id }) { topic ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text(topic.title, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Spacer(Modifier.height(5.dp))
+                                    Text(topic.summary, color = ClassroomMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                                    Spacer(Modifier.height(8.dp))
+                                    Text("View topic  ›", color = Color(0xFF18784E), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                subjects.isNotEmpty() -> {
+                    Text("Choose a subject", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    if (grade == "A-Level") {
+                        Spacer(Modifier.height(12.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                            shape = RoundedCornerShape(18.dp)
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("12 specialist areas named by the Ministry", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Spacer(Modifier.height(6.dp))
+                                NativeALevelPathways.pathways.forEach { pathway ->
+                                    Text("• $pathway", color = ClassroomInk, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                Text("Five broad framework clusters", color = ClassroomInk, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                NativeALevelPathways.broadClusters.forEach { cluster ->
+                                    Text("• $cluster", color = ClassroomMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                Text(
+                                    "Subject combinations are kept separate until the approved Ministry guidance is confirmed.",
+                                    color = ClassroomMuted,
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(subjects, key = { it }) { subject ->
+                            val count = NativeCurriculum.topicsFor(grade, subject).size
+                            Card(
+                                modifier = Modifier.fillMaxWidth().clickable { selectedSubject = subject },
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(17.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(subject, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                        Text("$count syllabus topics", color = ClassroomMuted, fontSize = 13.sp)
+                                        Text(
+                                            NativeCurriculum.subjectStatus(grade, subject),
+                                            color = ClassroomMuted,
+                                            fontSize = 11.sp,
+                                            lineHeight = 15.sp
+                                        )
+                                    }
+                                    Text("›", color = ClassroomGreen, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Column(Modifier.padding(18.dp)) {
+                            Text("Your grade's syllabus pack is being connected", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "We are keeping the curriculum separate by grade and pathway. This prevents older Form topics from being shown as the current CBC syllabus. No topics have been invented for this grade.",
+                                color = ClassroomInk,
+                                lineHeight = 22.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

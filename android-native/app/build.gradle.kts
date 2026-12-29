@@ -32,6 +32,7 @@ android {
         buildConfigField("String", "FIREBASE_PROJECT_ID", quotedBuildConfig(nativeValue("KASUKULU_FIREBASE_PROJECT_ID")))
         buildConfigField("String", "FIRESTORE_DATABASE_ID", quotedBuildConfig(nativeValue("KASUKULU_FIRESTORE_DATABASE_ID").ifBlank { "(default)" }))
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", quotedBuildConfig(nativeValue("KASUKULU_GOOGLE_WEB_CLIENT_ID")))
+        buildConfigField("String", "API_BASE_URL", quotedBuildConfig(nativeValue("KASUKULU_API_BASE_URL").ifBlank { "https://kasukulu.vercel.app" }))
     }
 
     buildFeatures {

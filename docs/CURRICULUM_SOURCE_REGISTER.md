@@ -1,0 +1,100 @@
+# Native curriculum source register and coverage audit
+
+Last reviewed: 29 December 2026
+
+This register separates official curriculum structure, Kasukulu topic catalogues and content still awaiting review. A source link does not mean Kasukulu has reproduced the full syllabus. The Ministry's Curriculum Development Centre (CDC) develops teaching syllabi; ECZ publishes assessment schemes and examination guidance.
+
+## Official primary sources
+
+### Lower Primary: Grades 1–3
+
+- Source: Ministry of Education / Curriculum Development Centre, *Lower Primary Education Syllabi, Grades 1–3* (2024).
+- Official PDF: https://www.edu.gov.zm/wp-content/uploads/2025/04/LOWER-PRIMARY-SYLLABI-GRADE-1-3-FINAL-CAMERA-REDY-1.pdf
+- Official structure used in the native catalogue:
+  - English Language
+  - Zambian Languages
+  - Mathematics and Science (integrated learning area)
+  - Creative and Technology Studies (integrated learning area)
+- The native app currently shows these learning areas but does not expose the old, unreviewed Primary topic draft as a verified CBC syllabus. Grade-specific topic extraction and teacher review remain required.
+
+### Upper Primary: Grades 4–6
+
+- Expressive Arts (2024), Ministry/CDC:
+  https://www.edu.gov.zm/wp-content/uploads/2025/02/EXPRESSIVE-ARTS_UPPER-PRIMARY-FINALISED-31-01-25.pdf
+- Technology Studies (2024), Ministry/CDC:
+  https://www.edu.gov.zm/wp-content/uploads/2025/04/TECHNOLOGY-STUDIES-UPPER-PRIMARY.pdf
+- The Lower Primary syllabus explains the transition to separate upper-primary subjects: English Language, Zambian Language, Mathematics, Science, Social Studies, Technology Studies, Home Economics and Expressive Arts.
+- The Ministry's current New Curriculum page says Primary documents will be added soon; the Directorate's Finalised Syllabi index currently lists Lower Primary, Expressive Arts Upper Primary and Technology Studies Upper Primary, but not final upper-primary PDFs for the other standalone subjects.
+- Only Expressive Arts and Technology Studies have been sourced into this register as current upper-primary official PDFs. The other upper-primary topic packs must be checked against their matching final Ministry syllabi before learner-facing publication. Native catalogue cards are visible, but currently show a clear pending-content status.
+
+## Ordinary Level CBC: Forms 1–4
+
+- Official Ministry Directorate of Curriculum Development syllabus index:
+  https://www.edu.gov.zm/?page_id=1142
+- New Curriculum page:
+  https://www.edu.gov.zm/?page_id=8082
+- Kasukulu maps Form 1 to Grade 8, Form 2 to Grade 9, Form 3 to Grade 10 and Form 4 to Grade 11. This is the existing app's storage/display mapping; Forms remain the curriculum labels.
+- Native Form catalogue: 961 topic records across 26 subjects, ported from the existing web app's learner-facing buildFormSyllabusTopics() feed (Grade 8: 288; Grade 9: 249; Grade 10: 233; Grade 11: 191).
+- Inclusion rule: only the 26 subjects marked scope-checked in src/data/cbcCurriculum.ts are included. Their summaries and learning points are Kasukulu learner-friendly explanations; this is a scope/topic catalogue, not a copy of the Ministry PDF.
+- Native status label: “CBC topic catalogue · scope checked against CDC syllabus”.
+- This scope check is not a claim that every lesson, exercise, practical or assessment item is complete.
+
+## Advanced Level: Forms 5–6
+
+- 2023 Zambia Education Curriculum Framework (CDC Digital Library):
+  https://library.cdcrepository.info/general-resource.php?id=1
+- Ministry A-Level announcement (December 2026), naming 12 specialist areas:
+  https://www.edu.gov.zm/?p=10772
+- ZNBC report (30 November 2026) describing the five broad A-Level clusters and cautioning against treating unconfirmed circulating lists as final:
+  https://znbc.co.zm/?p=16755
+- The 2023 framework describes five broad A-Level pathway clusters and lists 26 subjects. The Ministry's December 2026 announcement names 12 specialist areas. ZNBC's 30 November report still describes five broad clusters. The native catalogue therefore keeps the five clusters and 12 announced specialist areas separate; it does not assume an unissued mapping between them:
+  1. Natural Sciences
+  2. Agricultural Science
+  3. Computer Science
+  4. Design and Technology
+  5. Business Studies
+  6. Social Sciences and Languages
+  7. Performing and Creative Arts
+  8. Physical Education and Sports
+  9. Hospitality Management
+  10. Travel and Tourism
+  11. Textile Design and Technology
+  12. Nutrition and Food Technology
+- The native app records the 12 specialist areas named in the Ministry announcement, the five broad framework clusters and the 26 subjects listed in the framework. It does not invent cluster mappings or subject-to-pathway combinations. Those combinations must follow the latest approved Ministry guidance and the subjects actually offered by a school.
+- Existing Kasukulu A-Level topic modules currently provide 188 draft topics in 10 subject labels. Their status is REVIEW_REQUIRED until checked against the corresponding final A-Level teaching syllabi. The other official A-Level subject cards remain visible with “topic pack not yet connected”.
+- A-Level must remain separate from Grade 12 and Forms 1–4.
+
+## ECZ assessment sources
+
+- ECZ Guidelines & Circulars:
+  https://www.exams-council.org.zm/guidlines/
+- This index provides the current ECSEOL and EPSC assessment schemes, school-based assessment guidance, practical-subject guidance and specimen papers.
+- Use ECZ assessment schemes for assessment structure, competencies and examination design. Do not treat them as substitutes for CDC teaching syllabi.
+
+## Transition and legacy handling
+
+- The Ministry says the 2023 curriculum is being implemented in phases:
+  https://www.edu.gov.zm/?p=6801
+- Existing Grade 7 and Grade 12 content in Kasukulu belongs to legacy/transition catalogues. The native UI labels those records as legacy review items; they must not be silently mixed into new CBC Forms.
+- Existing src/data/primarySyllabus.ts explicitly notes that several Primary subject drafts need teacher review against current CDC syllabi, and that some Creative & Technology Studies content follows an older 2013 syllabus. Those draft records are not promoted as verified native CBC topics.
+
+## Native coverage summary
+
+| Level | What is connected | Status |
+|---|---|---|
+| Grades 1–3 | Four official learning-area cards | Topic packs pending source-by-source review |
+| Grades 4–6 | Eight official subject cards | Expressive Arts and Technology Studies sources identified; other topic packs pending |
+| Grade 7 | Existing legacy catalogue | Transition review required |
+| Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
+| Grade 12 | Existing legacy catalogue | Keep separate; review required |
+| A-Level | 12 announced pathways, 26 official framework subject cards, 188 draft topics in 10 subjects | Pathway combinations and topic packs require final-source review |
+
+## Rules for future curriculum additions
+
+1. Record the official CDC/Ministry teaching-syllabus source and publication year.
+2. Keep the exact grade/form placement; never infer a topic's grade from its title.
+3. Keep subject names and pathway names separate from topic labels.
+4. Preserve the official learning area integration where the syllabus specifies it.
+5. Mark records SCOPE_CHECKED, REVIEW_REQUIRED or SOURCE_PENDING; never mark draft content as verified.
+6. Cross-check assessment content separately against ECZ assessment schemes.
+7. Keep a subject visible with a pending message rather than showing invented or legacy topics.
