@@ -75,7 +75,7 @@ fun NativeLessonScreen(
             OutlinedButton(onClick = onBack) { Text("Back to topic") }
             Text(lesson.title.ifBlank { topic.title }, color = LessonInk, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
             Text("${learner.grade} · ${topic.subject} · about ${lesson.estimatedMinutes} minutes", color = LessonMuted, fontSize = 13.sp)
-            Text("Your lesson is cached on this device. Exercise answers are saved as you work.", color = LessonMuted, fontSize = 12.sp)
+            Text("A recently opened lesson may be available offline for up to 24 hours. Your exercise answers are saved on this device.", color = LessonMuted, fontSize = 12.sp)
 
             if (lesson.objective.isNotBlank()) {
                 LessonCard("Lesson objective", lesson.objective)
