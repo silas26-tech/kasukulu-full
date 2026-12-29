@@ -148,13 +148,14 @@ private fun PhonePinSignInScreen(
                     errorMessage = null
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Your 6–8 digit PIN") },
+                label = { Text(if (createAccount) "Choose a 6-digit PIN" else "Your 6–8 digit PIN") },
                 singleLine = true,
                 enabled = !isLoading,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
             )
             if (createAccount) {
+                Text("New accounts must complete full name, school, province, district and grade before the learner dashboard opens.", color = KasukuluInk, fontSize = 12.sp, lineHeight = 18.sp)
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = confirmPin,
