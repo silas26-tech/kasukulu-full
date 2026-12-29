@@ -21,6 +21,21 @@ object NativePracticalCurriculum {
     )
 
     fun infoFor(grade: String): NativePracticalGradeInfo = when (grade) {
+        "Grade 1", "Grade 2", "Grade 3" -> NativePracticalGradeInfo(
+            stage = "Lower Primary CBC",
+            title = "$grade · learn by doing",
+            message = "Short, safe and supervised activities help young learners explore language, number, nature, creativity and everyday life. Activities are supplementary learning, not formal assessment.",
+            sbaLabel = "Play-based practice · adult supervision",
+            subjects = listOf("English Language", "Zambian Languages", "Mathematics and Science", "Creative and Technology Studies")
+        )
+        "Grade 4", "Grade 5", "Grade 6" -> NativePracticalGradeInfo(
+            stage = "Upper Primary CBC",
+            title = "$grade · practical learning",
+            message = "Use these age-appropriate activities to observe, measure, design, communicate and record results. Follow your teacher's safety instructions; these activities are supplementary practice, not official ECZ assessment tasks.",
+            sbaLabel = "CBC practical practice · teacher supervised",
+            subjects = listOf("Mathematics", "Science", "Social Studies", "Technology Studies", "Home Economics", "Expressive Arts", "English Language", "Zambian Languages")
+        )
+
         "Grade 8", "Grade 9", "Grade 10" -> {
             val form = when (grade) {
                 "Grade 8" -> "Form 1"
