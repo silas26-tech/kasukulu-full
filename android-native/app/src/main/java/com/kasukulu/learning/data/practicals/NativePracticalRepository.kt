@@ -14,7 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class NativePracticalLogEntry(
+data class NativePracticalLocalSummary(\n    val subjectsWithEntries: Int,\n    val totalEntries: Int,\n    val pendingSyncSubjects: Int\n)\n\ndata class NativePracticalLogEntry(
     val id: String,
     val activity: String,
     val date: String,
@@ -29,6 +29,15 @@ class NativePracticalRepository(context: Context) {
 
     private fun firestore(): FirebaseFirestore =
         FirebaseFirestore.getInstance(FirebaseApp.getInstance("kasukulu"), BuildConfig.FIRESTORE_DATABASE_ID)
+
+    fun localSummary(uid: String): NativePracticalLocalSummary {
+        val logbooks = readCache(uid)
+        return NativePracticalLocalSummary(
+            subjectsWithEntries = logbooks.count { it.value.isNotEmpty() },
+            totalEntries = logbooks.values.sumOf { it.size },
+            pendingSyncSubjects = pendingSubjects(uid).size
+        )
+    }
 
     suspend fun loadLogbooks(uid: String): Map<String, List<NativePracticalLogEntry>> {
         val local = readCache(uid)
