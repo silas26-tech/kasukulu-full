@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.lesson.NativeLessonRepository
+import com.kasukulu.learning.data.exams.NativeExamRepository
 
 private val ProgressInk = Color(0xFF173A2D)
 private val ProgressMuted = Color(0xFF587064)
@@ -33,9 +34,11 @@ private val ProgressGreen = Color(0xFF18784E)
 fun NativeProgressScreen(
     learner: LearnerAccount,
     lessonRepository: NativeLessonRepository,
+    examRepository: NativeExamRepository,
     onBack: () -> Unit
 ) {
     val local = lessonRepository.localStudySummary(learner.uid)
+    val exams = examRepository.localSummary(learner.uid)
     val accuracy = if (learner.quizAnswered > 0) {
         (learner.quizCorrect * 100) / learner.quizAnswered
     } else 0
@@ -73,10 +76,16 @@ fun NativeProgressScreen(
                 ProgressMetric("MCQ answers", local.mcqAnswers.toString(), Modifier.weight(1f))
                 ProgressMetric("Written answers", local.writtenAnswers.toString(), Modifier.weight(1f))
             }
+            Text("Exam practice on this device", color = ProgressInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                ProgressMetric("Papers started", exams.papersStarted.toString(), Modifier.weight(1f))
+                ProgressMetric("Papers submitted", exams.papersSubmitted.toString(), Modifier.weight(1f))
+            }
+            ProgressMetric("Exam answers saved", exams.answersSaved.toString(), Modifier.fillMaxWidth())
             ProgressCard(
                 "Your saved work",
                 "Kept on this device",
-                "Lesson content and exercise answers are stored locally. Native exercise results have not yet been added to the Firebase progress summary, so these device counts are shown separately."
+                "Lesson content, exercise answers and mock-paper runs are stored locally. Native exercise and exam results have not yet been added to the Firebase progress summary, so these device counts are shown separately."
             )
             Spacer(Modifier.height(20.dp))
         }
