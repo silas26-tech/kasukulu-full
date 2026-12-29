@@ -6,7 +6,7 @@ package com.kasukulu.learning.feature.classroom
  */
 object NativeALevelCurriculum {
     val topics: List<NativeSyllabusTopic> by lazy {
-        listOf(part01, part02, part03, part04, part05) .flatten()
+        listOf(part01(), part02(), part03(), part04(), part05()) .flatten()
     }
 
     private fun part01(): List<NativeSyllabusTopic> = listOf(
