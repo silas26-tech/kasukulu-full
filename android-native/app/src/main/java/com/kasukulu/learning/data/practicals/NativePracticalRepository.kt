@@ -68,6 +68,7 @@ class NativePracticalRepository(context: Context) {
         entries: List<NativePracticalLogEntry>
     ): Boolean {
         require(subjectId in allowedSubjectIds) { "This practical subject is not enabled for logbook storage." }
+        require(entries.size <= 200) { "This logbook has reached the maximum number of saved entries." }
         if (!isCurrentLearner(uid)) {
             throw IllegalStateException("Your Kasukulu account could not be verified. Please sign in again.")
         }
