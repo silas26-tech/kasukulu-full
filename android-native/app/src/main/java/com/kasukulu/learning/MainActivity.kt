@@ -148,7 +148,7 @@ private fun PhonePinSignInScreen(
                     errorMessage = null
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Your 6–8 digit PIN") },
+                label = { Text(if (createAccount) "Create a 6-digit PIN" else "Your 6–8 digit PIN") },
                 singleLine = true,
                 enabled = !isLoading,
                 visualTransformation = PasswordVisualTransformation(),
