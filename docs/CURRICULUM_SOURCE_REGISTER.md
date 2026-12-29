@@ -189,7 +189,7 @@ The CDC Digital Library identifies itself as an open-access CBC repository maint
 
 - Lower Primary Syllabi (Grades 1–3): https://library.cdcrepository.info/resource.php?id=239
 - English Language, Grades 4–6: https://library.cdcrepository.info/resource.php?id=251
-- Expressive Arts, Grades 4–6: https://library.cdcrepository.info/resource.php?id=252
+- Expressive Arts, Grades 4–6: https://library.cdcrepository.info/resource.php?id=245
 - Mathematics, Grades 4–6: https://library.cdcrepository.info/resource.php?id=253
 - Science, Grades 4–6: https://library.cdcrepository.info/resource.php?id=254
 - Social Studies, Grades 4–6: https://library.cdcrepository.info/resource.php?id=255
@@ -204,3 +204,37 @@ The eight upper-primary subject resources above match the current Primary learni
 The CDC Digital Library's A-Level syllabus catalogue was checked on 29 December 2026. It lists 26 subject syllabus PDFs uploaded 19 August 2026 across search pages 1–3. Subject labels include Textile Design and Technology, Zambian Languages, Religious Studies, Physics, Physical Education, Literature in Zambian Languages, Literature in English, History, Geography, French Language and Literature, Food and Nutrition, English Language, Design and Technology, Civic Education, Chemistry, Biology, Art and Design, Computer Science, Agricultural Science, Musical Art, Economics, Business Studies, Accounting, Travel and Tourism, Mathematics and Hospitality Management.
 
 Use these CDC A-Level PDFs as the source for new A-Level topic transcription. The Ministry's 12 specialist pathway areas and maximum-four-subject rule remain separate from the 26 subject syllabi. The approved subject-combination matrix has not yet been located in the public sources checked, so do not claim that any arbitrary four subjects form an approved combination.
+
+
+Exact CDC A-Level resource IDs (all added 19 August 2026):
+
+| Subject | CDC resource |
+|---|---:|
+| Textile Design and Technology | [356](https://library.cdcrepository.info/resource.php?id=356) |
+| Zambian Languages | [355](https://library.cdcrepository.info/resource.php?id=355) |
+| Religious Studies | [354](https://library.cdcrepository.info/resource.php?id=354) |
+| Physics | [353](https://library.cdcrepository.info/resource.php?id=353) |
+| Physical Education | [352](https://library.cdcrepository.info/resource.php?id=352) |
+| Literature in Zambian Languages | [351](https://library.cdcrepository.info/resource.php?id=351) |
+| Literature in English | [349](https://library.cdcrepository.info/resource.php?id=349) |
+| History | [347](https://library.cdcrepository.info/resource.php?id=347) |
+| Geography | [345](https://library.cdcrepository.info/resource.php?id=345) |
+| French Language and Literature | [344](https://library.cdcrepository.info/resource.php?id=344) |
+| Food and Nutrition | [342](https://library.cdcrepository.info/resource.php?id=342) |
+| English Language | [340](https://library.cdcrepository.info/resource.php?id=340) |
+| Design and Technology | [335](https://library.cdcrepository.info/resource.php?id=335) |
+| Civic Education | [334](https://library.cdcrepository.info/resource.php?id=334) |
+| Chemistry | [333](https://library.cdcrepository.info/resource.php?id=333) |
+| Biology | [331](https://library.cdcrepository.info/resource.php?id=331) |
+| Art and Design | [330](https://library.cdcrepository.info/resource.php?id=330) |
+| Computer Science | [329](https://library.cdcrepository.info/resource.php?id=329) |
+| Agricultural Science | [328](https://library.cdcrepository.info/resource.php?id=328) |
+| Musical Art | [327](https://library.cdcrepository.info/resource.php?id=327) |
+| Economics | [326](https://library.cdcrepository.info/resource.php?id=326) |
+| Business Studies | [325](https://library.cdcrepository.info/resource.php?id=325) |
+| Accounting | [324](https://library.cdcrepository.info/resource.php?id=324) |
+| Travel and Tourism | [323](https://library.cdcrepository.info/resource.php?id=323) |
+| Mathematics | [322](https://library.cdcrepository.info/resource.php?id=322) |
+| Hospitality Management | [321](https://library.cdcrepository.info/resource.php?id=321) |
+
+These are source PDFs, not permission to copy their text. Extract syllabus outcomes and topic headings for internal mapping, then author original Kasukulu summaries, explanations, questions and examples. Keep the 12 Ministry specialist pathways distinct from this 26-subject syllabus catalogue.
