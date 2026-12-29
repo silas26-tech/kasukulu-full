@@ -16,6 +16,19 @@ Build a true Android application in Kotlin and Jetpack Compose alongside the exi
 - Existing AI and privileged operations are server-side. Native clients must send Firebase ID tokens to the existing API and must never contain Gemini or Firebase Admin credentials.
 - Existing Capacitor Android workflow generates a WebView project from the web app. This native project is deliberately kept in `android-native/` so the two workflows do not overwrite each other.
 
+## Implemented: existing phone/PIN sign-in
+
+The native sign-in screen now uses Firebase Android Auth against the named Firebase app `kasukulu`. It reproduces the current web identity mapping exactly:
+
+- `0977 123 456`, `977123456`, `+260977123456` and `260 977 123 456` normalize to `+260977123456`.
+- The Firebase email credential is `260977123456@phone.kasukulu.app`.
+- The existing 6–8 digit PIN remains the Firebase password.
+- The app signs into the existing account only. It does not create a new user, send SMS, change a PIN or write Firestore.
+- Firebase Auth persists the signed-in session on the device; the screen provides sign-out.
+- Invalid details, network errors and rate limiting show learner-friendly messages.
+
+This first native auth milestone is deliberately sign-in-only. Registration/profile completion, account recovery and Google Credential Manager must be implemented and tested separately before release. A successful sign-in currently displays the Firebase UID as a confirmation screen; it does not yet claim that profile, wing or learner progress has loaded.
+
 ## Architecture
 
 Start with a single Gradle app module and keep feature boundaries in packages until the domain contracts are understood:
