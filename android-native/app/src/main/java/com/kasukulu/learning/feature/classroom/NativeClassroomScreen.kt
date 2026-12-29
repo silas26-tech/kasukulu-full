@@ -46,15 +46,19 @@ fun NativeClassroomScreen(
     var selectedSubject by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
     var selectedTopicId by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
     val primaryGrades = setOf("Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6")
+    val formGrades = setOf("Grade 8", "Grade 9", "Grade 10", "Grade 11")
     val isPrimary = grade in primaryGrades
+    val isForm = grade in formGrades
     val subjects = when {
         learner.wing == "GCE" -> NativeGceSubjects.selected(learner.gceSubjects).map { it.name }
         learner.wing == "A-Level" -> NativeALevelPathways.officialSubjects
         isPrimary -> NativePrimaryCurriculum.subjectsFor(grade)
+        isForm -> NativeFormCurriculum.topics.filter { it.grade == grade }.map { it.subject }.distinct().sorted()
         else -> NativeCurriculum.subjectsFor(grade)
     }
     val selectedTopic = NativeCurriculum.topics.firstOrNull { it.id == selectedTopicId }
         ?: NativePrimaryCurriculumTopics.topics.firstOrNull { it.id == selectedTopicId }
+        ?: NativeFormCurriculum.topics.firstOrNull { it.id == selectedTopicId }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF5FAF6)) {
         Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
@@ -152,6 +156,43 @@ fun NativeClassroomScreen(
                             Spacer(Modifier.height(8.dp))
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 items(primaryTopics, key = { it.id }) { topic ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
+                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Column(Modifier.padding(16.dp)) {
+                                            Text(topic.title, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                            Spacer(Modifier.height(5.dp))
+                                            Text(topic.summary, color = ClassroomMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                                            Spacer(Modifier.height(8.dp))
+                                            Text("View topic  ›", color = Color(0xFF18784E), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (isForm) {
+                        val formTopics = NativeFormCurriculum.topics.filter {
+                            it.grade == grade && it.subject == selectedSubject
+                        }
+                        if (formTopics.isEmpty()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                                shape = RoundedCornerShape(18.dp)
+                            ) {
+                                Column(Modifier.padding(18.dp)) {
+                                    Text("Topic pack not available for this grade", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                    Spacer(Modifier.height(7.dp))
+                                    Text("No scope-checked topic records were found for this subject and form. The app will not borrow topics from another form.", color = ClassroomInk, lineHeight = 21.sp)
+                                }
+                            }
+                        } else {
+                            Text("CBC scope-checked topics · ${formTopics.size} topics", color = ClassroomMuted, fontSize = 13.sp)
+                            Spacer(Modifier.height(8.dp))
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(formTopics, key = { it.id }) { topic ->
                                     Card(
                                         modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -288,6 +329,7 @@ fun NativeClassroomScreen(
                             val topicSubject = if (learner.wing == "GCE") NativeGceSubjects.findByName(subject)?.topicSubject ?: subject else subject
                             val count = when {
                                 isPrimary -> NativePrimaryCurriculumTopics.topics.count { it.grade == grade && it.subject == subject }
+                                isForm -> NativeFormCurriculum.topics.count { it.grade == grade && it.subject == subject }
                                 learner.wing == "A-Level" -> 0
                                 else -> NativeCurriculum.topicsFor(grade, topicSubject).size
                             }
