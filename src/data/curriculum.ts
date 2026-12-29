@@ -1,4 +1,5 @@
 import { buildFormSyllabusTopics } from "./formSyllabusTopics.ts";
+import { CDC_2024_PRIMARY_ZAMBIAN_LANGUAGE_TOPICS } from "./primaryZambianLanguages2024.ts";
 import { GRADE7_TOPICS } from "./grade7Syllabus.ts";
 import { PRIMARY_TOPICS } from "./primarySyllabus.ts";
 import { BIOLOGY_GRADE12_TOPICS } from "./biologyGrade12.ts";
@@ -1904,7 +1905,10 @@ export const ECZ_TOPICS: SyllabusTopic[] = [
   ...BASE_ECZ_TOPICS,
   ...buildFormSyllabusTopics(),
   ...GRADE7_TOPICS,
-  ...PRIMARY_TOPICS,
+  ...PRIMARY_TOPICS.filter((topic) =>
+    !(topic.subject === "Zambian Languages" && ["Grade 4", "Grade 5", "Grade 6"].includes(topic.grade))
+  ),
+  ...CDC_2024_PRIMARY_ZAMBIAN_LANGUAGE_TOPICS,
   ...BIOLOGY_GRADE12_TOPICS,
   ...GRADE12_ECZ_EXTENSION_TOPICS,
   ...GCE_FULL_COVERAGE_TOPICS,
