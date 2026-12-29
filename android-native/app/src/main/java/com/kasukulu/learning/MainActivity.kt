@@ -102,6 +102,8 @@ private fun PhonePinSignInScreen(
 ) {
     var phone by rememberSaveable { mutableStateOf("") }
     var pin by rememberSaveable { mutableStateOf("") }
+    var confirmPin by rememberSaveable { mutableStateOf("") }
+    var createAccount by rememberSaveable { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -120,10 +122,10 @@ private fun PhonePinSignInScreen(
             Spacer(Modifier.height(8.dp))
             Text("Learn it. Practise it. Own it.", fontSize = 17.sp, color = KasukuluInk)
             Spacer(Modifier.height(32.dp))
-            Text("Welcome back", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
+            Text(if (createAccount) "Create your account" else "Welcome back", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Sign in with the same Zambian phone number and PIN you already use on Kasukulu.",
+                if (createAccount) "Register with your Zambian phone number and create a 6-digit PIN. No SMS is sent." else "Sign in with the same Zambian phone number and PIN you already use on Kasukulu.",
                 color = KasukuluInk,
                 lineHeight = 23.sp
             )
@@ -152,6 +154,22 @@ private fun PhonePinSignInScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
             )
+            if (createAccount) {
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = confirmPin,
+                    onValueChange = {
+                        if (it.length <= 6 && it.all(Char::isDigit)) confirmPin = it
+                        errorMessage = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Confirm 6-digit PIN") },
+                    singleLine = true,
+                    enabled = !isLoading,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+                )
+            }
             if (errorMessage != null) {
                 Spacer(Modifier.height(12.dp))
                 Text(errorMessage!!, color = Color(0xFFB3261E), lineHeight = 21.sp)
@@ -164,7 +182,12 @@ private fun PhonePinSignInScreen(
                     errorMessage = null
                     scope.launch {
                         try {
-                            onSignedIn(repository.signIn(phone, pin))
+                            val user = if (createAccount) {
+                                repository.signUp(phone, pin, confirmPin)
+                            } else {
+                                repository.signIn(phone, pin)
+                            }
+                            onSignedIn(user)
                         } catch (error: PhonePinAuthError) {
                             errorMessage = error.message
                         } finally {
@@ -183,12 +206,24 @@ private fun PhonePinSignInScreen(
                 if (isLoading) {
                     CircularProgressIndicator(color = Color(0xFF09291B), strokeWidth = 2.dp)
                 } else {
-                    Text("Sign in", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(if (createAccount) "Create account" else "Sign in", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    createAccount = !createAccount
+                    errorMessage = null
+                    confirmPin = ""
+                },
+                enabled = !isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (createAccount) "I already have an account — sign in" else "New to Kasukulu? Create an account")
+            }
+            Spacer(Modifier.height(6.dp))
             Text(
-                "This signs in to your existing account. It does not create a new account or send an SMS.",
+                if (createAccount) "After creating your account, Kasukulu will ask for your full name, school, province, district and learning level before opening the classroom." else "Your existing account is used. No SMS is sent, and your saved learner progress stays attached to your account.",
                 color = Color(0xFF52665B),
                 fontSize = 13.sp,
                 lineHeight = 19.sp
