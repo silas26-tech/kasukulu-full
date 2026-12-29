@@ -58,7 +58,7 @@ object NativeCurriculum {
         NativeSyllabusTopic("alevel-cs-algorithms", "A-Level", "Computer Science", "Data Structures, Queues, Stacks & Big-O Notation", "Linear and circular queues, stacks (LIFO), binary search trees, hash tables, Dijkstra's shortest path algorithm, and Big-O time complexity.", listOf("Stack LIFO", "Queue FIFO", "Binary Tree", "Big-O O(n log n)"), "Dr. Chisanga, explain how a Stack operates using push and pop operations with a programming example."),
         NativeSyllabusTopic("alevel-econ-macro", "A-Level", "Economics", "Elasticity, Market Failure & Monetary Policy", "Price & income elasticity of demand, externalities and merit/demerit goods, AD/AS analysis, inflation, and central bank interest rates.", listOf("PED & YED", "Externalities", "Aggregate Demand", "Monetary Policy"), "Explain how positive and negative externalities cause market failure with diagrams."),
         NativeSyllabusTopic("alevel-acc-ratios", "A-Level", "Accounting", "Limited Company Statements, Cash Flows & Investment Ratios", "IAS 7 cash flow statements, marginal vs absorption costing, break-even analysis, ROCE, gearing, and P/E investment ratios.", listOf("IAS 7 Cash Flow", "Absorption Costing", "ROCE", "Break-Even Point"), "Walk me through calculating ROCE, current ratio, and operating cash flow for a limited company.", emptyList(), "LEGACY_REVIEW", "mulenga")
-    ) + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
+    ) + NativePrimaryCurriculumTopics.topics + NativeFormCurriculum.topics + NativeALevelCurriculum.topics
 
     fun subjectsFor(grade: String): List<String> {
         val topicSubjects = topics.filter { it.grade == grade }.map { it.subject }.filterNot { subject ->
