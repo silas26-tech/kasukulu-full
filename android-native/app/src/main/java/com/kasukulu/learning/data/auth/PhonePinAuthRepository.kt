@@ -3,6 +3,7 @@ package com.kasukulu.learning.data.auth
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.tasks.await
 
@@ -36,6 +37,31 @@ class PhonePinAuthRepository {
         }
     }
 
+
+    suspend fun signUp(phoneInput: String, pin: String, confirmPin: String): FirebaseUser {
+        val phone = normalizeZambianPhone(phoneInput)
+            ?: throw PhonePinAuthError("Enter a valid Zambian mobile number, for example 0977 123 456.")
+        if (!isStrongNewPin(pin)) {
+            throw PhonePinAuthError("Choose a 6-digit PIN that is not repeated or an easy counting sequence.")
+        }
+        if (pin != confirmPin) {
+            throw PhonePinAuthError("The PINs do not match. Enter them again.")
+        }
+        val email = phone.removePrefix("+") + "@phone.kasukulu.app"
+        return try {
+            auth.createUserWithEmailAndPassword(email, pin).await().user
+                ?: throw PhonePinAuthError("Account creation did not return a learner account. Please try again.")
+        } catch (error: PhonePinAuthError) {
+            throw error
+        } catch (error: FirebaseAuthUserCollisionException) {
+            throw PhonePinAuthError("This phone number already has a Kasukulu account. Sign in instead.", error)
+        } catch (error: FirebaseAuthException) {
+            throw PhonePinAuthError(friendlyMessage(error.errorCode), error)
+        } catch (error: Exception) {
+            throw PhonePinAuthError("Could not create your account. Check your internet connection and try again.", error)
+        }
+    }
+
     fun signOut() = auth.signOut()
 
     companion object {
@@ -48,6 +74,13 @@ class PhonePinAuthRepository {
             else if (digits.startsWith("0")) digits = digits.drop(1)
             if (!digits.matches(Regex("^[79]\\d{8}$"))) return null
             return "+260$digits"
+        }
+
+
+        fun isStrongNewPin(pin: String): Boolean {
+            if (!pin.matches(Regex("^\\\\d{6}$"))) return false
+            if (Regex("^(\\\\d)\\\\1{5}$").matches(pin)) return false
+            return pin !in setOf("012345", "123456", "654321", "543210")
         }
 
         private fun friendlyMessage(code: String): String = when (code) {
