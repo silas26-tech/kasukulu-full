@@ -61,6 +61,15 @@ fun NativeClassroomScreen(
             when {
                 selectedTopic != null -> {
                     Text(selectedTopic.subject, color = ClassroomMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        when (selectedTopic.sourceStatus) {
+                            "SCOPE_CHECKED" -> "CBC syllabus scope checked"
+                            "REVIEW_REQUIRED" -> "Draft topic pack · official syllabus review pending"
+                            else -> "Legacy topic pack · transition review required"
+                        },
+                        color = ClassroomMuted,
+                        fontSize = 12.sp
+                    )
                     Spacer(Modifier.height(6.dp))
                     Text(selectedTopic.title, color = ClassroomInk, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
@@ -69,6 +78,13 @@ fun NativeClassroomScreen(
                     Text("Key terms", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     selectedTopic.keyTerms.forEach { term ->
                         Text("• $term", color = ClassroomInk, modifier = Modifier.padding(top = 7.dp), fontSize = 15.sp)
+                    }
+                    if (selectedTopic.learningPoints.isNotEmpty()) {
+                        Spacer(Modifier.height(18.dp))
+                        Text("What you will learn", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        selectedTopic.learningPoints.forEach { point ->
+                            Text("• $point", color = ClassroomInk, modifier = Modifier.padding(top = 7.dp), fontSize = 15.sp, lineHeight = 21.sp)
+                        }
                     }
                     Spacer(Modifier.height(18.dp))
                     Card(
@@ -94,7 +110,30 @@ fun NativeClassroomScreen(
                     val topics = NativeCurriculum.topicsFor(grade, selectedSubject!!)
                     Text(selectedSubject!!, color = ClassroomInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (topics.isEmpty()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                            shape = RoundedCornerShape(18.dp)
+                        ) {
+                            Column(Modifier.padding(18.dp)) {
+                                Text("Topic pack not connected yet", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Spacer(Modifier.height(7.dp))
+                                Text(
+                                    NativeCurriculum.subjectStatus(grade, selectedSubject!!),
+                                    color = ClassroomInk,
+                                    lineHeight = 21.sp
+                                )
+                                Spacer(Modifier.height(7.dp))
+                                Text(
+                                    "We are keeping this subject visible so the learner can see the correct curriculum structure, but lessons will only appear after its official topic content has been checked and added.",
+                                    color = ClassroomMuted,
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp
+                                )
+                            }
+                        }
+                    } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(topics, key = { it.id }) { topic ->
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
@@ -114,6 +153,29 @@ fun NativeClassroomScreen(
                 }
                 subjects.isNotEmpty() -> {
                     Text("Choose a subject", color = ClassroomInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    if (grade == "A-Level") {
+                        Spacer(Modifier.height(12.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                            shape = RoundedCornerShape(18.dp)
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("12 A-Level pathways", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Spacer(Modifier.height(6.dp))
+                                NativeALevelPathways.pathways.forEach { pathway ->
+                                    Text("• $pathway", color = ClassroomInk, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                Text(
+                                    "Subject combinations are kept separate until the approved Ministry guidance is confirmed.",
+                                    color = ClassroomMuted,
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(subjects, key = { it }) { subject ->
@@ -130,6 +192,12 @@ fun NativeClassroomScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(subject, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                         Text("$count syllabus topics", color = ClassroomMuted, fontSize = 13.sp)
+                                        Text(
+                                            NativeCurriculum.subjectStatus(grade, subject),
+                                            color = ClassroomMuted,
+                                            fontSize = 11.sp,
+                                            lineHeight = 15.sp
+                                        )
                                     }
                                     Text("›", color = ClassroomGreen, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                                 }
