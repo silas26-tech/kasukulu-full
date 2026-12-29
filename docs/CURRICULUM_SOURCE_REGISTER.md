@@ -35,7 +35,12 @@ This register separates official curriculum structure, Kasukulu topic catalogues
   - Expressive Arts: https://library.cdcrepository.info/resource.php?id=252
   - Home Economics and Hospitality (catalogued under Hospitality Management): https://library.cdcrepository.info/resource.php?id=273
 - Lower Primary Grades 1–3 combined syllabus: https://library.cdcrepository.info/resource.php?id=239. It provides the grade-band source for the integrated learning areas listed above. The syllabus includes grade-specific content that must be transcribed carefully; do not treat a combined grade-band PDF as proof that a grade/topic mapping has already been imported.
-- The native app now marks all official primary learning areas/subjects as SOURCE_FOUND. This means an authoritative source document has been located, not that every grade-specific topic has been transcribed, teacher-reviewed or made learner-ready. Topic packs remain pending until extraction, grade mapping and quality review are complete.
+- The native app marks the primary learning-area/subject source as located. This means an authoritative syllabus document has been found, not that every grade-specific topic has been transcribed, teacher-reviewed or made learner-ready. Topic packs remain pending until extraction, grade mapping and quality review are complete.
+- The CDC Digital Library's live browse catalogue currently reports 43 Grade 1 resources, 40 Grade 2 resources, 1 Grade 3 resource, 47 Grade 4 resources, 0 Grade 5 resources and 2 Grade 6 resources. These are changing repository counts, not a complete syllabus coverage guarantee. In particular, Grade 5 has no teaching modules currently listed; do not infer or invent missing Grade 5 content from Grade 4 or Grade 6.
+- Grade 4 catalogue: https://library.cdcrepository.info/browse.php?grade=g4&level=primary
+- Grade 5 catalogue: https://library.cdcrepository.info/browse.php?grade=g5&level=primary
+- Grade 6 catalogue: https://library.cdcrepository.info/browse.php?grade=g6&level=primary
+- The 2023 Zambia Education Curriculum Framework allocates Grade 4–6 learning time to English Language, Mathematics, Science, Zambian Language, Social Studies, Technology Studies and the combined Expressive Arts/Home Economics area. See the CDC framework section 4.2.2.2; keep the combined time-allocation relationship visible when building the upper-primary experience.
 
 ## Ordinary Level CBC: Forms 1–4
 
