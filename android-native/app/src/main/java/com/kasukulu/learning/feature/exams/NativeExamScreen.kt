@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
+import com.kasukulu.learning.feature.gce.NativeGceSubjects
 import com.kasukulu.learning.data.exams.NativeExamRepository
 import com.kasukulu.learning.data.exams.NativeExamRun
 import com.kasukulu.learning.data.exams.NativeMockPaper
@@ -42,6 +43,8 @@ import com.kasukulu.learning.data.exams.NativeWrittenPracticeSet
 import com.kasukulu.learning.data.exams.NativeWrittenRun
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private data class ExamSubjectChoice(val displayName: String, val serviceSubject: String)
 
 private val ExamInk = Color(0xFF173A2D)
 private val ExamMuted = Color(0xFF587064)
@@ -54,6 +57,7 @@ fun NativeExamScreen(
     onBack: () -> Unit
 ) {
     var selectedSubject by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedSubjectLabel by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedVariant by rememberSaveable { mutableStateOf(0) }
     var activePaper by remember { mutableStateOf<NativeMockPaper?>(null) }
     var activeWrittenSet by remember { mutableStateOf<NativeWrittenPracticeSet?>(null) }
@@ -155,7 +159,17 @@ fun NativeExamScreen(
         answers[index] == paper.questions[index].correctIndex
     } ?: 0
     val accuracy = if (paper != null && paper.questions.isNotEmpty()) score * 100 / paper.questions.size else 0
-    val subjects = NativeExamSubjects.subjectsFor(learner.grade)
+    val supportedSubjects = if (learner.grade == "Grade 9" && learner.wing != "GCE") emptyList() else NativeExamSubjects.subjectsFor(learner.grade)
+    val choices = if (learner.wing == "GCE") {
+        NativeGceSubjects.selected(learner.gceSubjects).mapNotNull { gce ->
+            gce.examSubject?.takeIf { it in supportedSubjects }?.let { ExamSubjectChoice(gce.name, it) }
+        }.distinctBy { it.serviceSubject }
+    } else {
+        supportedSubjects.map { ExamSubjectChoice(it, it) }
+    }
+    val unsupportedGceSubjects = if (learner.wing == "GCE") {
+        NativeGceSubjects.selected(learner.gceSubjects).filter { it.examSubject == null || it.examSubject !in supportedSubjects }
+    } else emptyList()
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF5FAF6)) {
         Column(
@@ -165,7 +179,7 @@ fun NativeExamScreen(
             when {
                 writtenSet != null -> {
                     OutlinedButton(onClick = { activeWrittenSet = null }) { Text("Back to subject") }
-                    Text("${writtenSet.subject} · Written practice ${writtenSet.variant + 1}", color = ExamInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${selectedSubjectLabel ?: writtenSet.subject} · Written practice ${writtenSet.variant + 1}", color = ExamInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Write your answers first. Then compare them with the marking guide and model answer.", color = ExamMuted, fontSize = 13.sp, lineHeight = 19.sp)
                     writtenSet.questions.forEachIndexed { index, question ->
                         Card(
@@ -217,7 +231,7 @@ fun NativeExamScreen(
 
                 paper != null -> {
                     OutlinedButton(onClick = { activePaper = null; error = null }) { Text("Back to paper selection") }
-                    Text("${paper.subject} · Paper ${paper.variant + 1}", color = ExamInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${selectedSubjectLabel ?: paper.subject} · Paper ${paper.variant + 1}", color = ExamInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
                         if (submitted) "Paper submitted" else "Time remaining: ${(secondsLeft / 60).toString().padStart(2, '0')}:${(secondsLeft % 60).toString().padStart(2, '0')}",
                         color = if (submitted) ExamGreen else ExamMuted,
@@ -297,7 +311,7 @@ fun NativeExamScreen(
 
                 selectedSubject != null -> {
                     OutlinedButton(onClick = { selectedSubject = null; error = null }) { Text("Back to subjects") }
-                    Text(selectedSubject!!, color = ExamInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(selectedSubjectLabel ?: selectedSubject!!, color = ExamInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Choose a mock paper", color = ExamMuted, fontSize = 14.sp)
                     Text("Multiple-choice mock papers", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     (0..2).forEach { variant ->
@@ -345,14 +359,18 @@ fun NativeExamScreen(
                     }
                 }
 
-                subjects.isNotEmpty() -> {
+                choices.isNotEmpty() -> {
                     OutlinedButton(onClick = onBack) { Text("Back home") }
                     Text("Exams & Tests", color = ExamInk, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("${learner.grade} · ECZ-style mock examinations", color = ExamMuted, fontSize = 13.sp)
+                    Text(if (learner.grade == "Grade 9") "${learner.wing} · Form 2 · internal assessment practice" else "${learner.wing} · ${learner.grade} · ECZ-style mock examinations", color = ExamMuted, fontSize = 13.sp)
                     Text("Choose a subject to prepare a timed mock paper. Access is checked by Kasukulu's existing monthly topic rules.", color = ExamMuted, fontSize = 13.sp, lineHeight = 20.sp)
-                    subjects.forEach { subject ->
+                    choices.forEach { choice ->
                         Card(
-                            modifier = Modifier.fillMaxWidth().clickable { selectedSubject = subject; error = null },
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                selectedSubject = choice.serviceSubject
+                                selectedSubjectLabel = choice.displayName
+                                error = null
+                            },
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                             shape = RoundedCornerShape(15.dp)
                         ) {
@@ -360,9 +378,16 @@ fun NativeExamScreen(
                                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(subject, color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                                Text(choice.displayName, color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
                                 Text("›", color = ExamGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             }
+                        }
+                    }
+                    if (unsupportedGceSubjects.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text("GCE subjects awaiting exam-service mapping", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        unsupportedGceSubjects.forEach { gce ->
+                            Text("• ${gce.name} — subject-specific mock mapping pending", color = ExamMuted, fontSize = 12.sp)
                         }
                     }
                 }
@@ -378,15 +403,22 @@ fun NativeExamScreen(
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Exam papers are being aligned", color = ExamInk, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             Text(
-                                when (learner.grade) {
-                                    "A-Level" -> "The current exam endpoint still uses older Cambridge subject codes. Native A-Level papers will be enabled after the new Zambian pathway and subject assessment mapping is confirmed."
-                                    "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6" -> "Primary CBC exam papers are being aligned to the 2026 EPSC assessment schemes and current grade-specific syllabus topics."
+                                when {
+                                    learner.grade == "Grade 9" -> "The ECZ Junior Secondary School Leaving Examination was discontinued from 2026. We will connect Form 2 internal assessment practice to the current CBC subject catalogue; this screen will not present the discontinued Grade 9 public examination."
+                                    learner.wing == "GCE" -> "Your selected GCE subjects are loaded from your synced candidate profile, but none currently match the existing Grade 12 mock-paper service. The GCE paper mapping is being completed without substituting unrelated subjects."
+                                    learner.grade == "A-Level" -> "The CDC Digital Library has published 26 new Zambian A-Level subject syllabi. Native topic and assessment mappings are still being built against those syllabi, and the approved four-subject combination matrix is pending. Legacy Cambridge mock papers will not be shown."
+                                    learner.grade in setOf("Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6") -> "Primary CBC exam papers are being aligned to the 2026 EPSC assessment schemes and current grade-specific syllabus topics."
                                     else -> "The exam subject list for this grade is not yet connected to the current ECZ mock-paper service."
                                 },
                                 color = ExamInk,
                                 fontSize = 14.sp,
                                 lineHeight = 21.sp
                             )
+                            if (learner.wing == "GCE") {
+                                unsupportedGceSubjects.forEach { gce ->
+                                    Text("• ${gce.name} — subject-specific mock mapping pending", color = ExamMuted, fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
                 }
