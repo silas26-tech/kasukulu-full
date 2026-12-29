@@ -23,7 +23,11 @@ data class LearnerAccount(
     val sessionsCompleted: Int,
     val quizAnswered: Int,
     val quizCorrect: Int,
-    val topicsStudied: Int
+    val topicsStudied: Int,
+    val gceEnabled: Boolean = false,
+    val gceSubjects: List<String> = emptyList(),
+    val gceAttempt: String = "first",
+    val gceExamDate: String = ""
 )
 
 class LearnerAccountRepository {
@@ -86,6 +90,17 @@ class LearnerAccountRepository {
         val progressSnapshot = firestore.collection("learner_data").document(uid).get().await()
         val sync = progressSnapshot.get("sync") as? Map<*, *> ?: emptyMap<Any, Any>()
         val progressRaw = sync["lubuto_study_progress_v1"] as? String
+        val gceRaw = sync["kasukulu_gce_v1"] as? String
+        val gce = try {
+            if (gceRaw.isNullOrBlank()) JSONObject() else JSONObject(gceRaw)
+        } catch (_: Exception) {
+            JSONObject()
+        }
+        val gceEnabled = grade == "Grade 12" && gce.optBoolean("enabled", false)
+        val gceSubjectsArray = gce.optJSONArray("subjects")
+        val gceSubjects = if (gceSubjectsArray == null) emptyList() else
+            (0 until gceSubjectsArray.length()).map { gceSubjectsArray.optString(it) }
+                .filter { it.isNotBlank() }.distinct().take(9)
         val progress = try {
             if (progressRaw.isNullOrBlank()) JSONObject() else JSONObject(progressRaw)
         } catch (_: Exception) {
@@ -104,6 +119,7 @@ class LearnerAccountRepository {
             pace = profile["pace"] as? String ?: "Step-by-step",
             tutorId = root["tutorId"] as? String ?: "",
             wing = when {
+                gceEnabled -> "GCE"
                 grade == "A-Level" -> "A-Level"
                 grade == "Grade 12" -> "Grade 12"
                 grade.matches(Regex("Grade [1-7]")) -> "Primary"
@@ -114,7 +130,11 @@ class LearnerAccountRepository {
             sessionsCompleted = progress.optInt("sessionsCompleted", 0),
             quizAnswered = progress.optInt("quizAnswered", 0),
             quizCorrect = progress.optInt("quizCorrect", 0),
-            topicsStudied = topics
+            topicsStudied = topics,
+            gceEnabled = gceEnabled,
+            gceSubjects = gceSubjects,
+            gceAttempt = if (gce.optString("attempt") == "resit") "resit" else "first",
+            gceExamDate = gce.optString("examDate")
         )
     }
 }
