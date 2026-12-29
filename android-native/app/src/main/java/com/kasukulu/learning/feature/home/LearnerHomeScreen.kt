@@ -45,9 +45,14 @@ import androidx.compose.ui.unit.sp
 import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.lesson.NativeLesson
 import com.kasukulu.learning.data.lesson.NativeLessonRepository
+import com.kasukulu.learning.data.exams.NativeExamRepository
+import com.kasukulu.learning.data.practicals.NativePracticalRepository
 import com.kasukulu.learning.feature.classroom.NativeClassroomScreen
 import com.kasukulu.learning.feature.classroom.NativeLessonScreen
 import com.kasukulu.learning.feature.classroom.NativeSyllabusTopic
+import com.kasukulu.learning.feature.practicals.NativePracticalScreen
+import com.kasukulu.learning.feature.exams.NativeExamScreen
+import com.kasukulu.learning.feature.progress.NativeProgressScreen
 import kotlinx.coroutines.launch
 
 private val Green = Color(0xFF45C98F)
@@ -80,6 +85,8 @@ fun LearnerHomeScreen(
     var lessonError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val lessonRepository = remember(context) { NativeLessonRepository(context) }
+    val practicalRepository = remember(context) { NativePracticalRepository(context) }
+    val examRepository = remember(context) { NativeExamRepository(context) }
     val scope = rememberCoroutineScope()
     val startLesson: (NativeSyllabusTopic) -> Unit = { topic ->
         activeTopic = topic
@@ -193,6 +200,12 @@ fun LearnerHomeScreen(
             }
         } else if (selected == "My Classroom") {
             NativeClassroomScreen(grade = learner.grade, onBack = { selected = "Home" }, onStartLesson = startLesson)
+        } else if (selected == "My Practicals") {
+            NativePracticalScreen(learner = learner, repository = practicalRepository, onBack = { selected = "Home" })
+        } else if (selected == "Exams & Tests") {
+            NativeExamScreen(learner = learner, repository = examRepository, onBack = { selected = "Home" })
+        } else if (selected == "My Progress") {
+            NativeProgressScreen(learner = learner, lessonRepository = lessonRepository, examRepository = examRepository, practicalRepository = practicalRepository, onBack = { selected = "Home" })
         } else {
             val destination = destinations.firstOrNull { it.title == selected }
             Column(

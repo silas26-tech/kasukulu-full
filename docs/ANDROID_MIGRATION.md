@@ -81,3 +81,15 @@ This is the first real connection of the native signed-in identity to existing l
 ## Implemented: first native learner home and navigation shell
 
 The native app now opens a learner home dashboard after the existing account and profile load succeeds. It shows the learner's name, saved grade and derived wing, school, and cloud progress summary. The home offers clear destinations for My Classroom, Exams & Tests, My Practicals and My Progress. This is a navigation/UI milestone only: those feature destinations currently explain which module is next and do not pretend that the full classroom, exam or practical engines are already native. Learners see only the wing derived from their own stored grade; the dashboard does not offer cross-wing switching.
+
+
+## Native learner feature milestones (December 2026)
+
+- My Classroom now reads the learner's grade-specific subject/topic catalogue and opens lessons through the existing authenticated Kasukulu lesson API.
+- The native catalogue contains 961 Form 1–4 topics across 26 scope-checked CBC subjects. Primary topic packs remain source-limited where final Ministry syllabi are not yet published; old Primary drafts are not labelled as verified.
+- A-Level displays the 12 specialist areas named in the December 2026 Ministry announcement separately from the five broad clusters in the 2023 framework. Draft A-Level topic packs remain marked for review.
+- Exams & Tests uses the existing authenticated ECZ mock and written-practice endpoints for grades whose exact subject list is supported by the current server catalogue. Primary CBC and new A-Level papers remain unavailable until their assessment mappings are ready.
+- My Practicals displays 30 supplementary guides across 15 subjects, follows ECZ's 2026 Forms 1–3 SBA / Form 4 no-SBA guidance, and stores learner logbooks under the existing private Firestore path.
+- My Progress separates existing Firebase progress records from device-local native lessons, exam attempts and answers. Native exam/lesson progress is not yet written into the Firebase progress document.
+- Firebase Android registration is prepared in `docs/NATIVE_ANDROID_FIREBASE_SETUP.md`; the app still needs to be registered in the existing Firebase project and configured with its Android App ID and signing fingerprints.
+- The installable APK and real-device release test remain a later milestone.

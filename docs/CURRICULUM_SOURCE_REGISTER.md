@@ -68,7 +68,16 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 
 - ECZ Guidelines & Circulars:
   https://www.exams-council.org.zm/guidlines/
-- This index provides the current ECSEOL and EPSC assessment schemes, school-based assessment guidance, practical-subject guidance and specimen papers.
+- ECSEOL 2026 Practical Subjects SBA Guidelines:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/ECSEOL-Practical-Subjects-SBA-Guidelines-.pdf
+- ECSEOL 2026 Assessment Schemes:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/ECSEOL-Assessment-Schemes.pdf
+- EPSC 2026 SBA Guidelines:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/EPSC-SBA-Guidelines.pdf
+- EPSC 2026 Assessment Schemes:
+  https://www.exams-council.org.zm/wp-content/uploads/2026/11/EPSC-Assessment-Schemes.pdf
+- ECZ's 2026 ECSEOL practical-subject guidelines require school-based assessment in Forms 1, 2 and 3, with no SBA in Form 4; the SBA component contributes 30% to the subject's final score. Teachers set, supervise, assess and record official tasks. Kasukulu practical activities are supplementary practice, not official SBA tasks.
+- The 2026 EPSC assessment scheme assigns 30% to SBA and 70% to the examination. Native Primary practical guides are not yet mapped to those official tasks.
 - Use ECZ assessment schemes for assessment structure, competencies and examination design. Do not treat them as substitutes for CDC teaching syllabi.
 
 ## Transition and legacy handling
