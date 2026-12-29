@@ -43,6 +43,12 @@ data class NativeWrittenQuestion(
 data class NativeDefinition(val term: String, val meaning: String)
 data class NativeEczExample(val question: String, val answer: String)
 
+data class NativeLessonProgress(
+    val mcqAnswers: Map<Int, Int> = emptyMap(),
+    val writtenAnswers: Map<Int, String> = emptyMap(),
+    val submitted: Boolean = false
+)
+
 data class NativeLesson(
     val title: String,
     val objective: String,
@@ -87,6 +93,42 @@ class NativeLessonRepository(context: Context) {
             }
         }
     }
+
+    fun loadProgress(learner: LearnerAccount, topic: NativeSyllabusTopic, part: String = ""): NativeLessonProgress {
+        val raw = preferences.getString(progressKey(learner, topic, part), null) ?: return NativeLessonProgress()
+        return try {
+            val json = JSONObject(raw)
+            val mcqJson = json.optJSONObject("mcq") ?: JSONObject()
+            val writtenJson = json.optJSONObject("written") ?: JSONObject()
+            val mcq = mutableMapOf<Int, Int>()
+            val written = mutableMapOf<Int, String>()
+            mcqJson.keys().forEach { key -> key.toIntOrNull()?.let { mcq[it] = mcqJson.optInt(key) } }
+            writtenJson.keys().forEach { key -> key.toIntOrNull()?.let { written[it] = writtenJson.optString(key) } }
+            NativeLessonProgress(mcq, written, json.optBoolean("submitted", false))
+        } catch (_: Exception) {
+            NativeLessonProgress()
+        }
+    }
+
+    fun saveProgress(
+        learner: LearnerAccount,
+        topic: NativeSyllabusTopic,
+        progress: NativeLessonProgress,
+        part: String = ""
+    ) {
+        val mcq = JSONObject()
+        progress.mcqAnswers.forEach { (index, answer) -> mcq.put(index.toString(), answer) }
+        val written = JSONObject()
+        progress.writtenAnswers.forEach { (index, answer) -> written.put(index.toString(), answer) }
+        val json = JSONObject()
+            .put("mcq", mcq)
+            .put("written", written)
+            .put("submitted", progress.submitted)
+        preferences.edit().putString(progressKey(learner, topic, part), json.toString()).apply()
+    }
+
+    private fun progressKey(learner: LearnerAccount, topic: NativeSyllabusTopic, part: String): String =
+        "progress:${learner.uid}:${learner.grade}:${topic.id}:$part"
 
     private fun postLesson(
         learner: LearnerAccount,
