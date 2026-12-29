@@ -218,6 +218,9 @@ class NativePracticalRepository(context: Context) {
         "computer_studies", "art_and_design", "musical_arts_education",
         "design_and_technology", "fashion_and_fabrics", "food_and_nutrition",
         "home_management", "physical_education", "hospitality_management",
-        "travel_and_tourism"
+        "travel_and_tourism",
+        "english_language", "zambian_languages", "mathematics_and_science",
+        "creative_and_technology_studies", "mathematics", "science", "social_studies",
+        "technology_studies", "home_economics", "expressive_arts"
     )
 }
