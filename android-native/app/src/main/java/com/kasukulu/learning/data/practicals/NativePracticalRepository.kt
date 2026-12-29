@@ -14,7 +14,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class NativePracticalLocalSummary(\n    val subjectsWithEntries: Int,\n    val totalEntries: Int,\n    val pendingSyncSubjects: Int\n)\n\ndata class NativePracticalLogEntry(
+data class NativePracticalLocalSummary(
+    val subjectsWithEntries: Int,
+    val totalEntries: Int,
+    val pendingSyncSubjects: Int
+)
+
+data class NativePracticalLogEntry(
     val id: String,
     val activity: String,
     val date: String,
