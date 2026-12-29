@@ -30,6 +30,10 @@ object NativePrimaryCurriculum {
         else -> emptyList()
     }
 
-    fun statusFor(grade: String, subject: String): String =
-        if (subject in subjectsFor(grade)) "SOURCE_PENDING" else "NOT_APPLICABLE"
+    fun statusFor(grade: String, subject: String): String = when {
+        subject !in subjectsFor(grade) -> "NOT_APPLICABLE"
+        grade in setOf("Grade 4", "Grade 5", "Grade 6") &&
+            subject in setOf("Expressive Arts", "Technology Studies") -> "OFFICIAL_SOURCE_FOUND"
+        else -> "SOURCE_PENDING"
+    }
 }
