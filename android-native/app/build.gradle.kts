@@ -24,8 +24,8 @@ android {
         applicationId = "com.kasukulu.learning"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-native-preview"
+        versionCode = 2
+        versionName = "1.0.1-native-preview"
 
         buildConfigField("String", "FIREBASE_API_KEY", quotedBuildConfig(nativeValue("KASUKULU_FIREBASE_API_KEY")))
         buildConfigField("String", "FIREBASE_APP_ID", quotedBuildConfig(nativeValue("KASUKULU_FIREBASE_APP_ID")))
@@ -62,6 +62,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.room.runtime)
