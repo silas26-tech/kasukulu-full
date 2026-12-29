@@ -6,7 +6,7 @@ package com.kasukulu.learning.feature.classroom
  */
 object NativeFormCurriculum {
     val topics: List<NativeSyllabusTopic> by lazy {
-        listOf(part01, part02, part03, part04, part05, part06, part07, part08, part09, part10, part11, part12, part13, part14, part15, part16, part17, part18, part19, part20, part21, part22, part23, part24, part25) .flatten()
+        listOf(part01(), part02(), part03(), part04(), part05(), part06(), part07(), part08(), part09(), part10(), part11(), part12(), part13(), part14(), part15(), part16(), part17(), part18(), part19(), part20(), part21(), part22(), part23(), part24(), part25()) .flatten()
     }
 
     private fun part01(): List<NativeSyllabusTopic> = listOf(
