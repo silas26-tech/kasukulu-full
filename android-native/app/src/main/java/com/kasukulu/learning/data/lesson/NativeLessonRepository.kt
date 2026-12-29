@@ -77,9 +77,12 @@ class NativeLessonRepository(context: Context) {
                 .currentUser?.getIdToken(false)?.await()?.token
         } catch (_: Exception) {
             null
-        }?.takeIf { it.isNotBlank() } ?: throw IllegalStateException(
-            "Your Kasukulu session could not be verified. Please sign in again."
-        )
+        }?.takeIf { it.isNotBlank() }
+
+        if (token.isNullOrBlank()) {
+            if (!cached.isNullOrBlank()) return parseLesson(JSONObject(cached))
+            throw IllegalStateException("Your Kasukulu session could not be verified. Please sign in again.")
+        }
 
         return try {
             val response = withContext(Dispatchers.IO) {
@@ -208,7 +211,7 @@ class NativeLessonRepository(context: Context) {
     }
 
     private fun cacheKey(learner: LearnerAccount, topic: NativeSyllabusTopic, part: String): String =
-        "lesson:${learner.grade}:${learner.languageAid}:${topic.id}:$part"
+        "lesson:${learner.uid}:${learner.grade}:${learner.languageAid}:${topic.id}:$part"
 
     private fun parseLesson(json: JSONObject): NativeLesson {
         val sections = json.arrayObjects("sections") { item ->
