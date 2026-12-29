@@ -406,7 +406,7 @@ fun NativeExamScreen(
                                 when {
                                     learner.grade == "Grade 9" -> "The ECZ Junior Secondary School Leaving Examination was discontinued from 2026. We will connect Form 2 internal assessment practice to the current CBC subject catalogue; this screen will not present the discontinued Grade 9 public examination."
                                     learner.wing == "GCE" -> "Your selected GCE subjects are loaded from your synced candidate profile, but none currently match the existing Grade 12 mock-paper service. The GCE paper mapping is being completed without substituting unrelated subjects."
-                                    learner.grade == "A-Level" -> "The current exam endpoint still uses older Cambridge subject codes. Native A-Level papers will be enabled after the new Zambian pathway and subject assessment mapping is confirmed."
+                                    learner.grade == "A-Level" -> "The CDC Digital Library has published 26 new Zambian A-Level subject syllabi. Native topic and assessment mappings are still being built against those syllabi, and the approved four-subject combination matrix is pending. Legacy Cambridge mock papers will not be shown."
                                     learner.grade in setOf("Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6") -> "Primary CBC exam papers are being aligned to the 2026 EPSC assessment schemes and current grade-specific syllabus topics."
                                     else -> "The exam subject list for this grade is not yet connected to the current ECZ mock-paper service."
                                 },
