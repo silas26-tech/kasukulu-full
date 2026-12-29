@@ -260,6 +260,33 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
         return
     }
 
+    if (!loading && errorMessage == null && account?.profileComplete != true) {
+        NativeProfileCompletionScreen(
+            account = account,
+            isSaving = savingProfile,
+            errorMessage = profileSaveError,
+            onSave = { draft ->
+                if (!savingProfile) {
+                    savingProfile = true
+                    profileSaveError = null
+                    scope.launch {
+                        try {
+                            accountRepository.saveProfile(user.uid, draft)
+                            reload++
+                        } catch (error: Exception) {
+                            profileSaveError = error.message
+                                ?: "Could not save your profile. Check your connection and try again."
+                        } finally {
+                            savingProfile = false
+                        }
+                    }
+                }
+            },
+            onSignOut = onSignOut
+        )
+        return
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -277,30 +304,6 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
                 Text(errorMessage!!, color = Color(0xFFB3261E), lineHeight = 22.sp)
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { reload++ }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
-            } else if (account == null || account?.profileComplete != true) {
-                NativeProfileCompletionScreen(
-                    account = account,
-                    isSaving = savingProfile,
-                    errorMessage = profileSaveError,
-                    onSave = { draft ->
-                        if (!savingProfile) {
-                            savingProfile = true
-                            profileSaveError = null
-                            scope.launch {
-                                try {
-                                    accountRepository.saveProfile(user.uid, draft)
-                                    reload++
-                                } catch (error: Exception) {
-                                    profileSaveError = error.message
-                                        ?: "Could not save your profile. Check your connection and try again."
-                                } finally {
-                                    savingProfile = false
-                                }
-                            }
-                        }
-                    },
-                    onSignOut = onSignOut
-                )
             } else {
                 LearnerHomeScreen(learner = account!!, onSignOut = onSignOut)
             }
