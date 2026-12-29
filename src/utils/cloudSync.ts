@@ -9,6 +9,7 @@ const COLLECTION = "learner_data";
 const OWNER_KEY = "kasukulu_sync_uid_v1";
 const RELOADED_KEY = "kasukulu_sync_reloaded_v1";
 const PROGRESS_KEY = "lubuto_study_progress_v1";
+const GCE_KEY = "kasukulu_gce_v1";
 
 export const SYNC_KEYS = [
   PROGRESS_KEY,
@@ -22,6 +23,7 @@ export const SYNC_KEYS = [
   "kasukulu_alevel_checklist_v1",
   "kasukulu_streak_celebrated_v1",
   "kasukulu_tour_done_v1",
+  GCE_KEY,
 ];
 
 const MAX_VALUE = 150_000;
@@ -101,6 +103,21 @@ export async function pullAndMerge(uid: string): Promise<PullResult> {
       const cloudRaw = cloud[key];
       if (typeof cloudRaw !== "string") continue;
       const localRaw = read(key);
+      if (key === GCE_KEY) {
+        const timestamp = (raw: string | null): number => {
+          try {
+            const value = raw ? JSON.parse(raw) as { updatedAt?: unknown } : null;
+            return value && typeof value.updatedAt === "number" ? value.updatedAt : 0;
+          } catch {
+            return 0;
+          }
+        };
+        if (!localRaw || timestamp(cloudRaw) > timestamp(localRaw)) {
+          write(key, cloudRaw);
+          changed = true;
+        }
+        continue;
+      }
       if (!localRaw) {
         write(key, cloudRaw);
         changed = true;
