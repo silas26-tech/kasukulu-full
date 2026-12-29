@@ -45,9 +45,12 @@ fun NativeClassroomScreen(
     val grade = learner.grade
     var selectedSubject by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
     var selectedTopicId by rememberSaveable(learner.uid, learner.wing) { mutableStateOf<String?>(null) }
-    val subjects = when (learner.wing) {
-        "GCE" -> NativeGceSubjects.selected(learner.gceSubjects).map { it.name }
-        "A-Level" -> NativeALevelPathways.officialSubjects
+    val primaryGrades = setOf("Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6")
+    val isPrimary = grade in primaryGrades
+    val subjects = when {
+        learner.wing == "GCE" -> NativeGceSubjects.selected(learner.gceSubjects).map { it.name }
+        learner.wing == "A-Level" -> NativeALevelPathways.officialSubjects
+        isPrimary -> NativePrimaryCurriculum.subjectsFor(grade)
         else -> NativeCurriculum.subjectsFor(grade)
     }
     val selectedTopic = NativeCurriculum.topics.firstOrNull { it.id == selectedTopicId }
@@ -123,7 +126,48 @@ fun NativeClassroomScreen(
                 selectedSubject != null -> {
                     Text(selectedSubject!!, color = ClassroomInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
-                    if (learner.wing == "A-Level") {
+                    if (isPrimary) {
+                        val primaryTopics = NativePrimaryCurriculumTopics.topics.filter {
+                            it.grade == grade && it.subject == selectedSubject
+                        }
+                        if (primaryTopics.isEmpty()) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
+                                shape = RoundedCornerShape(18.dp)
+                            ) {
+                                Column(Modifier.padding(18.dp)) {
+                                    Text("Official learning area · topic pack pending", color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                    Spacer(Modifier.height(7.dp))
+                                    Text(
+                                        "This subject belongs to the current primary learning-area structure. Its grade-specific teaching topics have not yet been individually transcribed and checked against the published CDC syllabus. Kasukulu will not show unverified draft notes as official lessons.",
+                                        color = ClassroomInk,
+                                        lineHeight = 21.sp
+                                    )
+                                }
+                            }
+                        } else {
+                            Text("CDC 2024 syllabus topics · ${primaryTopics.size} topics", color = ClassroomMuted, fontSize = 13.sp)
+                            Spacer(Modifier.height(8.dp))
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(primaryTopics, key = { it.id }) { topic ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().clickable { selectedTopicId = topic.id },
+                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Column(Modifier.padding(16.dp)) {
+                                            Text(topic.title, color = ClassroomInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                            Spacer(Modifier.height(5.dp))
+                                            Text(topic.summary, color = ClassroomMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                                            Spacer(Modifier.height(8.dp))
+                                            Text("View topic  ›", color = Color(0xFF18784E), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (learner.wing == "A-Level") {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFE2F7EA)),
