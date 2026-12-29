@@ -40,9 +40,10 @@ KASUKULU_FIREBASE_APP_ID=the_new_android_app_id
 KASUKULU_FIREBASE_PROJECT_ID=gen-lang-client-0141966922
 KASUKULU_FIRESTORE_DATABASE_ID=(default)
 KASUKULU_GOOGLE_WEB_CLIENT_ID=
+KASUKULU_API_BASE_URL=https://kasukulu.vercel.app
 ```
 
-Use the existing project's Web API key from its current Firebase app configuration. Use the newly registered Android App ID for `KASUKULU_FIREBASE_APP_ID`; do not copy the web App ID into that field. Google sign-in is not yet enabled in the native app, so the web client ID can remain blank until the Credential Manager milestone.
+Use the existing project's Web API key from its current Firebase app configuration. Use the newly registered Android App ID for `KASUKULU_FIREBASE_APP_ID`; do not copy the web App ID into that field. Google sign-in is not yet enabled in the native app, so the web client ID can remain blank until the Credential Manager milestone. The API base URL is the HTTPS backend origin used for native AI lessons; it can be overridden locally if the production API origin changes. Do not put a trailing `/api` on this value.
 
 ## 4. Verify safely
 
