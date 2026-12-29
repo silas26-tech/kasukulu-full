@@ -46,5 +46,6 @@ object NativeGceSubjects {
     )
 
     fun find(id: String): NativeGceSubject? = subjects.firstOrNull { it.id == id }
+    fun findByName(name: String): NativeGceSubject? = subjects.firstOrNull { it.name == name }
     fun selected(ids: List<String>): List<NativeGceSubject> = ids.mapNotNull(::find)
 }
