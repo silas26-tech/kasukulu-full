@@ -63,3 +63,16 @@ Technology: Kotlin, Jetpack Compose, Navigation Compose, Firebase Android Auth/F
 - Do not ship native Google sign-in until package/SHA registration is complete.
 - Do not replace the live web/Capacitor app until all critical workflows pass on physical Android devices.
 - Every phase must build and test before merge to `main`.
+
+
+## Implemented: native learner account and progress read
+
+After an existing phone/PIN account signs in, the Android app now reads that same UID's records from the existing Firestore database:
+
+- `learners/{uid}`: learner profile, school, grade, province, district, language support, pace and tutor ID.
+- `learner_data/{uid}`: the existing `sync.lubuto_study_progress_v1` snapshot, including session, quiz and topic counts.
+- The selected wing is derived from the stored grade: Primary (Grades 1–7), Secondary (Grades 8–11), Grade 12 or A-Level.
+- Missing/incomplete profiles and Firestore/network errors are shown separately so learners are not silently assigned a fabricated profile.
+- This milestone is read-only. It does not create or modify learner documents, merge device-local progress, or alter Firestore rules.
+
+This is the first real connection of the native signed-in identity to existing learner records. It is not yet the full classroom or profile-completion flow. Before enabling learner writes, add schema-compatible profile completion and a conflict-safe progress sync implementation, then verify it against the current Firestore rules.
