@@ -1,6 +1,7 @@
 package com.kasukulu.learning.feature.home
 
 import android.speech.tts.TextToSpeech
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.kasukulu.learning.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -123,7 +127,13 @@ fun NativeKidsWorldScreen(
                 shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = KidsGold)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Image(
+                        painter = painterResource(id = R.drawable.kunda_and_friends),
+                        contentDescription = "Kunda and Friends: two children, a lion and an elephant",
+                        modifier = Modifier.fillMaxWidth().height(190.dp),
+                        contentScale = ContentScale.Fit
+                    )
                     Text("KASUKULU KIDS WORLD ⭐", color = KidsGreen, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Hello, ${learnerName.substringBefore(" ").ifBlank { "little star" }}!", color = KidsInk, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Let's sing, play, discover and learn together!", color = KidsInk, fontSize = 15.sp)
@@ -145,20 +155,39 @@ fun NativeKidsWorldScreen(
                 "Friends" -> {
                     Text("Meet your learning friends! 🌟", color = KidsInk, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Four friendly companions will learn, sing and explore with you throughout Kids World.", color = KidsInk, fontSize = 14.sp)
-                    kidsFriends.forEach { friend ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(20.dp)
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Image(
+                                painter = painterResource(id = R.drawable.kunda_and_friends),
+                                contentDescription = "Kunda and Friends character group artwork",
+                                modifier = Modifier.fillMaxWidth().height(220.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                            Text("Kunda and Friends", color = KidsGreen, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                "Meet the friendly characters who make learning joyful. They will join you for stories, songs, discovery and school-readiness activities.",
+                                color = KidsInk, fontSize = 14.sp, lineHeight = 20.sp
+                            )
+                        }
+                    }
+                    listOf(
+                        "Curious learning" to "Ask questions, discover everyday things and practise kindness.",
+                        "Exploring together" to "Try safe activities, help others and learn by doing.",
+                        "Numbers and thinking" to "Explore counting, shapes, patterns and simple problems.",
+                        "Words, music and stories" to "Enjoy alphabet sounds, songs, rhymes and storytelling."
+                    ).forEach { (heading, detail) ->
                         Card(
-                            modifier = Modifier.fillMaxWidth().clickable { speak(friend.greeting) },
+                            modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
-                            shape = RoundedCornerShape(20.dp)
+                            shape = RoundedCornerShape(16.dp)
                         ) {
-                            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                                Text(friend.emoji, fontSize = 42.sp)
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(friend.name, color = KidsGreen, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text(friend.role, color = KidsInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Text(friend.lesson, color = KidsInk, fontSize = 13.sp, lineHeight = 19.sp)
-                                    Text("Tap to hear " + friend.name + " say hello 🔊", color = KidsGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(heading, color = KidsGreen, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                Text(detail, color = KidsInk, fontSize = 13.sp, lineHeight = 19.sp)
                             }
                         }
                     }
