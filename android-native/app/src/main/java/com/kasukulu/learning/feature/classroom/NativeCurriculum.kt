@@ -116,8 +116,12 @@ object NativeCurriculum {
     } }
 
     fun subjectStatus(grade: String, subject: String): String = when {
-        grade == "Grade 4" && subject == "Zambian Languages" ->
+        subject == "Zambian Languages" && grade == "Grade 4" ->
             "CDC 2024 topic catalogue connected · 47 Grade 4 topics"
+        subject == "Zambian Languages" && grade == "Grade 5" ->
+            "CDC 2024 topic catalogue connected · 48 Grade 5 topics"
+        subject == "Zambian Languages" && grade == "Grade 6" ->
+            "CDC 2024 topic catalogue connected · 48 Grade 6 topics"
         NativePrimaryCurriculum.statusFor(grade, subject) == "OFFICIAL_SOURCE_FOUND" ->
             "Official CDC syllabus source located · grade-specific topic import pending"
         NativePrimaryCurriculum.statusFor(grade, subject) == "SOURCE_PENDING" ->
