@@ -45,6 +45,7 @@ import com.kasukulu.learning.data.auth.PhonePinAuthRepository
 import com.kasukulu.learning.data.learner.LearnerAccount
 import com.kasukulu.learning.data.learner.LearnerAccountRepository
 import com.kasukulu.learning.feature.home.LearnerHomeScreen
+import com.kasukulu.learning.feature.profile.NativeProfileCompletionScreen
 import kotlinx.coroutines.launch
 
 private val KasukuluGreen = Color(0xFF45C98F)
@@ -203,6 +204,9 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
     var loading by remember(user.uid) { mutableStateOf(true) }
     var errorMessage by remember(user.uid) { mutableStateOf<String?>(null) }
     var reload by remember(user.uid) { mutableStateOf(0) }
+    var savingProfile by remember(user.uid) { mutableStateOf(false) }
+    var profileSaveError by remember(user.uid) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(user.uid, reload) {
         loading = true
@@ -239,15 +243,29 @@ private fun SignedInScreen(user: FirebaseUser, onSignOut: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { reload++ }, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
             } else if (account == null || account?.profileComplete != true) {
-                Text("Your account is connected", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KasukuluInk)
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "Your Firebase account is recognised, but your learner profile is missing or incomplete. We will guide you through completing the required school and learning details before opening your classroom.",
-                    color = KasukuluInk,
-                    lineHeight = 22.sp
+                NativeProfileCompletionScreen(
+                    account = account,
+                    isSaving = savingProfile,
+                    errorMessage = profileSaveError,
+                    onSave = { draft ->
+                        if (!savingProfile) {
+                            savingProfile = true
+                            profileSaveError = null
+                            scope.launch {
+                                try {
+                                    accountRepository.saveProfile(user.uid, draft)
+                                    reload++
+                                } catch (error: Exception) {
+                                    profileSaveError = error.message
+                                        ?: "Could not save your profile. Check your connection and try again."
+                                } finally {
+                                    savingProfile = false
+                                }
+                            }
+                        }
+                    },
+                    onSignOut = onSignOut
                 )
-                Spacer(Modifier.height(12.dp))
-                Text("Account ID: ${user.uid}", color = KasukuluInk, fontSize = 12.sp)
             } else {
                 LearnerHomeScreen(learner = account!!, onSignOut = onSignOut)
             }
