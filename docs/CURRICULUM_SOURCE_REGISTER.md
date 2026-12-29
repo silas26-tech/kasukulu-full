@@ -35,9 +35,9 @@ This register separates official curriculum structure, Kasukulu topic catalogues
   - Expressive Arts: https://library.cdcrepository.info/resource.php?id=252
   - Home Economics and Hospitality (catalogued under Hospitality Management): https://library.cdcrepository.info/resource.php?id=273
 - Lower Primary Grades 1–3 combined syllabus: https://library.cdcrepository.info/resource.php?id=239. It provides the grade-band source for the integrated learning areas listed above. The syllabus includes grade-specific content that must be transcribed carefully; do not treat a combined grade-band PDF as proof that a grade/topic mapping has already been imported.
-- The native app marks the primary learning-area/subject source as located. This means an authoritative syllabus document has been found, not that every grade-specific topic has been transcribed, teacher-reviewed or made learner-ready. Topic packs remain pending until extraction, grade mapping and quality review are complete.
+- The native app now connects grade-labelled topic catalogues for all four lower-primary learner cards and all eight upper-primary subjects. A connected catalogue is a navigation foundation, not proof that every detailed syllabus subtopic, complete lesson, exercise, practical rubric or teacher review is finished.
 - Native topic import completed for Zambian Languages across Grades 4–6: 47 Grade 4 topics, 48 Grade 5 topics and 48 Grade 6 topics (143 records total), transcribed and paraphrased from their respective grade-specific sections of the CDC 2024 *Zambian Languages Primary School Syllabus, Grades 4–6* (resource 256). Source PDF: https://library.cdcrepository.info/resource.php?download=1&id=256. The catalogue covers listening and speaking, reading, vocabulary, comprehension, writing and language structure at each grade. These are topic records, not a claim that all full lesson notes, exercises or teacher-reviewed examples are complete.
-- Grade 5 currently has no separate teaching modules listed in the CDC live catalogue, but its grade-specific syllabus section is present in the official combined syllabus and is the source for the 48 Grade 5 topic records. Other primary subjects remain source-found/topic-import-pending.
+- Grade 5 currently has no separate teaching modules listed in the CDC live catalogue, but its grade-specific syllabus section is present in the official combined syllabus and is the source for the 48 Grade 5 topic records. The remaining Grade 4–6 learning areas have since been added as grade-labelled paraphrased topic catalogues; see the import sections below.
 - The CDC Digital Library's live browse catalogue currently reports 43 Grade 1 resources, 40 Grade 2 resources, 1 Grade 3 resource, 47 Grade 4 resources, 0 Grade 5 resources and 2 Grade 6 resources. These are changing repository counts, not a complete syllabus coverage guarantee. In particular, Grade 5 has no teaching modules currently listed; do not infer or invent missing Grade 5 content from Grade 4 or Grade 6.
 - Grade 4 catalogue: https://library.cdcrepository.info/browse.php?grade=g4&level=primary
 - Grade 5 catalogue: https://library.cdcrepository.info/browse.php?grade=g5&level=primary
@@ -108,8 +108,8 @@ This register separates official curriculum structure, Kasukulu topic catalogues
 
 | Level | What is connected | Status |
 |---|---|---|
-| Grades 1–3 | Four official learning-area cards | Official combined CDC syllabus located; grade-specific topic import and review pending |
-| Grades 4–6 | Eight official subject cards | Zambian Languages (143), Expressive Arts (37) and English Language (32) connected from their own CDC 2024 syllabus sections; five other learning areas still pending |
+| Grades 1–3 | Four learner-facing cards; 36 topic records across English, Zambian Languages, integrated Mathematics and Science, and integrated Creative and Technology Studies | Connected from CDC 2024 grade-specific syllabus sections; detailed lesson and teacher review still required |
+| Grades 4–6 | Eight official subject cards; 257 topic records across all eight subjects | Grade-labelled topic catalogues connected from CDC 2024 syllabi; full subtopic/lesson, practical and teacher review still required |
 | Grade 7 | Existing legacy catalogue | Transition review required |
 | Grades 8–11 | 961 topics across 26 scope-checked CBC subjects | Connected |
 | Grade 12 | Existing legacy catalogue | Keep separate; review required |
