@@ -12,6 +12,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
@@ -72,9 +73,16 @@ class NativeLessonRepository(context: Context) {
     suspend fun loadLesson(learner: LearnerAccount, topic: NativeSyllabusTopic, part: String = ""): NativeLesson {
         val key = cacheKey(learner, topic, part)
         val cached = preferences.getString(key, null)
+        val currentUser = try {
+            FirebaseAuth.getInstance(FirebaseApp.getInstance("kasukulu")).currentUser
+        } catch (_: Exception) {
+            null
+        }
+        if (currentUser?.uid != learner.uid) {
+            throw IllegalStateException("Your Kasukulu account could not be verified. Please sign in again.")
+        }
         val token = try {
-            FirebaseAuth.getInstance(FirebaseApp.getInstance("kasukulu"))
-                .currentUser?.getIdToken(false)?.await()?.token
+            currentUser.getIdToken(false).await()?.token
         } catch (_: Exception) {
             null
         }?.takeIf { it.isNotBlank() }
@@ -90,7 +98,7 @@ class NativeLessonRepository(context: Context) {
             }
             preferences.edit().putString(key, response.toString()).apply()
             parseLesson(response)
-        } catch (error: Exception) {
+        } catch (error: IOException) {
             if (!cached.isNullOrBlank()) {
                 parseLesson(JSONObject(cached))
             } else {
